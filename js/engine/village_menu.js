@@ -74,7 +74,10 @@
         el.classList.add("open");
         splash(el.querySelector(".vm-head"));
         window.setTimeout(function () { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 340);
-      } else el.classList.remove("open");
+      } else {
+        el.classList.remove("open");
+        el.querySelectorAll(".vm-drop,.vm-drip").forEach(function (d) { d.remove(); }); // 닫힌 칸의 붉은 먹 방울은 지우기
+      }
     });
     if (openId) swish(); else tick();
   }
