@@ -1,0 +1,149 @@
+/* 마을 메뉴 (☰) — js/engine/village_menu.js. 수묵 메뉴판 (한지 + 먹 붓질 + 태극, 고르면 붉은 먹 + 금빛 글자) */
+#village-exit, #village-grid { display: none !important; } /* 둘 다 메뉴 안으로 옮김 */
+.v-menu-btn { left: 10px; font-size: 13px; padding: 8px 14px; letter-spacing: 0.5px; }
+
+.vm { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.vm-dim { position: absolute; inset: 0; background: rgba(6, 4, 10, 0.55); opacity: 0; transition: opacity 0.3s; }
+.vm.on { pointer-events: auto; }
+.vm.on .vm-dim { opacity: 1; }
+.vm-panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(360px, 88vw); display: flex; flex-direction: column;
+  background: #eceae4 url(../assets/ui/vm_paper.webp) center / cover; border-right: 2px solid #b0955a;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.6); transform: translateX(-104%); transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  color: #f3e6c4; padding-top: env(safe-area-inset-top); overflow: hidden; }
+/* 아래 태극 먹 그림 (시안) */
+.vm-panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 720 / 918; pointer-events: none;
+  background: url(../assets/ui/vm_taeguk.webp) bottom center / 100% auto no-repeat; opacity: 0.95; z-index: 0; }
+.vm.on .vm-panel { transform: none; }
+/* 제목: 두루마리 + 먹줄 + 동그라미 ✕ 는 그림, 글자만 올림 */
+.vm-top { position: relative; z-index: 2; aspect-ratio: 720 / 119; flex: none; background: url(../assets/ui/vm_head.webp) center / 100% 100% no-repeat; }
+.vm-top b { position: absolute; left: 15%; top: 4%; font-size: clamp(18px, 6.4vw, 25px); font-weight: 900; color: #141110; letter-spacing: 0.5px;
+  text-shadow: 0 0 1px #141110; transform: skewX(-4deg); }
+.vm-x { position: absolute; right: 4.6%; top: 18%; width: 11%; aspect-ratio: 1; border: 0; border-radius: 50%; background: none; font-size: 0; cursor: pointer; }
+.vm-list { position: relative; z-index: 1; flex: 1; overflow-y: auto; padding: 6px 0 calc(150px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+
+/* 메뉴 한 줄 = 검은 붓질 한 획. 안 골랐을 땐 회색 글자, 고르면 붉은 먹이 쓰윽 + 금빛 글자 */
+.vm-sec { margin: 0 0 2px; }
+.vm-head { position: relative; width: 100%; display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 12px 18% 16px 7%; box-sizing: border-box;
+  background: url(../assets/ui/vm_ink1.webp) left center / 100% 100% no-repeat; border: 0; color: inherit; text-align: left; cursor: pointer; isolation: isolate; }
+.vm-sec:nth-child(5n+2) .vm-head { background-image: url(../assets/ui/vm_ink2.webp); }
+.vm-sec:nth-child(5n+3) .vm-head { background-image: url(../assets/ui/vm_ink3.webp); }
+.vm-sec:nth-child(5n+4) .vm-head { background-image: url(../assets/ui/vm_ink4.webp); }
+.vm-sec:nth-child(5n+5) .vm-head { background-image: url(../assets/ui/vm_ink5.webp); }
+.vm-head::before { content: ""; position: absolute; left: -2%; top: -20%; width: 104%; height: 150%; z-index: -1; pointer-events: none;
+  background: url(../assets/ui/vm_red.webp) left center / 100% 100% no-repeat; clip-path: inset(0 100% 0 0); opacity: 0; }
+.vm-sec.open .vm-head::before { opacity: 1; animation: vm-swipe 0.36s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+@keyframes vm-swipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.vm-head i { font-style: normal; font-size: 26px; width: 34px; text-align: center; filter: grayscale(1) brightness(0.85); opacity: 0.75; transition: filter 0.3s, opacity 0.3s; }
+.vm-head span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.vm-head b { font-size: 19px; font-weight: 900; color: #9c9a96; letter-spacing: 0.5px; transition: color 0.2s; }
+.vm-head small { font-size: 11.5px; color: #85827d; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm-head em { font-style: normal; color: #1c1a18; font-size: 15px; transition: transform 0.3s, color 0.3s; }
+.vm-sec.open .vm-head i { filter: none; opacity: 1; }
+.vm-sec.open .vm-head em { transform: rotate(180deg); color: #5a0808; }
+.vm-sec.open .vm-head small { color: #ffe0c8; }
+/* 금빛 그래피티 글자 (글꼴은 그대로, 금 그라데이션 + 검은 외곽 + 기울임 + 반짝임) */
+.vm-sec.open .vm-head b { color: transparent; font-size: 22px; transform: skewX(-8deg) rotate(-2deg); transform-origin: left center;
+  background: linear-gradient(110deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%) -150% 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fffbe0 0%, #ffe680 30%, #ffc62e 52%, #f0a214 70%, #ffe27a 100%);
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(1px 1px 0 #2a0804) drop-shadow(-1px -1px 0 #2a0804) drop-shadow(1.5px 2.5px 0 #1a0402) drop-shadow(0 0 5px rgba(255, 200, 70, 0.6));
+  animation: vm-gold 0.5s 0.12s ease-out both, vm-shine 2.8s 0.6s ease-in-out infinite; }
+@keyframes vm-gold { from { opacity: 0; transform: skewX(-8deg) rotate(-2deg) scale(1.25); } to { opacity: 1; transform: skewX(-8deg) rotate(-2deg) scale(1); } }
+@keyframes vm-shine { 0% { background-position: -150% 0, 0 0; } 45%, 100% { background-position: 250% 0, 0 0; } }
+/* 붉은 먹 방울 (js 가 붓 끝 따라 뿌림) */
+.vm-drop { position: absolute; z-index: -1; border-radius: 50%; background: #c8151b; pointer-events: none; opacity: 0;
+  animation: vm-drop 0.55s ease-out forwards; }
+@keyframes vm-drop { 0% { opacity: 0; transform: translate(0, 0) scale(0.3); } 15% { opacity: 1; }
+  100% { opacity: 0.9; transform: translate(var(--dx), var(--dy)) scale(1); } }
+.vm-drip { position: absolute; z-index: -1; width: 4px; border-radius: 0 0 3px 3px; background: linear-gradient(#a50f14, #7c0a0e); pointer-events: none; height: 0;
+  animation: vm-drip 0.9s ease-in forwards; }
+@keyframes vm-drip { to { height: var(--h); } }
+
+/* 펼친 내용: 종이 위에서도 잘 보이게 어두운 먹판 */
+.vm-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.34s ease; }
+.vm-sec.open .vm-body { grid-template-rows: 1fr; }
+.vm-in { overflow: hidden; min-height: 0; padding: 0 8px; margin: 0 8px; color: #1d1a17; }
+.vm-sec.open .vm-in { padding-top: 8px; padding-bottom: 10px; margin-bottom: 8px; border: 13px solid transparent; border-image: url(../assets/ui/vm_frame.webp?v=2) 44 fill / 14px stretch; }
+
+.vm-empty { font-size: 12px; color: #5d5852; margin: 6px 2px; line-height: 1.5; }
+.vm-in h4 { margin: 8px 0 6px; font-size: 14px; font-weight: 900; color: #1d1a17; }
+.vm-in h4 small { font-weight: 400; font-size: 10.5px; color: #6f6a63; margin-left: 4px; }
+/* 공통 먹 막대 (열림 = 진한 먹, 잠김 = 옅은 먹) */
+.vm-hero, .vm-pet, .vm-act, .vm-detail { background: url(../assets/ui/vm_bar_on.webp) center / 100% 100% no-repeat; border: 0; color: #fff; }
+.vm-pet.locked { background-image: url(../assets/ui/vm_bar_off.webp); }
+
+/* 이단 */
+.vm-hero { display: flex; gap: 10px; align-items: center; padding: 10px 30px 12px 8px; }
+.vm-hero img { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #111; background: #1b1426; object-fit: cover; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+.vm-hero > div { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.vm-hero b { font-size: 17px; color: #ffe39a; text-shadow: 0 1px 2px #000; }
+.vm-hero small { font-size: 10.5px; color: #ddd8cf; text-shadow: 0 1px 2px #000; }
+.vm-bar { height: 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.35); overflow: hidden; }
+.vm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #a9812f, #ffd45e); }
+.vm-papers { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vm-papers li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; text-align: center; opacity: 0.55; filter: grayscale(1); }
+.vm-papers li.got { opacity: 1; filter: none; }
+.vm-papers li b { font-size: 11px; font-weight: 900; color: #1d1a17; }
+.vm-papers li small { color: #6f6a63; }
+.vm-papers li.got small { color: #b3141a; }
+.vm-paper { width: 40px; height: 54px; border-radius: 3px; border: 2px solid #1d1a17; background: #18131f center / cover; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+.vm-paper.p1 { background-image: url(../assets/ui/paper_1.webp); }
+.vm-paper.p2 { background-image: url(../assets/ui/paper_2.webp); }
+.vm-paper.p3 { background-image: url(../assets/ui/paper_3.webp); }
+
+/* 앨범 — 시안: 먹 틀 안에 붓질 막대 + 레코드 (열린 곡은 진한 먹, 잠긴 곡은 옅은 먹) */
+.vm-songs { display: flex; flex-direction: column; gap: 2px; }
+.vm-song { position: relative; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 6px 8px 6px 2px; border: 0;
+  background: url(../assets/ui/vm_bar_on.webp) 30px center / calc(100% - 52px) 92% no-repeat; color: inherit; text-align: left; cursor: pointer; }
+.vm-song.locked { background-image: url(../assets/ui/vm_bar_off.webp); }
+.vm-song:active { transform: scale(0.98); }
+.vm-song > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.vm-song b { font-size: 15px; font-weight: 900; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }
+.vm-song small { font-size: 11px; color: #d8d4cc; text-shadow: 0 1px 2px #000; }
+.vm-song.locked b, .vm-song.locked small { color: #c9c6c0; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.6); }
+.vm-lp { width: 54px; height: 54px; flex: none; display: grid; place-items: center; background: url(../assets/ui/vm_lp_on.webp) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45)); }
+.vm-song.locked .vm-lp { background-image: url(../assets/ui/vm_lp_off.webp); }
+.vm-lp span { width: 44%; height: 44%; border-radius: 50%; background: var(--lp) center / cover; box-shadow: 0 0 0 2px var(--lp); }
+.vm-song.locked .vm-lp span { filter: grayscale(0.6) brightness(0.8); }
+.vm-song em { font-style: normal; font-weight: 900; font-size: 16px; min-width: 40px; text-align: center; color: #ffd45e; text-shadow: 0 1px 2px #000; }
+.vm-song em small { display: block; font-size: 9px; color: #7cf; }
+.vm-song em.new { width: 52px; height: 28px; background: url(../assets/ui/vm_new.webp) center / contain no-repeat; }
+.vm-song em.lock { width: 26px; height: 34px; min-width: 0; margin-right: 10px; background: url(../assets/ui/vm_lock.webp?v=2) center / contain no-repeat; }
+.vm-song em.rank-S { color: #ffe36a; text-shadow: 0 0 8px #ffb300; }
+
+/* 원귀 도감 — 한지 위 먹 동그라미 얼굴 */
+.vm-ghosts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 4px; }
+.vm-ghost { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 6px; border: 0; background: none; color: inherit; cursor: pointer; min-width: 0; }
+.vm-gimg { width: 50px; height: 50px; border-radius: 50%; overflow: hidden; border: 3px solid #141110; background: #2a2420; box-shadow: 0 0 0 2px var(--c), 0 2px 5px rgba(0, 0, 0, 0.45); }
+.vm-gimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vm-ghost b { font-size: 10.5px; font-weight: 900; color: #1d1a17; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vm-ghost small { font-size: 9px; font-weight: 700; color: #b3141a; }
+.vm-ghost.pet .vm-gimg { box-shadow: 0 0 0 2px #c8151b, 0 0 8px rgba(200, 21, 27, 0.6); }
+.vm-ghost.none .vm-gimg { border-color: #8d8880; box-shadow: none; background: #b9b4ab; }
+.vm-ghost.none img { filter: brightness(0) opacity(0.35); }
+.vm-ghost.none b { color: #8d8880; }
+.vm-detail { display: flex; gap: 10px; align-items: center; margin: 4px 0 6px; padding: 10px 30px 12px 10px; }
+.vm-detail.hidden { display: none; }
+.vm-detail img { width: 76px; height: 100px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 3px #000); }
+.vm-detail div { display: flex; flex-direction: column; gap: 3px; }
+.vm-detail b { font-size: 15px; text-shadow: 0 1px 2px #000; }
+.vm-detail small { font-size: 11px; color: #ddd8cf; }
+.vm-detail p { margin: 2px 0 0; font-size: 12px; color: #fff; }
+.vm-detail .vm-empty { color: #ddd8cf; }
+
+/* 펫 · 버튼 */
+.vm-pet { display: flex; align-items: center; gap: 10px; padding: 8px 30px 10px 8px; margin-bottom: 2px; }
+.vm-pet img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #111; object-fit: cover; background: #1b1426; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
+.vm-pet span { display: flex; flex-direction: column; }
+.vm-pet b { font-size: 14px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
+.vm-pet small { font-size: 11px; color: #ddd8cf; text-shadow: 0 1px 2px #000; }
+.vm-pet.locked img { filter: brightness(0) opacity(0.5); }
+.vm-pet.locked b, .vm-pet.locked small { color: #c9c6c0; }
+.vm-act { display: flex; align-items: baseline; gap: 8px; width: 100%; margin-top: 4px; padding: 15px 30px 17px 18px; font-size: 15px; font-weight: 900; text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; text-shadow: 0 1px 2px #000; }
+.vm-act small { font-weight: 400; font-size: 11px; color: #ddd8cf; }
+.vm-act:active { transform: scale(0.98); }
+
+/* 마을 가로 화면 (js/engine/village_land.js) — 가운데 좁은 기둥 대신 화면 가득 */
+body.v-wide .app-shell { max-width: none; }
+body.v-wide .v-dialog { max-width: 720px; left: 50% !important; right: auto !important; transform: translateX(-50%); width: calc(100% - 24px); }

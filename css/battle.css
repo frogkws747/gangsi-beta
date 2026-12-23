@@ -1,0 +1,62 @@
+/* 부적 대전 (battle.html) */
+#clip-layer, .dance-label { display: none !important; }
+.party-box { max-width: 640px; margin: 0 auto 10px; font-size: 14px; }
+.party-chip { display: inline-block; margin: 3px 4px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 13px; }
+.party-chip small { color: #8fe8ff; }
+.small-how { font-size: 13px; }
+body.land .small-how { display: none; }
+.party-chip.fan-on { background: rgba(255, 212, 87, 0.2); box-shadow: 0 0 0 1px rgba(255, 212, 87, 0.6); }
+.synergy-note { margin: 0 auto 8px; font-size: 12px; color: #ffd457; }
+.setup-row { max-width: 700px; margin: 6px auto; text-align: left; }
+.setup-row > b { display: block; font-size: 13px; color: #ffd457; margin-bottom: 4px; }
+.main-pick, .feel-pick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.main-lp {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 112px; padding: 8px 6px;
+  border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(18, 13, 22, 0.6); color: #fbf4e2;
+}
+.main-lp b { font-size: 12px; }
+.main-lp small { font-size: 10px; color: #cabfa4; }
+.main-lp .disc { width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle, #ff4f9a 0 22%, #111 23% 30%, #222 31% 100%); }
+.main-lp.on { border-color: #ffd457; box-shadow: 0 0 12px rgba(255, 212, 87, 0.5); }
+.main-lp.on .disc { animation: lpSpin 2s linear infinite; }
+.main-lp.locked { opacity: 0.45; }
+.main-lp.locked .disc { background: radial-gradient(circle, #555 0 22%, #111 23% 30%, #222 31% 100%); }
+.feel-chip {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; padding: 7px 10px; border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(18, 13, 22, 0.6); color: var(--c); font-weight: 900; font-size: 14px;
+}
+.feel-chip small { font-size: 10px; font-weight: 600; color: #cabfa4; }
+.feel-chip.on { border-color: var(--c); box-shadow: 0 0 10px var(--c); }
+@keyframes lpSpin { to { transform: rotate(360deg); } }
+
+/* 배틀 중 LP판 줄: 옆으로 밀어서 느낌 바꾸기 */
+.lp-strip {
+  position: fixed; left: 0; top: 0; z-index: 6; height: 60px; display: flex; align-items: center; gap: 10px;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x;
+  padding: 0 120px; border-radius: 30px; box-sizing: border-box; background: rgba(10, 6, 12, 0.55);
+}
+.lp-strip::-webkit-scrollbar { display: none; }
+.lp-disc {
+  flex: 0 0 52px; height: 52px; border-radius: 50%; scroll-snap-align: center; position: relative; padding: 0; border: 2px solid rgba(255, 255, 255, 0.15);
+  background: radial-gradient(circle, var(--c) 0 26%, #0d0a0e 27% 33%, #1c1820 34% 60%, #0d0a0e 61% 64%, #1c1820 65% 100%);
+  color: #fff; opacity: 0.55; transition: opacity 0.2s, transform 0.2s;
+}
+.lp-disc .lp-label { font-size: 15px; line-height: 1; }
+.lp-disc small { position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); font-size: 9px; font-weight: 900; white-space: nowrap; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.lp-disc.on { opacity: 1; border-color: var(--c); box-shadow: 0 0 14px var(--c); transform: scale(1.08); }
+.lp-disc.queued { opacity: 0.9; border-color: #fff; border-style: dashed; }
+.lp-disc.spin .lp-label { display: inline-block; animation: lpSpin 1.2s linear infinite; }
+/* 파티 고르기: 얼굴 카드 가로 줄 (4명) */
+.setup-row > b small { color: #cabfa4; font-weight: normal; }
+.party-pick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.party-card {
+  position: relative; flex: 0 0 auto; width: 68px; padding: 4px 3px 5px; border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(18, 13, 22, 0.6); color: #fbf4e2; opacity: 0.6;
+}
+.party-card .face { display: block; width: 54px; height: 54px; margin: 0 auto 2px; border-radius: 50%; background: #2a2236 center top / cover no-repeat; }
+.party-card .face.ghost { background: radial-gradient(circle at 50% 45%, var(--c) 0 38%, transparent 40%), #2a2236; }
+.party-card b { display: block; font-size: 12px; }
+.party-card small { display: block; font-size: 9px; color: #8fe8ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.party-card.on { opacity: 1; border-color: #ffd457; box-shadow: 0 0 10px rgba(255, 212, 87, 0.45); }
+.party-card.fan-on small { color: #ffd457; }
+.party-card i { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 11px; color: #ffd457; }

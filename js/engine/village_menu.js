@@ -1,0 +1,297 @@
+/**
+ * 마을 메뉴 (☰) — 게임은 마을에서 시작하고, 모든 목록은 이 메뉴에서 본다
+ * - ☰ 메뉴를 누르면 왼쪽에서 판이 미끄러져 나온다 (바깥을 누르거나 ✕ 로 닫기)
+ * - 목록 제목을 누르면 그 아래로 내용이 쭉 펼쳐진다 (한 번에 하나만)
+ *   🧙 이단 · 💿 앨범 모음 · 👻 원귀 도감 · 🐾 펫 · 🧭 바로가기 · ⚙️ 설정
+ * - 첫 화면(표지)을 누르면 메뉴 대신 마을로 바로 들어간다 (?menu=1 로 돌아와도 마을)
+ * 원귀 도감: 대장 = GangsiSpirits.won() (이기면 정화) · 하급 = localStorage "gangsi_low_dex" (battle_main.js 가 적음)
+ */
+(function () {
+  var L = window.GangsiLab, S = L && L.stage, M = window.Moshan;
+  var ui = document.getElementById("village-ui");
+  if (!ui || !M) return;
+  function $(id) { return document.getElementById(id); }
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  // ── 게임 시작 = 마을 ──
+  function openVillage() { var b = $("btn-village"); if (b) b.click(); }
+  var cover = $("cover-screen");
+  if (/[?&]menu=1/.test(window.location.search)) openVillage();
+  else if (cover && !cover.classList.contains("hidden")) {
+    var went = false;
+    var go = function () { if (went) return; went = true; window.setTimeout(openVillage, 60); };
+    cover.addEventListener("pointerup", go);
+    cover.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") go(); });
+  }
+
+  // ── 버튼 + 판 ──
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "v-menu-btn";
+  btn.className = "v-btn v-menu-btn";
+  btn.innerHTML = "☰ 메뉴";
+  ui.appendChild(btn);
+
+  var wrap = document.createElement("div");
+  wrap.className = "vm";
+  wrap.innerHTML = '<div class="vm-dim"></div><aside class="vm-panel" aria-label="마을 메뉴">' +
+    '<header class="vm-top"><b>이단 강시 사무소</b><button type="button" class="vm-x" aria-label="닫기">✕</button></header>' +
+    '<div class="vm-list"></div></aside>';
+  document.body.appendChild(wrap);
+  var list = wrap.querySelector(".vm-list");
+
+  var SECTIONS = [
+    { id: "hero", icon: "🧙", name: "김이단", sub: heroSub, body: heroBody },
+    { id: "album", icon: "💿", name: "앨범 모음", sub: albumSub, body: albumBody },
+    { id: "dex", icon: "👻", name: "원귀 도감", sub: dexSub, body: dexBody },
+    { id: "pet", icon: "🐾", name: "펫", sub: petSub, body: petBody },
+    { id: "go", icon: "🧭", name: "바로가기", sub: function () { return "부적 대전 · 손맛 연습실"; }, body: goBody },
+    { id: "set", icon: "⚙️", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
+  ];
+  var openId = null;
+
+  function render() {
+    list.innerHTML = SECTIONS.map(function (s) {
+      var on = s.id === openId;
+      return '<section class="vm-sec' + (on ? " open" : "") + '" data-sec="' + s.id + '">' +
+        '<button type="button" class="vm-head"><i>' + s.icon + "</i><span><b>" + esc(s.name) + "</b><small>" + esc(s.sub()) + "</small></span><em>▾</em></button>" +
+        '<div class="vm-body"><div class="vm-in">' + (on ? s.body() : "") + "</div></div></section>";
+    }).join("");
+  }
+  function toggle(id) {
+    var was = openId;
+    openId = was === id ? null : id;
+    // 닫히는 칸은 내용을 남겨둔 채 접고, 새 칸은 내용을 채운 뒤 펼친다
+    list.querySelectorAll(".vm-sec").forEach(function (el) {
+      var sid = el.getAttribute("data-sec"), s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
+      if (sid === openId) {
+        el.querySelector(".vm-in").innerHTML = s.body();
+        void el.offsetHeight;
+        el.classList.add("open");
+        splash(el.querySelector(".vm-head"));
+        window.setTimeout(function () { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 340);
+      } else el.classList.remove("open");
+    });
+    if (openId) swish(); else tick();
+  }
+  // 붉은 먹이 쓰윽 지나가며 튀는 방울 + 흘러내림 (붓 끝을 따라 시간차로)
+  function splash(head) {
+    if (!head) return;
+    head.querySelectorAll(".vm-drop,.vm-drip").forEach(function (d) { d.remove(); });
+    var w = head.clientWidth, h = head.clientHeight;
+    for (var i = 0; i < 16; i++) {
+      var f = Math.random(), d = document.createElement("s"), r = 2 + Math.random() * (f > 0.75 ? 7 : 4);
+      d.className = "vm-drop";
+      d.style.cssText = "left:" + (f * w * 0.95) + "px;top:" + (h * (0.25 + Math.random() * 0.5)) + "px;width:" + r + "px;height:" + r + "px;" +
+        "--dx:" + (8 + Math.random() * 26) + "px;--dy:" + ((Math.random() - 0.5) * h * 0.9) + "px;animation-delay:" + (f * 0.3).toFixed(3) + "s";
+      head.appendChild(d);
+    }
+    [0.2, 0.78].forEach(function (f, k) {
+      var d = document.createElement("s");
+      d.className = "vm-drip";
+      d.style.cssText = "left:" + (f * w + Math.random() * 20) + "px;top:" + (h * 0.78) + "px;--h:" + (10 + Math.random() * 16) + "px;animation-delay:" + (0.3 + k * 0.12) + "s";
+      head.appendChild(d);
+    });
+  }
+  // '스윽—' 붓 긋는 소리 (잡음을 거르면서 높낮이를 쓸어 올림, 파일 없이)
+  function swish() {
+    var a = M.engine.audio;
+    if (!a || a.isMuted()) return;
+    var ctx = a.getContext();
+    if (!ctx) return;
+    var t = ctx.currentTime + 0.005, len = 0.34, n = Math.floor(ctx.sampleRate * len);
+    var buf = ctx.createBuffer(1, n, ctx.sampleRate), ch = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+    var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf;
+    bp.type = "bandpass";
+    bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(900, t);
+    bp.frequency.exponentialRampToValueAtTime(3800, t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
+    src.stop(t + len + 0.02);
+  }
+  function open() {
+    render();
+    wrap.classList.add("on");
+    tick();
+  }
+  function close() { wrap.classList.remove("on"); }
+
+  btn.addEventListener("click", open);
+  wrap.querySelector(".vm-dim").addEventListener("click", close);
+  wrap.querySelector(".vm-x").addEventListener("click", close);
+  list.addEventListener("click", function (e) {
+    var head = e.target.closest(".vm-head");
+    if (head) { toggle(head.parentNode.getAttribute("data-sec")); return; }
+    var act = e.target.closest("[data-act]");
+    if (act) action(act.getAttribute("data-act"), act.getAttribute("data-id"), act);
+  });
+
+  // 짧은 '톡' (파일 없이 합성)
+  function tick() {
+    var a = M.engine.audio;
+    if (!a || a.isMuted()) return;
+    var ctx = a.getContext();
+    if (!ctx) return;
+    var t = ctx.currentTime + 0.005, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.exponentialRampToValueAtTime(520, t + 0.06);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.09);
+  }
+
+  // ── 🧙 이단 ──
+  var H = window.GangsiHero;
+  function heroSub() { if (!H) return ""; var h = H.get(); return "Lv." + h.lv + " · 부적 종이 " + (H.paperOf(h.lv) ? H.PAPERS[H.paperOf(h.lv)].name : "먹판"); }
+  function heroBody() {
+    if (!H) return "";
+    var h = H.get(), max = h.lv >= H.MAX, pct = max ? 100 : Math.round(h.exp / H.need(h.lv) * 100);
+    var papers = H.PAPERS.map(function (p, i) {
+      var name = i ? p.name : "먹판", lv = i ? p.lv : 1, got = h.lv >= lv;
+      return '<li class="' + (got ? "got" : "") + '"><span class="vm-paper p' + i + '"></span><b>' + esc(name) + "</b><small>" + (got ? "✔ 열림" : "🔒 Lv." + lv) + "</small></li>";
+    }).join("");
+    return '<div class="vm-hero"><img src="./assets/chars/kim_idan_portrait.webp?v=1" alt="" onerror="this.style.visibility=\'hidden\'">' +
+      "<div><b>Lv." + h.lv + (max ? " (최대)" : "") + "</b>" +
+      '<div class="vm-bar"><i style="width:' + pct + '%"></i></div><small>' + (max ? "최고 레벨!" : "경험치 " + h.exp + " / " + H.need(h.lv)) + "</small>" +
+      "<small>원귀를 잡으면 경험치 (하급 50 · 대장 150)</small></div></div>" +
+      '<ul class="vm-papers">' + papers + "</ul>";
+  }
+
+  // ── 💿 앨범 모음 ──
+  function songs() {
+    if (!S || !S.SONGS) return [];
+    var order = S.SONG_ORDER || Object.keys(S.SONGS), rec = {};
+    (L.records ? L.records.list() : []).forEach(function (r) { rec[r.id] = r; });
+    return order.map(function (id) {
+      var s = S.SONGS[id];
+      if (!s) return null;
+      var opened = !L.rewards || !L.rewards.songOpen || L.rewards.songOpen(id);
+      return { id: id, s: s, r: rec[id], open: opened };
+    }).filter(Boolean);
+  }
+  function albumSub() {
+    var a = songs(), done = a.filter(function (x) { return x.r; }).length, opened = a.filter(function (x) { return x.open; }).length;
+    return opened + "곡 열림 · " + done + "곡 완주";
+  }
+  function albumBody() {
+    var a = songs();
+    if (!a.length) return '<p class="vm-empty">아직 곡이 없어요</p>';
+    return '<div class="vm-songs">' + a.map(function (x) {
+      var s = x.s, face = s.owner ? "background-image:url(./assets/chars/" + esc(s.owner) + "_portrait.webp?v=1);" : "";
+      var rank = !x.open ? '<em class="lock"></em>' : x.r ? '<em class="rk rank-' + esc(x.r.bestRank) + '">' + esc(x.r.bestRank) + (x.r.fullCombo ? "<small>FC</small>" : "") + "</em>" : '<em class="new"></em>';
+      return '<button type="button" class="vm-song' + (x.open ? "" : " locked") + '" data-act="song" data-id="' + esc(x.id) + '">' +
+        '<span class="vm-lp" style="--lp:' + esc(s.lpColor || "#ffd457") + '"><span style="' + face + '"></span></span>' +
+        "<span><b>" + esc(x.open ? s.title : "???") + "</b><small>" + (x.open ? (s.ownerName ? "🎵 " + esc(s.ownerName) + " · " : "") + esc(s.bpm) + " BPM" + (x.r ? " · " + esc(x.r.plays) + "회" : "") : "동료를 구하면 열려요") + "</small></span>" + rank + "</button>";
+    }).join("") + "</div>";
+  }
+
+  // ── 👻 원귀 도감 ──
+  var G = window.GangsiSpirits;
+  function lowDex() { try { return JSON.parse(window.localStorage.getItem("gangsi_low_dex") || "[]"); } catch (e) { return []; } }
+  function dexSub() {
+    if (!G) return "";
+    var w = G.won().length, ld = lowDex(), lp = G.lowWon();
+    var lo = G.LOWER.filter(function (l) { return ld.indexOf(l.id) >= 0 || lp.indexOf(l.id) >= 0; }).length;
+    return "대장 " + w + "/" + G.LIST.length + " · 하급 " + lo + "/" + G.LOWER.length;
+  }
+  function tile(key, d, img, state) {
+    var label = { pet: "🐾 펫", won: "✨ 정화", beat: "⚔️ 이김", none: "" }[state];
+    return '<button type="button" class="vm-ghost ' + state + '" data-act="ghost" data-id="' + key + '" style="--c:' + esc(d.color) + '">' +
+      '<span class="vm-gimg"><img src="' + esc(img) + '" alt="" loading="lazy"></span><b>' + (state === "none" ? "???" : esc(d.name)) + "</b>" +
+      (label ? "<small>" + label + "</small>" : "") + "</button>";
+  }
+  function dexBody() {
+    if (!G) return "";
+    var ld = lowDex(), lp = G.lowWon();
+    var boss = G.LIST.map(function (b) {
+      return tile("ev_" + b.id, b, G.img(b.id, "portrait"), G.isPet("ev_" + b.id) ? "pet" : G.isWon(b.id) ? "won" : "none");
+    }).join("");
+    var low = G.LOWER.map(function (l) {
+      return tile("lw_" + l.id, l, G.lowImg(l.id, "portrait"), lp.indexOf(l.id) >= 0 ? "pet" : ld.indexOf(l.id) >= 0 ? "beat" : "none");
+    }).join("");
+    return '<div class="vm-detail hidden"></div>' +
+      '<h4>👑 대장 원귀 <small>배틀에서 이기면 정화 → 동료</small></h4><div class="vm-ghosts">' + boss + "</div>" +
+      '<h4>👻 하급 원귀 <small>밤에 마을 논 · 산 중턱 · 정상에 나와요</small></h4><div class="vm-ghosts">' + low + "</div>";
+  }
+  function ghostDetail(key, el) {
+    var low = key.indexOf("lw_") === 0, id = key.slice(3), d = low ? G.lowById(id) : G.byId(id);
+    var box = el.closest(".vm-in").querySelector(".vm-detail");
+    if (!d || !box) return;
+    if (el.classList.contains("none")) {
+      box.innerHTML = '<p class="vm-empty">아직 만나지 못한 원귀예요. ' + (low ? "밤에 돌아다녀 보세요 🌙" : "부적 대전에서 만나요 ⚔️") + "</p>";
+    } else {
+      box.innerHTML = '<img src="' + esc(low ? G.lowImg(id, "full") : G.img(id, "full")) + '" alt="" onerror="this.src=\'' + esc(low ? G.lowImg(id, "portrait") : G.img(id, "portrait")) + '\'">' +
+        "<div><b style=\"color:" + esc(d.color) + '">' + esc(d.name) + "</b><small>" + (low ? "하급 원귀" : "대장 원귀") + "</small>" +
+        "<p>기술: " + (d.skills || []).map(esc).join(" · ") + "</p></div>";
+    }
+    box.classList.remove("hidden");
+    box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  // ── 🐾 펫 ──
+  function petList() {
+    var a = [];
+    if (L && L.rewards && L.REWARD_INFO) {
+      var got = L.rewards.has("mimi"), info = L.REWARD_INFO.mimi;
+      a.push({ name: got ? info.name : "???", img: info.img, on: got, note: got ? "졸졸 따라다녀요" : "첫 앨범 곡을 모두 C 이상으로" });
+    }
+    if (L && L.rewards && L.rewards.has("yuna")) a.push({ name: "유나", img: "./assets/chars/yuna_portrait.webp?v=1", on: true, note: "아이돌 강시 · 배틀 동료" });
+    if (G) G.pets().forEach(function (p) {
+      var low = p.key.indexOf("lw_") === 0, id = p.key.slice(3);
+      a.push({ name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을에서 함께해요" });
+    });
+    return a;
+  }
+  function petSub() { var n = petList().filter(function (p) { return p.on; }).length; return n ? n + "마리 함께하는 중" : "아직 없어요"; }
+  function petBody() {
+    var a = petList();
+    var html = a.map(function (p) {
+      return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + "</b><small>" + esc(p.note) + "</small></span></div>";
+    }).join("");
+    var gold = L && L.rewards && L.rewards.has("mimi_gold");
+    if (gold) html += '<button type="button" class="vm-act" data-act="skin">👘 미미 옷 바꾸기</button>';
+    return html + '<p class="vm-empty">원귀를 이기면 낮은 확률(5% 미만)로 펫이 돼요</p>';
+  }
+
+  // ── 🧭 바로가기 · ⚙️ 설정 ──
+  function goBody() {
+    return '<a class="vm-act" href="./battle.html">⚔️ 부적 대전 <small>강시 크루 배틀</small></a>' +
+      '<a class="vm-act" href="./lab.html">🎯 손맛 연습실 <small>튜토리얼 · 지연 보정</small></a>';
+  }
+  function setBody() {
+    var m = $("btn-mute");
+    return '<button type="button" class="vm-act" data-act="mute">' + esc(m ? m.textContent : "🔊 소리") + "</button>" +
+      '<button type="button" class="vm-act" data-act="grid">🔲 격자 보기</button>' +
+      '<button type="button" class="vm-act" data-act="title">🏠 처음 화면 (예전 메뉴)</button>';
+  }
+
+  function action(act, id, el) {
+    tick();
+    if (act === "song") {
+      if (el.classList.contains("locked")) return;
+      close();
+      if (M.engine.openSongSelect) M.engine.openSongSelect(id);
+      else window.location.href = "./play.html?song=" + encodeURIComponent(id);
+    } else if (act === "ghost") ghostDetail(id, el);
+    else if (act === "skin") { L.rewards.toggleMimiSkin(); if (M.engine.refreshMenu) M.engine.refreshMenu(); }
+    else if (act === "mute") { var m = $("btn-mute"); if (m) { m.click(); el.textContent = m.textContent; } }
+    else if (act === "grid") { var g = $("village-grid"); if (g) g.click(); close(); }
+    else if (act === "title") { close(); var x = $("village-exit"); if (x) x.click(); }
+  }
+})();

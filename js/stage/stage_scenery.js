@@ -1,0 +1,432 @@
+/**
+ * 그림 배경 (stage_scenery) — 곡에 scenery 가 있으면 네온 배경(S.neon) 대신 이걸 쓴다
+ * - 그림 여러 장을 곡 시간표대로 바꿈 (잔잔한 곡: 천천히 겹쳐 / 신나는 곡: 컷 전환 번쩍)
+ * - 장면 종류
+ *     그림 한 장: { src, from, focus, focusY, pan:[가로 시작,끝], panY:[세로 시작,끝] } → 장면 동안 카메라가 천천히 훑음
+ *     포스터 펼침: { poster:{bg, atlas, logo, parts, popFrom, popTo, logoAt}, from } → stage_poster.js 가 그림
+ *     만화 컷:   { comic:[{src, pan}], from, step } → 컷이 한 장씩 미끄러져 들어와 만화 한 쪽이 되고,
+ *               다 모이면 컷마다 확대해서 훑음 (컷 바뀔 때 하얗게 번쩍)
+ * - 날리는 것(fx): 벚꽃잎 / 햇빛 먼지 / 민들레 씨 / 낙엽 / 눈 / 반딧불(+별똥별) / 부적 종이 / 속도선
+ * - siren: true → 박자마다 빨강·파랑 경광등 빛
+ * - 판정 반응: scenery.hit = "soft"(계절 바람 한 줄기) / "ink"(먹물 튀김 + 부적 종이 + 번쩍)
+ * - 댄스(쉬는) 구간엔 곡 주인 강시 그림(scenery.dancer)이 박자에 둥실
+ * stage_neon.js 다음, stage_main.js 전에 불러온다.
+ */
+(function () {
+  var L = window.GangsiLab;
+  var S = L.stage;
+  var song = S.SONG;
+  if (!song || !song.scenery) return;
+
+  var SC = song.scenery;
+  var FADE = SC.fade == null ? 2.5 : SC.fade; // 그림이 바뀌는 데 걸리는 초 (0 = 컷 전환)
+  var INK = SC.hit === "ink";
+  var beatSec = 60 / song.bpm;
+  var barSec = beatSec * song.beatsPerBar;
+
+  function pic(src) {
+    var o = { img: new Image(), ready: false, src: src };
+    o.img.onload = function () { o.ready = true; };
+    return o;
+  }
+  var scenes = SC.scenes.map(function (s, i) {
+    var o = {
+      from: s.from, fx: s.fx || "dust", focus: s.focus == null ? 0.4 : s.focus, focusY: s.focusY == null ? 0.5 : s.focusY,
+      pan: s.pan, panY: s.panY, siren: !!s.siren, step: s.step || barSec * 2, panDur: s.panDur || barSec * 4
+    };
+    if (s.poster) o.poster = s.poster; // 포스터 펼침 (stage_poster.js)
+    else if (s.comic) o.comic = s.comic.map(function (c) { var p = pic(c.src); p.pan = c.pan || [0.3, 0.7]; return p; });
+    else o.pic = pic(s.src);
+    return o;
+  });
+  scenes.forEach(function (s, i) { s.to = i + 1 < scenes.length ? scenes[i + 1].from : song.endSec; });
+
+  var dancer = pic(SC.dancer || "");
+  var parts = [], stars = [], splats = [];
+  var imp = { flash: 0, red: 0, cut: 0, shake: 0 };
+  var lastT = 0, gust = 0, lastScene = -1;
+  var chartRef = null;
+
+  // 날림 효과 모양: 색 · 크기 · 떨어지는 속도(화면 높이 비율/초) · 흔들림 · 가로 속도
+  var FX = {
+    petal: { colors: ["#ffc4d8", "#ffd9e6", "#ff9ec4"], size: [3, 6], fall: 0.07, sway: 0.05, n: 34 },
+    dust: { colors: ["#fff6c8", "#ffffff"], size: [1, 2.4], fall: -0.01, sway: 0.02, n: 28, glow: true },
+    seed: { colors: ["#fffaf0", "#ffe9c0"], size: [2, 3.5], fall: -0.02, sway: 0.06, n: 18, glow: true },
+    leaf: { colors: ["#e8892c", "#c9541e", "#f2b13a"], size: [3, 6], fall: 0.08, sway: 0.07, n: 30 },
+    snow: { colors: ["#ffffff", "#eef6ff"], size: [1.5, 4], fall: 0.05, sway: 0.03, n: 60 },
+    firefly: { colors: ["#fff38a", "#d8ff8a"], size: [1.5, 3], fall: 0, sway: 0.04, n: 26, glow: true, blink: true },
+    paper: { colors: ["#f6cf55", "#ffd96b"], size: [5, 8], fall: 0.12, sway: 0.12, n: 14 },
+    speed: { colors: ["rgba(255,255,255,0.55)", "rgba(255,220,160,0.5)"], size: [30, 90], fall: 0, sway: 0, n: 16, vx: -1.6 },
+    none: { colors: ["#fff"], size: [1, 1], fall: 0, sway: 0, n: 0 }
+  };
+
+  function sceneIndexAt(t) {
+    var k = 0;
+    for (var i = 0; i < scenes.length; i++) if (t >= scenes[i].from) k = i;
+    return k;
+  }
+  function sectionAt(t) {
+    if (!chartRef) return null;
+    for (var i = 0; i < chartRef.sections.length; i++) {
+      var s = chartRef.sections[i];
+      if (t >= s.t0 && t < s.t1) return s;
+    }
+    return null;
+  }
+  function lerp(a, b, k) { return a + (b - a) * Math.max(0, Math.min(1, k)); }
+  function ease(k) { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); }
+
+  // 그림을 칸에 꽉 채우기 (넘치는 쪽은 fx, fy 위치를 중심으로 자름)
+  function cover(ctx, im, fx, fy, x0, w, h, zoom, alpha) {
+    var k = Math.max(w / im.width, h / im.height) * zoom;
+    var dw = im.width * k, dh = im.height * k;
+    var dx = Math.min(x0, Math.max(x0 + w - dw, x0 + w / 2 - dw * fx));
+    var dy = Math.min(0, Math.max(h - dh, h / 2 - dh * fy));
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(im, dx, dy, dw, dh);
+  }
+
+  // 만화 한 쪽: 컷이 차례로 미끄러져 들어와 세로로 쌓임
+  function comicPage(ctx, sc, e, x0, w, h, bounce) {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#11131c";
+    ctx.fillRect(x0, 0, w, h);
+    var im0 = sc.comic[0].img, a = sc.comic[0].ready ? im0.width / im0.height : 2.33;
+    var gap = Math.max(6, h * 0.02);
+    var pw = Math.min(w * 0.94, ((h * 0.86 - gap * 2) / 3) * a), ph = pw / a;
+    var y0 = (h - (ph * 3 + gap * 2)) / 2;
+    for (var i = 0; i < sc.comic.length; i++) {
+      var c = sc.comic[i];
+      var s = (e - i * sc.step) / 0.4;
+      if (s <= 0 || !c.ready) continue;
+      var k = ease(s), dir = i % 2 ? -1 : 1;
+      var cx = x0 + w / 2 + (1 - k) * w * dir, cy = y0 + i * (ph + gap) + ph / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(dir * (0.012 + (1 - k) * 0.08));
+      var z = 1 + 0.01 * bounce;
+      ctx.scale(z, z);
+      ctx.fillStyle = "#f4efe4";
+      ctx.fillRect(-pw / 2 - 4, -ph / 2 - 4, pw + 8, ph + 8);
+      ctx.drawImage(c.img, -pw / 2, -ph / 2, pw, ph);
+      if (s < 1.6) { // 들어오는 순간 하얗게 번쩍
+        ctx.fillStyle = "rgba(255,255,255," + (0.7 * Math.max(0, 1 - s / 1.6)).toFixed(3) + ")";
+        ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 장면 하나 그리기. side = 가로 화면 부적판 쪽(어둡게 깔 배경)
+  function drawScene(ctx, sc, t, x0, w, h, zoom, alpha, bounce, side) {
+    var e = t - sc.from, len = Math.max(0.1, sc.to - sc.from);
+    if (sc.poster) { if (S.posterFx) S.posterFx.draw(ctx, sc, t, x0, w, h, zoom, alpha, bounce, side, song); return; }
+    if (sc.comic) {
+      var reveal = sc.step * sc.comic.length + sc.step; // 다 모인 뒤 한 박자 더 보여 줌
+      if (e < reveal) {
+        if (side) { ctx.globalAlpha = alpha; ctx.fillStyle = "#11131c"; ctx.fillRect(x0, 0, w, h); return; }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        comicPage(ctx, sc, e, x0, w, h, bounce);
+        ctx.restore();
+        return;
+      }
+      // 컷마다 확대해서 훑기
+      var q = (e - reveal) / sc.panDur, n = Math.floor(q) % sc.comic.length, c = sc.comic[n];
+      if (!c.ready) return;
+      cover(ctx, c.img, side ? 0.8 : lerp(c.pan[0], c.pan[1], q - Math.floor(q)), 0.5, x0, w, h, zoom * (1.04 + 0.08 * (q - Math.floor(q))), alpha);
+      return;
+    }
+    if (!sc.pic.ready) return;
+    var fx = sc.pan ? lerp(sc.pan[0], sc.pan[1], e / len) : sc.focus;
+    var fy = sc.panY ? lerp(sc.panY[0], sc.panY[1], e / len) : sc.focusY;
+    cover(ctx, sc.pic.img, side ? 0.8 : fx, fy, x0, w, h, zoom, alpha);
+  }
+
+  function shoot() {
+    stars.push({ x: 0.35 + Math.random() * 0.7, y: Math.random() * 0.3, life: 0, max: 0.9 + Math.random() * 0.5, len: 0.12 + Math.random() * 0.1 });
+  }
+
+  function spawn(kind, anywhere) {
+    var f = FX[kind];
+    return {
+      kind: kind,
+      x: f.vx ? (anywhere ? Math.random() : 1.1) : Math.random(),
+      y: f.vx || anywhere ? Math.random() : f.fall >= 0 ? -0.05 : 1.05,
+      s: f.size[0] + Math.random() * (f.size[1] - f.size[0]),
+      c: f.colors[Math.floor(Math.random() * f.colors.length)],
+      v: f.fall * (0.6 + Math.random() * 0.8),
+      vx: (f.vx || 0) * (0.7 + Math.random() * 0.6),
+      ph: Math.random() * 6.28,
+      spin: Math.random() * 6.28
+    };
+  }
+
+  function drawPart(ctx, p, t, x0, w, h) {
+    var g = FX[p.kind];
+    var px = x0 + p.x * w, py = p.y * h;
+    ctx.globalAlpha = g.blink ? 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 + p.ph)) : 0.9;
+    ctx.fillStyle = p.c;
+    if (g.glow) { ctx.shadowColor = p.c; ctx.shadowBlur = p.s * 4; }
+    if (p.kind === "speed") {
+      ctx.strokeStyle = p.c;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + p.s, py);
+      ctx.stroke();
+    } else if (p.kind === "paper") { // 부적 종이: 노란 쪽지에 붉은 줄
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(p.spin);
+      ctx.fillRect(-p.s * 0.6, -p.s, p.s * 1.2, p.s * 2);
+      ctx.fillStyle = "#c8332a";
+      ctx.fillRect(-p.s * 0.12, -p.s * 0.7, p.s * 0.24, p.s * 1.4);
+      ctx.restore();
+    } else if (p.kind === "petal" || p.kind === "leaf") {
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(p.spin);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(px, py, p.s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  S.neon = {
+    load: function () {
+      scenes.forEach(function (s) {
+        if (s.poster) { if (S.posterFx) S.posterFx.load(s, song); return; }
+        (s.comic || [s.pic]).forEach(function (p) { p.img.src = p.src; });
+      });
+      if (SC.dancer) dancer.img.src = dancer.src;
+    },
+    build: function (chart) { chartRef = chart; parts = []; splats = []; },
+    prewarm: function () { imp.flash = imp.red = 0; },
+    pauseAll: function () {},
+    reset: function () { parts = []; splats = []; lastScene = -1; },
+    kick: function (power) {
+      var kind = scenes[sceneIndexAt(lastT)].fx;
+      if (INK) {
+        // 먹물이 툭 튀고 부적 종이가 흩날림
+        imp.flash = Math.min(1, imp.flash + 0.35 * power);
+        splats.push({ x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.55, r: 0.03 + 0.015 * power, life: 0, seed: Math.random() * 99 });
+        for (var j = 0; j < 4; j++) { var q = spawn("paper", true); q.y = Math.random() * 0.4; parts.push(q); }
+        return;
+      }
+      imp.flash = Math.min(1, imp.flash + 0.18 * power);
+      gust = Math.min(1, gust + 0.5 * power);
+      var extra = Math.round(6 * power);
+      for (var i = 0; i < extra; i++) { var p = spawn(kind, true); p.x = Math.random() * 0.4; p.boost = 1; parts.push(p); }
+      if (kind === "firefly" && Math.random() < 0.7) shoot();
+    },
+    burst: function () {
+      imp.flash = 0.8;
+      gust = 1;
+      if (INK) imp.cut = 1;
+      if (scenes[sceneIndexAt(lastT)].fx === "firefly") { shoot(); shoot(); }
+    },
+    missHit: function () { imp.red = 1; },
+    update: function (t) {
+      var dt = Math.max(0, Math.min(0.1, t - lastT));
+      lastT = t;
+      imp.flash *= Math.exp(-dt * 5);
+      imp.red *= Math.exp(-dt * 4);
+      imp.cut *= Math.exp(-dt * 7);
+      imp.shake *= Math.exp(-dt * 6);
+      gust *= Math.exp(-dt * 1.6);
+      var si = sceneIndexAt(t), sc = scenes[si];
+      if (si !== lastScene) { if (lastScene >= 0 && FADE === 0) imp.cut = 1; lastScene = si; }
+      // 만화 컷 확대가 다음 컷으로 넘어갈 때도 번쩍
+      if (sc.comic) {
+        var rv = sc.step * (sc.comic.length + 1), q = (t - sc.from - rv) / sc.panDur, q0 = (t - dt - sc.from - rv) / sc.panDur;
+        if (q >= 0 && Math.floor(q) !== Math.floor(q0)) imp.cut = 1;
+      }
+      // 포스터 로고가 "쾅": 번쩍 · 흔들림 · 부적 종이가 가운데서 사방으로
+      if (sc.poster && t >= sc.poster.logoAt && t - dt < sc.poster.logoAt && dt > 0) {
+        imp.cut = 1;
+        imp.shake = 1;
+        for (var b = 0; b < 22; b++) {
+          var pp = spawn("paper", true), an = Math.random() * 6.28, sp = 0.5 + Math.random() * 0.9;
+          pp.x = 0.5; pp.y = S.posterFx && S.posterFx.logoY ? S.posterFx.logoY : 0.5; pp.vx = Math.cos(an) * sp; pp.v = Math.sin(an) * sp * 0.8; pp.s *= 1.3;
+          parts.push(pp);
+        }
+      }
+      if (sc.fx === "firefly" && Math.random() < dt * 0.35) shoot();
+      stars = stars.filter(function (s) { s.life += dt; return s.life < s.max; });
+      splats = splats.filter(function (s) { s.life += dt; return s.life < 0.9; });
+      var kind = sc.fx, f = FX[kind] || FX.none;
+      // 그림이 바뀌면 날리는 것도 서서히 바뀜: 다른 종류는 화면 밖으로 빠지면 사라짐
+      var mine = 0;
+      parts.forEach(function (p) { if (p.kind === kind) mine++; });
+      if (!parts.length) for (var i = 0; i < f.n; i++) parts.push(spawn(kind, true));
+      else if (mine < f.n && Math.random() < 0.5) parts.push(spawn(kind, f.fall === 0 && !f.vx));
+      parts = parts.filter(function (p) {
+        var g = FX[p.kind];
+        p.y += p.v * dt;
+        p.x += p.vx * dt + Math.sin(t * 0.8 + p.ph) * g.sway * dt + gust * 0.25 * dt * (p.boost ? 1.6 : 1);
+        if (gust > 0.05) p.spin += dt * 6 * gust;
+        p.spin += dt * (p.kind === "paper" ? 5 : 2);
+        if (g.fall === 0 && !g.vx) { p.y += Math.sin(t * 0.6 + p.ph) * 0.01 * dt; p.x += Math.cos(t * 0.5 + p.ph) * 0.01 * dt; }
+        var out = p.y > 1.08 || p.y < -0.08 || p.x < -0.2 || p.x > 1.2;
+        return !out && (p.kind === kind || p.kind === "paper" || Math.random() > 0.004);
+      });
+    },
+
+    draw: function (ctx, t, w, h, bounce, x0) {
+      x0 = x0 || 0;
+      var i = sceneIndexAt(t);
+      var cur = scenes[i];
+      var prev = i > 0 && FADE > 0 ? scenes[i - 1] : null;
+      var mix = prev ? Math.min(1, (t - cur.from) / FADE) : 1;
+      // 박자 숨쉬기 (신나는 곡은 더 크게) + 아주 천천히 다가가는 카메라
+      var zoom = 1.02 + (INK ? 0.03 : 0.012) * bounce + ((t - cur.from) % 60) * 0.0004;
+      var VW = ctx.canvas.clientWidth || window.innerWidth;
+      var sideOn = VW - w > 40, ox = x0 > 0 ? 0 : x0 + w, ow = VW - w;
+      // 가로 화면: 부적판 쪽에도 같은 그림을 어둡게 깔아 화면이 이어지게
+      if (sideOn) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ox, 0, ow, h);
+        ctx.clip();
+        if (prev && mix < 1) drawScene(ctx, prev, t, ox, ow, h, zoom, 1, bounce, true);
+        drawScene(ctx, cur, t, ox, ow, h, zoom, prev ? mix : 1, bounce, true);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "rgba(18,13,22,0.55)";
+        ctx.fillRect(ox, 0, ow, h);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x0, 0, w, h);
+      ctx.clip();
+      if (imp.shake > 0.02) { var sk = imp.shake * Math.min(w, h) * 0.03; ctx.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
+      if (prev && mix < 1) drawScene(ctx, prev, t, x0, w, h, zoom, 1, bounce, false);
+      drawScene(ctx, cur, t, x0, w, h, zoom, prev ? mix : 1, bounce, false);
+      ctx.globalAlpha = 1;
+
+      // 경광등: 박자마다 빨강 ↔ 파랑
+      if (cur.siren) {
+        var b = Math.floor((t - song.firstBeatSec) / beatSec);
+        var red = b % 2 === 0;
+        var gx = red ? x0 : x0 + w;
+        var sg = ctx.createRadialGradient(gx, 0, 4, gx, 0, Math.max(w, h) * 0.9);
+        var col = red ? "255,40,60" : "40,110,255";
+        sg.addColorStop(0, "rgba(" + col + "," + (0.18 + 0.4 * bounce).toFixed(3) + ")");
+        sg.addColorStop(1, "rgba(" + col + ",0)");
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = sg;
+        ctx.fillRect(x0, 0, w, h);
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      // 먹물 튀김 (성공할 때): 울퉁불퉁한 먹 덩어리 + 사방으로 튀는 방울
+      splats.forEach(function (s) {
+        var k = s.life / 0.9, a = k < 0.1 ? k / 0.1 : 1 - (k - 0.1) / 0.9;
+        var px = x0 + s.x * w, py = s.y * h, r = s.r * Math.min(w, h) * (0.75 + 0.35 * ease(k * 4));
+        ctx.globalAlpha = Math.max(0, a) * 0.92;
+        ctx.fillStyle = "#0d0606";
+        ctx.beginPath();
+        ctx.arc(px, py, r * 0.8, 0, Math.PI * 2);
+        for (var l = 0; l < 6; l++) { // 덩어리 가장자리 혹
+          var la = s.seed + l * 1.05, lr = r * (0.35 + ((l * 29) % 7) / 18);
+          ctx.moveTo(px + Math.cos(la) * r * 0.75 + lr, py + Math.sin(la) * r * 0.75);
+          ctx.arc(px + Math.cos(la) * r * 0.75, py + Math.sin(la) * r * 0.75, lr, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        for (var d = 0; d < 10; d++) { // 튀는 방울
+          var ang = s.seed * 3 + d * 0.63, dist = r * (1.4 + ((d * 37) % 10) / 5) * ease(k * 3);
+          var dr = r * (0.06 + ((d * 13) % 5) / 40);
+          ctx.beginPath();
+          ctx.arc(px + Math.cos(ang) * dist, py + Math.sin(ang) * dist, dr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // 금빛 테두리 한 줄 (어두운 그림 위에서도 보이게)
+        ctx.globalAlpha = Math.max(0, a) * 0.6;
+        ctx.strokeStyle = "#f6cf55";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, r * (1.25 + 0.6 * ease(k * 2)), 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // 날리는 것들
+      parts.forEach(function (p) { drawPart(ctx, p, t, x0, w, h); });
+      ctx.globalAlpha = 1;
+      // 별똥별: 오른쪽 위에서 왼쪽 아래로 긴 꼬리
+      stars.forEach(function (s) {
+        var k = s.life / s.max;
+        var hx = x0 + (s.x - k * 0.35) * w, hy = (s.y + k * 0.22) * h;
+        var tx = hx + s.len * w, ty = hy - s.len * h * 0.62;
+        var gr = ctx.createLinearGradient(hx, hy, tx, ty);
+        var a = Math.sin(k * Math.PI);
+        gr.addColorStop(0, "rgba(255,255,235," + a.toFixed(3) + ")");
+        gr.addColorStop(1, "rgba(160,200,255,0)");
+        ctx.strokeStyle = gr;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,240," + a.toFixed(3) + ")";
+        ctx.shadowColor = "#fff8d0";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(hx, hy, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      // 쉬는(댄스) 구간: 곡 주인 강시가 박자에 둥실
+      var sec = sectionAt(t);
+      if (sec && sec.type === "dance" && dancer.ready && !cur.poster) {
+        var dk = Math.min(1, (t - sec.t0) / 0.6, (sec.t1 - t) / 0.6);
+        if (dk > 0) {
+          // 그림 속 인물과 겹치지 않게 오른쪽 아래에서 (조금 작게)
+          var dh = Math.min(h * 0.3, w * 0.42), dw = dh * (dancer.img.width / dancer.img.height);
+          var hop = bounce * h * (INK ? 0.04 : 0.025), cx = x0 + w * 0.76, fy = h * 0.84;
+          ctx.globalAlpha = dk;
+          ctx.fillStyle = "rgba(0,0,0,0.25)";
+          ctx.beginPath();
+          ctx.ellipse(cx, fy, dw * 0.35, dh * 0.05, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.drawImage(dancer.img, cx - dw / 2, fy - dh - hop, dw, dh);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      // 판정 반응: 성공 = 빛 / 실패 = 붉은 기운 / 컷 전환 = 하얗게 번쩍
+      if (imp.flash > 0.02) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = (INK ? "rgba(255,210,120," : "rgba(255,226,170,") + (0.16 * imp.flash).toFixed(3) + ")";
+        ctx.fillRect(x0, 0, w, h);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      if (imp.cut > 0.02) {
+        ctx.fillStyle = "rgba(255,255,255," + (0.75 * imp.cut).toFixed(3) + ")";
+        ctx.fillRect(x0, 0, w, h);
+      }
+      if (imp.red > 0.02) {
+        ctx.fillStyle = "rgba(120,0,20," + (0.28 * imp.red).toFixed(3) + ")";
+        ctx.fillRect(x0, 0, w, h);
+      }
+      // 글씨·부적판이 잘 보이게 위아래를 살짝 어둡게
+      var g2 = ctx.createLinearGradient(0, 0, 0, h);
+      g2.addColorStop(0, "rgba(18,13,22,0.45)");
+      g2.addColorStop(0.18, "rgba(18,13,22,0)");
+      g2.addColorStop(0.8, "rgba(18,13,22,0)");
+      g2.addColorStop(1, "rgba(18,13,22,0.5)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(x0, 0, w, h);
+      ctx.restore();
+    }
+  };
+})();

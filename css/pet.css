@@ -1,0 +1,26 @@
+/* 펫 칸 (첫 앨범 보상 미미) */
+.pet-card {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 8px; padding: 6px 10px; border-radius: 12px;
+  background: rgba(255, 212, 87, 0.08); border: 1px solid rgba(255, 212, 87, 0.28);
+}
+.pet-card img { width: 48px; height: 48px; object-fit: cover; object-position: top; border-radius: 10px; }
+.pet-card span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.pet-card small { opacity: 0.75; font-size: 11px; }
+.pet-card.locked img { filter: brightness(0) opacity(0.45); }
+.pet-card.gold { background: linear-gradient(90deg, rgba(255, 212, 87, 0.22), rgba(255, 160, 40, 0.1)); border-color: rgba(255, 212, 87, 0.7); box-shadow: 0 0 12px rgba(255, 200, 80, 0.35); }
+.pet-skin {
+  margin-left: auto; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255, 212, 87, 0.6);
+  background: rgba(18, 13, 22, 0.6); color: #ffd457; font-size: 12px; font-weight: 800;
+}
+
+/* 라이벌 백도사 얼굴 (마을 대화창) */
+.v-dialog-face { float: right; width: 76px; height: 76px; object-fit: cover; object-position: top; border-radius: 50%; margin: -30px -6px 4px 8px; border: 2px solid rgba(143, 232, 255, 0.7); background: #1b2433; }
+
+/* 메인 화면 배틀 버튼 */
+.btn-battle { display: block; text-align: center; text-decoration: none; background: linear-gradient(180deg, #ff8a5c, #d9453a); color: #fff8ec; box-shadow: 0 5px 0 #8f2a22; }
+
+/* 음악 저장고 LP: 라벨에 곡 주인 강시 얼굴 · 안 해본 곡 NEW */
+.lp-label.face { inset: 20%; background-size: auto 120%; background-position: 50% 15%; background-repeat: no-repeat; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.15); }
+.lp-label.face::after { inset: 47%; }
+.lp-rank.lp-new { font-size: 12px; color: #1b1408; background: #ffd457; border-radius: 999px; padding: 4px 6px; min-width: 0; }

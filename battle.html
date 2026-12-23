@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120d16" />
+  <title>이단 강시 사무소 — 배틀 시험판</title>
+  <link rel="stylesheet" href="./css/stage.css?v=9" />
+  <link rel="stylesheet" href="./css/battle.css?v=6" />
+  <link rel="stylesheet" href="./css/battle_result.css?v=3" />
+  <link rel="stylesheet" href="./css/battle_lobby.css?v=3" />
+  <script src="./js/test_mode.js?v=1"></script>
+  <script>
+    // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
+    (function () {
+      var BUILD = "2026-12-23e";
+      try {
+        fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+          v = (v || "").trim();
+          if (!v || v === BUILD || sessionStorage.getItem("gangsi_vr_" + location.pathname + v)) return;
+          sessionStorage.setItem("gangsi_vr_" + location.pathname + v, "1");
+          var q = new URLSearchParams(location.search);
+          q.set("v", v);
+          location.replace(location.pathname + "?" + q.toString() + location.hash);
+        }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <canvas id="stage-canvas"></canvas>
+
+  <!-- 강시 댄스 영상: 댄스 구간에만 페이드 인/아웃 (소리 없음, 음악은 Web Audio) -->
+  <div id="clip-layer"></div>
+  <div id="dance-label" class="dance-label">🕺 강시 댄스 타임!</div>
+
+  <header id="hud" class="hidden">
+    <button id="btn-quit" class="mini-btn" aria-label="나가기">✕</button>
+    <div class="hud-mid">
+      <div class="hud-top"><span id="hud-song" class="hud-song">♪ Gravity Anchor</span><span id="hud-phase">초기</span></div>
+      <div class="timeline"><div id="timeline-sections"></div><div id="timeline-head"></div></div>
+    </div>
+    <div id="hud-combo">0</div>
+    <button id="btn-swap" class="mini-btn swap-btn" aria-label="좌우 바꾸기">↔</button>
+  </header>
+
+  <section id="start-screen" class="screen bl">
+    <div class="bl-wrap">
+      <div class="bl-col">
+        <div class="bl-foe">
+          <h1 id="battle-title" class="song-title">⚔️ 부적 대전</h1>
+          <p id="battle-sub" class="song">이단(대장) 앞의 내 부대 vs 원귀 부대 · 3페이즈 · 끝나면 남은 체력으로 판정</p>
+        </div>
+        <div class="setup-row"><b>💿 음악</b><div id="main-pick" class="main-pick"></div></div>
+        <div class="setup-row"><b>🎚 시작 느낌 <small id="feel-desc"></small></b><div id="feel-pick" class="feel-pick"></div></div>
+      </div>
+      <div class="bl-col">
+        <div class="setup-row">
+          <b>👥 내 파티 <small id="party-count"></small><span id="ess-count" class="ess"></span></b>
+          <div id="party-list" class="party-pick"></div>
+          <p id="synergy-note" class="synergy-note"></p>
+        </div>
+        <div class="bl-go">
+          <button id="btn-hand" class="hand-btn" data-short="1">✋ 오른손 ↔</button>
+          <button id="btn-start" class="big-btn">▶ 시작</button>
+        </div>
+        <p id="load-status" class="status">음악 불러오는 중…</p>
+        <div class="links">
+          <a href="./play.html">🎵 리듬게임</a>
+          <a href="./index.html?menu=1">← 메뉴</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="party-sheet" class="bl-sheet hidden">
+    <div class="bl-sheet-box">
+      <b>👥 동료 고르기 <small>누르면 1번 자리에 들어가요 (4명) · ⚔️ 공격형 ✨ 마법형</small></b>
+      <div id="party-all" class="party-all"></div>
+      <button id="btn-party-done" class="big-btn">완료</button>
+    </div>
+  </div>
+
+  <section id="result-screen" class="screen hidden rs">
+    <div class="rs-wrap">
+      <div class="rs-head">
+        <h1 id="result-title">완주!</h1>
+        <div id="result-hero"></div>
+      </div>
+      <div class="rs-side">
+        <div id="result-body"></div>
+        <div class="rs-btns">
+          <button id="btn-village-back" class="big-btn village-btn hidden">🏘️ 마을로</button>
+          <button id="btn-retry" class="big-btn">↺ 다시 하기</button>
+        </div>
+        <div class="links">
+          <a href="./play.html">🎵 리듬게임</a>
+          <a href="./index.html?menu=1">← 메뉴</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="lp-strip" class="lp-strip hidden"></div>
+
+  <!-- 일반 스크립트 순서 로드 (ES 모듈 아님) -->
+  <script src="./js/lab/lab_core.js?v=10"></script>
+  <script src="./js/lab/lab_audio.js?v=6"></script>
+  <script src="./js/lab/lab_sfx.js?v=6"></script>
+  <script src="./js/lab/lab_judge.js?v=5"></script>
+  <script src="./js/lab/lab_fx.js?v=7"></script>
+  <script src="./js/lab/lab_fx2.js?v=6"></script>
+  <script src="./js/lab/lab_fire.js?v=11"></script>
+  <script src="./js/stage/stage_chart.js?v=12"></script>
+  <script src="./js/stage/stage_song_nabi.js?v=8"></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=9"></script>
+  <script src="./js/stage/stage_song_yuna.js?v=3"></script>
+  <script src="./js/stage/stage_song_riri.js?v=2"></script>
+  <script src="./js/stage/stage_beats.js?v=8"></script>
+  <script src="./js/stage/stage_tap.js?v=2"></script>
+  <script src="./js/stage/stage_hangul.js?v=2"></script>
+  <script src="./js/stage/stage_records.js?v=9"></script>
+  <script src="./js/stage/stage_clips.js?v=7"></script>
+  <script src="./js/stage/stage_stems.js?v=1"></script>
+  <script src="./js/stage/stage_neon.js?v=3"></script>
+  <script src="./js/stage/stage_layout.js?v=7"></script>
+  <script src="./js/battle/battle_rules.js?v=12"></script>
+  <script src="./js/data/spirits.js?v=3"></script>
+  <script src="./js/battle/battle_spirits.js?v=5"></script>
+  <script src="./js/battle/battle_scene.js?v=1"></script>
+  <script src="./js/battle/battle_impact.js?v=1"></script>
+  <script src="./js/battle/battle_field.js?v=16"></script>
+  <script src="./js/battle/battle_feel.js?v=4"></script>
+  <script src="./js/battle/battle_main.js?v=28"></script>
+  <script src="./js/battle/battle_growth.js?v=2"></script>
+  <script src="./js/data/hero.js?v=1"></script>
+  <script src="./js/stage/stage_board.js?v=13"></script>
+  <script src="./js/stage/stage_zap.js?v=4"></script>
+  <script src="./js/stage/stage_hitfx.js?v=9"></script>
+  <script src="./js/stage/stage_guide.js?v=1"></script>
+  <script src="./js/stage/stage_main.js?v=23"></script>
+  <script src="./js/stage/stage_gauge.js?v=2"></script>
+  <script src="./js/stage/stage_haptic.js?v=2"></script>
+  <script src="./js/stage/stage_guard.js?v=1"></script>
+</body>
+</html>

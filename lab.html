@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120d16" />
+  <title>강시 부적 — 손맛 실험실</title>
+  <link rel="stylesheet" href="./css/lab.css?v=3" />
+</head>
+<body>
+  <!-- 판(캔버스): 540x960 논리 좌표를 화면에 맞춰 늘림 -->
+  <canvas id="lab-canvas"></canvas>
+
+  <!-- 위쪽: 제목 · BPM · 시작 · 연습 획 -->
+  <header id="topbar">
+    <div class="top-line">
+      <a id="btn-home" class="home-link" href="./index.html" aria-label="본 게임으로">←</a>
+      <h1>🖌 손맛 연습실</h1>
+      <select id="sel-bpm" aria-label="BPM 선택"></select>
+      <button id="btn-metro" class="big-btn">▶ 시작</button>
+    </div>
+    <div id="stroke-row" class="stroke-row"></div>
+  </header>
+
+  <!-- 아래쪽: 접이식 조절 패널 -->
+  <section id="panel">
+    <button id="btn-panel" class="panel-toggle">⚙ 조절 패널 열기</button>
+    <div class="panel-body">
+      <button id="btn-calib" class="big-btn wide">🎯 지연 보정 측정 (8번 톡톡)</button>
+
+      <h2>판정 · 관문 · 손맛</h2>
+      <div id="slider-list"></div>
+
+      <label class="check-row">
+        <input type="checkbox" id="chk-vibrate" />
+        <span>진동 켜기 (안드로이드)</span>
+        <small id="vibrate-note"></small>
+      </label>
+
+      <h2>획마다 박자 수</h2>
+      <div id="beat-list" class="beat-list"></div>
+
+      <div class="btn-row">
+        <button id="btn-copy" class="big-btn">📋 설정 복사</button>
+        <button id="btn-reset" class="big-btn ghost">↺ 기본값</button>
+      </div>
+      <textarea id="copy-box" readonly placeholder="설정 복사를 누르면 JSON 이 여기에도 나와요"></textarea>
+    </div>
+  </section>
+
+  <div id="toast"></div>
+
+  <!-- 일반 스크립트 순서 로드 (ES 모듈 아님). 본 게임 파일은 하나도 불러오지 않습니다. -->
+  <script src="./js/test_mode.js?v=1"></script>
+  <script src="./js/lab/lab_core.js?v=10"></script>
+  <script src="./js/lab/lab_audio.js?v=6"></script>
+  <script src="./js/lab/lab_sfx.js?v=6"></script>
+  <script src="./js/lab/lab_judge.js?v=5"></script>
+  <script src="./js/lab/lab_fx.js?v=7"></script>
+  <script src="./js/lab/lab_fx2.js?v=6"></script>
+  <script src="./js/lab/lab_fire.js?v=11"></script>
+  <script src="./js/lab/lab_ui.js?v=5"></script>
+  <script src="./js/lab/lab_main.js?v=6"></script>
+</body>
+</html>

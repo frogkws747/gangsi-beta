@@ -1,0 +1,120 @@
+/* 배틀 시작 화면 정리 — 세로: 위에서 아래로 / 가로: 왼쪽(상대·음악·느낌) 오른쪽(파티·시작) */
+#start-screen.bl { display: flex; padding: calc(12px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom)); }
+#start-screen.bl.hidden { display: none; }
+.bl-wrap { margin: auto; width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
+.bl-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bl .setup-row { margin: 0; max-width: none; }
+.bl .setup-row > b { display: flex; align-items: baseline; gap: 6px; font-size: 13px; margin-bottom: 5px; }
+.bl .setup-row > b small { font-size: 11px; color: #a99fb8; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 상대 */
+.bl-foe { padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
+.bl #battle-title { font-size: 24px; margin: 0; }
+.bl #battle-title img { width: 46px !important; height: 46px !important; margin-right: 6px !important; }
+.bl #battle-sub { font-size: 12px; margin: 4px 0 0; color: #cabfa4; }
+
+/* 음악: 작은 알약 */
+.bl .main-pick { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; padding: 0; }
+.bl .main-lp { flex-direction: row; width: auto; padding: 6px 11px 6px 6px; gap: 6px; border-radius: 999px; }
+.bl .main-lp b { font-size: 12px; white-space: nowrap; }
+.bl .main-lp .disc { width: 20px; height: 20px; }
+.main-lock { align-self: center; font-size: 11px; color: #8a8098; }
+
+/* 느낌: 4칸 */
+.bl .feel-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; overflow: visible; padding: 0; }
+.bl .feel-chip { align-items: center; justify-content: center; padding: 8px 2px; font-size: 13px; white-space: nowrap; }
+
+/* 파티: 고른 4명 + 바꾸기 */
+.bl .party-pick { display: grid; grid-template-columns: repeat(4, 1fr) 44px; gap: 5px; overflow: visible; padding: 0; }
+.bl .party-card { width: auto; opacity: 1; padding: 5px 2px 4px; }
+.bl .party-card .face { width: 48px; height: 48px; }
+.bl .party-card b { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.party-card .lv { position: absolute; right: 4px; top: 2px; font: 900 10px sans-serif; font-style: normal; color: #ffd457; }
+.party-card .up { display: block; margin: 3px 3px 0; padding: 3px 0; border-radius: 7px; font-size: 10px; font-weight: 800; background: rgba(255, 255, 255, 0.06); color: #8a8098; }
+.party-card .up.can { background: rgba(127, 224, 255, 0.2); color: #bfefff; box-shadow: 0 0 0 1px rgba(127, 224, 255, 0.5); }
+.party-card.pop { animation: growpop 0.5s; }
+@keyframes growpop { 40% { transform: scale(1.1); } }
+.party-edit { border-radius: 12px; border: 1px dashed rgba(255, 212, 87, 0.5); background: rgba(255, 212, 87, 0.06); color: #ffd457; font-size: 11px; font-weight: 800; }
+.ess { margin-left: auto; font-size: 12px; color: #bfefff; font-weight: 800; white-space: nowrap; }
+.bl .synergy-note { margin: 5px 0 0; font-size: 12px; text-align: left; }
+
+/* 시작 */
+.bl-go { display: flex; gap: 8px; }
+.bl .bl-go .hand-btn { flex: 0 0 auto; margin: 0; padding: 0 14px; font-size: 13px; border-radius: 16px; }
+.bl .bl-go .big-btn { flex: 1; margin: 0; max-width: none; }
+.bl .status { margin: 0; font-size: 12px; min-height: 16px; }
+.bl .links { margin: 0; }
+.bl .links a { padding: 4px; font-size: 13px; }
+
+/* 바꾸기 창 */
+.bl-sheet { position: fixed; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.55); display: flex; align-items: flex-end; justify-content: center; }
+.bl-sheet-box { width: 100%; max-width: 640px; max-height: 86vh; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #1d1526; color: #fbf4e2; }
+.bl-sheet-box > b { font-size: 15px; color: #ffd457; text-align: left; }
+.bl-sheet-box > b small { font-size: 11px; color: #a99fb8; font-weight: 600; }
+.party-all { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; overflow-y: auto; }
+.party-all .party-card { width: auto; }
+.bl-sheet .big-btn { padding: 12px; font-size: 17px; max-width: none; }
+
+/* 가로 화면 */
+body.land .bl-wrap { flex-direction: row; align-items: center; max-width: 860px; gap: 18px; }
+body.land .bl-col { flex: 1; }
+body.land #start-screen.bl .bl-go .big-btn { display: block; min-width: 0; }
+body.land #start-screen.bl .bl-go .hand-btn { display: block; }
+
+/* ===== v2: 수묵 + 금테 꾸미기 (assets/ui/bl_*.webp) ===== */
+#start-screen.bl { background: #0f1520 url(../assets/ui/bl_bg.webp?v=1) center / cover no-repeat; }
+.bl .setup-row > b { color: #f1d9a0; text-shadow: 0 1px 3px #000; }
+
+/* 상대 현판: 금테 액자, 얼굴은 액자의 동그라미 안에 */
+.bl-foe { position: relative; aspect-ratio: 960 / 306; padding: 0; border-radius: 0; background: url(../assets/ui/bl_banner.webp?v=1) center / 100% 100% no-repeat; }
+.bl #battle-title { position: absolute; inset: 0; padding: 4% 4% 0 40%; display: flex; align-items: center; font-size: clamp(20px, 6.2vw, 30px);
+  color: #f6e2b0; text-shadow: 0 2px 0 #000, 0 0 14px rgba(255, 200, 110, 0.45); text-align: left; white-space: nowrap; overflow: hidden; pointer-events: none; }
+.bl #battle-title img { position: absolute; left: 34.1%; top: 57.5%; transform: translate(-50%, -50%); margin: 0 !important; width: auto !important; height: 29% !important; aspect-ratio: 1; border-width: 0 !important; }
+.bl #battle-sub { position: absolute; left: 8%; right: 8%; bottom: 12%; margin: 0; font-size: clamp(10px, 2.9vw, 13px); color: #e6dcc6; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.land .bl #battle-title { font-size: clamp(18px, 3vw, 30px); }
+body.land .bl #battle-sub { font-size: clamp(10px, 1.4vw, 13px); }
+
+/* 음악 알약: 금테, 고른 곡 = 분홍 빛 */
+.bl .main-lp { background: linear-gradient(#1f2531, #121620); border: 1.5px solid #8c7444; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.5); }
+.bl .main-lp .disc { background: radial-gradient(circle, #222 0 30%, transparent 32%), radial-gradient(circle, #ff5aa8 0 60%, #3a1a2a 62%); }
+.bl .main-lp:not(.on) .disc { background: radial-gradient(circle, #10131a 0 40%, #4a4538 42% 55%, #10131a 57%); }
+.bl .main-lp.on { border-color: #ff8ac4; box-shadow: 0 0 0 1px #ffd0e6 inset, 0 0 12px #ff4f9a, 0 0 22px rgba(255, 79, 154, 0.45); }
+.bl .main-lp.on .disc { animation: none; }
+
+/* 느낌: 색 판 */
+.bl .feel-chip { background: #161b25; }
+.bl .feel-chip { background: color-mix(in srgb, var(--c) 18%, #10141c); border: 1.5px solid var(--c); color: #fff; text-shadow: 0 1px 2px #000; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.6); }
+.bl .feel-chip:not(.on) { border-color: rgba(255, 255, 255, 0.18); }
+.bl .feel-chip.on { box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4), 0 0 12px var(--c); }
+
+/* 파티 카드: 은테 카드 그림 위에 번호·레벨·얼굴·이름 */
+.bl .party-pick { grid-template-columns: repeat(4, 1fr) 40px; gap: 4px; align-items: stretch; }
+.party-card.fc { position: relative; aspect-ratio: 300 / 327; width: auto; padding: 0; border: none; border-radius: 0; background: none; box-shadow: none; opacity: 1; isolation: isolate; }
+.party-card.fc::before { content: ""; position: absolute; inset: 0; z-index: 1; background: url(../assets/ui/bl_card.webp?v=1) center / 100% 100% no-repeat; pointer-events: none; }
+.party-card.fc.lead::before { filter: sepia(0.9) saturate(1.6) hue-rotate(-8deg) brightness(1.15); }
+.party-card.fc:not(.on) { opacity: 0.55; }
+.party-card.fc.on.lead { filter: drop-shadow(0 0 6px rgba(255, 200, 90, 0.55)); }
+.party-card.fc .face { position: absolute; z-index: 0; left: 19%; top: 10%; width: 54%; height: auto; aspect-ratio: 1; margin: 0; border-radius: 50%; background-color: #3b4350; }
+.party-card.fc i { position: absolute; z-index: 2; left: 2.5%; top: 1.5%; width: 17%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; }
+.party-card.fc .lv { position: absolute; z-index: 2; left: 59%; right: 15%; top: 3.5%; height: 12%; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #f3e6c8; }
+.party-card.fc b { position: absolute; z-index: 2; left: 8%; right: 8%; top: 63%; height: 13%; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; text-shadow: 0 1px 2px #000; margin: 0; }
+.party-card.fc .up, .party-card.fc small { position: absolute; z-index: 2; left: 11%; right: 26%; top: 79%; height: 11%; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: none; box-shadow: none; font-size: 10px; }
+.party-card.fc .up.can { color: #9fe6ff; text-shadow: 0 0 6px #3fb4ff; animation: upGlow 1.4s ease-in-out infinite; }
+@keyframes upGlow { 50% { color: #fff; } }
+.party-card.fc small { color: #b8c4d6; font-size: 8.5px; white-space: nowrap; overflow: hidden; }
+.bl .party-edit { border: 1.5px dashed #b0955a; background: rgba(10, 14, 22, 0.6); color: #f1d9a0; }
+.ess { padding: 2px 8px; border-radius: 8px; border: 1px solid #8c7444; background: rgba(10, 14, 22, 0.75); }
+.party-all { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+
+/* 손 바꾸기: 금테 판 / 시작: 태극 불꽃 버튼 그림 */
+.bl .bl-go { align-items: center; }
+.bl .bl-go .hand-btn { align-self: center; height: 50px; margin: 0; background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #b0955a; box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34; color: #f1d9a0; }
+.bl .bl-go .big-btn#btn-start { aspect-ratio: 720 / 246; height: auto; padding: 0 0 0 22%; background: url(../assets/ui/bl_start.webp?v=1) center / 100% 100% no-repeat; border-radius: 0; box-shadow: none;
+  color: #fff3cf; font-size: clamp(20px, 6vw, 30px); text-shadow: 0 2px 0 #5a2a00, 0 0 12px rgba(255, 160, 40, 0.9); }
+.bl .bl-go .big-btn#btn-start:disabled { filter: grayscale(0.7) brightness(0.7); opacity: 1; }
+body.land .bl .bl-go .big-btn#btn-start { font-size: clamp(18px, 2.8vw, 30px); }
+.bl .status { color: #e6dcc6; text-shadow: 0 1px 2px #000; }
+
+/* 바꾸기 창도 같은 결 */
+.bl-sheet-box { background: #121722 url(../assets/ui/bl_bg.webp?v=1) center / cover; border-top: 2px solid #8c7444; }
+body.land .bl .ess { margin-right: 54px; }

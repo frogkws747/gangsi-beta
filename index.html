@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>이단 강시 사무소 — 부적 리듬 + 모산리 마을</title>
+  <link rel="stylesheet" href="./css/style.css?v=14" />
+  <link rel="stylesheet" href="./css/pet.css?v=6" />
+  <link rel="stylesheet" href="./css/song_select.css?v=8" />
+  <link rel="stylesheet" href="./css/menu_land.css?v=1" />
+  <link rel="stylesheet" href="./css/menu_ink.css?v=2" />
+  <link rel="stylesheet" href="./css/village_ink.css?v=2" />
+  <link rel="stylesheet" href="./css/village_menu.css?v=8" />
+  <script src="./js/test_mode.js?v=1"></script>
+  <script>
+    // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
+    (function () {
+      var BUILD = "2026-12-23e";
+      try {
+        fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+          v = (v || "").trim();
+          if (!v || v === BUILD || sessionStorage.getItem("gangsi_vr_" + location.pathname + v)) return;
+          sessionStorage.setItem("gangsi_vr_" + location.pathname + v, "1");
+          var q = new URLSearchParams(location.search);
+          q.set("v", v);
+          location.replace(location.pathname + "?" + q.toString() + location.hash);
+        }).catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <span id="hud-song" class="badge">탐욕 돼지</span>
+        <span id="hud-diff" class="badge badge-sub">NORMAL</span>
+      </div>
+      <div class="hud-center">
+        <div class="progress-track">
+          <div id="hud-progress" class="progress-fill"></div>
+        </div>
+        <span id="hud-timer" class="hud-timer">0.0 / 28.0s</span>
+      </div>
+      <div class="hud-right">
+        <span id="hud-combo" class="combo-num">0</span>
+        <button id="btn-quit" class="icon-btn" type="button" aria-label="나가기">✕</button>
+      </div>
+    </header>
+
+    <main class="canvas-wrap">
+      <canvas id="game-canvas" width="540" height="960"></canvas>
+      <div id="judge-pop" class="judge-pop hidden"></div>
+      <div id="phase-banner" class="phase-banner hidden"></div>
+      <button id="btn-tier-cycle" class="tier-cycle" type="button" aria-label="부적 등급 전환">부적 1</button>
+    </main>
+
+    <!-- 첫 화면: 만화 표지 → 터치하면 메뉴 -->
+    <section id="cover-screen" class="cover-screen" tabindex="0" aria-label="이단 강시 사무소 — 터치해서 시작">
+      <div class="cover-art">
+        <img src="./assets/ui/title_cover.webp?v=2" alt="이단 강시 사무소 표지" draggable="false" />
+        <span class="cover-glint"></span>
+      </div>
+      <div class="cover-bottom">
+        <p class="cover-tagline">힙합 비트로 강시의 한을 털어라!</p>
+        <p class="cover-touch">TOUCH TO START</p>
+      </div>
+    </section>
+
+    <section id="title-screen" class="overlay-screen">
+      <div class="title-card">
+        <div class="tc-left">
+        <img class="title-hero" src="./assets/chars/kim_idan_portrait.webp?v=1" alt="주인공 김이단" />
+        <p class="eyebrow">힙합 도사 리듬 액션</p>
+        <h1>이단 강시 사무소<br /><span>비트에 맞춰 부적을 긋고, 강시의 한을 털어라!</span></h1>
+
+        <div class="action-stack">
+          <button id="btn-play" type="button" class="btn-primary btn-play">▶ 플레이</button>
+          <p id="play-desc" class="diff-desc play-desc"></p>
+        </div>
+        </div>
+        <div class="tc-right">
+
+        <div class="selector-group shelf-group">
+          <label class="group-label">💿 음악 저장고 <span id="shelf-count" class="shelf-count"></span></label>
+          <div id="record-shelf" class="record-shelf"></div>
+        </div>
+
+        <div class="action-stack">
+          <a id="btn-lab" href="./lab.html" class="btn-village btn-lab">🎯 손맛 연습실 (튜토리얼 · 지연 보정)</a>
+          <button id="btn-village" type="button" class="btn-village">🏘️ 모산리 마을 탐험</button>
+          <a id="btn-battle" href="./battle.html" class="btn-village btn-battle">⚔️ 부적 대전 (배틀 시험판 · 강시 크루)</a>
+          <div class="toggle-row">
+            <button id="btn-mute" type="button" class="btn-ghost">🔊 소리 켜짐</button>
+          </div>
+        </div>
+        </div>
+
+        <details class="old-mode">
+          <summary>🧪 예전 부적 모드 (테스트용)</summary>
+        <div class="selector-group">
+          <label class="group-label">부적 곡 선택</label>
+          <div id="song-buttons" class="chip-row">
+            <button type="button" class="chip active" data-song="pig">🐷 탐욕 돼지</button>
+            <button type="button" class="chip" data-song="thumb">👍 합격 따봉</button>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <label class="group-label">난이도 (획 누적 추가)</label>
+          <div id="diff-buttons" class="chip-row">
+            <button type="button" class="chip" data-diff="easy">1. EASY</button>
+            <button type="button" class="chip active" data-diff="normal">2. NORMAL</button>
+            <button type="button" class="chip" data-diff="hard">3. HARD</button>
+          </div>
+          <p id="diff-desc" class="diff-desc">2난이도: 1난이도 + 장획(━━▶) · 이절획(ㄱ/ㄴ) · 단일 대각선(↗↘↙↖) 추가</p>
+        </div>
+
+        <div class="selector-group">
+          <label class="group-label">붓 스킨 (능력치 변화 없음 · 손맛 전용)</label>
+          <div id="skin-buttons" class="chip-row chip-grid-4">
+            <button type="button" class="chip active" data-skin="ink">먹붓</button>
+            <button type="button" class="chip" data-skin="cinnabar">주사</button>
+            <button type="button" class="chip" data-skin="thunder">청뢰</button>
+            <button type="button" class="chip" data-skin="gold">금분</button>
+          </div>
+        </div>
+
+        <div class="selector-group">
+          <label class="group-label">부적 등급 (배경 3종 · 진행도 공개)</label>
+          <div id="tier-buttons" class="chip-row">
+            <button type="button" class="chip active" data-tier="1">부적 1</button>
+            <button type="button" class="chip" data-tier="2">부적 2</button>
+            <button type="button" class="chip" data-tier="3">부적 3</button>
+          </div>
+          <p class="diff-desc">1 고문서 한지 · 2 태극 금황 · 3 금박 용. 게임 화면 왼쪽 아래 [부적 N] 버튼으로도 바로 바뀝니다</p>
+        </div>
+
+        <div class="selector-group sync-row">
+          <label class="group-label" for="sync-slider">싱크 보정 (블루투스용): <strong id="sync-value">0ms</strong></label>
+          <input id="sync-slider" type="range" min="-200" max="300" step="5" value="0" />
+        </div>
+
+        <div class="action-stack">
+          <button id="btn-start" type="button" class="btn-primary">▶ 예전 부적 모드 시작 (약 28초)</button>
+        </div>
+
+        <div class="quick-test">
+          <p class="group-label">연출 바로 테스트 (AI 협업 검증용)</p>
+          <div class="chip-row">
+            <button id="btn-test-reveal" type="button" class="chip chip-test">1초 줌아웃</button>
+            <button id="btn-test-fail" type="button" class="chip chip-test">실패 리액션</button>
+            <button id="btn-test-stage" type="button" class="chip chip-test">5마리 무대</button>
+          </div>
+
+          <p class="group-label" style="margin-top: 10px;">실제 AI 음원 테스트 (로컬 MP3 · WAV · OGG)</p>
+          <div class="chip-row">
+            <input id="local-audio-input" type="file" accept="audio/*" hidden />
+            <button id="btn-test-audio" type="button" class="chip chip-test">🎵 내 음원 테스트</button>
+            <button id="btn-clear-audio" type="button" class="chip chip-test" disabled>↺ 원래대로</button>
+          </div>
+          <p id="local-audio-name" class="diff-desc">불러온 음원 없음 · 기본 합성 비트로 재생합니다</p>
+        </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="result-bar" class="result-bar hidden">
+      <div id="result-summary" class="result-summary"></div>
+      <div class="result-actions">
+        <button id="btn-retry" type="button" class="btn-primary">다시 그리기</button>
+        <button id="btn-home" type="button" class="btn-secondary">처음으로</button>
+        <button id="btn-village-return" type="button" class="btn-secondary hidden">🏘️ 마을로 돌아가기</button>
+      </div>
+    </section>
+
+    <section id="village-ui" class="village-ui hidden" aria-label="모산리 마을 탐험">
+      <button id="village-exit" class="v-btn" type="button">← 처음으로</button>
+      <button id="village-grid" class="v-btn" type="button" aria-pressed="false">격자</button>
+      <p id="village-toast" class="v-toast hidden"></p>
+      <div id="village-dialog" class="v-dialog hidden">
+        <img class="v-dialog-face" src="./assets/chars/baek_portrait.webp?v=1" alt="백도사" />
+        <p class="v-dialog-name">라이벌 백도사 · 1대1 튜토리얼</p>
+        <p id="village-dialog-text" class="v-dialog-text"></p>
+        <div class="v-dialog-actions">
+          <button id="village-fight" type="button" class="btn-primary">지금 붙기</button>
+          <button id="village-retreat" type="button" class="btn-secondary">물러나기</button>
+        </div>
+      </div>
+      <div id="village-secret" class="v-secret hidden">비밀 발견!<span>반짝이는 황금 풀숲</span></div>
+    </section>
+  </div>
+
+  <!-- file:// 더블클릭 실행 호환을 위해 ES 모듈 대신 순서 보장 클래식 스크립트 사용 -->
+  <script src="./js/namespace.js?v=8" defer></script>
+  <script src="./js/config.js?v=10" defer></script>
+  <script src="./js/data/brush_art.js?v=8" defer></script>
+  <script src="./js/data/songs.js?v=8" defer></script>
+  <script src="./js/data/mosan_village_map.js?v=13" defer></script>
+  <script src="./js/data/mountain_mid_map.js?v=2" defer></script>
+  <script src="./js/data/mountain_top_map.js?v=3" defer></script>
+  <script src="./js/data/mosan_edge_map.js?v=1" defer></script>
+  <script src="./js/data/mosan_town_map.js?v=1" defer></script>
+  <script src="./js/engine/audio.js?v=8" defer></script>
+  <script src="./js/engine/input.js?v=8" defer></script>
+  <script src="./js/engine/talisman_renderer.js?v=8" defer></script>
+  <script src="./js/engine/kim_sprites.js?v=10" defer></script>
+  <script src="./js/engine/stage_renderer.js?v=10" defer></script>
+  <script src="./js/engine/map_path.js?v=1" defer></script>
+  <script src="./js/engine/map_renderer.js?v=19" defer></script>
+  <script src="./js/data/spirits.js?v=3" defer></script>
+  <script src="./js/engine/mimi_pet.js?v=8" defer></script>
+  <script src="./js/engine/map_depth.js?v=3" defer></script>
+  <script src="./js/engine/map_fx.js?v=5" defer></script>
+  <script src="./js/engine/map_travel.js?v=2" defer></script>
+  <script src="./js/engine/map_time.js?v=1" defer></script>
+  <script src="./js/engine/pet_quest.js?v=13" defer></script>
+  <script src="./js/engine/map_hikers.js?v=5" defer></script>
+  <script src="./js/engine/map_spirits.js?v=6" defer></script>
+  <!-- v8: 손맛 실험실 모듈 공유(판정·연출·효과음) + 본 게임 연결 다리 -->
+  <script src="./js/lab/lab_core.js?v=10" defer></script>
+  <script src="./js/lab/lab_audio.js?v=6" defer></script>
+  <script src="./js/lab/lab_sfx.js?v=6" defer></script>
+  <script src="./js/lab/lab_judge.js?v=5" defer></script>
+  <script src="./js/lab/lab_fx.js?v=7" defer></script>
+  <script src="./js/lab/lab_fx2.js?v=6" defer></script>
+  <script src="./js/lab/lab_fire.js?v=11" defer></script>
+  <script src="./js/engine/feel_bridge.js?v=10" defer></script>
+  <script src="./js/app.js?v=9" defer></script>
+  <script src="./js/stage/stage_chart.js?v=12" defer></script>
+  <script src="./js/stage/stage_song_nabi.js?v=8" defer></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=9" defer></script>
+  <script src="./js/stage/stage_song_yuna.js?v=3" defer></script>
+  <script src="./js/stage/stage_song_riri.js?v=2" defer></script>
+  <script src="./js/stage/stage_beats.js?v=8" defer></script>
+  <script src="./js/stage/stage_hangul.js?v=2" defer></script>
+  <script src="./js/stage/stage_records.js?v=9" defer></script>
+  <script src="./js/engine/song_select.js?v=9" defer></script>
+  <script src="./js/engine/menu_bridge.js?v=9" defer></script>
+  <script src="./js/engine/cover_screen.js?v=2" defer></script>
+  <script src="./js/data/hero.js?v=1" defer></script>
+  <script src="./js/engine/village_land.js?v=1" defer></script>
+  <script src="./js/engine/village_menu.js?v=5" defer></script>
+</body>
+</html>

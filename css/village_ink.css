@@ -1,0 +1,31 @@
+/* 모산리 마을 화면 위 UI — 수묵 + 금테 (메뉴·배틀 화면과 같은 결) */
+.v-btn { border: 1.5px solid #b0955a; background: linear-gradient(rgba(28, 34, 45, 0.92), rgba(16, 20, 28, 0.92)); color: #f1d9a0;
+  box-shadow: inset 0 0 0 2px rgba(16, 20, 28, 0.9), inset 0 0 0 3px rgba(109, 90, 52, 0.7), 0 3px 8px rgba(0, 0, 0, 0.5); text-shadow: 0 1px 2px #000; }
+#village-grid { color: #cdeeb4; }
+#village-grid.on { background: linear-gradient(#e2b85a, #a9812f); color: #1d1608; text-shadow: none; }
+.v-time { color: #ffe9a8; }
+
+/* 알림 · 대화창: 먹판 + 금테 + 수묵 배경 */
+.v-toast, .pq-tracker { background: rgba(14, 18, 26, 0.92); border: 1.5px solid #8c7444; color: #f6e2b0; text-shadow: 0 1px 2px #000;
+  box-shadow: inset 0 0 0 2px rgba(14, 18, 26, 0.9), inset 0 0 0 3px rgba(109, 90, 52, 0.55), 0 4px 12px rgba(0, 0, 0, 0.5); }
+.v-dialog { background: #121722 url(../assets/ui/bl_bg.webp?v=1) center / cover; border: 2px solid #b0955a;
+  box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34, 0 16px 36px rgba(0, 0, 0, 0.6); }
+.v-dialog-name, .pq-dialog .pq-name { color: #e2b85a; text-shadow: 0 1px 2px #000; }
+.v-dialog-text { color: #f3ead6; text-shadow: 0 1px 2px #000; }
+.v-dialog-face { border-color: #b0955a; }
+.v-dialog .btn-primary { color: #fff3cf; background: linear-gradient(#e08a2a, #a24d12); border: 1.5px solid #ffcf7a; box-shadow: 0 0 10px rgba(255, 150, 40, 0.45); text-shadow: 0 1px 0 #5a2a00; }
+.v-dialog .btn-secondary { color: #f1d9a0; background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #8c7444; }
+
+/* 비밀 발견 · 동료 합류 팝업: 금빛 현판 */
+.v-secret, .pq-join { background: radial-gradient(circle at 50% 40%, #2a2416, #12141a 75%); border: 2px solid #e2b85a; color: #ffd76a;
+  box-shadow: inset 0 0 0 4px #12141a, inset 0 0 0 5px #8c7444, 0 0 40px rgba(255, 200, 90, 0.5); text-shadow: 0 2px 0 #000; }
+.v-secret span, .pq-join span { color: #f1d9a0; }
+
+/* 원귀 출몰 창 (map_spirits.js) — 안쪽 style 을 덮어씀 */
+.v-spirit { background: rgba(14, 18, 26, 0.95) url(../assets/ui/bl_bg.webp?v=1) center / cover !important; border: 2px solid #b0955a !important;
+  box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34, 0 6px 24px rgba(0, 0, 0, 0.6) !important; color: #f3ead6 !important; text-shadow: 0 1px 2px #000; }
+.v-spirit-go { background: linear-gradient(#e0573f, #9e2a1c) !important; border: 1.5px solid #ffb08a !important; color: #fff3cf !important; box-shadow: 0 0 10px rgba(255, 90, 60, 0.5); }
+.v-spirit-no { background: linear-gradient(#1c222d, #10141c) !important; border: 1.5px solid #8c7444 !important; color: #f1d9a0 !important; }
+
+/* 마을에선 "부적 1·2·3" 버튼(예전 부적 모드용) 숨김 */
+body:has(#village-ui:not(.hidden)) .tier-cycle { display: none !important; }

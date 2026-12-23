@@ -1,0 +1,61 @@
+/* 배틀 결과 화면 — 한 화면에 다 보이게 (세로: 위아래 / 가로: 좌우 두 칸) */
+#result-screen.rs { display: flex; padding: calc(14px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom)); }
+#result-screen.rs.hidden { display: none; }
+.rs-wrap { margin: auto; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.rs-head h1 { font-size: 28px; margin: 0 0 4px; }
+#result-hero { display: flex; flex-direction: column; align-items: center; }
+.rs-face { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255, 212, 87, 0.6); background: rgba(255, 255, 255, 0.06); }
+.rs-face.big { width: auto; height: 22vh; max-height: 170px; border: none; border-radius: 0; background: none; object-fit: contain; }
+.rs-res { font-size: 40px; font-weight: 900; line-height: 1; margin-top: 6px; color: #ffd457; letter-spacing: 2px; }
+.rs-res.lose { color: #9aa0b4; }
+.rs-res.draw { color: #cabfa4; }
+.rs-how { font-size: 14px; color: #e8dcc0; margin-top: 4px; }
+#result-body { max-width: none; margin: 0; }
+.rs-gifts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.rs-chip { padding: 6px 11px; border-radius: 999px; font-size: 14px; font-weight: 800; background: rgba(127, 224, 255, 0.12); color: #bfefff; }
+.rs-chip.gold { background: rgba(255, 212, 87, 0.18); color: #ffd457; }
+.rs-chip.dim { background: rgba(255, 255, 255, 0.06); color: #9a90a8; font-weight: 600; }
+.rs-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rs-tile { background: rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 7px 4px; display: flex; flex-direction: column; gap: 2px; }
+.rs-tile b { font-size: 18px; white-space: nowrap; }
+.rs-tile span { font-size: 11px; color: #a99fb8; }
+.rs-btns { display: flex; gap: 8px; margin-top: 12px; }
+.rs-btns .big-btn { flex: 1; margin: 0; padding: 13px 8px; font-size: 18px; }
+.rs-btns .big-btn.hidden { display: none; }
+#result-screen .links { margin-top: 4px; }
+#result-screen .links a { padding: 6px 4px; font-size: 14px; }
+
+/* 가로 화면: 왼쪽 = 제목·원귀, 오른쪽 = 보상·기록·버튼 */
+body.land .rs-wrap { flex-direction: row; align-items: center; max-width: 760px; gap: 22px; }
+body.land .rs-head { flex: 0 0 38%; }
+body.land .rs-side { flex: 1; min-width: 0; }
+body.land .rs-face.big { height: 38vh; max-height: 200px; }
+
+/* ===== v2: 수묵 + 금테 (배틀 시작 화면과 같은 그림) ===== */
+#result-screen.rs { background: #0f1520 url(../assets/ui/bl_bg.webp?v=1) center / cover no-repeat; }
+.rs-head h1 { color: #f6e2b0; text-shadow: 0 2px 0 #000, 0 0 14px rgba(255, 200, 110, 0.45); }
+.rs-plaque { position: relative; width: 100%; max-width: 400px; aspect-ratio: 960 / 306; margin-top: 4px; background: url(../assets/ui/bl_banner.webp?v=1) center / 100% 100% no-repeat; }
+.rs-plaque .rs-pface { position: absolute; left: 34.1%; top: 57.5%; height: 29%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; object-fit: cover; }
+.rs-plaque .rs-res { position: absolute; left: 42%; right: 4%; top: 38%; height: 38%; margin: 0; display: flex; align-items: center; font-size: clamp(28px, 9vw, 42px);
+  color: #ffd76a; text-shadow: 0 2px 0 #5a2a00, 0 0 16px rgba(255, 170, 50, 0.8); }
+.rs-plaque .rs-how { position: absolute; left: 8%; right: 8%; bottom: 11%; margin: 0; font-size: clamp(10px, 3vw, 13px); color: #e6dcc6; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rs-plaque.lose { filter: grayscale(0.85) brightness(0.85); }
+.rs-plaque.lose .rs-res { color: #c8ccd8; text-shadow: 0 2px 0 #000; }
+.rs-face.big { filter: drop-shadow(0 0 14px rgba(255, 200, 110, 0.35)); }
+.rs-chip { border: 1px solid #8c7444; background: rgba(12, 16, 24, 0.8); color: #bfefff; box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.5); }
+.rs-chip.gold { border-color: #e2b85a; background: rgba(40, 30, 12, 0.85); color: #ffd76a; box-shadow: 0 0 10px rgba(255, 190, 80, 0.35); }
+.rs-chip.dim { border-color: rgba(255, 255, 255, 0.15); background: rgba(12, 16, 24, 0.7); }
+.rs-tile { background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #8c7444; box-shadow: inset 0 0 0 2px #10141c, inset 0 0 0 3px rgba(109, 90, 52, 0.6); border-radius: 8px; }
+.rs-tile b { color: #f6e2b0; text-shadow: 0 1px 2px #000; }
+.rs-tile span { color: #b8ab8e; }
+.rs-btns { align-items: center; }
+.rs-btns .big-btn.village-btn { align-self: stretch; height: auto; background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #b0955a; box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34; color: #f1d9a0; border-radius: 12px; }
+.rs-btns .big-btn#btn-retry { aspect-ratio: 720 / 246; height: auto; padding: 0 0 0 22%; background: url(../assets/ui/bl_start.webp?v=1) center / 100% 100% no-repeat; border-radius: 0; box-shadow: none;
+  color: #fff3cf; font-size: clamp(16px, 4.6vw, 24px); text-shadow: 0 2px 0 #5a2a00, 0 0 12px rgba(255, 160, 40, 0.9); }
+.rs-btns .big-btn#btn-retry:disabled { filter: grayscale(0.7) brightness(0.7); opacity: 1; }
+body.land .rs-btns .big-btn#btn-retry { font-size: clamp(15px, 2.2vw, 24px); }
+#result-screen .links a { text-shadow: 0 1px 2px #000; }
+/* 현판 글씨는 현판 너비에 맞춰 */
+.rs-plaque { container-type: inline-size; }
+.rs-plaque .rs-res { font-size: 12cqw; }
+.rs-plaque .rs-how { font-size: max(10px, 3.3cqw); }

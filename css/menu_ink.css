@@ -1,0 +1,43 @@
+/* 메인 메뉴 — 수묵 + 금테 (배틀 화면과 같은 그림: assets/ui/bl_*.webp) */
+#title-screen { background: #0f1520 url(../assets/ui/bl_bg.webp?v=1) center / cover no-repeat; }
+#title-screen .title-card { background: rgba(12, 16, 24, 0.55); border: 1.5px solid #8c7444; box-shadow: inset 0 0 0 3px rgba(12, 16, 24, 0.8), inset 0 0 0 4px rgba(109, 90, 52, 0.55), 0 18px 40px rgba(0, 0, 0, 0.55); }
+#title-screen .eyebrow { color: #e2b85a; }
+#title-screen .title-card h1 { color: #f6e2b0; text-shadow: 0 2px 0 #000, 0 0 14px rgba(255, 200, 110, 0.4); }
+#title-screen .title-card h1 span { color: #f1d9a0; text-shadow: 0 1px 2px #000; }
+#title-screen .group-label { color: #f1d9a0; text-shadow: 0 1px 2px #000; }
+#title-screen .diff-desc { color: #d8ccb2; text-shadow: 0 1px 2px #000; }
+
+/* 플레이: 태극 불꽃 버튼 */
+#title-screen .btn-play { display: flex; align-items: center; justify-content: center; aspect-ratio: 720 / 246; height: auto; padding: 0 9% 2px 24%;
+  background: url(../assets/ui/bl_start.webp?v=1) center / 100% 100% no-repeat; border-radius: 0; box-shadow: none;
+  color: #fff3cf; font-size: clamp(13px, 3.9vw, 18px); line-height: 1.25; word-break: keep-all; max-width: 330px; margin: 0 auto; text-shadow: 0 2px 0 #5a2a00, 0 0 10px rgba(255, 160, 40, 0.9); }
+#title-screen .btn-play:active { transform: scale(0.97); box-shadow: none; }
+
+/* 저장고 · 미미 칸 · 곡 고르기: 금테 먹판 */
+#title-screen .record-shelf { background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #8c7444; box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px rgba(109, 90, 52, 0.55); }
+#title-screen .pet-card { background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #8c7444; }
+#title-screen .shelf-open { background: rgba(10, 14, 22, 0.6); border-color: #b0955a; }
+#title-screen .shelf-open small { color: #e2b85a; }
+
+/* 메뉴 버튼 3개: 금테 먹판 + 색 띠 (연습실 금 · 마을 초록 · 대전 빨강) */
+#title-screen .tc-right .btn-village, #title-screen .action-stack .btn-village {
+  position: relative; display: block; text-align: center; text-decoration: none; margin-bottom: 8px;
+  color: #f1d9a0; background: linear-gradient(#1c222d, #10141c); border: 1.5px solid #b0955a; border-radius: 12px;
+  box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34, inset 5px 0 0 3px var(--tint, #e2b85a), 0 3px 8px rgba(0, 0, 0, 0.5); text-shadow: 0 1px 2px #000; }
+#title-screen .btn-village:active { transform: translateY(1px); }
+#title-screen .btn-lab { --tint: #e2b85a; }
+#title-screen #btn-village { --tint: #7cc35a; color: #cdeeb4; }
+#title-screen .btn-battle { --tint: #e0573f; color: #ffc7b4; }
+#title-screen .btn-ghost { color: #f1d9a0; background: rgba(10, 14, 22, 0.7); border: 1px solid #8c7444; border-radius: 999px; }
+#title-screen .old-mode { border-top-color: rgba(140, 116, 68, 0.4); }
+#title-screen .old-mode summary { color: #b8ab8e; }
+
+/* 세로 화면: 메뉴가 화면보다 길면 위가 잘리던 문제 → 위부터 스크롤, 짧으면 가운데 */
+#title-screen { align-items: flex-start; }
+#title-screen .title-card { margin: auto 0; }
+@media (orientation: portrait) {
+  #title-screen .title-hero { width: auto; height: min(22vh, 190px); }
+  #title-screen .btn-play { max-width: 300px; }
+  #title-screen .shelf-group { margin-top: 8px; }
+  #title-screen .action-stack .btn-village { padding-top: 10px; padding-bottom: 10px; }
+}

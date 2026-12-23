@@ -1,0 +1,19 @@
+/**
+ * 테스트 서버 표시 (본섭·테스트 서버가 같은 파일을 쓴다)
+ * - 주소가 /gangsi-○○/ 로 시작하면(= frogkws747.github.io/gangsi-beta 같은 테스트 사본) 테스트 서버, 아니면 본섭
+ *   (내 컴퓨터 시험용 localhost 도 테스트로 본다)
+ * - 테스트 서버에서만: 전곡 열림 · ?pet=all(동료 전부) · ?pet=nabi 처럼 동료 바로 얻기
+ * - 같은 github.io 안이라 저장소(localStorage)가 본섭과 섞이지 않게, 테스트 서버는 이름 앞에 "test:" 를 붙여 따로 저장
+ * 이 파일은 모든 html 에서 가장 먼저 불러야 한다 (다른 코드가 저장소를 읽기 전에)
+ */
+(function () {
+  var TEST = /^\/gangsi-[\w-]+\//.test(window.location.pathname) || /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+  window.GANGSI_TEST = TEST;
+  if (!TEST || !/^\/gangsi-[\w-]+\//.test(window.location.pathname)) return;
+  try {
+    var P = window.Storage.prototype, get = P.getItem, set = P.setItem, rem = P.removeItem, PRE = "test:";
+    P.getItem = function (k) { return get.call(this, PRE + k); };
+    P.setItem = function (k, v) { return set.call(this, PRE + k, v); };
+    P.removeItem = function (k) { return rem.call(this, PRE + k); };
+  } catch (err) {}
+})();

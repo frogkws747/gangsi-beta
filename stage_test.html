@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120d16" />
+  <title>강시 부적 — 3페이즈 시험판</title>
+  <link rel="stylesheet" href="./css/stage.css?v=1" />
+</head>
+<body>
+  <canvas id="stage-canvas"></canvas>
+
+  <!-- 강시 댄스 영상: 댄스 구간에만 페이드 인/아웃 (소리 없음, 음악은 Web Audio) -->
+  <div id="clip-layer"></div>
+  <div id="dance-label" class="dance-label">🕺 강시 댄스 타임!</div>
+
+  <header id="hud" class="hidden">
+    <button id="btn-quit" class="mini-btn" aria-label="나가기">✕</button>
+    <div class="hud-mid">
+      <div id="hud-phase">초기</div>
+      <div class="timeline"><div id="timeline-sections"></div><div id="timeline-head"></div></div>
+    </div>
+    <div id="hud-combo">0</div>
+  </header>
+
+  <section id="start-screen" class="screen">
+    <h1>3페이즈 시험판</h1>
+    <p class="song">♪ Gravity Anchor · 120 BPM · 약 3분</p>
+    <ol class="flow">
+      <li><b>초기</b> 직선·곡선·ㄱ</li>
+      <li class="dance">🧟 강시가 박자를 탄다?!</li>
+      <li><b>중기</b> ㄷ·V·지그재그·ㄹ</li>
+      <li class="dance">🕺 강시 댄스 타임</li>
+      <li><b>중기 후반</b> 계단·원·심전도</li>
+      <li class="dance">🧟 강시 들썩들썩</li>
+      <li><b>절정</b> 심전도·지그재그·빠른 V</li>
+      <li class="dance">⚔️ 기럭 도사 — 일도양단!</li>
+    </ol>
+    <p class="how">시작 관문에서 누르고 가이드를 따라 이어 긋다가, <b>빨간 원이 닫힐 때 손 떼기</b>. 보라색 ♪ 꼭짓점은 그 박자에 지나가기.</p>
+    <button id="btn-start" class="big-btn">▶ 시작</button>
+    <p id="load-status" class="status">음악 불러오는 중…</p>
+    <div class="links">
+      <a href="./lab.html">🎯 손맛 연습실 (지연 보정)</a>
+      <a href="./index.html">← 본 게임</a>
+    </div>
+  </section>
+
+  <section id="result-screen" class="screen hidden">
+    <h1 id="result-title">완주!</h1>
+    <div id="result-body"></div>
+    <button id="btn-retry" class="big-btn">↺ 다시 하기</button>
+    <div class="links">
+      <a href="./lab.html">🎯 손맛 연습실</a>
+      <a href="./index.html">← 본 게임</a>
+    </div>
+  </section>
+
+  <!-- 일반 스크립트 순서 로드 (ES 모듈 아님) -->
+  <script src="./js/test_mode.js?v=1"></script>
+  <script src="./js/lab/lab_core.js?v=10"></script>
+  <script src="./js/lab/lab_audio.js?v=6"></script>
+  <script src="./js/lab/lab_sfx.js?v=6"></script>
+  <script src="./js/lab/lab_judge.js?v=5"></script>
+  <script src="./js/lab/lab_fx.js?v=7"></script>
+  <script src="./js/lab/lab_fx2.js?v=6"></script>
+  <script src="./js/lab/lab_fire.js?v=11"></script>
+  <script src="./js/stage/stage_chart.js?v=6"></script>
+
+  <script src="./js/stage/stage_clips.js?v=4"></script>
+  <script src="./js/stage/stage_stems.js?v=1"></script>
+  <script src="./js/stage/stage_neon.js?v=2"></script>
+  <script src="./js/stage/stage_main.js?v=9"></script>
+</body>
+</html>
