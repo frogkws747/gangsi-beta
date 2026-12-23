@@ -137,7 +137,11 @@
 /* 펫 · 버튼 */
 .vm-pet { display: flex; align-items: center; gap: 10px; padding: 8px 30px 10px 8px; margin-bottom: 2px; }
 .vm-pet img { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #111; object-fit: cover; background: #1b1426; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); }
-.vm-pet span { display: flex; flex-direction: column; }
+.vm-pet span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+/* 따라오기 버튼 (펫 3마리 고르기) */
+.vm-follow { flex: none; border: 2px solid #1d1a17; border-radius: 14px; padding: 5px 9px; font: 800 12px sans-serif; color: #1d1a17; background: rgba(240, 232, 214, 0.92); }
+.vm-follow.on { background: #c62b22; color: #fff; border-color: #5a120e; box-shadow: 0 0 8px rgba(255, 190, 90, 0.5); }
+.vm-follow-tip b { color: #c62b22; }
 .vm-pet b { font-size: 14px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; }
 .vm-pet small { font-size: 11px; color: #ddd8cf; text-shadow: 0 1px 2px #000; }
 .vm-pet.locked img { filter: brightness(0) opacity(0.5); }

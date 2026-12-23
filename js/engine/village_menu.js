@@ -252,26 +252,29 @@
     var a = [];
     if (L && L.rewards && L.REWARD_INFO) {
       var got = L.rewards.has("mimi"), info = L.REWARD_INFO.mimi;
-      a.push({ name: got ? info.name : "???", img: info.img, on: got, note: got ? "졸졸 따라다녀요" : "첫 앨범 곡을 모두 C 이상으로" });
+      a.push({ id: "mimi", name: got ? info.name : "???", img: info.img, on: got, note: got ? "졸졸 따라다녀요" : "첫 앨범 곡을 모두 C 이상으로" });
     }
-    if (L && L.rewards && L.rewards.has("yuna")) a.push({ name: "유나", img: "./assets/chars/yuna_portrait.webp?v=1", on: true, note: "아이돌 강시 · 배틀 동료" });
+    if (L && L.rewards && L.rewards.has("yuna")) a.push({ id: "yuna", name: "유나", img: "./assets/chars/yuna_portrait.webp?v=1", on: true, note: "아이돌 강시 · 배틀 동료" });
     var PQ = M.engine.petQuest; // 퀘스트 동료 (나비 · 리리 …): 얻었으면 함께, 아직이면 ??? + 힌트
     if (PQ) PQ.pets.forEach(function (p) {
       var have = PQ.owned().some(function (o) { return o.id === p.id; });
-      a.push({ name: have ? p.name : "???", img: "./assets/chars/" + p.sprite + "_portrait.webp?v=2", on: have,
+      a.push({ id: p.id, name: have ? p.name : "???", img: "./assets/chars/" + p.sprite + "_portrait.webp?v=2", on: have,
         note: have ? "마을에서 함께해요" : (p.unknown || "어딘가의 강시") + (p.night ? " · 밤에 만나요" : "") });
     });
     if (G) G.pets().forEach(function (p) {
       var low = p.key.indexOf("lw_") === 0, id = p.key.slice(3);
-      a.push({ name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을에서 함께해요" });
+      a.push({ id: p.key, name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을에서 함께해요" });
     });
     return a;
   }
   function petSub() { var n = petList().filter(function (p) { return p.on; }).length; return n ? n + "마리 함께하는 중" : "아직 없어요"; }
   function petBody() {
-    var a = petList();
-    var html = a.map(function (p) {
-      return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + "</b><small>" + esc(p.note) + "</small></span></div>";
+    var a = petList(), MP = M.engine.mapPet, can = MP && MP.all ? MP.all().map(function (x) { return x.id; }) : [], fol = MP && MP.following ? MP.following() : [];
+    var html = can.length ? '<p class="vm-empty vm-follow-tip">마을에서 따라다니는 펫 <b>' + fol.length + "/" + (MP.max || 3) + "</b> · 「따라오기」를 눌러 골라요</p>" : "";
+    html += a.map(function (p) {
+      var f = p.on && can.indexOf(p.id) >= 0 ? '<button type="button" class="vm-follow' + (fol.indexOf(p.id) >= 0 ? " on" : "") + '" data-act="follow" data-id="' + esc(p.id) + '">' +
+        (fol.indexOf(p.id) >= 0 ? "🐾 따라오는 중" : "따라오기") + "</button>" : "";
+      return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + "</b><small>" + esc(p.note) + "</small></span>" + f + "</div>";
     }).join("");
     var gold = L && L.rewards && L.rewards.has("mimi_gold");
     if (gold) html += '<button type="button" class="vm-act" data-act="skin">👘 미미 옷 바꾸기</button>';
@@ -322,6 +325,12 @@
   function action(act, id, el) {
     tick();
     if (act.indexOf("bk-") === 0) { backup(act, el); return; }
+    if (act === "follow") { // 따라다닐 펫 고르기 (최대 3마리 · mimi_pet.js)
+      var r = M.engine.mapPet && M.engine.mapPet.toggle(id), box = el.closest(".vm-in");
+      if (box) box.innerHTML = petBody();
+      if (r === "full" && box) { var tip = box.querySelector(".vm-follow-tip"); if (tip) tip.innerHTML = "⚠️ 3마리까지만 따라올 수 있어요 · 먼저 한 마리를 빼 주세요"; }
+      return;
+    }
     if (act === "song") {
       if (el.classList.contains("locked")) return;
       close();

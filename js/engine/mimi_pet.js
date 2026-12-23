@@ -1,9 +1,10 @@
 /**
- * 펫 일행 — 아기 강시 미미(처음부터 함께) + 퀘스트로 얻은 펫(pet_quest.js)이 김이단 뒤를 줄줄이 콩콩 따라온다.
+ * 펫 일행 — 아기 강시 미미(첫 앨범 보상) + 퀘스트로 얻은 펫(pet_quest.js)이 김이단 뒤를 줄줄이 콩콩 따라온다.
  * - map_renderer 의 그리기 목록에 끼워 넣는다 (M.engine.mapPet.addItems).
  * - 그림은 kim_sprites.js 의 세트(mimi, mimi_gold, nabi …), 그리는 함수는 drawSpriteNpc.
  * - 멈춰 있으면: 잠깐 뒤 신나서 춤(미미 dance / 다른 펫 action) → 미미는 오래 서 있으면 꾸벅꾸벅 졸기(sleepy).
  * - 미미 황금 옷은 앨범 S랭크 보상(GangsiLab.rewards.mimiSkin).
+ * - 따라오는 건 최대 3마리 — 메뉴 🐾 펫에서 「따라오기」로 고른다 (처음엔 앞에서부터 3마리).
  */
 (function () {
   var M = window.Moshan || (window.Moshan = {});
@@ -25,8 +26,18 @@
     return dy < 0 ? "up" : "down";
   }
 
+  // 따라다닐 펫은 최대 3마리 — 메뉴 🐾 펫에서 고른다 (저장: gangsi_pet_follow_v1 = id 목록, 없으면 앞에서 3마리)
+  var FKEY = "gangsi_pet_follow_v1", MAX_FOLLOW = 3;
+  function chosen() { try { var v = JSON.parse(window.localStorage.getItem(FKEY) || "null"); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
   function wanted() {
-    var list = [{ id: "mimi", sprite: skin(), name: "미미", h: 70 }];
+    var all = everyone(), pick = chosen();
+    if (!pick) return all.slice(0, MAX_FOLLOW);
+    return all.filter(function (w) { return pick.indexOf(w.id) >= 0; }).slice(0, MAX_FOLLOW);
+  }
+  function everyone() {
+    // 미미: 첫 앨범 보상(stage_records.js)을 받은 뒤부터 — 메뉴·다음 목표 안내와 맞춤
+    var R0 = window.GangsiLab && window.GangsiLab.rewards;
+    var list = !R0 || R0.has("mimi") ? [{ id: "mimi", sprite: skin(), name: "미미", h: 70 }] : [];
     var Q = M.engine.petQuest;
     if (Q) list = list.concat(Q.owned());
     // 아이돌 강시 유나: 「꼭대기까지」 클리어 보상 (stage_records.js 의 album_yuna)
@@ -118,6 +129,19 @@
         items.push({ kind: "npc", y: pets[i].obj.py, obj: pets[i].obj });
         lead = pets[i].obj;
       }
+    },
+    // 메뉴용: 고를 수 있는 펫 전부 / 지금 따라오는 펫 / 켜고 끄기 (3마리가 차 있으면 "full")
+    all: function () { return everyone().map(function (w) { return { id: w.id, name: w.name }; }); },
+    following: function () { return wanted().map(function (w) { return w.id; }); },
+    max: MAX_FOLLOW,
+    toggle: function (id) {
+      var cur = wanted().map(function (w) { return w.id; }), i = cur.indexOf(id);
+      if (i >= 0) cur.splice(i, 1);
+      else if (cur.length >= MAX_FOLLOW) return "full";
+      else cur.push(id);
+      try { window.localStorage.setItem(FKEY, JSON.stringify(cur)); } catch (e) {}
+      checkWait = 0; // 다음 프레임에 바로 줄을 다시 세운다
+      return i >= 0 ? "off" : "on";
     },
     info: function () {
       var p = pets[0] && pets[0].obj;

@@ -130,19 +130,26 @@
       nameEl.innerHTML = (o.kind === "boss" ? "👑 대장 원귀 " : "👻 하급 원귀 ") + "<b style='color:" + o.color + "'>" + o.name + "</b> 출몰!";
     }
   }
-  function fight(o) {
+  // 지금 자리(지도·칸·시각)를 남겨 둔다 — 배틀·곡 플레이 등 어떤 이유로 마을을 떠나도 돌아오면 그 자리에서
+  function saveSpot() {
     var info = R.getInfo();
+    if (!restored || !info || !info.mapId || info.col < 0) return; // 아직 이전 자리로 돌아가기 전이면 덮어쓰지 않음
     try {
       window.localStorage.setItem(RKEY, JSON.stringify({ map: info.mapId, col: info.col, row: info.row,
-        time: M.engine.mapFx ? M.engine.mapFx.getTime() : null }));
+        time: M.engine.mapFx ? M.engine.mapFx.getTime() : null, at: Date.now() }));
     } catch (e) {}
+  }
+  window.addEventListener("pagehide", saveSpot);
+  function fight(o) {
+    saveSpot();
     window.location.href = "./battle.html?from=field&" + (o.kind === "boss" ? "spirit=" : "low=") + encodeURIComponent(o.sid);
   }
 
   // 배틀에서 돌아오면 원래 지도·자리·시각으로
   var back = null;
   try { back = JSON.parse(window.localStorage.getItem(RKEY) || "null"); window.localStorage.removeItem(RKEY); } catch (e) {}
-  var restored = !back || new URLSearchParams(window.location.search).get("village") !== "1";
+  // 예전엔 배틀(?village=1)에서 돌아올 때만 되살렸다 → 이제 곡 플레이·메뉴에서 돌아와도 (6시간 안에 남긴 자리면)
+  var restored = !back || !back.map || (back.at && Date.now() - back.at > 6 * 3600 * 1000);
 
   function bubble(ctx, x, y, color, t) {
     y -= Math.abs(Math.sin(t * 5)) * 5;
