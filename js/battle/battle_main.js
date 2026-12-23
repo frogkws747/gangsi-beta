@@ -312,6 +312,7 @@
       return '<div class="rs-tile"><b>' + t[1] + "</b><span>" + t[0] + "</span></div>";
     }).join("") + "</div>";
     $("result-body").innerHTML = html;
+    if (win && window.GangsiTalisman) window.GangsiTalisman.play(window.GangsiTalisman.rankOf(acc)); // 결과 전 등급 부적 (stage_talisman.js)
     if (fromVillage || fromField) $("btn-village-back").classList.remove("hidden");
   };
 

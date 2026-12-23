@@ -268,6 +268,7 @@
     });
     $("result-body").innerHTML = html;
     $("result-screen").classList.remove("hidden");
+    if (window.GangsiTalisman) window.GangsiTalisman.play(rank); // 결과 전 등급 부적 (stage_talisman.js)
     S.last = { acc: acc, rank: rank, fullCombo: counts.MISS === 0 };
     if (S.onFinish) S.onFinish(S.last);
   }
