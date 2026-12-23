@@ -2,7 +2,8 @@
  * 태극 테두리 (board_ripple) — 바깥 테두리는 가만히, 안쪽 먹물 굴곡은 물처럼 일렁, 음파 무늬는 박자에 맞춰 튄다
  * 그림 세 겹 (assets/ui):
  *   fr_static.webp : 바깥 테두리 + 모서리 태극 (움직이지 않음)
- *   fr_liquid.webp : 안쪽 흰·검은 먹물 굴곡 → 얇은 띠로 잘라 사인파만큼 밀어 그림 (박자에 크게 출렁 → 잦아듦)
+ *   안쪽 흑백 먹물: 그림이 아니라 곡선으로 직접 그린다 — 흰 물결 둘·검은 물결 둘이 음양처럼 서로를 따라
+ *     테두리를 천천히 돌며 흐르고, 박자에는 용수철처럼 부드럽게 부풀었다 가라앉는다 (띠를 미는 방식은 끊겨 보여서 버림)
  *   fr_wave.webp   : 네 변의 음파 무늬 → 띠마다 선을 기준으로 늘였다 줄였다 (이퀄라이저처럼, 박자에 확 솟음)
  * + 박자마다 안쪽 가장자리에서 먹 연기가 피어오른다.
  * 쓰기: var rp = GangsiRipple.create(); rp.beat(세기 · 마디 첫 박은 1.6) / rp.draw(ctx, x, y, w, h, dt)
@@ -15,39 +16,73 @@
   function ok(im) { return im.complete && im.naturalWidth; }
 
   function create() {
-    var stat = load("static"), liq = load("liquid"), wav = load("wave");
-    var lo = document.createElement("canvas"), lg = lo.getContext("2d");   // 크기 맞춘 물결
-    var mid = document.createElement("canvas"), mg = mid.getContext("2d"); // 물결 1차(세로 출렁)
+    var stat = load("static"), wav = load("wave");
     var wo = document.createElement("canvas"), wg = wo.getContext("2d");   // 크기 맞춘 음파
-    var size = { w: 0, h: 0 }, edge = [], smoke = [];
-    var time = 0, pulse = 0, glow = 0;
+    var size = { w: 0, h: 0 }, edge = [], smoke = [], drops = [];
+    var time = 0, pulse = 0, glow = 0, swell = 0, swellV = 0, flow = 0, flowTo = 0;
+    for (var di = 0; di < 10; di++) drops.push({ s: Math.random(), d: Math.random() * 0.5, r: 0.005 + Math.random() * 0.008, ph: Math.random() * 6.28 });
 
     function prepare(w, h, k) {
-      if (!ok(liq) || !ok(wav) || !ok(stat)) return false;
+      if (!ok(wav) || !ok(stat)) return false;
       var pw = Math.round(w * k), ph = Math.round(h * k);
       if (size.w === pw && size.h === ph) return true;
       size = { w: pw, h: ph };
-      lo.width = mid.width = wo.width = pw; lo.height = mid.height = wo.height = ph;
-      lg.drawImage(liq, 0, 0, pw, ph);
+      wo.width = pw; wo.height = ph;
       wg.clearRect(0, 0, pw, ph); wg.drawImage(wav, 0, 0, pw, ph);
-      // 연기가 피어오를 자리: 물결의 안쪽 끝(불투명 → 투명)
-      edge = [];
-      var d = lg.getImageData(0, 0, pw, ph).data, st = Math.max(4, Math.round(pw / 90));
-      for (var y = st; y < ph - st; y += st) for (var x = st; x < pw - st; x += st) {
-        if (d[(y * pw + x) * 4 + 3] < 200) continue;
-        var cx = pw / 2 - x, cy = ph / 2 - y, l = Math.hypot(cx, cy) || 1;
-        var ix = Math.round(x + cx / l * st * 1.5), iy = Math.round(y + cy / l * st * 1.5);
-        if (d[(iy * pw + ix) * 4 + 3] < 60) edge.push([x / pw, y / ph, cx / l, cy / l]);
-      }
       return true;
+    }
+
+    // 안쪽 테두리 길(둥근 네모)을 s(0~1)로 한 바퀴: 자리와 안쪽 방향
+    function along(s, w, h) {
+      var x0 = LINE.l * w + 2, y0 = LINE.t * h + 2, x1 = LINE.r * w - 2, y1 = LINE.b * h - 2, r = w * 0.1;
+      var sw = x1 - x0 - 2 * r, sh = y1 - y0 - 2 * r, arc = Math.PI * r / 2, P = 2 * sw + 2 * sh + 4 * arc, d = ((s % 1) + 1) % 1 * P;
+      var segs = [[sw, function (t) { return [x0 + r + t, y0, 0, 1]; }],
+        [arc, function (t) { var a = -Math.PI / 2 + t / r; return [x1 - r + Math.cos(a) * r, y0 + r + Math.sin(a) * r, -Math.cos(a), -Math.sin(a)]; }],
+        [sh, function (t) { return [x1, y0 + r + t, -1, 0]; }],
+        [arc, function (t) { var a = t / r; return [x1 - r + Math.cos(a) * r, y1 - r + Math.sin(a) * r, -Math.cos(a), -Math.sin(a)]; }],
+        [sw, function (t) { return [x1 - r - t, y1, 0, -1]; }],
+        [arc, function (t) { var a = Math.PI / 2 + t / r; return [x0 + r + Math.cos(a) * r, y1 - r + Math.sin(a) * r, -Math.cos(a), -Math.sin(a)]; }],
+        [sh, function (t) { return [x0, y1 - r - t, 1, 0]; }],
+        [arc, function (t) { var a = Math.PI + t / r; return [x0 + r + Math.cos(a) * r, y0 + r + Math.sin(a) * r, -Math.cos(a), -Math.sin(a)]; }]];
+      for (var i = 0; i < segs.length; i++) { if (d <= segs[i][0]) return segs[i][1](d); d -= segs[i][0]; }
+      return segs[0][1](0);
+    }
+    // 먹물 두께: 늘 천천히 넘실 + 박자에 부풂
+    function thick(s, w) {
+      var n = 0.5 + 0.28 * Math.sin(6.283 * (3 * s) + time * 0.9) + 0.18 * Math.sin(6.283 * (7 * s) - time * 1.3) + 0.1 * Math.sin(6.283 * (13 * s) + time * 2.2);
+      return w * (0.03 + 0.06 * n + swell * 0.03 * (0.65 + 0.35 * Math.sin(6.283 * 5 * s + time * 2.5)));
+    }
+    // 흰 물결 비율(0~1): 두 덩이가 테두리를 따라 흐름, 끝은 음양 꼬리처럼 가늘게
+    function white(s) {
+      var v = Math.sin(6.283 * 2 * (s - flow) + 0.6 * Math.sin(6.283 * s + time * 0.7));
+      return Math.max(0, Math.min(1, v * 1.6 + 0.15));
+    }
+    function ring(ctx, w, h, frac, color, inset) {
+      var N = 180, pts = [];
+      for (var i = 0; i <= N; i++) {
+        var s = i / N, p = along(s, w, h), t = thick(s, w) * frac(s) + inset;
+        pts.push([p[0] - p[2] * 6, p[1] - p[3] * 6, p[0] + p[2] * t, p[1] + p[3] * t]);
+      }
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (i = 1; i <= N; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      for (i = N; i >= 0; i--) { // 안쪽 끝은 부드러운 곡선으로
+        var q = pts[i], q2 = pts[Math.max(0, i - 1)];
+        ctx.quadraticCurveTo(q[2], q[3], (q[2] + q2[2]) / 2, (q[3] + q2[3]) / 2);
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
     }
 
     function beat(power) {
       power = power || 1;
       pulse = Math.min(2.2, pulse * 0.4 + power);
       glow = Math.max(glow, 0.6 * power);
+      swellV += 5.5 * power;          // 부풂은 용수철로 (툭 튀지 않게)
+      flowTo += 0.012 * power;        // 박자마다 흑백이 조금씩 서로를 쫓아 흐름
       for (var i = 0, n = Math.round(6 * power); i < n && edge.length; i++) {
-        var e = edge[Math.floor(Math.random() * edge.length)];
+        var e = edge[Math.floor(Math.random() * edge.length)]; // [x, y, 안쪽 방향] (0~1, draw 때 갱신)
         smoke.push({ x: e[0], y: e[1], vx: e[2] * (0.02 + Math.random() * 0.03), vy: e[3] * 0.02 - 0.03 - Math.random() * 0.03,
           r: 0.02 + Math.random() * 0.03, life: 1 + Math.random() * 0.8, t: 0, dark: Math.random() < 0.55 });
       }
@@ -68,20 +103,27 @@
       pulse *= Math.exp(-dt * 4.2);
       glow *= Math.exp(-dt * 6);
       var pw = size.w, ph = size.h, STRIP = Math.max(3, Math.round(4 * k)), sx, sy, u, f;
-      var amp = (1.4 + pulse * 6.5) * k;
-      // ① 안쪽 물결: 세로 띠를 위아래로 → 가로 띠를 좌우로
-      mg.clearRect(0, 0, pw, ph);
-      for (sx = 0; sx < pw; sx += STRIP) {
-        u = sx / pw;
-        mg.drawImage(lo, sx, 0, STRIP, ph, sx, amp * (Math.sin(u * 13 - time * 3.4) * 0.7 + Math.sin(u * 29 + time * 5.1) * 0.3), STRIP, ph);
-      }
+      // 용수철: 박자에 받은 힘으로 부드럽게 부풀었다 천천히 가라앉음
+      swellV += (-swell * 38 - swellV * 7.5) * dt; swell += swellV * dt;
+      flow += (flowTo + time * 0.008 - flow) * Math.min(1, dt * 3);
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(1 / k, 1 / k);
-      for (sy = 0; sy < ph; sy += STRIP) {
-        u = sy / ph;
-        ctx.drawImage(mid, 0, sy, pw, STRIP, amp * (Math.sin(u * 11 + time * 3.0) * 0.7 + Math.sin(u * 31 - time * 4.6) * 0.3), sy, pw, STRIP);
-      }
+      // ① 안쪽 흑백 먹물: 검은 물결(전체) → 흰 물결(두 덩이) → 흰 물결 안쪽 그늘 · 윤기
+      ring(ctx, pw, ph, function () { return 1; }, "#0d0b10", 0);
+      ring(ctx, pw, ph, function (s) { return white(s) * 0.86; }, "#f4f2ee", -1);
+      ctx.globalAlpha = 0.35;
+      ring(ctx, pw, ph, function (s) { return white(s) * 0.5; }, "#c9c4cc", -1);
+      ctx.globalAlpha = 1;
+      // 떠다니는 먹 방울: 흐름을 따라 천천히, 흰 물결 곁은 흰 방울
+      edge.length = 0;
+      drops.forEach(function (d, i) {
+        var s = d.s + flow * (0.6 + i % 3 * 0.2), p = along(s, pw, ph), t = thick(s, pw) * (1.05 + d.d * 0.4) + pw * 0.012 + Math.sin(time * 1.6 + d.ph) * pw * 0.006; // 먹물 곁에 붙어 다님
+        var bx = p[0] + p[2] * t, by = p[1] + p[3] * t, r = d.r * pw * (1 + swell * 0.25);
+        ctx.fillStyle = white(s) > 0.5 ? "rgba(244,242,238,0.92)" : "rgba(13,11,16,0.92)";
+        ctx.beginPath(); ctx.ellipse(bx, by, r * 1.25, r, Math.atan2(p[3], p[2]), 0, Math.PI * 2); ctx.fill();
+        if (i % 2 === 0) edge.push([bx / pw, by / ph, p[2], p[3]]);
+      });
       // ② 바깥 테두리: 그대로
       ctx.drawImage(stat, 0, 0, pw, ph);
       // ③ 음파 무늬: 선을 기준으로 띠마다 늘였다 줄였다
