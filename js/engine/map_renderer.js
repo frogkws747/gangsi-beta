@@ -387,37 +387,10 @@
   }
 
   // ── 레이어 ──
-  // 큰 지도가 오기 전: 흐린 미리보기(있으면) 또는 흙빛 바닥 + 이름 + 붓 원 스피너
-  function drawLoadingGround(ctx, cx, cy) {
-    box(ctx, 0, 0, W, H, baseFail ? "#1d2418" : "#2a2418");
-    if (lowImg) {
-      var k = lowImg.width / (map.width || lowImg.width * 10);
-      ctx.drawImage(lowImg, cx * k, cy * k, W * k, H * k, 0, 0, W, H);
-    }
-    box(ctx, 0, 0, W, H, lowImg ? "rgba(10,8,6,0.35)" : "rgba(10,8,6,0.15)");
-  }
-  // 불러오는 중 글자 + 붓 원 스피너: 캐릭터·지붕보다 위(맨 마지막)에, 화면 아래쪽 검은 띠 안에
-  function drawLoadingLabel(ctx) {
-    var name = String(map.name || "마을").replace(/\s*\(.*\)\s*/, ""), yy = H * 0.8, a0 = time * 5;
-    var msg = baseFail ? "지도를 불러오지 못했어요 (바닥만 표시)" : name + " 불러오는 중…";
-    ctx.save();
-    box(ctx, 0, yy - 30, W, 48, "rgba(10,8,6,0.72)");
-    ctx.font = "800 15px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    var tw = ctx.measureText(msg).width, x0 = W / 2 - (baseFail ? 0 : 14);
-    if (!baseFail) {
-      ctx.lineCap = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(255,255,255,0.15)";
-      ctx.beginPath(); ctx.arc(x0 - tw / 2 - 6, yy - 6, 9, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "#e0b24f";
-      ctx.beginPath(); ctx.arc(x0 - tw / 2 - 6, yy - 6, 9, a0, a0 + Math.PI * 1.3); ctx.stroke();
-    }
-    ctx.fillStyle = "#ffe999";
-    ctx.fillText(msg, x0 + 14, yy - 6);
-    ctx.restore();
-  }
+  // 큰 지도가 오기 전 화면(흐린 미리보기 · 이름 · 스피너) → map_loading.js
+  function loadState() { return { W: W, H: H, map: map, lowImg: lowImg, baseFail: baseFail, time: time }; }
+  function drawLoadingGround(ctx, cx, cy) { window.Moshan.engine.mapLoading.ground(ctx, cx, cy, loadState()); }
+  function drawLoadingLabel(ctx) { window.Moshan.engine.mapLoading.label(ctx, loadState()); }
   function drawRipples(ctx, cx, cy) {
     var list = map.riverRipples || [];
     for (var i = 0; i < list.length; i++) {

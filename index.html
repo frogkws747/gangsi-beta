@@ -15,7 +15,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-23h";
+      var BUILD = "2026-12-23i";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -207,7 +207,8 @@
   <script src="./js/engine/kim_sprites.js?v=10" defer></script>
   <script src="./js/engine/stage_renderer.js?v=10" defer></script>
   <script src="./js/engine/map_path.js?v=1" defer></script>
-  <script src="./js/engine/map_renderer.js?v=21" defer></script>
+  <script src="./js/engine/map_loading.js?v=1" defer></script>
+  <script src="./js/engine/map_renderer.js?v=22" defer></script>
   <script src="./js/data/spirits.js?v=3" defer></script>
   <script src="./js/engine/mimi_pet.js?v=8" defer></script>
   <script src="./js/engine/map_depth.js?v=3" defer></script>
@@ -234,11 +235,11 @@
   <script src="./js/app_title.js?v=1" defer></script>
   <script src="./js/app_input.js?v=1" defer></script>
   <script src="./js/app_debug.js?v=1" defer></script>
-  <script src="./js/stage/stage_chart.js?v=12" defer></script>
-  <script src="./js/stage/stage_song_nabi.js?v=8" defer></script>
-  <script src="./js/stage/stage_song_hwarang.js?v=9" defer></script>
-  <script src="./js/stage/stage_song_yuna.js?v=3" defer></script>
-  <script src="./js/stage/stage_song_riri.js?v=2" defer></script>
+  <script src="./js/stage/stage_chart.js?v=13" defer></script>
+  <script src="./js/stage/stage_song_nabi.js?v=9" defer></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=10" defer></script>
+  <script src="./js/stage/stage_song_yuna.js?v=4" defer></script>
+  <script src="./js/stage/stage_song_riri.js?v=3" defer></script>
   <script src="./js/stage/stage_beats.js?v=8" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
   <script src="./js/stage/stage_records.js?v=9" defer></script>

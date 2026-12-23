@@ -8,7 +8,7 @@
 (function () {
   var L = window.GangsiLab;
   var S = L.stage;
-  var SRC = "./assets/stage/gireok_finale.mp4?v=2";
+  var SRC = "./assets/stage/gireok_finale.mp4?v=3";
   var SND = "./assets/stage/gireok_finale.mp3?v=2";
   var screen = document.getElementById("result-screen");
   if (!screen) return;

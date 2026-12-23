@@ -17,16 +17,16 @@
     cover: "./assets/stage/neon_bagua.jpg", // 곡 고르기 카드 배경
     preview: 62, // 곡 고르기 미리듣기 시작(초)
     lpColor: "#4a6cf0", // 음악 저장고 LP판 라벨 색
-    url: "./assets/stage/gravity_anchor.mp3",
+    url: "./assets/stage/gravity_anchor.mp3?v=2",
     // AI 로 나눈 음원: 드럼+보컬(항상) / 베이스+멜로디(내 연주 = 키음). 못 받으면 url 원곡으로
     stems: { backing: "./assets/stage/ga_backing.mp3", lead: "./assets/stage/ga_lead.mp3" },
     // 곡마다 바뀌는 플레이 배경(영상 mp4 / 그림 jpg). 몇 마디마다 네온처럼 꺼졌다 켜지며 번갈아 나옴
-    backgrounds: ["./assets/stage/neon_dance.mp4", "./assets/stage/neon_bagua.jpg"],
+    backgrounds: ["./assets/stage/neon_dance.mp4?v=2", "./assets/stage/neon_bagua.jpg"],
     // 영상 클립(소리 없음). fit: cover = 화면 꽉 / contain = 가로 영상을 잘리지 않게
     clips: {
-      solo: { src: "./assets/stage/jiangshi_solo.mp4", fit: "cover" },
-      dance: { src: "./assets/stage/jiangshi_dance.mp4", fit: "cover" },
-      gireok: { src: "./assets/stage/gireok_finale.mp4?v=2", fit: "contain", once: true, audio: "./assets/stage/gireok_finale.mp3?v=2" }
+      solo: { src: "./assets/stage/jiangshi_solo.mp4?v=2", fit: "cover" },
+      dance: { src: "./assets/stage/jiangshi_dance.mp4?v=2", fit: "cover" },
+      gireok: { src: "./assets/stage/gireok_finale.mp4?v=3", fit: "contain", once: true, audio: "./assets/stage/gireok_finale.mp3?v=2" }
     },
     bpm: 120,
     firstBeatSec: 0.11,

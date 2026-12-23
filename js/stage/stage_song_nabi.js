@@ -20,7 +20,7 @@
     cover: "./assets/stage/nabi_spring.webp?v=1",
     preview: 47,
     lpColor: "#ff9ec4",
-    url: "./assets/stage/nabi_sunday_morning.mp3",
+    url: "./assets/stage/nabi_sunday_morning.mp3?v=2",
     backgrounds: [],
     clips: {},
     scenery: {

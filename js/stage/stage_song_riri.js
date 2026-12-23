@@ -27,7 +27,7 @@
     cover: P + "cover.webp?v=1",
     preview: 120,
     lpColor: "#ff4fb8",
-    url: P + "picture.mp3",
+    url: P + "picture.mp3?v=2",
     backgrounds: [],
     clips: {
       intro: { src: P + "intro.mp4?v=1", fit: "area", once: true, sync: true },

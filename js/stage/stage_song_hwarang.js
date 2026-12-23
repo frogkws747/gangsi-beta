@@ -32,7 +32,7 @@
     cover: "./assets/stage/hwarang_title.webp?v=1",
     preview: 44,
     lpColor: "#e0352b",
-    url: "./assets/stage/hwarang_city_siren.mp3",
+    url: "./assets/stage/hwarang_city_siren.mp3?v=2",
     backgrounds: [],
     clips: {},
     scenery: {

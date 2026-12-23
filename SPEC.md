@@ -169,3 +169,11 @@ pig: {
   `setPhase · startGame · cancelPendingLoad · resetStrokeStates · showBanner · setChipActive · getActiveNote · getScoreRatio · getMaxScore · countTotalSegments · getSkin · getChart · selectSong · syncSong · rebuildChart · setStageCounts · getJudge · getHudBottom · gaugeState · handleSegmentInput · handleStrokeRelease · refreshLocalAudioInfo(app_local_audio.js 가 채움)`
 - 전역 이름 `window.GangsiLab` · `window.Moshan`(state · config · engine · data · debug)은 바뀌지 않았다.
 - 700줄 바로 밑이라 다음에 늘릴 때 먼저 나눌 파일: `js/stage/stage_main.js`(699) · `js/engine/talisman_renderer.js`(675) · `js/engine/map_renderer.js`(673). `css/style.css`(831)도 규칙을 넘어 있다.
+- 마을 지도 불러오는 중 화면은 `js/engine/map_loading.js`(`window.Moshan.engine.mapLoading`)로 나눴다 — map_renderer.js 보다 먼저 불러온다. 지도마다 1/10 미리보기 `assets/maps/○○_base_low.webp`가 있다.
+- 일시정지는 `js/stage/stage_pause.js`(stage_main.js 다음) — stage_main 이 `S.play`(mode · setMode · ctx · restart · quit)를 빌려 준다.
+
+## 7. 곡·영상 용량 규칙
+- 곡 mp3: 128kbps · Xing/LAME 머리말 없이(`-write_xing 0`) · 인코더 지연 1105샘플을 앞에서 잘라 원본과 박자가 0ms 로 맞게. 모든 브라우저가 똑같이 디코딩한다.
+  `ffmpeg -i 원본.mp3 -af "atrim=start_sample=1105,asetpts=PTS-STARTPTS" -c:a libmp3lame -b:a 128k -write_xing 0 -id3v2_version 0 새.mp3`
+- 영상 mp4: H.264 CRF 27 · 소리 없음 · `+faststart`. 다시 압축해서 오히려 커지면(리리 영상들) 원본 유지.
+- 파일을 바꾸면 그 파일을 부르는 곳의 `?v=` 를 올린다.
