@@ -6,8 +6,7 @@
   var L = window.GangsiLab, S = L.stage, A = L.audio;
   var cv = document.getElementById("ft-canvas"), ctx = cv.getContext("2d");
   var W = 0, H = 0, dpr = 1;
-  var frameImg = new Image(); frameImg.src = "./assets/ui/board_frame.webp?v=1";
-  var rp = window.GangsiRipple.create(frameImg);
+  var rp = window.GangsiRipple.create(); // 테두리 세 겹(fr_static · fr_liquid · fr_wave)은 board_ripple.js 가 불러옴
   var ORBS = ["water", "vine", "gold", "fire", "thorn"].map(function (n) { var im = new Image(); im.src = "./assets/ui/orb_" + n + ".webp?v=1"; return im; });
   var orbPulse = [0, 0, 0, 0, 0];
   var song = S.SONGS.gravity_anchor, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
