@@ -211,9 +211,7 @@
     state.missCount = 0;
     state.overdrive = false;
     feel.reset();
-    gradeTier = 0;
-    gradeFlashT = 0;
-    gradeRect = null;
+    gauge.reset();
 
     elHudSong.textContent = currentSong.title;
     elHudDiff.textContent = state.difficulty.toUpperCase();
@@ -237,7 +235,7 @@
 
     isLoadingAudio = false;
     setAudioButtonLoading(false);
-    refreshLocalAudioInfo(); // 실음원/폴백 상태를 타이틀에 바로 반영
+    A.refreshLocalAudioInfo(); // 실음원/폴백 상태를 타이틀에 바로 반영
     audio.startSong(currentSong, currentChart.durationSec);
     setPhase("playing");
   }
@@ -416,181 +414,14 @@
     setPhase("stage");
   }
 
-  // ── v7: 상단 3단 등급 게이지 (기준선 40% / 70% / 90% · 승급 강조 연출) ──
-  var GRADE_TIERS = [
-    { min: 0.0, name: "미달(불발)", color: "#d9c49a", glow: "rgba(217,196,154,0.55)", fill: ["#9c855f", "#d8c294"] },
-    { min: 0.4, name: "평범한 부적", color: "#8fe8ff", glow: "rgba(143,232,255,0.6)", fill: ["#3f9ec4", "#b6f1ff"] },
-    { min: 0.7, name: "용한 부적", color: "#ffd94f", glow: "rgba(255,217,79,0.72)", fill: ["#d99b1c", "#ffe98a"] },
-    { min: 0.9, name: "절대 부적", color: "#ff8a5c", glow: "rgba(255,138,92,0.88)", fill: ["#c62b22", "#ffd27a"] }
-  ];
-  var GRADE_MARKS = [0.4, 0.7, 0.9];
-  var GRADE_FLASH_SEC = 0.72;
-  var gradeTier = 0;
-  var gradeFlashT = 0;
-  var gradeRatio = 0;
-  var gradeRect = null;
-  var gradeDrawn = false;
-
-  function gradeIndexFor(ratio) {
-    var idx = 0;
-    for (var i = 0; i < GRADE_TIERS.length; i++) {
-      if (ratio + 1e-9 >= GRADE_TIERS[i].min) idx = i;
-    }
-    return idx;
-  }
-
-  function roundRectPath(g, x, y, w, h, r) {
-    var rr = Math.min(r, w * 0.5, h * 0.5);
-    g.beginPath();
-    g.moveTo(x + rr, y);
-    g.lineTo(x + w - rr, y);
-    g.quadraticCurveTo(x + w, y, x + w, y + rr);
-    g.lineTo(x + w, y + h - rr);
-    g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
-    g.lineTo(x + rr, y + h);
-    g.quadraticCurveTo(x, y + h, x, y + h - rr);
-    g.lineTo(x, y + rr);
-    g.quadraticCurveTo(x, y, x + rr, y);
-    g.closePath();
-  }
-
-  // 부적 그림판(BOARD y=0.12) 과 #hud 사이 빈 여백에 그린다. 안전영역이 커서
-  // 두 줄이 안 들어가면 한 줄 압축형으로 내려 HUD 를 가리지 않는다.
-  function drawGradeGauge(g, dt) {
-    var W = cfg.LOGICAL_WIDTH;
-    var H = cfg.LOGICAL_HEIGHT;
-    var ratio = getScoreRatio();
-    gradeRatio = ratio;
-    var idx = gradeIndexFor(ratio);
-    var leveled = idx > gradeTier;
-    if (leveled) gradeFlashT = GRADE_FLASH_SEC;
-    else if (idx < gradeTier) gradeFlashT = 0;
-    gradeTier = idx;
-    var def = GRADE_TIERS[idx];
-    var flash = gradeFlashT > 0 ? gradeFlashT / GRADE_FLASH_SEC : 0;
-
-    var x0 = 22;
-    var w = W - 44;
-    var hardTop = hudBottomLogical + 4;
-    var softBottom = H * 0.12 - 6;
-    var hardBottom = H * 0.145;
-    var compact = softBottom - hardTop < 40;
-    var panelH = compact ? 24 : 44;
-    var y0 = hardTop;
-    if (y0 + panelH > hardBottom) y0 = Math.max(hardTop, hardBottom - panelH);
-    gradeRect = { x: x0, y: y0, w: w, h: panelH };
-    gradeDrawn = true;
-
-    var barH = compact ? 10 : 12;
-    var nameX = x0 + (compact ? 10 : 12);
-    var pctX = x0 + w - (compact ? 10 : 12);
-    var nameY = compact ? y0 + panelH * 0.5 : y0 + 14;
-    var nameFont = compact ? "900 13px sans-serif" : "900 15px sans-serif";
-    var barX = x0 + 12;
-    var barW = w - 24;
-    var barY = y0 + panelH - 10 - barH;
-    if (compact) {
-      g.save();
-      g.font = nameFont;
-      var nameW = g.measureText(def.name).width;
-      g.restore();
-      barX = nameX + nameW + 8;
-      barW = Math.max(60, pctX - 42 - barX);
-      barY = y0 + (panelH - barH) * 0.5;
-    }
-
-    g.save();
-
-    // 게이지 판(반투명 먹판) — 한지 배경 위에서도 글자가 선명하게
-    roundRectPath(g, x0, y0, w, panelH, compact ? 9 : 13);
-    g.fillStyle = "rgba(20, 13, 24, 0.62)";
-    g.fill();
-    g.lineWidth = flash > 0 ? 2.2 : 1.4;
-    g.strokeStyle = flash > 0 ? def.glow : "rgba(255, 224, 140, 0.34)";
-    g.stroke();
-
-    // 트랙
-    roundRectPath(g, barX, barY, barW, barH, barH * 0.45);
-    g.fillStyle = "rgba(8, 5, 12, 0.6)";
-    g.fill();
-    g.lineWidth = 1;
-    g.strokeStyle = "rgba(255, 235, 180, 0.26)";
-    g.stroke();
-
-    // 달성도만큼 채우기(등급 색 그라데이션 · 승급 순간 글로우)
-    if (barW * ratio > 0.5) {
-      g.save();
-      roundRectPath(g, barX, barY, barW, barH, barH * 0.45);
-      g.clip();
-      var grad = g.createLinearGradient(barX, 0, barX + barW, 0);
-      grad.addColorStop(0, def.fill[0]);
-      grad.addColorStop(1, def.fill[1]);
-      g.fillStyle = grad;
-      if (flash > 0) {
-        g.shadowColor = def.glow;
-        g.shadowBlur = 8 + 22 * flash;
-      }
-      g.fillRect(barX, barY, barW * ratio, barH);
-      g.restore();
-    }
-
-    // 40% / 70% / 90% 기준선 눈금
-    for (var m = 0; m < GRADE_MARKS.length; m++) {
-      var mx = barX + barW * GRADE_MARKS[m];
-      g.beginPath();
-      g.moveTo(mx, barY - 2.5);
-      g.lineTo(mx, barY + barH + 2.5);
-      g.lineWidth = 2.6;
-      g.strokeStyle = "rgba(22, 13, 18, 0.62)";
-      g.stroke();
-      g.lineWidth = 1.2;
-      g.strokeStyle = ratio >= GRADE_MARKS[m] ? "rgba(255, 252, 225, 0.95)" : "rgba(255, 240, 200, 0.55)";
-      g.stroke();
-    }
-
-    // 현재 등급 텍스트(승급 순간 펄스·스케일업)
-    g.save();
-    g.translate(nameX, nameY);
-    g.scale(1 + 0.26 * flash, 1 + 0.26 * flash);
-    g.font = nameFont;
-    g.textAlign = "left";
-    g.textBaseline = "middle";
-    g.lineJoin = "round";
-    g.lineWidth = 3.6;
-    g.strokeStyle = "rgba(18, 10, 16, 0.92)";
-    g.strokeText(def.name, 0, 0);
-    g.fillStyle = def.color;
-    if (flash > 0) {
-      g.shadowColor = def.glow;
-      g.shadowBlur = 16 * flash;
-    }
-    g.fillText(def.name, 0, 0);
-    g.restore();
-
-    // 점수 비율 + 승급 표시
-    g.font = compact ? "800 10px sans-serif" : "800 11px sans-serif";
-    g.textAlign = "right";
-    g.textBaseline = "middle";
-    g.lineJoin = "round";
-    g.lineWidth = 3;
-    g.strokeStyle = "rgba(18, 10, 16, 0.9)";
-    var pctText = (flash > 0 ? "▲ " : "") + Math.round(ratio * 100) + "%";
-    g.strokeText(pctText, pctX, nameY);
-    g.fillStyle = flash > 0 ? "#fff6c9" : "#f4e7c6";
-    g.fillText(pctText, pctX, nameY);
-
-    g.restore();
-
-    if (leveled) talismanRenderer.burst(barX + barW * ratio, barY + barH * 0.5, getSkin(), 16);
-    if (gradeFlashT > 0) gradeFlashT = Math.max(0, gradeFlashT - dt);
-  }
+  // ── v7: 상단 3단 등급 게이지 → js/app_gauge.js (window.Moshan.engine.makeGradeGauge)
 
   function tick(nowMs) {
     if (!lastFrameMs) lastFrameMs = nowMs;
     var dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
     lastFrameMs = nowMs;
     phaseTime += dt;
-    gradeDrawn = false;
+    gauge.beginFrame();
 
     if (judgeTimer > 0) {
       judgeTimer -= dt;
@@ -667,7 +498,7 @@
           artProgress: getArtProgress(),
         });
         feel.postRender(ctx, dt, playNote, songTime, currentChart.beatSec);
-        drawGradeGauge(ctx, dt);
+        gauge.draw(ctx, dt);
       }
     } else if (state.phase === "reveal") {
       if (phaseTime >= cfg.REVEAL_DURATION_SEC) {
@@ -695,7 +526,7 @@
           difficulty: state.difficulty,
           artProgress: 1,
         });
-        drawGradeGauge(ctx, dt);
+        gauge.draw(ctx, dt);
       }
     } else if (state.phase === "charge") {
       var cr = input.getChargeProgress();
@@ -769,165 +600,8 @@
     window.requestAnimationFrame(tick);
   }
 
-  function bindChipGroup(containerId, dataAttr, onChange) {
-    var container = document.getElementById(containerId);
-    var btns = container.querySelectorAll("button");
-    btns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        btns.forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        onChange(btn.getAttribute(dataAttr));
-      });
-    });
-  }
-
-  bindChipGroup("song-buttons", "data-song", function (val) {
-    state.songId = val;
-    currentSong = window.Moshan.data.songs[val];
-    currentChart = currentSong.buildChart(state.difficulty);
-    refreshLocalAudioInfo();
-  });
-
-  bindChipGroup("diff-buttons", "data-diff", function (val) {
-    state.difficulty = val;
-    currentChart = currentSong.buildChart(val);
-    elDiffDesc.textContent = cfg.DIFF_INFO[val].desc;
-    talismanRenderer.preload(state.bgTier, val);
-  });
-
-  // v6: 부적 배경 등급 전환 (1: 고문서 한지 · 2: 태극 금황 · 3: 금박 용·연화)
-  var btnTierCycle = document.getElementById("btn-tier-cycle");
-
-  function applyTier(val) {
-    var t = Number(val);
-    if (!(t >= 1 && t <= 3)) t = 1;
-    state.bgTier = t;
-    if (btnTierCycle) btnTierCycle.textContent = "부적 " + t;
-    setChipActive("tier-buttons", "data-tier", String(t));
-    talismanRenderer.preload(t, state.difficulty);
-  }
-
-  bindChipGroup("tier-buttons", "data-tier", applyTier);
-
-  if (btnTierCycle) {
-    btnTierCycle.addEventListener("click", function () {
-      applyTier((state.bgTier % 3) + 1);
-    });
-  }
-
-  bindChipGroup("skin-buttons", "data-skin", function (val) {
-    state.skinId = val;
-  });
-
-  var syncSlider = document.getElementById("sync-slider");
-  var syncValue = document.getElementById("sync-value");
-  // v8: 손맛 연습실에서 잰 지연 보정이 있으면 그 값으로 시작
-  var labOffset = feel.getSavedOffsetMs();
-  if (labOffset !== null) {
-    state.syncOffsetMs = Math.max(-200, Math.min(300, Math.round(labOffset)));
-    syncSlider.value = state.syncOffsetMs;
-    syncValue.textContent = (state.syncOffsetMs > 0 ? "+" : "") + state.syncOffsetMs + "ms";
-  }
-  syncSlider.addEventListener("input", function () {
-    state.syncOffsetMs = Number(syncSlider.value);
-    syncValue.textContent = (state.syncOffsetMs > 0 ? "+" : "") + state.syncOffsetMs + "ms";
-  });
-
-  var btnMute = document.getElementById("btn-mute");
-  btnMute.addEventListener("click", function () {
-    state.muted = !state.muted;
-    audio.setMuted(state.muted);
-    btnMute.textContent = state.muted ? "🔇 소리 꺼짐" : "🔊 소리 켜짐";
-  });
-
-  document.getElementById("btn-start").addEventListener("click", startGame);
-  document.getElementById("btn-quit").addEventListener("click", function () {
-    cancelPendingLoad();
-    setPhase("title");
-  });
-  document.getElementById("btn-retry").addEventListener("click", startGame);
-  document.getElementById("btn-home").addEventListener("click", function () {
-    cancelPendingLoad();
-    audio.stopSong();
-    setPhase("title");
-  });
-
-  document.getElementById("btn-test-reveal").addEventListener("click", function () {
-    currentSong = window.Moshan.data.songs[state.songId];
-    currentChart = currentSong.buildChart(state.difficulty);
-    resetStrokeStates("perfect");
-    elTitle.classList.add("hidden");
-    setPhase("reveal");
-  });
-
-  document.getElementById("btn-test-fail").addEventListener("click", function () {
-    state.failStreak = (state.failStreak % 3) + 1;
-    setPhase("fail");
-  });
-
-  document.getElementById("btn-test-stage").addEventListener("click", function () {
-    currentSong = window.Moshan.data.songs[state.songId];
-    state.perfectCount = 24;
-    state.goodCount = 4;
-    state.missCount = 0;
-    state.overdrive = true;
-    stageJiangshiCount = 5;
-    stageAwakeCount = 4;
-    setPhase("stage");
-  });
-
-  // ── 임시 로컬 음원 테스트 (실음원 채보를 바로 시험) ──
-  var localAudioInput = document.getElementById("local-audio-input");
-  var btnTestAudio = document.getElementById("btn-test-audio");
-  var btnClearAudio = document.getElementById("btn-clear-audio");
-  var localAudioName = document.getElementById("local-audio-name");
-
-  function refreshLocalAudioInfo() {
-    if (!localAudioName) return;
-    var song = window.Moshan.data.songs[state.songId];
-    var info = audio.getAudioSourceInfo(state.songId);
-    var prefix = song.title + ": ";
-    if (info.mode === "custom") {
-      localAudioName.textContent = prefix + "🎵 " + info.name + " (" + info.durationSec.toFixed(1) + "s) 재생 준비됨";
-    } else if (info.mode === "ai") {
-      localAudioName.textContent = prefix + "AI 음원 준비됨 (" + info.durationSec.toFixed(1) + "s)";
-    } else if (info.error) {
-      localAudioName.textContent = prefix + "⚠ 음원 읽기 실패 (" + info.error + ") → 합성 비트로 재생";
-    } else {
-      localAudioName.textContent = prefix + "불러온 음원 없음 · 기본 합성 비트로 재생합니다";
-    }
-    if (btnClearAudio) btnClearAudio.disabled = info.mode !== "custom";
-  }
-
-  if (btnTestAudio && localAudioInput) {
-    btnTestAudio.addEventListener("click", function () {
-      localAudioInput.click();
-    });
-
-    localAudioInput.addEventListener("change", function () {
-      var file = localAudioInput.files && localAudioInput.files[0];
-      if (!file) return;
-      var songId = state.songId;
-      if (localAudioName) localAudioName.textContent = "⏳ " + file.name + " 디코딩 중...";
-      audio.loadCustomAudioFile(songId, file).then(function (buffer) {
-        localAudioInput.value = "";
-        refreshLocalAudioInfo();
-        if (!buffer) return;
-        if (state.phase === "playing") {
-          showBanner("음원을 바꿨습니다. 다시 그리기를 다시 시작하면 적용됩니다.");
-        }
-      });
-    });
-  }
-
-  if (btnClearAudio) {
-    btnClearAudio.addEventListener("click", function () {
-      audio.clearCustomAudio(state.songId);
-      refreshLocalAudioInfo();
-    });
-  }
-
-  refreshLocalAudioInfo();
+  // 제목 화면 버튼(곡·난이도·부적 등급·싱크·소리·시작/다시·테스트 버튼) → js/app_title.js
+  // 임시 로컬 음원 테스트 → js/app_local_audio.js
 
   // ── 3단계: 모산리 마을(방식 A) ↔ 라이벌 1대1 튜토리얼 연결 ──
   var villageReady = false;
@@ -973,102 +647,37 @@
     setPhase("village");
   });
 
-  input.bind(canvas, {
-    getExpectedSegment: function () {
-      var active = getActiveNote();
-      if (!active || active.failed) return null; // v7: 미스 유지 중인 획은 재입력 대상이 아니다
-      var seg = active.segments[active.segIndex];
-      if (!seg) return null;
-      return {
-        dir: seg.dir,
-        isLast: active.segIndex === active.segments.length - 1,
-        isLong: active.gestureType === "long"
-      };
-    },
-    onSegmentInput: handleSegmentInput,
-    // v8: 손맛 다리 방식 — 슬라이드 획은 한 번에 이어 긋고 손 뗀 순간 관문·박자로 판정
-    onStrokeStart: feel.enabled ? function (pt) {
-      var n = getActiveNote();
-      if (n && !n.failed) feel.startStroke(n, pt);
-    } : null,
-    onStrokeMove: feel.enabled ? function (pt, ts) {
-      var n = getActiveNote();
-      var passed = feel.moveStroke(pt, ts);
-      // 지나간 관문만큼 가이드의 현재 구간을 앞으로(화면 표시용, 판정은 손 뗄 때)
-      if (n && !n.failed && feel.strokeNoteId() === n.id) {
-        n.segIndex = Math.max(0, Math.min(n.segments.length - 1, passed - 1));
-      }
-    } : null,
-    onStrokeRelease: feel.enabled ? handleStrokeRelease : null,
-    onStrokeCancel: feel.enabled ? function () {
-      var n = getActiveNote();
-      if (n && !n.failed && !n.completed) n.segIndex = 0;
-      feel.cancelStroke();
-    } : null,
-    // v5: 판정은 pointerup 한 곳에서만 일어나므로, 손을 떼는 것 자체는 MISS가 아닙니다.
-    // (다단 획은 1구간을 긋고 놓은 뒤 다음 구간을 이어 그리면 됩니다)
-    onHoldRelease: function () {},
-    onChargeProgress: function () {},
-    onFlickLaunch: function (isOverdrive) {
-      if (isOverdrive) state.overdrive = true;
-      setPhase("launch");
-    },
-    onTapSkip: function () {}
-  });
+  // 붓 입력 연결(input.bind) → js/app_input.js
 
-  // ── v7: 검증·AI 협업용 읽기 전용 디버그 창구 (게임 동작에는 영향 없음) ──
-  window.Moshan.debug = {
-    getChart: function () {
-      return currentChart;
-    },
-    getActiveNote: function () {
-      var n = getActiveNote();
-      if (!n) return null;
-      var seg = n.segments[Math.min(n.segIndex, n.segments.length - 1)];
-      return {
-        id: n.id,
-        strokeId: n.strokeId,
-        segIndex: n.segIndex,
-        segCount: n.segments.length,
-        completed: !!n.completed,
-        failed: !!n.failed,
-        missDone: !!n.missDone,
-        holdMissUntil: n.holdMissUntil || 0,
-        dir: seg ? seg.dir : null,
-        segTime: seg ? seg.time : 0
-      };
-    },
-    getScoreRatio: function () {
-      return getScoreRatio();
-    },
-    getTotals: function () {
-      return { score: state.score, maxScore: getMaxScore(), totalSegments: countTotalSegments() };
-    },
-    getJudge: function () {
-      return {
-        text: elJudgePop.textContent,
-        hidden: elJudgePop.classList.contains("hidden"),
-        timer: judgeTimer
-      };
-    },
-    getHudBottom: function () {
-      return hudBottomLogical;
-    },
-    getGaugeState: function () {
-      return {
-        ratio: gradeRatio,
-        tierIndex: gradeTier,
-        tierName: GRADE_TIERS[gradeTier].name,
-        visible: gradeDrawn,
-        flashT: gradeFlashT,
-        flashSec: GRADE_FLASH_SEC,
-        marks: GRADE_MARKS.slice(),
-        tiers: GRADE_TIERS.map(function (d) { return { min: d.min, name: d.name }; }),
-        rect: gradeRect ? { x: gradeRect.x, y: gradeRect.y, w: gradeRect.w, h: gradeRect.h } : null,
-        hudBottom: hudBottomLogical
-      };
-    }
+  // 검증·AI 협업용 디버그 창구(window.Moshan.debug) → js/app_debug.js
+
+  // ── 나눈 파일들(app_gauge · app_title · app_local_audio · app_debug)이 쓰는 창구 ──
+  // 기능은 그대로, 여러 파일이 같은 상태를 보도록 함수로만 열어 둔다 (SPEC.md 「app.js 나눔」)
+  var A = window.Moshan.app = {
+    setPhase: function (p) { setPhase(p); },
+    startGame: function () { return startGame(); },
+    cancelPendingLoad: function () { cancelPendingLoad(); },
+    resetStrokeStates: function (st) { resetStrokeStates(st); },
+    showBanner: function (m) { showBanner(m); },
+    setChipActive: function (c, d, v) { setChipActive(c, d, v); },
+    getActiveNote: function () { return getActiveNote(); },
+    getScoreRatio: function () { return getScoreRatio(); },
+    getMaxScore: function () { return getMaxScore(); },
+    countTotalSegments: function () { return countTotalSegments(); },
+    getSkin: function () { return getSkin(); },
+    getChart: function () { return currentChart; },
+    selectSong: function (id) { state.songId = id; currentSong = window.Moshan.data.songs[id]; currentChart = currentSong.buildChart(state.difficulty); },
+    syncSong: function () { currentSong = window.Moshan.data.songs[state.songId]; },
+    gaugeState: function () { return gauge.state(); },
+    rebuildChart: function () { currentSong = window.Moshan.data.songs[state.songId]; currentChart = currentSong.buildChart(state.difficulty); },
+    setStageCounts: function (j, a) { stageJiangshiCount = j; stageAwakeCount = a; },
+    getJudge: function () { return { text: elJudgePop.textContent, hidden: elJudgePop.classList.contains("hidden"), timer: judgeTimer }; },
+    getHudBottom: function () { return hudBottomLogical; },
+    handleSegmentInput: function (d, pt, rel) { return handleSegmentInput(d, pt, rel); },
+    handleStrokeRelease: function (pt, ts) { return handleStrokeRelease(pt, ts); },
+    refreshLocalAudioInfo: function () {} // app_local_audio.js 가 채움
   };
+  var gauge = window.Moshan.engine.makeGradeGauge(A); // app_gauge.js
 
   window.requestAnimationFrame(tick);
 })();

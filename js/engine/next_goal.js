@@ -1,0 +1,27 @@
+/**
+ * 다음 목표 한 줄 — 진행 중인 퀘스트가 없을 때 마을 화면 위 안내 줄(pet_quest.js 의 tracker)에 보여 준다
+ * - 처음 하는 사람이 "지금 뭘 하지?" 에서 길을 잃지 않게, 아직 안 한 것 중 가장 앞의 것 하나만
+ * - 순서: 미미(첫 곡) → 유나(꼭대기까지) → 나비 → 리리 → 대장 원귀 정화 → 다음 부적 종이
+ * 부르기: window.Moshan.engine.nextGoal() → 글자 (없으면 "")
+ */
+(function () {
+  var M = window.Moshan;
+  if (!M || !M.engine) return;
+  M.engine.nextGoal = function () {
+    var L = window.GangsiLab, R = L && L.rewards, S = L && L.stage, PQ = M.engine.petQuest, G = window.GangsiSpirits, H = window.GangsiHero;
+    function title(id) { return S && S.SONGS && S.SONGS[id] ? S.SONGS[id].title : id; }
+    if (R && !R.has("mimi")) return "🎵 ☰ 메뉴 → 앨범 모음에서 「" + title("gravity_anchor") + "」을 C 등급 이상으로 깨면 미미가 동료가 돼요";
+    if (R && !R.has("yuna")) return "🎵 앨범 모음 「" + title("yuna_top") + "」을 C 등급 이상으로 깨면 유나가 동료가 돼요";
+    if (PQ) {
+      var own = PQ.owned().map(function (p) { return p.id; });
+      if (own.indexOf("nabi") < 0) return "🌙 밤에 산 정상에 올라가 보세요 · 고양이를 안은 강시가 기다려요";
+      if (own.indexOf("riri") < 0) return "🌙 밤에 마을 오른쪽 → 모산읍 시내 기찻길 아래 굴다리 앞에 가 보세요";
+    }
+    if (G && G.won().length < G.LIST.length) return "⚔️ 대장 원귀 정화 " + G.won().length + "/" + G.LIST.length + " · 밤에 돌아다니면 원귀가 나와요";
+    if (H) {
+      var h = H.get();
+      for (var i = 1; i < H.PAPERS.length; i++) if (h.lv < H.PAPERS[i].lv) return "🧙 Lv." + h.lv + " → Lv." + H.PAPERS[i].lv + " 「" + H.PAPERS[i].name + "」 부적 종이까지 · 원귀를 잡으면 경험치";
+    }
+    return "";
+  };
+})();

@@ -29,3 +29,6 @@
 
 /* 마을에선 "부적 1·2·3" 버튼(예전 부적 모드용) 숨김 */
 body:has(#village-ui:not(.hidden)) .tier-cycle { display: none !important; }
+
+/* 🧪 예전 부적 모드(테스트용) 버튼은 테스트 서버(gangsi-beta · localhost)에서만 — js/test_mode.js 가 html 에 gangsi-test 를 붙임 */
+html:not(.gangsi-test) details.old-mode { display: none; }

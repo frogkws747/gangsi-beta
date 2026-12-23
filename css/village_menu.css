@@ -145,6 +145,14 @@
 .vm-act { display: flex; align-items: baseline; gap: 8px; width: 100%; margin-top: 4px; padding: 15px 30px 17px 18px; font-size: 15px; font-weight: 900; text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; text-shadow: 0 1px 2px #000; }
 .vm-act small { font-weight: 400; font-size: 11px; color: #ddd8cf; }
 .vm-act:active { transform: scale(0.98); }
+/* 기록 백업 칸 */
+.vm-bk { margin-top: 6px; }
+.vm-bk.hidden { display: none; }
+.vm-bk textarea { width: 100%; box-sizing: border-box; border: 2px solid #1d1a17; border-radius: 6px; background: rgba(255, 252, 242, 0.9); color: #1d1a17;
+  font: 11px/1.35 monospace; padding: 6px; resize: none; word-break: break-all; }
+.vm-bk .vm-empty { color: #3a342e; }
+/* 다음 목표 안내 줄 (next_goal.js) — 퀘스트 안내(📜)보다 차분하게 */
+.pq-tracker.goal { border-color: #6b7a90; color: #e4ebf5; }
 
 /* 마을 가로 화면 (js/engine/village_land.js) — 가운데 좁은 기둥 대신 화면 가득 */
 body.v-wide .app-shell { max-width: none; }

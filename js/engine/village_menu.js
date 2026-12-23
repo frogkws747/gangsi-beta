@@ -255,6 +255,12 @@
       a.push({ name: got ? info.name : "???", img: info.img, on: got, note: got ? "졸졸 따라다녀요" : "첫 앨범 곡을 모두 C 이상으로" });
     }
     if (L && L.rewards && L.rewards.has("yuna")) a.push({ name: "유나", img: "./assets/chars/yuna_portrait.webp?v=1", on: true, note: "아이돌 강시 · 배틀 동료" });
+    var PQ = M.engine.petQuest; // 퀘스트 동료 (나비 · 리리 …): 얻었으면 함께, 아직이면 ??? + 힌트
+    if (PQ) PQ.pets.forEach(function (p) {
+      var have = PQ.owned().some(function (o) { return o.id === p.id; });
+      a.push({ name: have ? p.name : "???", img: "./assets/chars/" + p.sprite + "_portrait.webp?v=2", on: have,
+        note: have ? "마을에서 함께해요" : (p.unknown || "어딘가의 강시") + (p.night ? " · 밤에 만나요" : "") });
+    });
     if (G) G.pets().forEach(function (p) {
       var low = p.key.indexOf("lw_") === 0, id = p.key.slice(3);
       a.push({ name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을에서 함께해요" });
@@ -281,11 +287,41 @@
     var m = $("btn-mute");
     return '<button type="button" class="vm-act" data-act="mute">' + esc(m ? m.textContent : "🔊 소리") + "</button>" +
       '<button type="button" class="vm-act" data-act="grid">🔲 격자 보기</button>' +
-      '<button type="button" class="vm-act" data-act="title">🏠 처음 화면 (예전 메뉴)</button>';
+      '<button type="button" class="vm-act" data-act="title">🏠 처음 화면 (예전 메뉴)</button>' +
+      '<button type="button" class="vm-act" data-act="bk-out">💾 기록 내보내기 <small>코드로 백업</small></button>' +
+      '<button type="button" class="vm-act" data-act="bk-in">📥 기록 불러오기 <small>백업 코드 붙여넣기</small></button>' +
+      '<div class="vm-bk hidden"><textarea rows="4" spellcheck="false"></textarea><div><button type="button" class="vm-act" data-act="bk-go"></button></div><p class="vm-empty"></p></div>';
+  }
+
+  // 기록 백업 (save_backup.js)
+  function backup(act, el) {
+    var BK = M.engine.backup, box = el.closest(".vm-in").querySelector(".vm-bk");
+    if (!BK || !box) return;
+    var ta = box.querySelector("textarea"), go = box.querySelector("[data-act=bk-go]"), msg = box.querySelector("p");
+    if (act === "bk-out") {
+      box.classList.remove("hidden");
+      ta.value = BK.make(); ta.readOnly = true; go.textContent = "📋 코드 복사하기"; go.dataset.mode = "copy";
+      msg.textContent = "이 코드를 메모장이나 카톡 '나에게 보내기'에 붙여 두세요. 폰을 바꿔도 불러오기로 되살릴 수 있어요.";
+    } else if (act === "bk-in") {
+      box.classList.remove("hidden");
+      ta.value = ""; ta.readOnly = false; ta.placeholder = "GANGSI1:로 시작하는 백업 코드를 붙여 넣으세요"; go.textContent = "📥 이 코드로 불러오기"; go.dataset.mode = "load";
+      msg.textContent = "불러오면 지금 폰의 기록은 백업 코드의 기록으로 바뀌어요.";
+    } else if (go.dataset.mode === "copy") {
+      ta.select();
+      var ok = function () { msg.textContent = "✅ 복사했어요! 안전한 곳에 붙여 두세요."; };
+      if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(ok, function () { document.execCommand("copy"); ok(); });
+      else { document.execCommand("copy"); ok(); }
+    } else if (go.dataset.mode === "load") {
+      if (!ta.value.trim()) { msg.textContent = "코드를 먼저 붙여 넣어 주세요."; return; }
+      if (!window.confirm("지금 기록을 지우고 백업 코드의 기록으로 바꿀까요?")) return;
+      if (BK.load(ta.value)) { msg.textContent = "✅ 불러왔어요! 다시 시작할게요…"; window.setTimeout(function () { window.location.reload(); }, 700); }
+      else msg.textContent = "❌ 코드가 맞지 않아요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.";
+    }
   }
 
   function action(act, id, el) {
     tick();
+    if (act.indexOf("bk-") === 0) { backup(act, el); return; }
     if (act === "song") {
       if (el.classList.contains("locked")) return;
       close();

@@ -48,7 +48,7 @@
   // ── v6: 부적 등급별 배경 3종 & 난이도별 돼지 아트워크 (multiply + 진행도 공개) ──
   // 테두리 장식을 침범하지 않도록 그림판은 중앙 여백(좌우 14%·상하 12%) 안쪽에만 놓는다.
   var BOARD = { x: 0.14, y: 0.12, w: 0.72, h: 0.76 };
-  var BG_SRC = ["./assets/ui/talisman_bg_1.png", "./assets/ui/talisman_bg_2.png", "./assets/ui/talisman_bg_3.png"];
+  var BG_SRC = ["./assets/ui/talisman_bg_1.webp", "./assets/ui/talisman_bg_2.webp", "./assets/ui/talisman_bg_3.webp"];
   var ART_SRC = { easy: "./assets/art/pig_easy.png", normal: "./assets/art/pig_normal.png", hard: "./assets/art/pig_hard.png" };
   var bgImgs = [null, null, null];
   var artImgs = { easy: null, normal: null, hard: null };

@@ -675,9 +675,8 @@
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
   window.addEventListener("resize", resize);
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden && mode === "playing") quit("화면을 벗어나서 멈췄어요. 다시 시작하세요");
-  });
+  // 일시정지 · 화면 숨김(visibilitychange) 처리는 stage_pause.js — 상태를 여기서 빌려 준다
+  S.play = { mode: function () { return mode; }, setMode: function (m) { mode = m; drawing = null; la.setBrushSpeed(0); }, ctx: function () { return actx; }, restart: onStart, quit: quit };
 
   // 검증용 읽기 창구
   S.debug = {

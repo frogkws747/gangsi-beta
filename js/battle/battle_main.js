@@ -97,7 +97,8 @@
     var g = B.growth ? B.growth.get() : null;
     var hr = window.GangsiHero ? window.GangsiHero.get() : null;
     $("ess-count").textContent = (hr ? "🧙 Lv." + hr.lv + "  " : "") + (g ? "💠 " + g.low + "  🔶 " + g.boss : "");
-    var open = B.TRACKS.filter(function (tr) { return !tr.locked; }), locked = B.TRACKS.length - open.length;
+    // 잠긴 곡 수: 곡 파일이 있는 동료 곡만 센다 (미미의 자장가 등 아직 없는 곡 자리는 안내하지 않음)
+    var open = B.TRACKS.filter(function (tr) { return !tr.locked; }), locked = B.TRACKS.filter(function (tr) { return tr.locked && tr.song; }).length;
     $("main-pick").innerHTML = open.map(function (tr) {
       return '<button class="main-lp' + (tr.id === setup.main ? " on" : "") + '" data-id="' + tr.id + '"><span class="disc"></span><b>' +
         tr.title + "</b></button>";

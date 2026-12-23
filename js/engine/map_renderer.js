@@ -30,7 +30,7 @@
     hardwareShop: "철물점 · 붓과 먹, 횃불까지 다 있다. 주인은 보이지 않는다."
   };
   var map = null, hooks = {}, el = {};
-  var baseImg = null, overlayImg = null, baseFail = false, overlayFail = false;
+  var baseImg = null, overlayImg = null, baseFail = false, overlayFail = false, lowImg = null; // lowImg: 1/10 크기 미리보기(몇 KB)
   var time = 0, gridOn = false, secretFound = false, secretTimer = 0, toastTimer = 0, bound = false;
   var cam = { x: 0, y: 0 };
   var player = null, follower = null, rival = null, npcs = [], trail = [];
@@ -63,6 +63,9 @@
   }
   function loadLayers() {
     var a = map.assets || {};
+    // 느린 회선: 큰 지도(약 900KB)가 오기 전에 작은 미리보기(○○_base_low.webp)를 먼저 흐릿하게 깐다
+    var want = map;
+    if (/_base\.webp/.test(a.baseImage || "")) loadImage(a.baseImage.replace(/_base\.webp(\?.*)?$/, "_base_low.webp?v=1"), function (img) { if (map === want) lowImg = img; }, function () {});
     loadImage(a.baseImage, function (img) { baseImg = img; }, function () {
       if (!a.baseFallbackPng) { baseFail = true; return; }
       loadImage(a.baseFallbackPng, function (img) { baseImg = img; }, function () { baseFail = true; });
@@ -112,7 +115,7 @@
     saved[map.id] = { rival: rival, npcs: npcs, secret: secretFound };
     var sv = saved[next.id] || {}, fr = r + (face === "down" ? -1 : 1);
     map = next; rival = sv.rival || null; secretFound = !!sv.secret; npcs = sv.npcs || (map.npcs || []).map(mkNpc);
-    baseImg = overlayImg = null; baseFail = overlayFail = false; guide = null; keyDir = null;
+    baseImg = overlayImg = lowImg = null; baseFail = overlayFail = false; guide = null; keyDir = null;
     player.col = c; player.row = r; player.px = tileX(c); player.py = tileY(r); player.step = null; player.path = []; player.facing = face || "up";
     if (!walkable(c, fr)) fr = r; if (follower) { follower.col = c; follower.row = fr; follower.px = tileX(c); follower.py = tileY(fr); follower.step = null; follower.facing = player.facing; }
     trail = [{ col: c, row: fr }, { col: c, row: r }]; setCamImmediate(); loadLayers(); showToast(map.enterLine || map.name);
@@ -384,19 +387,36 @@
   }
 
   // ── 레이어 ──
+  // 큰 지도가 오기 전: 흐린 미리보기(있으면) 또는 흙빛 바닥 + 이름 + 붓 원 스피너
   function drawLoadingGround(ctx, cx, cy) {
-    box(ctx, 0, 0, W, H, baseFail ? "#1d2418" : "#141a14");
-    ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.lineWidth = 1;
-    var c0 = Math.floor(cx / TILE), r0 = Math.floor(cy / TILE);
-    ctx.beginPath();
-    for (var c = c0; c < c0 + 8; c++) { ctx.moveTo(c * TILE - cx + 0.5, 0); ctx.lineTo(c * TILE - cx + 0.5, H); }
-    for (var r = r0; r < r0 + 13; r++) { ctx.moveTo(0, r * TILE - cy + 0.5); ctx.lineTo(W, r * TILE - cy + 0.5); }
-    ctx.stroke();
-    ctx.fillStyle = "rgba(255,233,153,0.85)";
+    box(ctx, 0, 0, W, H, baseFail ? "#1d2418" : "#2a2418");
+    if (lowImg) {
+      var k = lowImg.width / (map.width || lowImg.width * 10);
+      ctx.drawImage(lowImg, cx * k, cy * k, W * k, H * k, 0, 0, W, H);
+    }
+    box(ctx, 0, 0, W, H, lowImg ? "rgba(10,8,6,0.35)" : "rgba(10,8,6,0.15)");
+  }
+  // 불러오는 중 글자 + 붓 원 스피너: 캐릭터·지붕보다 위(맨 마지막)에, 화면 아래쪽 검은 띠 안에
+  function drawLoadingLabel(ctx) {
+    var name = String(map.name || "마을").replace(/\s*\(.*\)\s*/, ""), yy = H * 0.8, a0 = time * 5;
+    var msg = baseFail ? "지도를 불러오지 못했어요 (바닥만 표시)" : name + " 불러오는 중…";
+    ctx.save();
+    box(ctx, 0, yy - 30, W, 48, "rgba(10,8,6,0.72)");
     ctx.font = "800 15px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(baseFail ? "마을 지도를 불러오지 못했다 (바닥만 표시)" : "모산리 마을 불러오는 중…", W / 2, H * 0.5);
+    ctx.textBaseline = "middle";
+    var tw = ctx.measureText(msg).width, x0 = W / 2 - (baseFail ? 0 : 14);
+    if (!baseFail) {
+      ctx.lineCap = "round";
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255,255,255,0.15)";
+      ctx.beginPath(); ctx.arc(x0 - tw / 2 - 6, yy - 6, 9, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = "#e0b24f";
+      ctx.beginPath(); ctx.arc(x0 - tw / 2 - 6, yy - 6, 9, a0, a0 + Math.PI * 1.3); ctx.stroke();
+    }
+    ctx.fillStyle = "#ffe999";
+    ctx.fillText(msg, x0 + 14, yy - 6);
+    ctx.restore();
   }
   function drawRipples(ctx, cx, cy) {
     var list = map.riverRipples || [];
@@ -515,6 +535,7 @@
     drawGuide(ctx, cx, cy);
     if (rival && rival.alert) drawAlertBubble(ctx, rival.px - cx, rival.py - cy - 120);
     if (gridOn) drawGrid(ctx, cx, cy);
+    if (!baseImg) drawLoadingLabel(ctx);
   }
 
   // ── DOM UI (토스트 · 라이벌 대사창 · 비밀 알림 · DEV 격자) ──

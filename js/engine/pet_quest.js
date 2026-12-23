@@ -227,8 +227,11 @@
       var pd = pending();
       if (pd && pd.pet === p.id && !owned(p)) text = "정화의 부적 다시 그리기 · 밤에 " + (p.unknown || p.name) + "에게";
     }
-    tracker.innerHTML = text ? "📜 " + text : "";
+    if (text) text = "📜 " + text;
+    else if (M.engine.nextGoal) text = M.engine.nextGoal(); // 진행 중인 퀘스트가 없으면 다음 목표 (next_goal.js)
+    tracker.innerHTML = text;
     tracker.classList.toggle("hidden", !text);
+    tracker.classList.toggle("goal", text.indexOf("📜") !== 0);
   }
   var joinTimer = 0;
   function showJoin(p) {

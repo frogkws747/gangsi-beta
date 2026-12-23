@@ -150,3 +150,22 @@ pig: {
 
 ### 5-4. 캐시
 - 본 게임 로컬 CSS/JS는 `?v=8`, 실험실 공유 모듈과 lab.html 참조는 `?v=2`.
+
+## 6. app.js 나눔 (700줄 규칙 · 기능 변화 없음)
+
+`js/app.js`(예전 부적 모드 + 마을 진입의 상태 머신)가 1,074줄이라 아래처럼 나눴다. 동작·전역 이름은 그대로다.
+
+| 파일 | 내용 | 불러오는 순서 |
+|---|---|---|
+| `js/app_gauge.js` | 상단 3단 등급 게이지. `window.Moshan.engine.makeGradeGauge(A)` → `{ draw, beginFrame, reset, state }` | app.js **앞** |
+| `js/app.js` | 상태 머신(`setPhase`·`tick`·`startGame`·판정·점수), 마을 ↔ 라이벌 연결 | — |
+| `js/app_local_audio.js` | 임시 로컬 음원 테스트 버튼 | app.js 다음 |
+| `js/app_title.js` | 제목 화면 버튼(곡·난이도·부적 등급·스킨·싱크·소리·시작/다시/처음으로·테스트 버튼) | app_local_audio 다음 |
+| `js/app_input.js` | 붓 입력 연결 `input.bind(canvas, …)` | app_title 다음 |
+| `js/app_debug.js` | 읽기 전용 디버그 창구 `window.Moshan.debug` | 맨 마지막 |
+
+- 로드 순서(index.html, 모두 `defer`): `… feel_bridge.js → app_gauge.js → app.js → app_local_audio.js → app_title.js → app_input.js → app_debug.js`
+- 나눈 파일끼리는 `window.Moshan.app`(app.js 가 만듦) 창구 함수로만 상태를 주고받는다:
+  `setPhase · startGame · cancelPendingLoad · resetStrokeStates · showBanner · setChipActive · getActiveNote · getScoreRatio · getMaxScore · countTotalSegments · getSkin · getChart · selectSong · syncSong · rebuildChart · setStageCounts · getJudge · getHudBottom · gaugeState · handleSegmentInput · handleStrokeRelease · refreshLocalAudioInfo(app_local_audio.js 가 채움)`
+- 전역 이름 `window.GangsiLab` · `window.Moshan`(state · config · engine · data · debug)은 바뀌지 않았다.
+- 700줄 바로 밑이라 다음에 늘릴 때 먼저 나눌 파일: `js/stage/stage_main.js`(699) · `js/engine/talisman_renderer.js`(675) · `js/engine/map_renderer.js`(673). `css/style.css`(831)도 규칙을 넘어 있다.
