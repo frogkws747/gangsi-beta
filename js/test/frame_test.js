@@ -3,6 +3,9 @@
  * 곡을 틀고 박자마다 GangsiRipple.beat() — 마디 첫 박은 더 세게
  * 얼굴 태극 원반 (예전엔 LP판): 박자마다 판 위 아무 데나 아주 작게 생겨서 통 커진다 (라벨 = 곡 주인 얼굴, 아무나)
  *   누르면 휙 돌며 테두리에서 불꽃이 튀고, 돌면서 작아져 사라짐 · 안 누르면 2초 뒤 오므라들며 사라짐
+ *   색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300(보너스) · 금색 500(보너스) — 테두리를 그 색 네온 먹물이 감쌈
+ *   보너스(빨강 · 금색): 누르고 있으면 반 박자마다 한 칸씩 터지며 네온 먹물로 별 · 달 · 큰 원 · ∞ 를 그림 (8칸 = 4박자)
+ *     다 그리면 크게 터지고 ×2 · 중간에 손을 떼면 그린 만큼만 (disc_bonus.js)
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
  *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
  */
@@ -70,6 +73,21 @@
   });
   var RECS = [], board = { x: 0, y: 0, w: 1, h: 1 }, MAX = 4, LIFE = 2.2;
   // 새 판: 다른 판과 안 겹치는 아무 자리 (판 안쪽 0.22~0.78)
+  // 색 · 점수 · 나오는 비율
+  var COLORS = [
+    { id: "blue", c: "80,175,255", pts: 100, w: 34 },
+    { id: "green", c: "90,235,130", pts: 150, w: 28 },
+    { id: "purple", c: "190,110,255", pts: 200, w: 20 },
+    { id: "red", c: "255,75,60", pts: 300, w: 11, bonus: true },
+    { id: "gold", c: "255,205,70", pts: 500, w: 7, bonus: true }
+  ];
+  function pickColor() {
+    var tot = 0, i; for (i = 0; i < COLORS.length; i++) tot += COLORS[i].w;
+    var r = Math.random() * tot; for (i = 0; i < COLORS.length; i++) { r -= COLORS[i].w; if (r < 0) return COLORS[i]; }
+    return COLORS[0];
+  }
+  var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, lastHalf = -1; // 점수 · 점수 글자 · 보너스 그리기
+  function pop(x, y, text, c, big) { pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
   var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
   var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
   var RR = 0.105; // 판 반지름 (판 너비 비율)
@@ -84,16 +102,25 @@
     var cell = free[Math.floor(Math.random() * free.length)], uv = cellUV(cell);
     var u = uv[0] + (Math.random() - 0.5) * 0.02, v = uv[1] + (Math.random() - 0.5) * 0.07; // 칸 안에서 살짝 어긋나게
     var x = board.x + u * board.w, y = board.y + v * board.h;
-    RECS.push({ cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0 });
+    RECS.push({ cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
     fx.appear(x, y, board.w * RR);
   }
   function hitRec(rc) {
+    if (rc.col.bonus) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
+      fx.hit(rc.x, rc.y, rc.r, rc.col.c);
+      bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3);
+      holdRec = rc;
+      if (navigator.vibrate) try { navigator.vibrate([15, 40, 15]); } catch (er) {}
+      return;
+    }
     rc.st = "hit"; rc.t = 0; rc.spin = 30;
-    fx.hit(rc.x, rc.y, rc.r);
+    fx.hit(rc.x, rc.y, rc.r, rc.col.c);
+    score += rc.col.pts; pop(rc.x, rc.y - rc.r, "+" + rc.col.pts, rc.col.c);
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
   }
   var missCell = -1, missT = 0; // 빈 칸을 눌렀을 때 그 칸이 잠깐 붉게
   var fx = window.GangsiLpFx.create(); // 생김 · 누름 · 돌기 · 사라짐 이펙트
+  bn = window.GangsiDiscBonus.create(fx);
   var song = S.SONGS.gravity_anchor, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
 
   function resize() {
@@ -124,6 +151,64 @@
     });
   }
 
+  // 네온 먹물 테두리: 일렁이는 먹물 고리(겉빛 · 속빛) + 바깥으로 뻗는 먹 가닥 — 원반 색
+  function neon(rc, r) {
+    var c = rc.col.c, t = lastMs / 1000 + rc.cell, N = 48, i, a, rr;
+    var boost = 1 + Math.min(1, rc.spin / 20) * 0.6 + (rc.col.bonus ? 0.25 : 0);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (var layer = 0; layer < 2; layer++) {
+      ctx.beginPath();
+      for (i = 0; i <= N; i++) {
+        a = i / N * Math.PI * 2;
+        rr = r * (1.04 + 0.05 * Math.sin(a * 5 + t * 3 + layer) + 0.035 * Math.sin(a * 9 - t * 4.4) + (layer ? 0.02 : 0));
+        if (i) ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); else ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = "rgba(" + c + "," + (layer ? 0.9 : 0.35 * boost).toFixed(2) + ")";
+      ctx.lineWidth = layer ? r * 0.06 : r * 0.22 * boost;
+      ctx.shadowColor = "rgba(" + c + ",1)"; ctx.shadowBlur = layer ? r * 0.25 : 0;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    // 먹 가닥: 천천히 도는 짧은 붓 꼬리 4개
+    for (i = 0; i < 4; i++) {
+      a = t * 0.9 + i * Math.PI / 2 + Math.sin(t * 2 + i) * 0.3;
+      var len = r * (0.3 + 0.15 * Math.sin(t * 3 + i * 2)) * boost;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05);
+      ctx.quadraticCurveTo(Math.cos(a + 0.25) * (r * 1.05 + len * 0.6), Math.sin(a + 0.25) * (r * 1.05 + len * 0.6), Math.cos(a + 0.45) * (r * 1.05 + len), Math.sin(a + 0.45) * (r * 1.05 + len));
+      ctx.strokeStyle = "rgba(" + c + ",0.55)"; ctx.lineWidth = r * 0.07; ctx.lineCap = "round"; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 점수 글자 · 총점
+  function drawPops(dt, bx, by, bw) {
+    ctx.save();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var i = pops.length - 1; i >= 0; i--) {
+      var p = pops[i], max = p.big ? 1.4 : 0.8;
+      p.t += dt;
+      if (p.t > max) { pops.splice(i, 1); continue; }
+      var u = p.t / max, sc = p.big ? (u < 0.15 ? 0.5 + u / 0.15 * 0.8 : 1.3 - Math.min(0.3, (u - 0.15))) : 1;
+      var fs = (p.big ? bw * 0.09 : bw * 0.055) * sc;
+      ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
+      ctx.font = "900 " + fs.toFixed(0) + "px sans-serif";
+      ctx.lineWidth = fs * 0.16; ctx.strokeStyle = "rgba(10,6,14,0.85)";
+      ctx.shadowColor = "rgba(" + p.c + ",1)"; ctx.shadowBlur = fs * 0.5;
+      var y = p.y - u * (p.big ? 20 : 34);
+      ctx.strokeText(p.text, p.x, y);
+      ctx.fillStyle = "rgb(" + p.c + ")"; ctx.fillText(p.text, p.x, y);
+      ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.globalAlpha *= 0.55; ctx.fillText(p.text, p.x, y - fs * 0.04);
+    }
+    ctx.globalAlpha = 1;
+    // 총점 (판 위쪽)
+    ctx.font = "900 " + (bw * 0.06).toFixed(0) + "px sans-serif";
+    ctx.lineWidth = bw * 0.012; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.fillStyle = "#ffe6a8";
+    ctx.strokeText(score.toLocaleString(), bx + bw / 2, by + bw * 0.15);
+    ctx.fillText(score.toLocaleString(), bx + bw / 2, by + bw * 0.15);
+    ctx.restore();
+  }
   function drawRecord(rc) {
     var r = rc.r;
     ctx.save();
@@ -137,6 +222,8 @@
     if (hot > 0.03) {
       ctx.shadowColor = "rgba(255,200,90," + (0.9 * hot).toFixed(2) + ")"; ctx.shadowBlur = r * 0.6 * hot;
     }
+    ctx.shadowBlur = 0;
+    neon(rc, r);
     ctx.rotate(rc.ang);
     ctx.drawImage(DISC, -r, -r, r * 2, r * 2);
     ctx.shadowBlur = 0;
@@ -193,8 +280,18 @@
     e.preventDefault();
     if (!showKeys) showKeys = true; // 키보드를 쓰면 글자 보이기
     var rc = RECS.filter(function (r) { return r.cell === c && (r.st === "in" || r.st === "idle"); })[0];
-    if (rc) hitRec(rc); else { missCell = c; missT = 0.25; }
+    if (rc) { hitRec(rc); if (rc.st === "draw") holdKey = c; } else { missCell = c; missT = 0.25; }
   });
+  // 손 떼기 (키 · 마우스 · 손가락) → 그리던 보너스 멈춤
+  function letGo() { if (holdRec) { bn.release(holdRec); holdRec = null; } holdKey = -1; }
+  addEventListener("keyup", function (e) {
+    var c = PAD.indexOf(e.code);
+    if (c < 0 && /^Key[A-Z]$/.test(e.code)) c = KEYS.indexOf(e.code.slice(3));
+    if (c >= 0 && c === holdKey) letGo();
+  });
+  addEventListener("pointerup", letGo);
+  addEventListener("pointercancel", letGo);
+  addEventListener("blur", letGo);
 
   // 판 누르기: 휙 돌고 한 번에 불꽃이 확 튐
   cv.addEventListener("pointerdown", function (e) {
@@ -216,6 +313,12 @@
       rp.beat((down ? 1.6 : 1) * power);
       spawn();
     }
+    // 반 박자마다: 누르고 있는 보너스 원반이 한 칸씩 그림
+    var hb = Math.floor(t / (30 / bpm));
+    if (hb !== lastHalf && hb >= 0) {
+      lastHalf = hb;
+      RECS.forEach(function (rc) { if (rc.st === "draw") bn.step(rc, hb % 2 === 0); });
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.7);
     bg.addColorStop(0, "#3a2a3a"); bg.addColorStop(1, "#120d16");
@@ -224,11 +327,12 @@
     var top = 110, avH = H - top - 20, bw = Math.min(W * 0.94, avH * 0.75), bh = bw / 0.75, bx = (W - bw) / 2, by = top + (avH - bh) / 2;
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
     board = { x: bx, y: by, w: bw, h: bh };
+    bn.draw(ctx, dt, RECS); // 보너스 그림(네온 먹물 자국)
     // 얼굴 태극 원반: 생김 → 기다림 → (누름: 돌며 불꽃 · 사라짐) / (안 누름: 오므라듦)
     for (var ri = RECS.length - 1; ri >= 0; ri--) {
       var rc = RECS[ri];
       rc.t += dt;
-      rc.x = bx + rc.u * bw; rc.y = by + rc.v * bh;
+      if (rc.st !== "draw" && !rc.free) { rc.x = bx + rc.u * bw; rc.y = by + rc.v * bh; }
       rc.spin *= Math.exp(-dt * 1.2);
       rc.ang += (rc.spin + 0.4) * dt;
       if (rc.st === "in") {            // 아주 작게 → 살짝 넘치게 커졌다 제자리 (0.32초)
@@ -238,12 +342,25 @@
       } else if (rc.st === "idle") {
         rc.s = 1 + Math.sin(rc.t * 6) * 0.015;
         if (rc.t > LIFE) { rc.st = "out"; rc.t = 0; }
+      } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
+        rc.s = 1.05;
+        fx.spin(rc.x, rc.y, bw * RR, rc.ang, rc.spin, dt, rc.col.c);
+        var fr = bn.update(rc, dt);
+        if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
+          var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) / 10) * 10;
+          score += bonus;
+          fx.hit(rc.x, rc.y, bw * RR * (fr >= 1 ? 1.8 : 1), rc.col.c);
+          if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 2.4, rc.col.c);
+          pop(rc.bn.cx, rc.bn.cy, (fr >= 1 ? rc.bn.label + "! +" : "+") + bonus, rc.col.c, fr >= 1);
+          if (holdRec === rc) holdRec = null;
+          rc.st = "hit"; rc.t = 0; rc.free = 1; rc.spin = 30;
+        }
       } else if (rc.st === "hit") {    // 돌면서 살짝 부풀었다가 작아지며 사라짐 (0.6초) · 도는 동안 불꽃
         var hq = Math.min(1, rc.t / 0.6);
         rc.s = hq < 0.2 ? 1 + hq * 0.9 : 1.18 * (1 - (hq - 0.2) / 0.8);
         rc.a = 1 - Math.max(0, hq - 0.55) / 0.45;
-        fx.spin(rc.x, rc.y, bw * RR * Math.max(0.05, rc.s), rc.ang, rc.spin, dt);
-        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * RR); } // 퍽
+        fx.spin(rc.x, rc.y, bw * RR * Math.max(0.05, rc.s), rc.ang, rc.spin, dt, rc.col.c);
+        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * RR, rc.col.c); } // 퍽
         if (hq >= 1) { RECS.splice(ri, 1); continue; }
       } else {                          // 안 누름: 오므라들며 흐려짐 (0.25초)
         var oq = Math.min(1, rc.t / 0.25);
@@ -256,6 +373,7 @@
     }
     drawMiss(dt);
     fx.draw(ctx, dt);
+    drawPops(dt, bx, by, bw);
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
