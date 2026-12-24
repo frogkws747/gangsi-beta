@@ -106,7 +106,7 @@
   function grade() { var e = beatErr(); for (var i = 0; i < GRADES.length; i++) if (e <= GRADES[i].win) return GRADES[i]; return null; }
   function judge(x, y, name, c) { judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
   function missAt(x, y) {
-    combo = 0; judge(x, y, "MISS", "170,160,170"); sfx.miss();
+    combo = 0; judge(x, y, "MISS", "170,160,170"); sfx.miss(); MV.miss();
     if (navigator.vibrate) try { navigator.vibrate(40); } catch (er) {}
   } // 점수 · 점수 글자 · 보너스 그리기
   function pop(x, y, text, c, big) { pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
@@ -137,6 +137,7 @@
     }
     combo++;
     rc.mul = g.mul;
+    if (g.name === "PERFECT") MV.burst(); else MV.kick(0.6);
     judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c);
     sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
     if (rc.col.bonus) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
@@ -155,7 +156,8 @@
   var missCell = -1, missT = 0; // 빈 칸을 눌렀을 때 그 칸이 잠깐 붉게
   var fx = window.GangsiLpFx.create(); // 생김 · 누름 · 돌기 · 사라짐 이펙트
   bn = window.GangsiDiscBonus.create(fx);
-  var song = S.SONGS.gravity_anchor, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
+  var MV = window.FrameMV;
+  var song = MV.song, gain = null, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
 
   function resize() {
     dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -165,11 +167,13 @@
 
   var sel = document.getElementById("ft-song");
   sel.innerHTML = (S.SONG_ORDER || Object.keys(S.SONGS)).map(function (id) { return '<option value="' + id + '">' + S.SONGS[id].title + " · " + Math.round(S.SONGS[id].bpm) + " BPM</option>"; }).join("");
-  sel.addEventListener("change", function () { song = S.SONGS[sel.value]; if (src) play(); });
+  sel.value = song.id;
+  // 곡 영상 장치는 불러올 때 곡이 정해짐 → 곡을 바꾸면 그 곡으로 다시 불러옴
+  sel.addEventListener("change", function () { location.search = "?song=" + encodeURIComponent(sel.value); });
   document.getElementById("ft-power").addEventListener("input", function (e) { power = Number(e.target.value) / 100; document.getElementById("ft-pv").textContent = e.target.value + "%"; });
   document.getElementById("ft-play").addEventListener("click", function () { if (src) stop(); else play(); });
 
-  function stop() { try { src.stop(); } catch (e) {} src = null; document.getElementById("ft-play").textContent = "▶ 음악 틀기"; }
+  function stop() { try { src.stop(); } catch (e) {} src = null; MV.stop(); document.getElementById("ft-play").textContent = "▶ 음악 틀기"; }
   function play() {
     A.unlock(); actx = A.getContext();
     if (src) stop();
@@ -179,8 +183,11 @@
       return new Promise(function (ok, no) { var p = actx.decodeAudioData(d, ok, no); if (p && p.then) p.then(ok, no); });
     }).then(function (buf) {
       if (s !== song) return;
-      src = actx.createBufferSource(); src.buffer = buf; src.connect(actx.destination);
-      start = actx.currentTime + 0.1; src.start(start); lastBeat = -1;
+      gain = actx.createGain(); gain.gain.value = 0.9; gain.connect(actx.destination);
+      src = actx.createBufferSource(); src.buffer = buf; src.connect(gain);
+      start = actx.currentTime + 0.25; src.start(start); lastBeat = -1;
+      MV.start(actx, start, gain); // 뮤직비디오(배경 영상 · 댄스 클립)를 곡 시계에 맞춰
+      src.onended = function () { if (src && src.buffer === buf) stop(); };
       document.getElementById("ft-play").textContent = "■ 멈추기";
     });
   }
@@ -396,6 +403,7 @@
       lastBeat = b;
       var down = b % (song.beatsPerBar || 4) === 0;
       rp.beat((down ? 1.6 : 1) * power);
+      MV.kick(down ? 1 : 0.6);
       spawn();
     }
     // 반 박자마다: 누르고 있는 보너스 원반이 한 칸씩 그림
@@ -405,11 +413,14 @@
       RECS.forEach(function (rc) { if (rc.st === "draw" && bn.step(rc, hb % 2 === 0)) sfx.step(rc.bn.step, hb % 2 === 0); });
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.7);
+    var LO = MV.rect(W, H), bw = LO.board.w, bh = LO.board.h, bx = LO.board.x, by = LO.board.y;
+    var bg = ctx.createRadialGradient(bx + bw / 2, by + bh / 2, 10, bx + bw / 2, by + bh / 2, Math.max(bw, bh) * 0.9);
     bg.addColorStop(0, "#3a2a3a"); bg.addColorStop(1, "#120d16");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    // 판 크기: 3:4 세로, 화면에 맞춤
-    var top = 110, avH = H - top - 20, bw = Math.min(W * 0.94, avH * 0.75), bh = bw / 0.75, bx = (W - bw) / 2, by = top + (avH - bh) / 2;
+    // 뮤직비디오 (세로 = 위 · 가로 = 왼쪽)
+    var mt = src ? actx.currentTime - start : 0, ph = t / (60 / bpm);
+    MV.update(mt);
+    MV.draw(ctx, mt, Math.max(0, 1 - (ph - Math.floor(ph)) * 2.5));
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
     board = { x: bx, y: by, w: bw, h: bh };
     bn.draw(ctx, dt, RECS); // 보너스 그림(네온 먹물 자국)
