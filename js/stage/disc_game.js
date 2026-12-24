@@ -88,6 +88,8 @@
   ];
   // 보너스(빨강 · 금색)는 5콤보 이상일 때 10% 확률로만 (그림 그리는 중엔 안 나옴). 나머지는 파랑 · 초록 · 보라
   function pickColor() {
+    var want = host.color && host.color(); // 연습판(tutorial)이 색을 정할 때만
+    if (want) for (var k = 0; k < COLORS.length; k++) if (COLORS[k].id === want) return COLORS[k];
     var drawing = RECS.some(function (r) { return r.st === "draw"; });
     var bonus = combo >= 5 && !drawing && Math.random() < 0.1;
     var list = COLORS.filter(function (c) { return !!c.bonus === bonus; });

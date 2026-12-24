@@ -57,4 +57,15 @@
   // 시작 화면 설명도 원반 방식으로
   var how = document.querySelector(".how");
   if (how) how.innerHTML = "박자마다 생기는 <b>태극 원반</b>을 바깥 고리가 테두리에 닿는 순간 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.";
+
+  // 리듬 연습(tutorial.html)을 아직 안 했으면: 시작 버튼 위에 연습판 안내 (끝나면 이 화면으로 돌아옴)
+  var done = false; try { done = localStorage.getItem("gangsi.tut.rhythm") === "1"; } catch (e) {}
+  var startBtn = document.getElementById("btn-start");
+  if (!done && startBtn && startBtn.parentNode) {
+    var card = document.createElement("a");
+    card.href = "./tutorial.html?back=" + encodeURIComponent("." + location.pathname.replace(/^.*\//, "/") + location.search);
+    card.textContent = "🥁 처음이라면? 리듬 연습 먼저 (1분)";
+    card.style.cssText = "display:block;margin:6px auto 10px;padding:11px 16px;max-width:320px;border-radius:12px;border:2px solid #ffd23f;background:rgba(255,210,63,0.14);color:#ffe9a8;font:900 15px sans-serif;text-align:center;text-decoration:none";
+    startBtn.parentNode.insertBefore(card, startBtn);
+  }
 })();

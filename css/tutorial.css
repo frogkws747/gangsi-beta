@@ -1,0 +1,24 @@
+/* 리듬 연습 (tutorial.html) */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120d16; color: #f6e2b0; font-family: sans-serif; -webkit-user-select: none; user-select: none; }
+#tu-canvas { position: fixed; inset: 0; touch-action: none; -webkit-touch-callout: none; }
+.tu-coach { position: fixed; left: 10px; right: 10px; top: calc(max(10px, env(safe-area-inset-top)) + 34px); z-index: 2; display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 12px; border-radius: 14px; background: rgba(14, 18, 26, 0.94); border: 2px solid #b0955a; box-shadow: inset 0 0 0 3px #10141c, inset 0 0 0 4px #6d5a34, 0 10px 24px rgba(0, 0, 0, 0.55); }
+.tu-face { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; object-position: top; background: #2a2230; flex: none; }
+.tu-body { min-width: 0; flex: 1; }
+.tu-body p { margin: 0; }
+.tu-step { font-size: 12px; font-weight: 900; color: #ffd27a; letter-spacing: 0.5px; }
+.tu-text { margin-top: 3px !important; font-size: 15px; line-height: 1.45; font-weight: 700; color: #fff4d6; }
+.tu-text small { color: #c9b27a; font-weight: 600; }
+.tu-prog { margin-top: 6px !important; font-size: 14px; font-weight: 900; color: #9fe6a8; letter-spacing: 1px; }
+.tu-tip { min-height: 18px; margin-top: 3px !important; font-size: 13px; font-weight: 800; color: #c9b27a; }
+.tu-tip.ok { color: #ffe08a; } .tu-tip.miss { color: #ff9a8a; }
+.tu-btns { position: fixed; left: 0; right: 0; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px); z-index: 3; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 0 12px; }
+.tu-btns.hidden { display: none; }
+.tu-btn { padding: 14px 26px; border-radius: 14px; border: 2px solid #5a120e; background: #c62b22; color: #fff; font: 900 17px sans-serif; text-decoration: none; cursor: pointer; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
+.tu-btn.sub { background: rgba(14, 18, 26, 0.92); border-color: #8c7444; color: #f6e2b0; font-size: 14px; padding: 12px 18px; }
+.tu-skip { position: fixed; right: 10px; top: calc(max(6px, env(safe-area-inset-top)) + 2px); z-index: 3; padding: 6px 12px; border-radius: 99px; background: rgba(14, 18, 26, 0.85); border: 1px solid #8c7444; color: #e8dcc0; font: 800 12px sans-serif; text-decoration: none; }
+@media (min-aspect-ratio: 11/10) {
+  .tu-coach { right: auto; width: min(38vw, 380px); top: calc(max(10px, env(safe-area-inset-top)) + 34px); flex-direction: column; }
+  .tu-btns { left: 10px; right: auto; width: min(38vw, 380px); justify-content: flex-start; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 4px); padding: 0; }
+  .tu-text { font-size: 14px; }
+}
