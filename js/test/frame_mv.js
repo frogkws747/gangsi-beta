@@ -2,7 +2,7 @@
  * 시험판 뮤직비디오 (frame_mv) — 태극판 시험 화면에 본 게임의 곡 영상을 같이 띄움
  * - 본 게임 장치를 그대로 씀: 네온 배경/그림 배경(S.neon · stage_scenery), 댄스 영상 클립(S.clips)
  * - 곡 장치는 불러올 때 곡(S.SONG)이 정해지므로, 곡을 바꾸면 ?song=곡id 로 다시 불러옴
- * - 자리: 세로 = 위쪽 뮤직비디오 · 아래 태극판 / 가로 = 왼쪽 뮤직비디오 · 오른쪽 태극판
+ * - 자리: 세로 = 위 반 뮤직비디오 · 아래 태극판 / 가로 = 왼쪽 뮤직비디오 · 오른쪽 태극판
  * 쓰기: FrameMV.rect(W, H) → { mv:{x,y,w,h}, board:{x,y,w,h} } · start(actx, t0, gain) · stop()
  *       update(t) · draw(ctx, t, bounce) · kick(power) · burst() · miss()
  */
@@ -22,7 +22,7 @@
       var aw = W - mv.w, ah = H - top - 10, bw = Math.min(aw * 0.94, ah * 0.75);
       var board = { x: mv.w + (aw - bw) / 2, y: top + (ah - bw / 0.75) / 2, w: bw, h: bw / 0.75 };
     } else {
-      mv = { x: 0, y: 0, w: W, h: Math.round(H * 0.4) };
+      mv = { x: 0, y: 0, w: W, h: Math.round(H * 0.5) };
       var ah2 = H - mv.h - 8, bw2 = Math.min(W * 0.96, ah2 * 0.75);
       board = { x: (W - bw2) / 2, y: mv.h + (ah2 - bw2 / 0.75) / 2, w: bw2, h: bw2 / 0.75 };
     }

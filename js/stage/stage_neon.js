@@ -104,7 +104,7 @@
   S.neon = {
     load: function (srcs) {
       imgs = srcs.map(function (src) {
-        if (/\.mp4$/i.test(src)) return makeVideo(src);
+        if (/\.mp4(\?|$)/i.test(src)) return makeVideo(src); // ?v= 가 붙어도 영상으로
         var o = { img: new Image(), glow: null, ready: false };
         o.img.onload = function () {
           o.glow = makeGlow(o.img);
