@@ -127,7 +127,9 @@
       ctx.restore();
     }
 
-    return { beat: beat, draw: draw, pulse: function () { return pulse; } };
+    // 그림 6장을 다 받았는지 (다 받기 전엔 화면에 안 띄움)
+    function ready() { return !!(ok(wav) && ok(stat) && liqs.every(ok)); }
+    return { beat: beat, draw: draw, ready: ready, pulse: function () { return pulse; } };
   }
 
   window.GangsiRipple = { create: create };

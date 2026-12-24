@@ -172,7 +172,7 @@
     $("btn-start").disabled = true;
     $("btn-retry").disabled = true;
     $("load-status").textContent = "⏳ 음악 준비 중…";
-    decodeMusic().then(function () { return S.clips.decodeAudio(actx); }).then(begin, function (err) {
+    decodeMusic().then(function () { return S.clips.decodeAudio(actx); }).then(function () { return S.disc && S.disc.whenReady(); }).then(begin, function (err) {
       mode = "title";
       $("btn-start").disabled = false;
       $("btn-retry").disabled = false;

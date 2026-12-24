@@ -46,6 +46,7 @@
     draw: function (ctx) { game.draw(ctx, lastDt); },
     down: function (e) { game.down(e); },
     results: function () { return game.results(); },
+    whenReady: function () { return game.whenReady(); }, // 시작 전에 그림을 다 받을 때까지 기다림 (stage_main onStart)
     game: game
   };
 

@@ -10,6 +10,7 @@
  *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지),
  *            onHit(grade, errMs), onStep(grade), onMiss(), kick(p), burst(), missFx() }
  *   g.setBoard({x,y,w,h}) · g.update(dt) · g.draw(ctx, dt) · g.down(e) · g.reset() · g.results() · g.score()
+ *   g.ready() · g.whenReady() → 그림을 다 받으면 풀리는 Promise (다 받기 전엔 어두운 판만 그림)
  * board_ripple.js · lp_fx.js · disc_bonus.js · disc_sfx.js 다음에 불러온다.
  */
 (function () {
@@ -411,9 +412,21 @@
     }
   }
 
+  // 테두리 · 원반 · 얼굴 그림을 다 받았는지 — 다 받기 전엔 어두운 판만 (한꺼번에 뜨게)
+  function ready() {
+    function ok(im) { return im.complete && im.naturalWidth; }
+    return rp.ready() && !!ok(DISC_ART) && FACES.every(function (f) { return ok(f.img); });
+  }
+  function whenReady() {
+    return new Promise(function (res) {
+      var t0 = Date.now();
+      (function wait() { if (ready() || Date.now() - t0 > 20000) res(); else setTimeout(wait, 100); })();
+    });
+  }
   function draw(c2d, dt) {
     ctx = c2d; lastMs += dt * 1000;
     var bx = board.x, by = board.y, bw = board.w, bh = board.h;
+    if (!ready()) { ctx.fillStyle = "#120d16"; ctx.fillRect(bx, by, bw, bh); return; }
     ctx.save();
     if (shake > 0.3) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= Math.exp(-dt * 14); } else shake = 0; // 팡! 흔들림
     ctx.fillStyle = "rgba(20,14,24,0.92)"; ctx.fillRect(bx + bw * 0.04, by + bh * 0.03, bw * 0.92, bh * 0.94);
@@ -485,7 +498,7 @@
   }
   return {
     setBoard: function (r) { board = r; }, update: update, draw: draw, down: down, reset: reset,
-    results: function () { return results; }, score: function () { return score; }, combo: function () { return combo; },
+    results: function () { return results; }, ready: ready, whenReady: whenReady, score: function () { return score; }, combo: function () { return combo; },
     recs: function () { return RECS; }, setPower: function (p) { power = p; }
   };
   }

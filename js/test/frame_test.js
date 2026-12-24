@@ -414,6 +414,13 @@
   function frame(ms) {
     requestAnimationFrame(frame);
     var dt = lastMs ? Math.min(0.05, (ms - lastMs) / 1000) : 0.016; lastMs = ms;
+    // 테두리 · 원반 · 얼굴 그림을 다 받기 전엔 어두운 화면만 (다 받으면 한꺼번에)
+    var okIm = function (im) { return im.complete && im.naturalWidth; };
+    if (!rp.ready() || !okIm(DISC_ART) || !FACES.every(function (f) { return okIm(f.img); })) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#120d16"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(246,226,176,0.6)"; ctx.font = "700 15px sans-serif"; ctx.textAlign = "center"; ctx.fillText("불러오는 중…", W / 2, H / 2);
+      return;
+    }
     // 박자: 음악이 있으면 곡 박자, 없으면 120 BPM 시범 박자
     var bpm = curBpm = src ? song.bpm : 120, t = src ? actx.currentTime - start - song.firstBeatSec : (demoT += dt);
     var b = Math.floor(t / (60 / bpm));
@@ -520,5 +527,5 @@
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
-  window.FrameTest = { judges: function () { return judges.map(function (j) { return j.name; }); }, recs: function () { return RECS; }, bn: bn, err: beatErr, combo: function () { return combo; }, score: function () { return score; } }; // 자동 점검용
+  window.FrameTest = { ready: function () { return rp.ready(); }, judges: function () { return judges.map(function (j) { return j.name; }); }, recs: function () { return RECS; }, bn: bn, err: beatErr, combo: function () { return combo; }, score: function () { return score; } }; // 자동 점검용
 })();
