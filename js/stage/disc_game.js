@@ -305,12 +305,45 @@
     ctx.restore();
   }
   // 박자 안내 고리: 한 박 동안 크게 → 원반 테두리로 오므라듦 (닿는 순간 = 누를 때)
+  //   잘 보이게: 겉빛 번짐 + 흰 심지 + 고리를 따라 도는 혜성 4개 + 닿을 자리(원반 테두리) 점선 표적 + 닿기 직전 번쩍
   function drawCue(rc) {
-    var ph = cuePh, r = rc.r * Math.min(1, rc.s) * (1.02 + 0.75 * (1 - ph));
+    var ph = cuePh, k = Math.min(1, rc.s), base = rc.r * k, r = base * (1.02 + 0.75 * (1 - ph)), c = rc.col.c;
+    var a = (0.5 + 0.5 * ph) * rc.a, T = lastMs / 1000, i;
     ctx.save();
-    ctx.globalAlpha = (0.3 + 0.7 * ph * ph) * rc.a;
-    ctx.strokeStyle = "rgb(" + rc.col.c + ")"; ctx.lineWidth = 2 + 3 * ph; ctx.shadowColor = "rgb(" + rc.col.c + ")"; ctx.shadowBlur = 8 * ph;
+    ctx.globalCompositeOperation = "lighter";
+    // 닿을 자리: 원반 테두리 점선 표적 (가까워질수록 또렷)
+    ctx.globalAlpha = (0.15 + 0.55 * ph * ph) * rc.a;
+    ctx.setLineDash([base * 0.18, base * 0.12]); ctx.lineDashOffset = -T * base * 0.6;
+    ctx.strokeStyle = "rgb(" + c + ")"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(rc.x, rc.y, base * 1.04, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    // 겉빛 번짐 (굵고 흐린 고리)
+    ctx.globalAlpha = a * 0.45;
+    ctx.strokeStyle = "rgb(" + c + ")"; ctx.lineWidth = 8 + 10 * ph; ctx.shadowColor = "rgb(" + c + ")"; ctx.shadowBlur = 18;
     ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
+    // 색 고리 + 흰 심지
+    ctx.shadowBlur = 10 + 10 * ph;
+    ctx.globalAlpha = a; ctx.lineWidth = 3 + 4 * ph;
+    ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255," + (0.55 + 0.45 * ph).toFixed(2) + ")"; ctx.lineWidth = 1.2 + 1.3 * ph;
+    ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
+    // 고리를 따라 도는 혜성 4개 (꼬리 달린 빛)
+    for (i = 0; i < 4; i++) {
+      var ang = T * 4.2 + i * Math.PI / 2 + rc.cell;
+      ctx.globalAlpha = a * 0.9;
+      ctx.strokeStyle = "rgb(" + c + ")"; ctx.lineWidth = 3 + 2 * ph; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(rc.x, rc.y, r, ang - 0.5, ang); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(rc.x + Math.cos(ang) * r, rc.y + Math.sin(ang) * r, 2 + 2 * ph, 0, Math.PI * 2); ctx.fill();
+    }
+    // 닿기 직전(마지막 15%): 테두리가 번쩍
+    if (ph > 0.85) {
+      var f = (ph - 0.85) / 0.15;
+      var g = ctx.createRadialGradient(rc.x, rc.y, base * 0.85, rc.x, rc.y, base * 1.5);
+      g.addColorStop(0, "rgba(" + c + ",0)"); g.addColorStop(0.35, "rgba(" + c + "," + (0.55 * f).toFixed(2) + ")"); g.addColorStop(1, "rgba(" + c + ",0)");
+      ctx.globalAlpha = rc.a; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(rc.x, rc.y, base * 1.5, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
   // 보너스 원반 위 "꾹!" (누르고 있어야 그림을 그림)
