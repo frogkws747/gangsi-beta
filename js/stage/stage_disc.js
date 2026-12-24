@@ -59,7 +59,6 @@
   // 시작 화면의 진행 순서 · 화면 안내도 원반 방식으로 (예전 획 긋기 설명이 남아 있었음)
   var flow = document.querySelector(".flow");
   if (flow) flow.innerHTML = "<li><b>1페이즈</b> 2박마다 원반 하나</li>" +
-    '<li class="dance">🕺 강시 댄스 타임 · 원반은 쉬어요</li>' +
     "<li><b>2페이즈부터</b> 박자마다 원반</li>" +
     '<li class="dance">✨ 5콤보 이상이면 빨강·금색 보너스 원반</li>';
   var rot = document.querySelector(".rotate-tip");
