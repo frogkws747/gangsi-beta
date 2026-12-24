@@ -16,7 +16,7 @@
  "width": 1530,
  "height": 2720,
  "assets": {
-  "baseImage": "./assets/maps/mosan_edge_base.webp?v=1",
+  "baseImage": "./assets/maps/mosan_edge_base.webp?v=2",
   "overlayImage": "./assets/maps/mosan_edge_overlay.webp?v=1",
   "depthImage": "./assets/maps/mosan_edge_depth.jpg?v=1"
  },
