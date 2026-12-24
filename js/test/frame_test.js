@@ -6,7 +6,8 @@
  *   색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300(보너스) · 금색 500(보너스) — 테두리를 그 색 네온 먹물이 감쌈
  *   보너스(빨강 · 금색): 누르고 있으면 반 박자마다 한 칸씩 터지며 네온 먹물로 별 · 달 · 큰 원 · ∞ 를 그림 (8칸 = 4박자)
  *     다 그리면 크게 터지고 ×2 · 중간에 손을 떼면 그린 만큼만 (disc_bonus.js)
- *   판정: 누른 순간이 박자에 얼마나 가까운지 — PERFECT ±50ms(×1.5) · GREAT ±100ms(×1) · GOOD ±150ms(×0.6) · 그 밖 MISS(0점, 원반 깨짐)
+ *   판정: 누른 순간이 박자에 얼마나 가까운지 — PERFECT ±70ms(×1.5) · GREAT ±130ms(×1) · GOOD ±200ms(×0.6, 한 박의 40%까지) · 그 밖 MISS
+ *   박자 안내: 원반마다 바깥 고리가 박자에 맞춰 오므라들어 테두리에 닿는 순간이 박자
  *     빈 칸 누름 · 안 누르고 놓침도 MISS (단, 보너스 그림을 그리는 동안 사라지는 원반은 그 보너스 판정 그대로 점수) · 연속 콤보 표시 · 타격음은 disc_sfx.js (코드 합성)
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
  *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
@@ -90,7 +91,7 @@
     return COLORS[0];
   }
   var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, holdPtr = -1, lastHalf = -1;
-  var combo = 0, judges = [], curBpm = 120;
+  var combo = 0, judges = [], curBpm = 120, cuePh = 0;
   var sfx = window.GangsiDiscSfx.create(function () { try { A.unlock(); return A.getContext(); } catch (e) { return null; } });
   // 박자 판정: 지금이 가장 가까운 박자에서 몇 초 어긋났는지
   function beatErr() {
@@ -99,11 +100,12 @@
     return Math.abs(ph - Math.round(ph)) * bl;
   }
   var GRADES = [
-    { name: "PERFECT", win: 0.05, mul: 1.5, c: "255,225,120" },
-    { name: "GREAT", win: 0.1, mul: 1, c: "120,220,255" },
-    { name: "GOOD", win: 0.15, mul: 0.6, c: "140,235,150" }
+    { name: "PERFECT", win: 0.07, mul: 1.5, c: "255,225,120" },
+    { name: "GREAT", win: 0.13, mul: 1, c: "120,220,255" },
+    { name: "GOOD", win: 0.2, mul: 0.6, c: "140,235,150" }
   ];
-  function grade() { var e = beatErr(); for (var i = 0; i < GRADES.length; i++) if (e <= GRADES[i].win) return GRADES[i]; return null; }
+  // 빠른 곡에서도 박자 사이 한가운데(엇박)만은 MISS 가 되게: 한 박의 40% 까지만
+  function grade() { var e = beatErr(), cap = 0.4 * 60 / curBpm; for (var i = 0; i < GRADES.length; i++) if (e <= Math.min(GRADES[i].win, cap)) return GRADES[i]; return null; }
   function judge(x, y, name, c) { judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
   function missAt(x, y) {
     combo = 0; judge(x, y, "MISS", "170,160,170"); sfx.miss(); MV.miss();
@@ -334,6 +336,15 @@
     ctx.fillText(k, rc.x, y + 1);
     ctx.restore();
   }
+  // 박자 안내 고리: 한 박 동안 크게 → 원반 테두리로 오므라듦 (닿는 순간 = 누를 때)
+  function drawCue(rc) {
+    var ph = cuePh, r = rc.r * Math.min(1, rc.s) * (1.02 + 0.75 * (1 - ph));
+    ctx.save();
+    ctx.globalAlpha = (0.3 + 0.7 * ph * ph) * rc.a;
+    ctx.strokeStyle = "rgb(" + rc.col.c + ")"; ctx.lineWidth = 2 + 3 * ph; ctx.shadowColor = "rgb(" + rc.col.c + ")"; ctx.shadowBlur = 8 * ph;
+    ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
   // 보너스 원반 위 "꾹!" (누르고 있어야 그림을 그림)
   function drawHold(rc) {
     var fs = Math.max(11, rc.r * 0.42), y = rc.y - rc.r * 1.12 - Math.abs(Math.sin(lastMs / 180)) * 4;
@@ -421,6 +432,7 @@
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     // 뮤직비디오 (세로 = 위 · 가로 = 왼쪽)
     var mt = src ? actx.currentTime - start : 0, ph = t / (60 / bpm);
+    cuePh = ph - Math.floor(ph); // 박자 안에서 어디쯤 (0 → 1, 1 = 다음 박)
     MV.update(mt);
     MV.draw(ctx, mt, Math.max(0, 1 - (ph - Math.floor(ph)) * 2.5));
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
@@ -472,6 +484,7 @@
       }
       rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
+      if (rc.st === "in" || rc.st === "idle") drawCue(rc);
       if (showKeys && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
       if (rc.col.bonus && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
     }
