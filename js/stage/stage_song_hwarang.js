@@ -29,6 +29,7 @@
     artist: "이단이 읽은 화랑의 마음 · 이단 강시 사무소 OST",
     owner: "hwarang",
     ownerName: "화랑",
+    bonus: { red: "bolt", gold: "star" }, // 보너스 원반 그림: 빨강 · 금색 (disc_bonus.js — star moon circle inf heart sun bolt)
     cover: "./assets/stage/hwarang_title.webp?v=1",
     preview: 44,
     lpColor: "#e0352b",

@@ -152,7 +152,7 @@
     sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
     if (rc.col.bonus && !forced) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
-      bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3);
+      bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3, host.bonusShape && host.bonusShape(rc.col.id));
       holdRec = rc;
       if (navigator.vibrate) try { navigator.vibrate([15, 40, 15]); } catch (er) {}
       return;

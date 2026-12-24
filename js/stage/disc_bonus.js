@@ -1,6 +1,6 @@
 /**
  * 보너스 원반 (disc_bonus) — 금색 · 빨강 원반을 누르고 있으면 반 박자마다 한 칸씩, 이펙트를 터뜨리며 네온 먹물로 그림을 그린다
- * 그림: 별 ★ · 초승달 · 큰 원 · ∞ 중 아무거나, 8칸 (= 4박자) → 다 그리면 그림이 번쩍 · 크게 터짐
+ * 그림: 곡 주인 강시마다 정한 그림 (곡 데이터의 bonus: { red, gold }) · 없으면 별 ★ · 초승달 · 큰 원 · ∞ 중 아무거나, 8칸 (= 4박자) → 다 그리면 그림이 번쩍 · 크게 터짐
  * 손을 떼면 거기서 끝 (그린 만큼만 점수)
  * 쓰기: var bn = GangsiDiscBonus.create(fx);
  *   bn.start(rc, cx, cy, size)  rc(원반)를 그리기 모드로 (누르고 있는 중) — rc.x, rc.y 를 bn 이 움직임
@@ -11,7 +11,8 @@
  */
 (function () {
   var TAU = Math.PI * 2, N = 160;
-  var NAMES = { star: "별", moon: "달", circle: "보름", inf: "무한" };
+  var NAMES = { star: "별", moon: "달", circle: "보름", inf: "무한", heart: "하트", sun: "해", bolt: "번개" };
+  var RANDOM = ["star", "moon", "circle", "inf"]; // 곡에 정해 둔 그림이 없을 때 고르는 것 (예전 그대로)
 
   // 모양마다 (-1~1) 점 목록 → 길이에 따라 고르게 다시 찍음
   function raw(name) {
@@ -24,6 +25,12 @@
       p.push(p[0]);
     } else if (name === "circle") {
       for (i = 0; i <= 60; i++) { a = -Math.PI / 2 + i / 60 * TAU * 1.08; p.push([Math.cos(a), Math.sin(a)]); }
+    } else if (name === "heart") {
+      for (i = 0; i <= 80; i++) { a = i / 80 * TAU; var sx = Math.sin(a); p.push([16 * sx * sx * sx / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17 - 0.1]); }
+    } else if (name === "sun") { // 햇살: 뾰족뾰족 한 바퀴
+      for (i = 0; i <= 24; i++) { a = -Math.PI / 2 + i / 24 * TAU; var r = i % 2 ? 0.68 : 1; p.push([Math.cos(a) * r, Math.sin(a) * r]); }
+    } else if (name === "bolt") { // 번개
+      p = [[0.25, -1], [-0.5, 0.12], [0.02, 0.12], [-0.25, 1], [0.55, -0.18], [0.04, -0.18], [0.25, -1]];
     } else { // ∞
       for (i = 0; i <= 80; i++) { a = i / 80 * TAU; var d = 1 + Math.sin(a) * Math.sin(a); p.push([Math.cos(a) / d * 1.1, Math.sin(a) * Math.cos(a) / d * 1.4]); }
     }
@@ -53,8 +60,9 @@
       return [b.cx + (P[i][0] + (P[i + 1][0] - P[i][0]) * f) * b.size, b.cy + (P[i][1] + (P[i + 1][1] - P[i][1]) * f) * b.size];
     }
 
-    function start(rc, cx, cy, size) {
-      var keys = Object.keys(SHAPES), name = keys[Math.floor(Math.random() * keys.length)];
+    // want = 곡(강시)마다 정해 둔 그림 이름 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
+    function start(rc, cx, cy, size, want) {
+      var name = SHAPES[want] ? want : RANDOM[Math.floor(Math.random() * RANDOM.length)];
       rc.st = "draw"; rc.t = 0; rc.spin = 20;
       rc.bn = { name: name, label: NAMES[name], pts: SHAPES[name], cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
         hold: true, step: 0, from: 0, to: 0, mt: 1, md: 0.12, done: false };

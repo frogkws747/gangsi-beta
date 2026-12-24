@@ -23,6 +23,7 @@
     onHit: function (g, errMs) { P.discHit(g, errMs); },
     onStep: function () {},
     onMiss: function () { P.discMiss(); },
+    bonusShape: function (colId) { var b = (S.SONG || song).bonus; return b ? b[colId] : null; }, // 곡 주인 강시의 보너스 그림
     kick: function (p) { if (S.neon) S.neon.kick(p); },
     burst: function () { if (S.neon) S.neon.burst(); },
     missFx: function () {}

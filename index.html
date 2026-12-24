@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25o";
+      var BUILD = "2026-12-25p";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -239,10 +239,10 @@
   <script src="./js/app_input.js?v=1" defer></script>
   <script src="./js/app_debug.js?v=1" defer></script>
   <script src="./js/stage/stage_chart.js?v=13" defer></script>
-  <script src="./js/stage/stage_song_nabi.js?v=9" defer></script>
-  <script src="./js/stage/stage_song_hwarang.js?v=10" defer></script>
-  <script src="./js/stage/stage_song_yuna.js?v=5" defer></script>
-  <script src="./js/stage/stage_song_riri.js?v=3" defer></script>
+  <script src="./js/stage/stage_song_nabi.js?v=10" defer></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=11" defer></script>
+  <script src="./js/stage/stage_song_yuna.js?v=6" defer></script>
+  <script src="./js/stage/stage_song_riri.js?v=4" defer></script>
   <script src="./js/stage/stage_beats.js?v=8" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
   <script src="./js/stage/stage_records.js?v=10" defer></script>
