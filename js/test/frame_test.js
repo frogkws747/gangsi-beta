@@ -7,6 +7,7 @@
  *   보너스(빨강 · 금색): 누르고 있으면 반 박자마다 한 칸씩 터지며 네온 먹물로 별 · 달 · 큰 원 · ∞ 를 그림 (8칸 = 4박자)
  *     다 그리면 크게 터지고 ×2 · 중간에 손을 떼면 그린 만큼만 (disc_bonus.js)
  *   판정: 누른 순간이 박자에 얼마나 가까운지 — PERFECT ±70ms(×1.5) · GREAT ±130ms(×1) · GOOD ±200ms(×0.6, 한 박의 40%까지) · 그 밖 MISS
+ *   보너스 그림 속 박자(반 박자 한 칸)마다 판정 글자 · 콤보 · 점수(원반 점수 × 판정 배율 ÷ 4) — 판정은 보너스를 누를 때 받은 것
  *   박자 안내: 원반마다 바깥 고리가 박자에 맞춰 오므라들어 테두리에 닿는 순간이 박자
  *     빈 칸 누름 · 안 누르고 놓침도 MISS (단, 보너스 그림을 그리는 동안 사라지는 원반은 그 보너스 판정 그대로 점수) · 연속 콤보 표시 · 타격음은 disc_sfx.js (코드 합성)
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
@@ -423,7 +424,17 @@
     var hb = Math.floor(t / (30 / bpm));
     if (hb !== lastHalf && hb >= 0) {
       lastHalf = hb;
-      RECS.forEach(function (rc) { if (rc.st === "draw" && bn.step(rc, hb % 2 === 0)) sfx.step(rc.bn.step, hb % 2 === 0); });
+      RECS.forEach(function (rc) {
+        if (rc.st !== "draw" || !bn.step(rc, hb % 2 === 0)) return;
+        sfx.step(rc.bn.step, hb % 2 === 0);
+        // 그림 속 박자도 판정: 보너스를 누를 때 받은 판정 그대로 한 칸마다 판정 · 콤보 · 점수
+        var g = rc.grade || GRADES[1], sp = Math.round(rc.col.pts * g.mul / 4 / 10) * 10;
+        combo++; score += sp;
+        judges = judges.filter(function (j) { return j.tag !== rc; }); // 앞 칸 글자는 지우고 새 글자 (겹치지 않게)
+        judge(rc.x, rc.y - board.w * 0.09, g.name, g.c); judges[judges.length - 1].tag = rc;
+        pop(rc.x + board.w * 0.08, rc.y, "+" + sp, rc.col.c);
+        if (g.name === "PERFECT") MV.burst(); else MV.kick(0.6);
+      });
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var LO = MV.rect(W, H), bw = LO.board.w, bh = LO.board.h, bx = LO.board.x, by = LO.board.y;
