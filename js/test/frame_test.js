@@ -3,6 +3,8 @@
  * 곡을 틀고 박자마다 GangsiRipple.beat() — 마디 첫 박은 더 세게
  * 얼굴 LP판: 박자마다 판 위 아무 데나 아주 작게 생겨서 통 커진다 (라벨 = 곡 주인 얼굴, 아무나)
  *   누르면 휙 돌며 테두리에서 불꽃이 튀고, 돌면서 작아져 사라짐 · 안 누르면 2초 뒤 오므라들며 사라짐
+ *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
+ *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
  */
 (function () {
   var L = window.GangsiLab, S = L.stage, A = L.audio;
@@ -17,16 +19,29 @@
   });
   var RECS = [], board = { x: 0, y: 0, w: 1, h: 1 }, MAX = 4, LIFE = 2.2;
   // 새 판: 다른 판과 안 겹치는 아무 자리 (판 안쪽 0.22~0.78)
+  var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
+  var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
+  var RR = 0.105; // 판 반지름 (판 너비 비율)
+  var showKeys = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; // 컴퓨터면 글자 보이기
+  function cellUV(c) { return [0.16 + (c % 3 + 0.5) * 0.68 / 3, 0.15 + (Math.floor(c / 3) + 0.5) * 0.7 / 3]; }
   function spawn() {
-    if (RECS.filter(function (r) { return r.st !== "hit" && r.st !== "out"; }).length >= MAX) return;
-    var R = board.w * 0.13, u, v, x, y, tries = 0;
-    do {
-      u = 0.22 + Math.random() * 0.56; v = 0.2 + Math.random() * 0.6; x = board.x + u * board.w; y = board.y + v * board.h; tries++;
-    } while (tries < 12 && RECS.some(function (r) { return Math.hypot(r.x - x, r.y - y) < R * 2.3; }));
-    if (tries >= 12) return;
-    RECS.push({ u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0 });
-    fx.appear(x, y, R);
+    var used = {};
+    RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle") used[r.cell] = 1; });
+    var free = [];
+    for (var c = 0; c < 9; c++) if (!used[c]) free.push(c);
+    if (!free.length || 9 - free.length >= MAX) return;
+    var cell = free[Math.floor(Math.random() * free.length)], uv = cellUV(cell);
+    var u = uv[0] + (Math.random() - 0.5) * 0.02, v = uv[1] + (Math.random() - 0.5) * 0.07; // 칸 안에서 살짝 어긋나게
+    var x = board.x + u * board.w, y = board.y + v * board.h;
+    RECS.push({ cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0 });
+    fx.appear(x, y, board.w * RR);
   }
+  function hitRec(rc) {
+    rc.st = "hit"; rc.t = 0; rc.spin = 30;
+    fx.hit(rc.x, rc.y, rc.r);
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
+  }
+  var missCell = -1, missT = 0; // 빈 칸을 눌렀을 때 그 칸이 잠깐 붉게
   var fx = window.GangsiLpFx.create(); // 생김 · 누름 · 돌기 · 사라짐 이펙트
   var song = S.SONGS.gravity_anchor, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
 
@@ -97,14 +112,46 @@
     ctx.restore();
   }
 
+  // 판 아래 키 글자 (작은 먹빛 딱지)
+  function drawKey(rc) {
+    var k = KEYS[rc.cell], fs = Math.max(11, rc.r * 0.42), y = rc.y + rc.r * 1.05 + fs * 0.2, w = fs * 1.5, h = fs * 1.25;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
+    ctx.fillStyle = "rgba(18,14,20,0.82)"; ctx.strokeStyle = "#c9a45a"; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(rc.x - w / 2, y - h / 2, w, h, h * 0.3); else ctx.rect(rc.x - w / 2, y - h / 2, w, h);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffe6a8"; ctx.font = "bold " + fs.toFixed(0) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(k, rc.x, y + 1);
+    ctx.restore();
+  }
+  function drawMiss(dt) {
+    if (missT <= 0) return;
+    missT -= dt;
+    var uv = cellUV(missCell), cw = board.w * 0.68 / 3, ch = board.h * 0.7 / 3, cx = board.x + uv[0] * board.w, cy = board.y + uv[1] * board.h;
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, cw * 0.6);
+    g.addColorStop(0, "rgba(220,60,50," + (0.35 * missT / 0.25).toFixed(2) + ")"); g.addColorStop(1, "rgba(220,60,50,0)");
+    ctx.fillStyle = g; ctx.fillRect(cx - cw / 2, cy - ch / 2, cw, ch);
+  }
+
+  // 키보드: 칸 키를 누르면 그 칸의 판이 터짐
+  addEventListener("keydown", function (e) {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var c = PAD.indexOf(e.code);
+    if (c < 0) c = KEYS.indexOf((e.key || "").toUpperCase());
+    if (c < 0 && /^Key[A-Z]$/.test(e.code)) c = KEYS.indexOf(e.code.slice(3)); // 한글 자판이어도 자리로
+    if (c < 0) return;
+    e.preventDefault();
+    if (!showKeys) showKeys = true; // 키보드를 쓰면 글자 보이기
+    var rc = RECS.filter(function (r) { return r.cell === c && (r.st === "in" || r.st === "idle"); })[0];
+    if (rc) hitRec(rc); else { missCell = c; missT = 0.25; }
+  });
+
   // 판 누르기: 휙 돌고 한 번에 불꽃이 확 튐
   cv.addEventListener("pointerdown", function (e) {
     RECS.forEach(function (rc) {
-      if ((rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.1) * 1.15) return;
-      rc.st = "hit"; rc.t = 0;
-      rc.spin = 30;
-      fx.hit(rc.x, rc.y, rc.r);
-      if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
+      if ((rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.09) * 1.15) return;
+      hitRec(rc);
     });
   });
 
@@ -146,17 +193,19 @@
         var hq = Math.min(1, rc.t / 0.6);
         rc.s = hq < 0.2 ? 1 + hq * 0.9 : 1.18 * (1 - (hq - 0.2) / 0.8);
         rc.a = 1 - Math.max(0, hq - 0.55) / 0.45;
-        fx.spin(rc.x, rc.y, bw * 0.13 * Math.max(0.05, rc.s), rc.ang, rc.spin, dt);
-        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * 0.13); } // 퍽
+        fx.spin(rc.x, rc.y, bw * RR * Math.max(0.05, rc.s), rc.ang, rc.spin, dt);
+        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * RR); } // 퍽
         if (hq >= 1) { RECS.splice(ri, 1); continue; }
       } else {                          // 안 누름: 오므라들며 흐려짐 (0.25초)
         var oq = Math.min(1, rc.t / 0.25);
         rc.s = 1 - oq; rc.a = 1 - oq;
         if (oq >= 1) { RECS.splice(ri, 1); continue; }
       }
-      rc.r = bw * 0.13 * Math.max(0.01, rc.s);
+      rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
+      if (showKeys && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
     }
+    drawMiss(dt);
     fx.draw(ctx, dt);
     rp.draw(ctx, bx, by, bw, bh, dt);
   }

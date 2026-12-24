@@ -12,6 +12,8 @@
     .ft-bar select, .ft-bar button { font: 700 14px sans-serif; padding: 8px 10px; border-radius: 10px; border: 2px solid #8c7444; background: #1b1520; color: #f6e2b0; }
     .ft-bar button { background: #c62b22; color: #fff; border-color: #5a120e; }
     .ft-bar a { color: #e8dcc0; }
+    .ft-keys { width: 100%; text-align: center; color: #c9b27a; font-size: 12px; }
+    @media (hover: none) { .ft-keys { display: none; } }
   </style>
 </head>
 <body>
@@ -20,6 +22,7 @@
     <a href="./index.html?menu=1">← 마을</a>
     <select id="ft-song"></select>
     <button id="ft-play" type="button">▶ 음악 틀기</button>
+    <span class="ft-keys">⌨ Q W E · A S D · Z X C (숫자패드 7~9 · 4~6 · 1~3)</span>
     <label>출렁임 <input id="ft-power" type="range" min="30" max="200" value="100" /> <b id="ft-pv">100%</b></label>
   </div>
   <script src="./js/lab/lab_core.js?v=10"></script>
@@ -31,6 +34,6 @@
   <script src="./js/stage/stage_song_riri.js?v=3"></script>
   <script src="./js/stage/board_ripple.js?v=11"></script>
   <script src="./js/stage/lp_fx.js?v=1"></script>
-  <script src="./js/test/frame_test.js?v=5"></script>
+  <script src="./js/test/frame_test.js?v=6"></script>
 </body>
 </html>
