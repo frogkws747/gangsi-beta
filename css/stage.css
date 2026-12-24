@@ -180,13 +180,13 @@ body.land .rotate-tip { display: none; }
 body.land .swap-btn { display: block; }
 body.land #hud { left: 0; right: var(--hand, 50%); max-width: none; margin: 0; padding-left: calc(12px + env(safe-area-inset-left)); }
 body.land.draw-left #hud { left: var(--hand, 50%); right: 0; padding-left: 12px; padding-right: calc(12px + env(safe-area-inset-right)); }
-body.land #clip-layer video:not(.contain) { right: auto; width: 50%; }
-body.land.draw-left #clip-layer video:not(.contain) { left: 50%; }
+body.land #clip-layer video:not(.contain) { right: auto; width: var(--field, 50%); }
+body.land.draw-left #clip-layer video:not(.contain) { left: var(--hand, 50%); }
 /* fit "area": 영상이 잘리지 않게 다 보이되, 춤 칸(가로 = 옆 반, 세로 = 위 반) 안에서만 (유나 컷신) */
-body.land #clip-layer video.area { right: auto; width: 50%; }
-body.land.draw-left #clip-layer video.area { left: 50%; }
-body.land .dance-label { left: 25%; bottom: calc(8% + env(safe-area-inset-bottom)); font-size: 18px; }
-body.land.draw-left .dance-label { left: 75%; }
+body.land #clip-layer video.area { right: auto; width: var(--field, 50%); }
+body.land.draw-left #clip-layer video.area { left: var(--hand, 50%); }
+body.land .dance-label { left: calc(var(--field, 50%) / 2); bottom: calc(8% + env(safe-area-inset-bottom)); font-size: 18px; }
+body.land.draw-left .dance-label { left: calc(var(--hand, 50%) + var(--field, 50%) / 2); }
 body.land .screen { padding-top: calc(14px + env(safe-area-inset-top)); padding-bottom: 14px; }
 body.land .screen h1 { margin-top: 4px; }
 body.land .flow { columns: 2; column-gap: 8px; max-width: 620px; }

@@ -4,6 +4,7 @@
  * - 원반 판정 → stage_main 의 판정 처리(콤보 · 결과 기록 · 배틀 공격)로 그대로 들어감
  * - 붓 긋기는 보류: 주소에 ?mode=stroke 를 붙이면 예전 붓 긋기로
  * - 원반은 1페이즈 2박마다 · 2페이즈부터 1박마다, 춤(영상) 구간엔 안 나옴
+ * - 가로 화면: 원반판 칸 폭 = 판 비율(3:4)에 맞춤 (S.layout.fieldShare)
  * - 배틀: 공격 횟수가 붓 긋기 때와 같도록 원래 붓 획이 나오던 박자에만 (획 판정 박 1박 전에 생김)
  * stage_main.js 다음에 불러온다 (board_ripple · lp_fx · disc_bonus · disc_sfx · disc_game 먼저).
  */
@@ -48,6 +49,13 @@
     results: function () { return game.results(); },
     game: game
   };
+
+  // 가로 화면: 원반판 쪽 폭을 판 비율(3:4)에 딱 맞춤 → 옆에 검은 여백 없이, 남는 폭은 영상 · 전장 쪽으로
+  Object.defineProperty(S.layout, "fieldShare", {
+    configurable: true, set: function () {},
+    get: function () { var W = window.innerWidth, H = window.innerHeight; return Math.min(0.75, Math.max(0.35, 1 - (H * 0.75 + 12) / W)); }
+  });
+  window.dispatchEvent(new Event("resize"));
 
   // 시작 화면 설명도 원반 방식으로
   var how = document.querySelector(".how");
