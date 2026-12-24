@@ -5,7 +5,7 @@
  *         → 쉼(85~90) → 절정(90~131) → 끝맺음(131~)
  * - 인트로 컷신: 유나의 추억 영상(yuna_story.mp4)이 장면마다 멈춰 '찰칵' → 천천히 확대 → 다음 장면 (stage_clips.js 의 holds)
  * - 배경(stage_scenery.js): 영상에서 뽑은 장면 그림 — 옥상 → 라면 → 편의점 → 연습실 → 쉬는 모습 → 꿈의 무대
- * - 이 곡을 C 이상으로 깨면 유나가 동료(배틀) + 펫(마을)이 됨 (stage_records.js 의 album_yuna)
+ * - 유나 에피소드(pet_quest.js)의 정화의 부적 곡. 끝까지 그리면 유나가 동료(배틀) + 펫(마을)이 되고 곡이 열림
  * stage_chart.js 다음에 불러온다 (play.html?song=yuna_top 로 고름)
  */
 (function () {
@@ -21,6 +21,7 @@
     artist: "이단이 읽은 유나의 마음 · 이단 강시 사무소 OST",
     owner: "yuna",
     ownerName: "유나",
+    needReward: "yuna", // 유나 에피소드를 끝내야 곡 고르기에 열림(에피소드 중엔 정화의 부적으로 바로 플레이)
     cover: P + "logo.webp?v=1",
     preview: 144,
     lpColor: "#ff8fb8",

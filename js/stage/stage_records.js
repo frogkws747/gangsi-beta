@@ -65,8 +65,8 @@
     // 펫 퀘스트로 동료가 생기면 그 동료의 앨범이 열린다 (pet_quest.js 가 rewards.give("pet_나비") 를 부름)
     { id: "album_nabi", title: "나비의 앨범", songs: ["nabi_sunday"], needReward: "pet_nabi" },
     { id: "album_riri", title: "리리의 앨범", songs: ["riri_picture"], needReward: "pet_riri" }, // 리리 퀘스트(pet_quest.js)
-    // 유나의 곡 「꼭대기까지」를 C 이상으로 깨면 유나가 동료(배틀) + 펫(마을)
-    { id: "album_yuna", title: "유나의 앨범", songs: ["yuna_top"], reward: "yuna" }
+    // 유나 에피소드(pet_quest.js · 모산읍 시내 옥탑방 골목)를 끝내면 유나가 동료가 되고 이 앨범이 열린다
+    { id: "album_yuna", title: "유나의 앨범", songs: ["yuna_top"], needReward: "yuna" }
   ];
   L.REWARD_INFO = {
     mimi: { title: "🎁 첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 펫처럼 졸졸 따라다녀요", img: "./assets/chars/mimi_portrait.webp?v=1" },

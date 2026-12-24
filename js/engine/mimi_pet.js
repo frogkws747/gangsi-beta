@@ -40,7 +40,7 @@
     var list = !R0 || R0.has("mimi") ? [{ id: "mimi", sprite: skin(), name: "미미", h: 70 }] : [];
     var Q = M.engine.petQuest;
     if (Q) list = list.concat(Q.owned());
-    // 아이돌 강시 유나: 「꼭대기까지」 클리어 보상 (stage_records.js 의 album_yuna)
+    // 아이돌 강시 유나: 유나 에피소드(pet_quest.js)를 끝내면 받는 보상 "yuna"
     var LR = window.GangsiLab && window.GangsiLab.rewards;
     if (LR && LR.has("yuna") && M.engine.addSpriteSet) {
       M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);

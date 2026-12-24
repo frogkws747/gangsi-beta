@@ -14,6 +14,7 @@
  *   purify: 마지막 단계에 두면 대화 끝에 그 곡(정화의 부적)을 플레이하러 간다. 완주하고 돌아오면 after 대사 → 동료.
  *           완주 못 하고 돌아오면 다시 말 걸 때 retry 대사 → 다시 도전. (play.html ?from=pet 이 완주를 기록)
  *   album : 동료가 되면 함께 얻는 앨범 { title, song } — rewards.give("pet_" + id) 로 그 곡이 열린다(stage_records.js)
+ *   reward: 있으면 "pet_"+id 대신 이 보상을 준다(유나 = "yuna": 배틀 동료 · 마을 펫 · 앨범). 이미 그 보상이 있으면 동료로 친다
  * 진행 상황은 localStorage "gangsi.petQuest" 에 저장. 주소 ?petreset=1 은 처음부터, ?pet=nabi · ?pet=all 은 바로 얻기(테스트 서버에서만).
  * 미미는 처음부터 함께하는 펫이라 여기 없다(mimi_pet.js 가 owned() 목록 앞에 붙인다).
  * map_travel.js 뒤에 불러온다.
@@ -28,6 +29,65 @@
   var SPEAKERS = { idan: { name: "김이단", face: "./assets/chars/kim_idan_portrait.webp?v=1" } };
   var I = "\u0001"; // 줄 앞에 붙이면 이단이 말함(물건을 주웠을 때 같은 혼잣말)
   var PETS = [
+    {
+      // 「꼭대기까지」 — 데뷔를 꿈꾸던 연습생. 기억은 없지만 살던 옥탑방 근처 골목이 이유도 모르게 마음 편해 머문다.
+      //   사람들은 놀라 도망치고, 도망가지 않은 건 이단뿐. 연습생 시절 다이어리(이름·안무·가사·스케줄)로 기억을 되찾는다.
+      // 동료가 되면 보상 "yuna"(배틀 동료 · 마을 펫 · 「꼭대기까지」 앨범) — 예전에 곡으로 유나를 얻은 저장은 이미 동료로 친다.
+      id: "yuna", name: "유나", unknown: "골목을 서성이는 강시", sprite: "yuna", h: 84, reward: "yuna",
+      album: { title: "유나의 앨범", song: "yuna_top" },
+      face: "./assets/chars/yuna_portrait.webp?v=1",
+      npc: { map: "mosanTown", col: 4, row: 9, facing: "right" }, // 모산읍 시내 위쪽 · 옥탑방 건물 옆 골목
+      steps: [
+        {
+          at: "npc",
+          say: [
+            I + "(골목에 들어서자 사람들이 비명을 지르며 흩어진다 — \"가, 강시다! 도망쳐!\")",
+            "…또예요. 다들 저만 보면 소리 지르고 도망가요. 저 아무것도 안 했는데…",
+            "…어? 오빠는 왜 도망 안 가요? 제가 안 무서워요?",
+            I + "\"강시 만나는 게 내 일이라서. 그리고 넌 하나도 안 무서운데.\"",
+            "그럼… 제발 제 이야기 좀 들어 주세요. 저는 이름도, 기억도 없어요. 그런데 이 골목, 저 <b>옥탑방</b> 근처에 있으면 이상하게 마음이 편해요.",
+            "그리고… 뭔가 아주 소중한 걸 잃어버린 것 같아요. 그게 뭔지도 모르는데, 자꾸 가슴 한쪽이 비어 있어요.",
+            I + "(유나를 바라보자, 눈앞에 흐릿한 과거가 번진다 — 새벽 옥탑방 옥상, 같은 동작을 몇 번이고 되풀이하는 소녀. 편의점 조끼를 입고 계산대 밑에 <b>분홍색 수첩</b>을 넣어 두는 손…)",
+            I + "\"…뭔지 알 것 같아. <b>분홍색 다이어리</b>야. 아래쪽 <b>동네 마트</b>에 있어.\"",
+            "다이어리요…? 제 거라고요? …찾아 주실 수 있어요? 저 여기서 기다릴게요. 아무 데도 안 가요."
+          ],
+          tracker: "분홍 다이어리 찾기 · 모산읍 시내 가운데 동네 마트 앞"
+        },
+        {
+          at: { map: "mosanTown", col: 6, row: 15 },
+          item: "유나의 다이어리",
+          say: [
+            I + "동네 마트 사장님이 계산대 밑에서 낡은 분홍 다이어리를 꺼내 준다. \"알바하던 애가 두고 간 건데… 언젠가 찾으러 올까 봐 못 버렸어.\"",
+            I + "표지에 반짝이 스티커 — <b>\"YUNA ♡ 데뷔까지 D-100\"</b>",
+            I + "안에는 이름 <b>유나</b>, 안무 동선 그림, 줄 그어 가며 고친 노래 가사, 그리고 빽빽한 연습생 스케줄. <b>06:00 조깅 · 14:00 편의점 알바 · 22:00 연습실 · 02:00 옥상에서 혼자 복습</b>"
+          ],
+          tracker: "다이어리를 골목의 강시에게 · 모산읍 시내 위쪽 옥탑방 골목"
+        },
+        {
+          at: "npc",
+          purify: { song: "yuna_top", button: "✨ 정화의 부적 그리기" },
+          say: [
+            "그 수첩… (떨리는 손으로 받아 든다) …유나. <b>유나</b>. 제 이름이에요.",
+            "(한 장씩 넘기며) 이 동작… 이 가사… 다 기억나요. 데뷔하고 싶어서 매일 새벽까지 연습했어요. 저 옥탑방 옥상에서, 혼자서요.",
+            "알바 끝나고 컵라면 먹으면서 가사 외우고… 그런데, 그런데 왜… 왜 무대에 못 섰는지는 기억이 안 나요…",
+            "(다이어리를 끌어안고 그 자리에 주저앉는다) …너무 많은 게 한꺼번에 밀려와요… 머리가 터질 것 같아요…",
+            I + "\"괜찮아, 유나. 한꺼번에 다 떠올리지 않아도 돼. 네 마음을 읽으니까 가락이 들려. <b>「꼭대기까지」</b>.\"",
+            I + "\"그 박자에 맞춰 <b>정화의 부적</b>을 끝까지 그릴게. 미련은 풀고, 꿈꾸던 마음만 남겨 줄게.\"",
+            "…꼭대기까지. (눈물을 닦으며) 네. 그거, 제가 제일 좋아하던 말이에요. …부탁해요, 오빠."
+          ],
+          retry: [
+            "…아직 마음이 떨려요. 무대에 올라가다 만 기분이에요.",
+            I + "\"한 번 더. 이번엔 꼭대기까지 간다.\""
+          ],
+          after: [
+            "…이상해요. 그렇게 무겁던 게 다 사라졌어요. 무대에 못 선 건 아쉽지만… 이제 울고 싶지 않아요.",
+            I + "\"무대는 다시 만들면 돼. 같이 가자, 유나. 부적 대전도 꽤 큰 무대거든.\"",
+            "진짜요? …좋아요! 오늘부터 이단 강시 사무소 소속 아이돌, 유나예요! 미미야, 잘 부탁해~ ♪"
+          ]
+        }
+      ],
+      wait: "분홍 다이어리… 동네 마트에 있다고 했죠? 저 여기서 기다릴게요."
+    },
     {
       // 「막내를 기다리는 강시」 — 등산객들이 본 "고양이 안은 강시"가 바로 나비. 이름도 살던 곳도 잊었다.
       id: "nabi", name: "나비", unknown: "고양이 안은 강시", sprite: "nabi", h: 88,
@@ -152,7 +212,7 @@
       st = {};
       // 동료 앨범 보상도 되돌리기(곡이 다시 잠김)
       var rw = JSON.parse(localStorage.getItem("gangsi_rewards_v1") || "{}") || {};
-      PETS.forEach(function (p) { delete rw["pet_" + p.id]; });
+      PETS.forEach(function (p) { delete rw[p.reward || "pet_" + p.id]; });
       localStorage.setItem("gangsi_rewards_v1", JSON.stringify(rw));
       localStorage.removeItem("gangsi_pet_purify");
     }
@@ -163,13 +223,17 @@
   function giveAlbum(p) {
     var Rw = window.GangsiLab && window.GangsiLab.rewards;
     if (!p.album || !Rw || !Rw.give) return false;
-    var fresh = Rw.give("pet_" + p.id);
+    var fresh = Rw.give(p.reward || "pet_" + p.id);
     if (fresh && M.engine.refreshMenu) try { M.engine.refreshMenu(); } catch (e) {}
     return fresh;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function stepOf(p) { return st[p.id] || 0; }
-  function owned(p) { return stepOf(p) >= p.steps.length; }
+  function owned(p) {
+    if (stepOf(p) >= p.steps.length) return true;
+    var Rw = window.GangsiLab && window.GangsiLab.rewards;
+    return !!(p.reward && Rw && Rw.has(p.reward)); // 예전에 곡 보상으로 이미 얻은 동료(유나)
+  }
   function isNight() { var T = M.engine.mapTime; return T ? T.isNight() : true; }
   function here(p, info) { return !owned(p) && info.mapId === p.npc.map && (!p.night || isNight()); } // 지금 지도에 서 있나
 
@@ -225,7 +289,7 @@
       var p = PETS[i], s = stepOf(p);
       if (s > 0 && s < p.steps.length) text = (p.steps[s - 1].tracker || "");
       var pd = pending();
-      if (pd && pd.pet === p.id && !owned(p)) text = "정화의 부적 다시 그리기 · 밤에 " + (p.unknown || p.name) + "에게";
+      if (pd && pd.pet === p.id && !owned(p)) text = "정화의 부적 다시 그리기 · " + (p.night ? "밤에 " : "") + (p.unknown || p.name) + "에게";
     }
     if (text) text = "📜 " + text;
     else if (M.engine.nextGoal) text = M.engine.nextGoal(); // 진행 중인 퀘스트가 없으면 다음 목표 (next_goal.js)
@@ -263,7 +327,7 @@
     try { localStorage.removeItem(PKEY); } catch (e) {}
     for (var i = 0; i < PETS.length; i++) {
       var p = PETS[i];
-      if (p.id !== pd.pet || owned(p)) continue;
+      if (p.id !== pd.pet || stepOf(p) >= p.steps.length) continue; // 보상(유나)은 곡 완주 때 먼저 받으니 단계로 판단
       var step = p.steps[p.steps.length - 1];
       st[p.id] = p.steps.length;
       save();
@@ -311,6 +375,7 @@
   var npcObj = {};
   function npcOf(p) {
     if (!npcObj[p.id]) {
+      if (p.id === "yuna" && M.engine.addSpriteSet) M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);
       npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.sprite, col: p.npc.col, row: p.npc.row,
         px: p.npc.col * TILE + TILE / 2, py: p.npc.row * TILE + TILE * 0.62, facing: p.npc.facing || "down", near: false, h: p.h };
     }
@@ -390,7 +455,7 @@
   M.engine.petQuest = {
     pets: PETS,
     // 동료가 된 퀘스트 펫 목록(얻은 차례) → mimi_pet 이 줄줄이 따라오게 그린다
-    owned: function () { return PETS.filter(owned).map(function (p) { return { id: p.id, sprite: p.sprite, name: p.name, h: p.h }; }); },
+    owned: function () { return PETS.filter(function (p) { return owned(p) && !p.reward; }).map(function (p) { return { id: p.id, sprite: p.sprite, name: p.name, h: p.h }; }); },
     stepOf: function (id) { for (var i = 0; i < PETS.length; i++) if (PETS[i].id === id) return stepOf(PETS[i]); return -1; },
     talking: function () { return !!talk; },
     reset: function () { st = {}; save(); setTracker(); lastKey = ""; }
