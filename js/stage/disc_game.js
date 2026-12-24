@@ -19,7 +19,7 @@
   var rp = window.GangsiRipple.create(); // 테두리 세 겹(fr_static · fr_liquid · fr_wave)은 board_ripple.js 가 불러옴
   function img(src) { var im = new Image(); im.src = src; return im; }
   var DISC = makeDisc(256); // 그림이 뜨기 전까지 쓰는 코드 원반
-  var DISC_ART = img("./assets/ui/disc_taeguk.webp?v=1"); // 먹물 태극 원반 그림 (사용자가 꾸민 것)
+  var DISC_ART = img("./assets/ui/disc_taeguk.webp?v=2"); // 먹물 태극 원반 그림 (사용자가 꾸민 것)
   // 태극 원반: 금빛 테두리 · 은빛 문양 고리 · 흑백 태극 (얼굴은 가운데에 따로 그림)
   function makeDisc(S) {
     var c = document.createElement("canvas"), g = c.getContext("2d"), R = S / 2, T = Math.PI * 2;

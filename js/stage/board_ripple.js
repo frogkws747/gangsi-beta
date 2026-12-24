@@ -14,7 +14,7 @@
   var LINE = { t: 65 / 1600, b: 1536 / 1600, l: 65 / 1199, r: 1133 / 1199 }, BAND = 56 / 1199, CX = 185 / 1199, CY = 185 / 1600;
   var WHITE = "#f3f0ea", BLACK = "#12100e";
 
-  function load(n) { var im = new Image(); im.src = "./assets/ui/fr_" + n + ".webp?v=1"; return im; }
+  function load(n) { var im = new Image(); im.src = "./assets/ui/fr_" + n + ".webp?v=2"; return im; }
   function ok(im) { return im.complete && im.naturalWidth; }
 
   function create() {
@@ -72,7 +72,7 @@
     }
 
     function draw(ctx, x, y, w, h, dt) {
-      var k = Math.min(1.5, window.devicePixelRatio || 1); // 1.5배까지만 (폰 부담)
+      var k = Math.min(3, window.devicePixelRatio || 1); // 화면 해상도 그대로 (그림 1200×1600)
       var pw = Math.round(w * k), ph = Math.round(h * k);
       if (!prepare(pw, ph)) return;
       time += dt;
