@@ -6,6 +6,7 @@
  *   fx.hit(x, y, r)      섬광 · 충격파 고리 2겹 · 4갈래 별빛 · 불꽃 줄기 터짐 · 불씨
  *   fx.spin(x, y, r, ang, speed, dt)  도는 동안: 테두리 금빛 잔상 고리 + 불꽃 + ♪ 음표 (매 프레임, 그리기 전에)
  *   fx.vanish(x, y, r)   안으로 빨려 들었다 퍽 — 별빛 · 레코드 조각
+ *   fx.pang(x, y, r, c, strong)  보너스 한 칸 '팡!' (정박은 더 크게)
  *   fx.dust(x, y, c) · fx.node(x, y, r, c)  선 위 불씨 · 마디 빛 (보너스 그림용)
  *   fx.draw(ctx, dt)     매 프레임 (판들보다 나중에)
  */
@@ -188,9 +189,22 @@
       ember(x + rnd(-3, 3), y + rnd(-3, 3), rnd(-25, 25), rnd(-50, -10), rnd(0.4, 0.9), Math.random() < 0.6 ? tint(c) : WHITE, rnd(4, 9));
       if (Math.random() < 0.25) streak(x, y, rnd(0, TAU), rnd(80, 200), rnd(0.12, 0.25), true, c);
     }
+    // 팡! 보너스 그림 한 칸마다 크게 터짐: 하얀 섬광 + 겹 충격파 + 사방 불꽃 + 파편
+    function pang(x, y, r, c, strong) {
+      var k = strong ? 1 : 0.7;
+      flash(x, y, r * 4.2 * k, 0.18, WHITE);
+      flash(x, y, r * 3 * k, 0.35, tint(c));
+      ring(x, y, r * 0.5, r * 4.4 * k, 0.4, c || "255,215,140", 7);
+      ring(x, y, r * 0.3, r * 3 * k, 0.28, "255,255,255", 4);
+      if (strong) ring(x, y, r * 1.2, r * 6, 0.55, c || "255,215,140", 3);
+      star(x, y, r * 3.4 * k, 0.32, Math.random() * Math.PI);
+      for (var i = 0; i < (strong ? 40 : 26); i++) streak(x, y, rnd(0, TAU), rnd(320, 760) * k, rnd(0.2, 0.45), Math.random() < 0.4, c);
+      for (i = 0; i < (strong ? 10 : 6); i++) shard(x, y, rnd(0, TAU), rnd(120, 300) * k);
+      for (i = 0; i < 14; i++) { var a = rnd(0, TAU), s = rnd(60, 200) * k; ember(x, y, Math.cos(a) * s, Math.sin(a) * s - 40, rnd(0.5, 1), Math.random() < 0.6 ? tint(c) : WHITE, rnd(6, 12)); }
+    }
     function node(x, y, r, c) { ring(x, y, r * 0.3, r * 1.6, 0.35, c || "255,240,200", 3); flash(x, y, r * 1.4, 0.25, tint(c)); }
 
-    return { appear: appear, hit: hit, spin: spin, vanish: vanish, dust: dust, node: node, draw: draw, count: function () { return P.length; } };
+    return { appear: appear, hit: hit, spin: spin, vanish: vanish, dust: dust, node: node, pang: pang, draw: draw, count: function () { return P.length; } };
   }
 
   window.GangsiLpFx = { create: create };

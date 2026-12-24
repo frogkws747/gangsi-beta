@@ -92,7 +92,7 @@
     return COLORS[0];
   }
   var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, holdPtr = -1, lastHalf = -1;
-  var combo = 0, judges = [], curBpm = 120, cuePh = 0;
+  var shake = 0, combo = 0, judges = [], curBpm = 120, cuePh = 0;
   var sfx = window.GangsiDiscSfx.create(function () { try { A.unlock(); return A.getContext(); } catch (e) { return null; } });
   // 박자 판정: 지금이 가장 가까운 박자에서 몇 초 어긋났는지
   function beatErr() {
@@ -427,6 +427,11 @@
       RECS.forEach(function (rc) {
         if (rc.st !== "draw" || !bn.step(rc, hb % 2 === 0)) return;
         sfx.step(rc.bn.step, hb % 2 === 0);
+        rc.bn.onPang = function (strong) { // 도착해서 팡! 할 때: 판이 흔들리고 테두리 물결 · 진동
+          shake = Math.max(shake, strong ? 9 : 5);
+          rp.beat((strong ? 1.5 : 1) * power);
+          if (navigator.vibrate) try { navigator.vibrate(strong ? 18 : 8); } catch (er) {}
+        };
         // 그림 속 박자도 판정: 보너스를 누를 때 받은 판정 그대로 한 칸마다 판정 · 콤보 · 점수
         var g = rc.grade || GRADES[1], sp = Math.round(rc.col.pts * g.mul / 4 / 10) * 10;
         combo++; score += sp;
@@ -446,6 +451,7 @@
     cuePh = ph - Math.floor(ph); // 박자 안에서 어디쯤 (0 → 1, 1 = 다음 박)
     MV.update(mt);
     MV.draw(ctx, mt, Math.max(0, 1 - (ph - Math.floor(ph)) * 2.5));
+    if (shake > 0.3) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= Math.exp(-dt * 14); } else shake = 0; // 팡! 흔들림
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
     board = { x: bx, y: by, w: bw, h: bh };
     bn.draw(ctx, dt, RECS); // 보너스 그림(네온 먹물 자국)

@@ -83,7 +83,8 @@
         for (var k = Math.floor(b.last || 0) + 1; k < idx; k++) b.trail.push(at(b, k)); // 지나간 곡선을 따라 자국
         b.trail.push([rc.x, rc.y]); b.last = idx;
         if (b.mt >= 1) { // 도착: 터짐 (정박은 크게)
-          fx.hit(rc.x, rc.y, b.size * (b.strong ? 0.2 : 0.12), rc.col.c);
+          fx.pang(rc.x, rc.y, b.size * (b.strong ? 0.2 : 0.15), rc.col.c, b.strong);
+          if (b.onPang) b.onPang(b.strong);
           fx.node(rc.x, rc.y, b.size * (b.strong ? 0.22 : 0.15), rc.col.c);
           b.nodes = b.nodes || []; b.nodes.push([rc.x, rc.y, 0, b.strong]); // 마디: 빛나는 점이 남음
           if (b.step >= STEPS) b.done = true;
