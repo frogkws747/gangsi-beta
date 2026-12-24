@@ -96,23 +96,9 @@
   var btn = document.getElementById("btn-hand");
   if (btn) btn.addEventListener("click", function () { S.layout.toggleHand(); });
 
-  // 가로로 꽉 차게: 시작 버튼을 누를 때 안드로이드에서는 전체 화면 + 가로 고정을 시도 (아이폰은 무시됨)
-  S.layout.goLandscape = function () {
-    var el = document.documentElement;
-    if (!el.requestFullscreen || document.fullscreenElement) return;
-    if (window.innerWidth > window.innerHeight) return; // 이미 가로면 건드리지 않음
-    try {
-      el.requestFullscreen().then(function () {
-        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
-      }).catch(function () {});
-    } catch (e) {}
-  };
-
-  // 게임에서 다른 화면(마을 등)으로 넘어갈 때 가로 전체화면이었으면 표시 → 마을에서 첫 터치에 다시 가로로 (village_land.js)
-  //   (페이지를 옮기면 브라우저가 전체화면 · 가로 고정을 무조건 풀어서)
-  addEventListener("pagehide", function () {
-    try { if ((document.fullscreenElement || document.webkitFullscreenElement) && window.innerWidth > window.innerHeight) sessionStorage.setItem("gangsi.keepLand", "1"); } catch (e) {}
-  });
+  // 가로 강제는 하지 않음 — 폰 설정(세로 고정 · 자동 회전)을 그대로 따름. 세로면 위 영상/아래 판, 가로면 반반
+  //   (예전엔 시작 버튼에서 전체화면 + 가로 고정을 걸었음. stage_main.js 가 부르니 이름만 남김)
+  S.layout.goLandscape = function () {};
 
   // ---------- 전체화면 전환 버튼 (게임 화면 위 줄 + 시작 화면) ----------
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
