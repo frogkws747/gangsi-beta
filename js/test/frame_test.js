@@ -1,7 +1,7 @@
 /**
- * 시험 화면: 태극 테두리 출렁임 + 얼굴 LP판 (frame_test.html · 테스트 서버 전용)
+ * 시험 화면: 태극 테두리 출렁임 + 얼굴 태극 원반 (frame_test.html · 테스트 서버 전용)
  * 곡을 틀고 박자마다 GangsiRipple.beat() — 마디 첫 박은 더 세게
- * 얼굴 LP판: 박자마다 판 위 아무 데나 아주 작게 생겨서 통 커진다 (라벨 = 곡 주인 얼굴, 아무나)
+ * 얼굴 태극 원반 (예전엔 LP판): 박자마다 판 위 아무 데나 아주 작게 생겨서 통 커진다 (라벨 = 곡 주인 얼굴, 아무나)
  *   누르면 휙 돌며 테두리에서 불꽃이 튀고, 돌면서 작아져 사라짐 · 안 누르면 2초 뒤 오므라들며 사라짐
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
  *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
@@ -12,7 +12,58 @@
   var W = 0, H = 0, dpr = 1;
   var rp = window.GangsiRipple.create(); // 테두리 세 겹(fr_static · fr_liquid · fr_wave)은 board_ripple.js 가 불러옴
   function img(src) { var im = new Image(); im.src = src; return im; }
-  var LP = img("./assets/ui/vm_lp_on.webp?v=1");
+  var DISC = makeDisc(256); // 태극 원반 (한 번 그려 두고 돌려 씀)
+  // 태극 원반: 금빛 테두리 · 은빛 문양 고리 · 흑백 태극 (얼굴은 가운데에 따로 그림)
+  function makeDisc(S) {
+    var c = document.createElement("canvas"), g = c.getContext("2d"), R = S / 2, T = Math.PI * 2;
+    c.width = c.height = S;
+    g.translate(R, R);
+    // 금빛 테두리
+    var gold = g.createLinearGradient(-R, -R, R, R);
+    gold.addColorStop(0, "#fff1c4"); gold.addColorStop(0.3, "#c9a04e"); gold.addColorStop(0.55, "#f6dc93"); gold.addColorStop(0.8, "#8a6526"); gold.addColorStop(1, "#d8b566");
+    g.fillStyle = gold; g.beginPath(); g.arc(0, 0, R * 0.99, 0, T); g.fill();
+    g.strokeStyle = "#3a2810"; g.lineWidth = R * 0.025; g.stroke();
+    // 은빛 문양 고리 (번개무늬 느낌: 꺾인 선이 한 바퀴)
+    var r1 = R * 0.91, r0 = R * 0.81;
+    g.fillStyle = "#16121a"; g.beginPath(); g.arc(0, 0, r1, 0, T); g.arc(0, 0, r0, 0, T, true); g.fill();
+    g.strokeStyle = "rgba(220,228,240,0.9)"; g.lineWidth = R * 0.018; g.lineJoin = "miter";
+    var N = 20, rm = (r0 + r1) / 2, d = (r1 - r0) * 0.3;
+    for (var i = 0; i < N; i++) {
+      var a0 = i / N * T, a1 = (i + 0.5) / N * T, a2 = (i + 0.85) / N * T;
+      g.beginPath();
+      g.moveTo(Math.cos(a0) * (rm - d), Math.sin(a0) * (rm - d));
+      g.lineTo(Math.cos(a0) * (rm + d), Math.sin(a0) * (rm + d));
+      g.arc(0, 0, rm + d, a0, a1);
+      g.lineTo(Math.cos(a1) * (rm - d * 0.2), Math.sin(a1) * (rm - d * 0.2));
+      g.arc(0, 0, rm - d * 0.2, a1, a2);
+      g.stroke();
+    }
+    g.strokeStyle = "rgba(201,164,90,0.9)"; g.lineWidth = R * 0.02;
+    g.beginPath(); g.arc(0, 0, r0, 0, T); g.stroke();
+    // 흑백 태극
+    var ry = r0 * 0.97;
+    g.save();
+    g.beginPath(); g.arc(0, 0, ry, 0, T); g.clip();
+    var wg = g.createRadialGradient(-ry * 0.3, -ry * 0.35, ry * 0.1, 0, 0, ry);
+    wg.addColorStop(0, "#ffffff"); wg.addColorStop(1, "#cfc8bd");
+    g.fillStyle = wg; g.fillRect(-ry, -ry, ry * 2, ry * 2);
+    var bg = g.createRadialGradient(ry * 0.3, ry * 0.2, ry * 0.05, 0, 0, ry);
+    bg.addColorStop(0, "#3a3440"); bg.addColorStop(1, "#0c0a10");
+    g.fillStyle = bg;
+    g.beginPath();
+    g.arc(0, 0, ry, -Math.PI / 2, Math.PI / 2);          // 오른쪽 반 = 검정
+    g.arc(0, ry / 2, ry / 2, Math.PI / 2, -Math.PI / 2, true);
+    g.arc(0, -ry / 2, ry / 2, Math.PI / 2, -Math.PI / 2, false);
+    g.fill();
+    g.fillStyle = "#f4f1ea"; g.beginPath(); g.arc(0, ry / 2, ry * 0.11, 0, T); g.fill();   // 검정 쪽 흰 눈
+    g.fillStyle = "#120e16"; g.beginPath(); g.arc(0, -ry / 2, ry * 0.11, 0, T); g.fill();  // 흰 쪽 검은 눈
+    // 윤기
+    var sh = g.createLinearGradient(-ry, -ry, ry * 0.2, ry * 0.2);
+    sh.addColorStop(0, "rgba(255,255,255,0.35)"); sh.addColorStop(0.5, "rgba(255,255,255,0)");
+    g.fillStyle = sh; g.fillRect(-ry, -ry, ry * 2, ry * 2);
+    g.restore();
+    return c;
+  }
   // 곡 주인 얼굴 (얼굴 가운데 · 그림 비율)
   var FACES = [["mimi", 0.45, 0.54], ["nabi", 0.5, 0.5], ["hwarang", 0.5, 0.52], ["yuna", 0.5, 0.52], ["riri", 0.52, 0.52]].map(function (r) {
     return { img: img("./assets/chars/" + r[0] + "_portrait.webp?v=1"), fx: r[1], fy: r[2] };
@@ -74,7 +125,6 @@
   }
 
   function drawRecord(rc) {
-    if (!LP.complete || !LP.naturalWidth) return;
     var r = rc.r;
     ctx.save();
     ctx.globalAlpha = Math.max(0, rc.a);
@@ -88,10 +138,10 @@
       ctx.shadowColor = "rgba(255,200,90," + (0.9 * hot).toFixed(2) + ")"; ctx.shadowBlur = r * 0.6 * hot;
     }
     ctx.rotate(rc.ang);
-    ctx.drawImage(LP, -r, -r, r * 2, r * 2);
+    ctx.drawImage(DISC, -r, -r, r * 2, r * 2);
     ctx.shadowBlur = 0;
     // 라벨: 얼굴
-    var f = rc.face.img, lr = r * 0.46;
+    var f = rc.face.img, lr = r * 0.42; // 얼굴은 태극 가운데 (둘레로 흑백이 휘감음)
     if (f.complete && f.naturalWidth) {
       var side = Math.min(f.naturalWidth, f.naturalHeight) * 0.78;
       ctx.save();
@@ -102,7 +152,6 @@
     }
     ctx.strokeStyle = "#c9a45a"; ctx.lineWidth = Math.max(1.5, r * 0.05);
     ctx.beginPath(); ctx.arc(0, 0, lr, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = "#16120f"; ctx.beginPath(); ctx.arc(0, 0, r * 0.045, 0, Math.PI * 2); ctx.fill(); // 가운데 구멍
     // 홈 위 반사광 (돌지 않음 → 판이 도는 게 잘 보임)
     ctx.rotate(-rc.ang);
     var g = ctx.createLinearGradient(-r, -r, r, r);
@@ -175,7 +224,7 @@
     var top = 110, avH = H - top - 20, bw = Math.min(W * 0.94, avH * 0.75), bh = bw / 0.75, bx = (W - bw) / 2, by = top + (avH - bh) / 2;
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
     board = { x: bx, y: by, w: bw, h: bh };
-    // 얼굴 LP판: 생김 → 기다림 → (누름: 돌며 불꽃 · 사라짐) / (안 누름: 오므라듦)
+    // 얼굴 태극 원반: 생김 → 기다림 → (누름: 돌며 불꽃 · 사라짐) / (안 누름: 오므라듦)
     for (var ri = RECS.length - 1; ri >= 0; ri--) {
       var rc = RECS[ri];
       rc.t += dt;
