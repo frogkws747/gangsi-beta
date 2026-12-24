@@ -41,7 +41,7 @@
         disp = new Float32Array((GX + 1) * (GY + 1) * 2);
         // 먹물이 닿을 수 있는 픽셀만 (먹물 주변으로 넉넉히 넓힌 자리)
         // 가로로 넓히고 → 세로로 넓히기 (누적 합으로 빠르게)
-        var R = Math.round(RW * 0.07), H1 = new Uint8Array(RW * RH), x, y, c, list = [];
+        var R = Math.round(RW * 0.14), H1 = new Uint8Array(RW * RH), x, y, c, list = [];
         for (y = 0; y < RH; y++) { c = 0;
           for (x = -R; x < RW; x++) {
             if (x + R < RW && src[(y * RW + x + R) * 4 + 3] > 4) c++;
@@ -79,8 +79,8 @@
       var nx = -ax / al, ny = -ay / al, tx = -ny, ty = nx;  // 안쪽 방향 · 테두리 따라 도는 방향
       var th = Math.atan2(ay, ax);
       var slosh = Math.sin(th * 3 - time * 1.7) * 0.6 + Math.sin(th * 5 + time * 1.1 + 1.3) * 0.4; // 테두리 따라 흘러가는 큰 물결
-      var push = slosh * 0.022 + sw * 0.05 * (0.75 + 0.25 * Math.sin(th * 4 + time));             // 안쪽으로 밀림 (박자 = 용수철)
-      var drift = Math.sin(th * 2 - time * 0.9 + dd / pw * 6) * 0.02;                                 // 테두리 따라 미끄러짐
+      var push = slosh * 0.05 + sw * 0.085 * (0.75 + 0.25 * Math.sin(th * 4 + time));             // 안쪽으로 밀림 (박자 = 용수철)
+      var drift = Math.sin(th * 2 - time * 0.9 + dd / pw * 6) * 0.04;                                 // 테두리 따라 미끄러짐
       return [px + (nx * push + tx * drift) * pw * reach, py + (ny * push + ty * drift) * pw * reach];
     }
 
