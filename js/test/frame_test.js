@@ -15,7 +15,8 @@
   var W = 0, H = 0, dpr = 1;
   var rp = window.GangsiRipple.create(); // 테두리 세 겹(fr_static · fr_liquid · fr_wave)은 board_ripple.js 가 불러옴
   function img(src) { var im = new Image(); im.src = src; return im; }
-  var DISC = makeDisc(256); // 태극 원반 (한 번 그려 두고 돌려 씀)
+  var DISC = makeDisc(256); // 그림이 뜨기 전까지 쓰는 코드 원반
+  var DISC_ART = img("./assets/ui/disc_taeguk.webp?v=1"); // 먹물 태극 원반 그림 (사용자가 꾸민 것)
   // 태극 원반: 금빛 테두리 · 은빛 문양 고리 · 흑백 태극 (얼굴은 가운데에 따로 그림)
   function makeDisc(S) {
     var c = document.createElement("canvas"), g = c.getContext("2d"), R = S / 2, T = Math.PI * 2;
@@ -225,10 +226,10 @@
     ctx.shadowBlur = 0;
     neon(rc, r);
     ctx.rotate(rc.ang);
-    ctx.drawImage(DISC, -r, -r, r * 2, r * 2);
+    ctx.drawImage(DISC_ART.complete && DISC_ART.naturalWidth ? DISC_ART : DISC, -r, -r, r * 2, r * 2);
     ctx.shadowBlur = 0;
     // 라벨: 얼굴
-    var f = rc.face.img, lr = r * 0.42; // 얼굴은 태극 가운데 (둘레로 흑백이 휘감음)
+    var f = rc.face.img, lr = r * 0.4; // 얼굴은 태극 가운데 (둘레로 흑백이 휘감음)
     if (f.complete && f.naturalWidth) {
       var side = Math.min(f.naturalWidth, f.naturalHeight) * 0.78;
       ctx.save();
