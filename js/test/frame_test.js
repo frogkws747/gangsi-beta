@@ -439,6 +439,9 @@
         judge(rc.x, rc.y - board.w * 0.09, g.name, g.c); judges[judges.length - 1].tag = rc;
         pop(rc.x + board.w * 0.08, rc.y, "+" + sp, rc.col.c);
         if (g.name === "PERFECT") MV.burst(); else MV.kick(0.6);
+        // 그림 박자에 맞춰 판에 있던 원반도 하나씩 (먼저 생긴 것부터) 같이 터짐 — 같은 판정 그대로
+        var wait = RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; });
+        if (wait.length) hitRec(wait[0], g);
       });
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -480,6 +483,8 @@
         if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
           var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) * (rc.mul || 1) / 10) * 10;
           if (fr >= 1) sfx.finish();
+          // 그림이 끝나면 판에 남은 원반도 모두 같은 판정으로 터뜨림 (끝나자마자 MISS 가 줄줄이 뜨지 않게)
+          RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; }).forEach(function (r) { hitRec(r, rc.grade || GRADES[1]); });
           score += bonus;
           fx.hit(rc.x, rc.y, bw * RR * (fr >= 1 ? 1.8 : 1), rc.col.c);
           if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 2.4, rc.col.c);
