@@ -458,6 +458,18 @@
     owned: function () { return PETS.filter(function (p) { return owned(p) && !p.reward; }).map(function (p) { return { id: p.id, sprite: p.sprite, name: p.name, h: p.h }; }); },
     stepOf: function (id) { for (var i = 0; i < PETS.length; i++) if (PETS[i].id === id) return stepOf(PETS[i]); return -1; },
     talking: function () { return !!talk; },
+    // 미니맵(minimap.js)에 찍을 퀘스트 목표: 진행 중인 펫 전부 + 아직 시작 안 한 펫 중 맨 앞 하나
+    targets: function () {
+      var out = [], fresh = false;
+      PETS.forEach(function (p) {
+        if (owned(p)) return;
+        var s = stepOf(p), at = p.steps[s].at;
+        if (s === 0) { if (fresh) return; fresh = true; }
+        if (at === "npc") out.push({ map: p.npc.map, col: p.npc.col, row: p.npc.row, mark: s === 0 ? "!" : "?", name: p.unknown || p.name, night: !!p.night });
+        else out.push({ map: at.map, col: at.col, row: at.row, mark: "✦", name: p.steps[s].item || "단서", night: false });
+      });
+      return out;
+    },
     reset: function () { st = {}; save(); setTracker(); lastKey = ""; }
   };
 })();

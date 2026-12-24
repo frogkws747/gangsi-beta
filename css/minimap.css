@@ -1,0 +1,18 @@
+/* 미니맵 (js/engine/minimap.js) — 오른쪽 아래 작은 지도 + 누르면 전체 지도 */
+.mm-wrap { pointer-events: auto; position: absolute; right: 10px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 4px); z-index: 14; padding: 4px 4px 18px; border-radius: 10px;
+  background: rgba(14, 18, 26, 0.88); border: 1.5px solid #8c7444; box-shadow: inset 0 0 0 2px rgba(14, 18, 26, 0.9), 0 6px 16px rgba(0, 0, 0, 0.55); cursor: pointer; line-height: 0; }
+.mm-wrap canvas { display: block; border-radius: 6px; }
+.mm-wrap .mm-name { position: absolute; left: 0; right: 0; bottom: 3px; font: 800 10px/12px sans-serif; color: #f6e2b0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 3px; }
+.mm-wrap:active { transform: scale(0.96); }
+.mm-wrap.hidden { display: none; }
+.mm-big { pointer-events: auto; position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
+  padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 8px calc(max(10px, env(safe-area-inset-bottom)) + 4px); background: rgba(8, 6, 12, 0.88); }
+.mm-big.hidden { display: none; }
+.mm-big-top { width: 100%; max-width: 640px; display: flex; align-items: center; justify-content: space-between; color: #f6e2b0; font-size: 17px; }
+.mm-x { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #b0955a; background: rgba(14, 18, 26, 0.9); color: #f6e2b0; font-size: 18px; font-weight: 900; cursor: pointer; }
+.mm-legend { margin: 0; color: #e8dcc0; font-size: 11.5px; font-weight: 700; text-align: center; line-height: 1.7; }
+.mm-legend i { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin: 0 3px 0 6px; border-radius: 50%; font-style: normal; font-weight: 900; font-size: 11px; color: #2a1b06; vertical-align: -3px; border: 1px solid #2a1b06; }
+.mm-legend .me { background: #ff4b3a; border-color: #fff; width: 10px; height: 10px; }
+.mm-legend .q1 { background: #ffd23f; } .mm-legend .q2 { background: #9fd8ff; } .mm-legend .q3 { background: #ffb6e6; }
+.mm-legend .ar { background: none; border: 0; color: #ffe08a; }
+body.pq-open .mm-wrap { display: none; }
