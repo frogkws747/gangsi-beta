@@ -25,8 +25,9 @@
     } while (tries < 12 && RECS.some(function (r) { return Math.hypot(r.x - x, r.y - y) < R * 2.3; }));
     if (tries >= 12) return;
     RECS.push({ u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0 });
+    fx.appear(x, y, R);
   }
-  var sparks = [];
+  var fx = window.GangsiLpFx.create(); // 생김 · 누름 · 돌기 · 사라짐 이펙트
   var song = S.SONGS.gravity_anchor, actx = null, src = null, start = 0, lastBeat = -1, power = 1, lastMs = 0, demoT = 0;
 
   function resize() {
@@ -96,41 +97,13 @@
     ctx.restore();
   }
 
-  // 불꽃 하나: 판 테두리 아무 곳에서, 도는 방향(접선)으로 튀어나감
-  function spark(rc, power) {
-    var a = Math.random() * Math.PI * 2, sp = (120 + Math.random() * 220) * power + rc.spin * 10;
-    var tx = -Math.sin(a), ty = Math.cos(a); // 시계 방향 접선
-    sparks.push({ x: rc.x + Math.cos(a) * rc.r, y: rc.y + Math.sin(a) * rc.r,
-      vx: (tx * 0.8 + Math.cos(a) * 0.45) * sp, vy: (ty * 0.8 + Math.sin(a) * 0.45) * sp,
-      life: 0, max: 0.25 + Math.random() * 0.35, hue: Math.random() < 0.25 ? 1 : 0 });
-    if (sparks.length > 400) sparks.splice(0, sparks.length - 400);
-  }
-  function drawSparks(dt) {
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    ctx.lineCap = "round";
-    for (var i = sparks.length - 1; i >= 0; i--) {
-      var p = sparks[i];
-      p.life += dt;
-      if (p.life > p.max) { sparks.splice(i, 1); continue; }
-      p.vx *= Math.exp(-dt * 3); p.vy = p.vy * Math.exp(-dt * 3) + 260 * dt;
-      var ox = p.x, oy = p.y;
-      p.x += p.vx * dt; p.y += p.vy * dt;
-      var k = 1 - p.life / p.max;
-      ctx.strokeStyle = p.hue ? "rgba(255,255,255," + k.toFixed(2) + ")" : "rgba(255," + Math.round(170 + 70 * k) + ",80," + k.toFixed(2) + ")";
-      ctx.lineWidth = 1 + 1.8 * k;
-      ctx.beginPath(); ctx.moveTo(ox - p.vx * 0.025, oy - p.vy * 0.025); ctx.lineTo(p.x, p.y); ctx.stroke(); // 꼬리 달린 불똥
-    }
-    ctx.restore();
-  }
-
   // 판 누르기: 휙 돌고 한 번에 불꽃이 확 튐
   cv.addEventListener("pointerdown", function (e) {
     RECS.forEach(function (rc) {
       if ((rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.1) * 1.15) return;
       rc.st = "hit"; rc.t = 0;
       rc.spin = 30;
-      for (var i = 0; i < 28; i++) spark(rc, 1);
+      fx.hit(rc.x, rc.y, rc.r);
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
     });
   });
@@ -173,7 +146,8 @@
         var hq = Math.min(1, rc.t / 0.6);
         rc.s = hq < 0.2 ? 1 + hq * 0.9 : 1.18 * (1 - (hq - 0.2) / 0.8);
         rc.a = 1 - Math.max(0, hq - 0.55) / 0.45;
-        for (var sq = 0; sq < 3; sq++) if (Math.random() < rc.spin * dt * 2.2) spark(rc, 0.7);
+        fx.spin(rc.x, rc.y, bw * 0.13 * Math.max(0.05, rc.s), rc.ang, rc.spin, dt);
+        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * 0.13); } // 퍽
         if (hq >= 1) { RECS.splice(ri, 1); continue; }
       } else {                          // 안 누름: 오므라들며 흐려짐 (0.25초)
         var oq = Math.min(1, rc.t / 0.25);
@@ -183,7 +157,7 @@
       rc.r = bw * 0.13 * Math.max(0.01, rc.s);
       drawRecord(rc);
     }
-    drawSparks(dt);
+    fx.draw(ctx, dt);
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
