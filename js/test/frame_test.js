@@ -7,7 +7,7 @@
  *   보너스(빨강 · 금색): 누르고 있으면 반 박자마다 한 칸씩 터지며 네온 먹물로 별 · 달 · 큰 원 · ∞ 를 그림 (8칸 = 4박자)
  *     다 그리면 크게 터지고 ×2 · 중간에 손을 떼면 그린 만큼만 (disc_bonus.js)
  *   판정: 누른 순간이 박자에 얼마나 가까운지 — PERFECT ±50ms(×1.5) · GREAT ±100ms(×1) · GOOD ±150ms(×0.6) · 그 밖 MISS(0점, 원반 깨짐)
- *     빈 칸 누름 · 안 누르고 놓침도 MISS · 연속 콤보 표시 · 타격음은 disc_sfx.js (코드 합성)
+ *     빈 칸 누름 · 안 누르고 놓침도 MISS (단, 보너스 그림을 그리는 동안 사라지는 원반은 그 보너스 판정 그대로 점수) · 연속 콤보 표시 · 타격음은 disc_sfx.js (코드 합성)
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
  *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
  */
@@ -127,8 +127,10 @@
     RECS.push({ cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
     fx.appear(x, y, board.w * RR);
   }
-  function hitRec(rc) {
-    var g = grade();
+  // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
+  function drawingGrade() { var d = RECS.filter(function (r) { return r.st === "draw"; })[0]; return d ? d.grade : null; }
+  function hitRec(rc, forced) {
+    var g = forced || grade();
     if (!g) { // 박자 밖: 원반이 금 가며 흐려짐 · 0점
       rc.st = "out"; rc.t = 0; rc.missed = 1;
       fx.vanish(rc.x, rc.y, rc.r * 0.5, "150,140,150");
@@ -136,11 +138,11 @@
       return;
     }
     combo++;
-    rc.mul = g.mul;
+    rc.mul = g.mul; rc.grade = g;
     if (g.name === "PERFECT") MV.burst(); else MV.kick(0.6);
     judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c);
     sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
-    if (rc.col.bonus) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
+    if (rc.col.bonus && !forced) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
       bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3);
       holdRec = rc;
@@ -437,7 +439,11 @@
         if (q >= 1) { rc.st = "idle"; rc.t = 0; rc.s = 1; }
       } else if (rc.st === "idle") {
         rc.s = 1 + Math.sin(rc.t * 6) * 0.015;
-        if (rc.t > LIFE) { rc.st = "out"; rc.t = 0; missAt(rc.x, rc.y - rc.r); } // 놓침
+        if (rc.t > LIFE) {
+          var dg = drawingGrade();
+          if (dg) hitRec(rc, dg); // 보너스 그림 그리는 동안 사라지는 원반: MISS 대신 그 판정 그대로 점수
+          else { rc.st = "out"; rc.t = 0; missAt(rc.x, rc.y - rc.r); } // 놓침
+        }
       } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
         rc.s = 1.05;
         fx.spin(rc.x, rc.y, bw * RR, rc.ang, rc.spin, dt, rc.col.c);
@@ -476,5 +482,5 @@
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
-  window.FrameTest = { recs: function () { return RECS; }, bn: bn, err: beatErr, combo: function () { return combo; }, score: function () { return score; } }; // 자동 점검용
+  window.FrameTest = { judges: function () { return judges.map(function (j) { return j.name; }); }, recs: function () { return RECS; }, bn: bn, err: beatErr, combo: function () { return combo; }, score: function () { return score; } }; // 자동 점검용
 })();
