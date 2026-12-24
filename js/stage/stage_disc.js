@@ -4,7 +4,7 @@
  * - 원반 판정 → stage_main 의 판정 처리(콤보 · 결과 기록 · 배틀 공격)로 그대로 들어감
  * - 붓 긋기는 보류: 주소에 ?mode=stroke 를 붙이면 예전 붓 긋기로
  * - 원반은 1페이즈 2박마다 · 2페이즈부터 1박마다, 춤(영상) 구간엔 안 나옴
- * - 가로 화면: 원반판 칸 폭 = 판 비율(3:4)에 맞춤 (S.layout.fieldShare)
+ * - 화면은 반반 (가로 = 좌우, 세로 = 위아래 · 배틀도) · 원반판이 반 칸을 꽉 채움 (여백 없이, 칸 비율로 늘림)
  * - 배틀: 공격 횟수가 붓 긋기 때와 같도록 원래 붓 획이 나오던 박자에만 (획 판정 박 1박 전에 생김)
  * stage_main.js 다음에 불러온다 (board_ripple · lp_fx · disc_bonus · disc_sfx · disc_game 먼저).
  */
@@ -33,8 +33,7 @@
     var lay = P.lay(), v = P.view(), W = v[0], H = v[1], x0 = 0, y0, w, h;
     if (lay && lay.land) { x0 = lay.dance.x > 0 ? 0 : lay.dance.w; w = W - lay.dance.w; y0 = 0; h = H; }
     else { y0 = lay && lay.dance && lay.dance.h ? lay.dance.h : Math.round(H * 0.5); w = W; h = H - y0; }
-    var pad = 6, bw = Math.min(w - pad * 2, (h - pad * 2) * 0.75), bh = bw / 0.75;
-    return { x: x0 + (w - bw) / 2, y: y0 + (h - bh) / 2, w: bw, h: bh };
+    return { x: x0, y: y0, w: w, h: h }; // 칸에 꽉 (테두리가 칸 비율로 늘어남 · 검은 여백 없음)
   }
 
   S.disc = {
@@ -50,11 +49,8 @@
     game: game
   };
 
-  // 가로 화면: 원반판 쪽 폭을 판 비율(3:4)에 딱 맞춤 → 옆에 검은 여백 없이, 남는 폭은 영상 · 전장 쪽으로
-  Object.defineProperty(S.layout, "fieldShare", {
-    configurable: true, set: function () {},
-    get: function () { var W = window.innerWidth, H = window.innerHeight; return Math.min(0.75, Math.max(0.35, 1 - (H * 0.75 + 12) / W)); }
-  });
+  // 가로 화면은 반반 (배틀도 전장 60% 대신 반반) — 원반판은 그 반 칸을 꽉 채움
+  Object.defineProperty(S.layout, "fieldShare", { configurable: true, get: function () { return 0.5; }, set: function () {} });
   window.dispatchEvent(new Event("resize"));
 
   // 시작 화면 설명도 원반 방식으로
