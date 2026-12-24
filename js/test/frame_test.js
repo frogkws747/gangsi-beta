@@ -86,10 +86,14 @@
     { id: "red", c: "255,75,60", pts: 300, w: 11, bonus: true },
     { id: "gold", c: "255,205,70", pts: 500, w: 7, bonus: true }
   ];
+  // 보너스(빨강 · 금색)는 5콤보 이상일 때 10% 확률로만 (그림 그리는 중엔 안 나옴). 나머지는 파랑 · 초록 · 보라
   function pickColor() {
-    var tot = 0, i; for (i = 0; i < COLORS.length; i++) tot += COLORS[i].w;
-    var r = Math.random() * tot; for (i = 0; i < COLORS.length; i++) { r -= COLORS[i].w; if (r < 0) return COLORS[i]; }
-    return COLORS[0];
+    var drawing = RECS.some(function (r) { return r.st === "draw"; });
+    var bonus = combo >= 5 && !drawing && Math.random() < 0.1;
+    var list = COLORS.filter(function (c) { return !!c.bonus === bonus; });
+    var tot = 0, i; for (i = 0; i < list.length; i++) tot += list[i].w;
+    var r = Math.random() * tot; for (i = 0; i < list.length; i++) { r -= list[i].w; if (r < 0) return list[i]; }
+    return list[0];
   }
   var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, holdPtr = -1, lastHalf = -1;
   var shake = 0, combo = 0, judges = [], curBpm = 120, cuePh = 0;
