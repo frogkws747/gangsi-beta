@@ -56,6 +56,14 @@
 
   // 시작 화면 설명도 원반 방식으로
   var how = document.querySelector(".how");
+  // 시작 화면의 진행 순서 · 화면 안내도 원반 방식으로 (예전 획 긋기 설명이 남아 있었음)
+  var flow = document.querySelector(".flow");
+  if (flow) flow.innerHTML = "<li><b>1페이즈</b> 2박마다 원반 하나</li>" +
+    '<li class="dance">🕺 강시 댄스 타임 · 원반은 쉬어요</li>' +
+    "<li><b>2페이즈부터</b> 박자마다 원반</li>" +
+    '<li class="dance">✨ 5콤보 이상이면 빨강·금색 보너스 원반</li>';
+  var rot = document.querySelector(".rotate-tip");
+  if (rot) rot.innerHTML = "📱 세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!";
   if (how) how.innerHTML = "박자마다 생기는 <b>태극 원반</b>을 바깥 고리가 테두리에 닿는 순간 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.";
 
   // 리듬 연습(tutorial.html)을 아직 안 했으면: 시작 버튼 위에 연습판 안내 (끝나면 이 화면으로 돌아옴)

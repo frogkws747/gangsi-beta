@@ -10,7 +10,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25m";
+      var BUILD = "2026-12-25n";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -56,8 +56,8 @@
       <li class="dance">⚔️ 기럭 도사 — 일도양단!</li>
     </ol>
     <p class="how">시작 관문에서 누르고 가이드를 따라 이어 긋다가, <b>빨간 원이 닫힐 때 손 떼기</b>. 보라색 ♪ 꼭짓점은 그 박자에 지나가기.</p>
-    <button id="btn-hand" class="hand-btn">✋ 오른손: 부적판 오른쪽  ↔ 바꾸기</button>
-    <p class="rotate-tip">📱 세로는 위 영상 · 아래 부적판, <b>가로로</b> 돌리면 좌우로 나뉘어요!</p>
+    <button id="btn-hand" class="hand-btn">✋ 오른손: 원반판 오른쪽  ↔ 바꾸기</button>
+    <p class="rotate-tip">📱 세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!</p>
     <button id="btn-start" class="big-btn">▶ 시작</button>
     <p id="load-status" class="status">음악 불러오는 중…</p>
     <div class="links">
@@ -100,7 +100,7 @@
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_poster.js?v=2"></script>
   <script src="./js/stage/stage_scenery.js?v=4"></script>
-  <script src="./js/stage/stage_layout.js?v=9"></script>
+  <script src="./js/stage/stage_layout.js?v=10"></script>
   <script src="./js/data/hero.js?v=1"></script>
   <script src="./js/stage/stage_queue.js?v=4"></script>
   <script src="./js/stage/stage_board.js?v=13"></script>
@@ -113,7 +113,7 @@
   <script src="./js/stage/disc_sfx.js?v=1"></script>
   <script src="./js/stage/disc_game.js?v=6"></script>
   <script src="./js/stage/stage_main.js?v=27"></script>
-  <script src="./js/stage/stage_disc.js?v=7"></script>
+  <script src="./js/stage/stage_disc.js?v=8"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>

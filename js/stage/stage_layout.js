@@ -30,7 +30,7 @@
     b.toggle("land", land);
     b.toggle("split", !land);
     b.toggle("draw-left", land && hand === "left");
-    var lbl = hand === "left" ? "✋ 왼손: 부적판 왼쪽" : "✋ 오른손: 부적판 오른쪽";
+    var lbl = hand === "left" ? "✋ 왼손: 원반판 왼쪽" : "✋ 오른손: 원반판 오른쪽";
     var btn = document.getElementById("btn-hand");
     if (btn) btn.textContent = btn.dataset.short ? (hand === "left" ? "✋ 왼손 ↔" : "✋ 오른손 ↔") : lbl + "  ↔ 바꾸기";
   }
