@@ -4,7 +4,7 @@
  * 손을 떼면 거기서 끝 (그린 만큼만 점수)
  * 쓰기: var bn = GangsiDiscBonus.create(fx);
  *   bn.start(rc, cx, cy, size)  rc(원반)를 그리기 모드로 (누르고 있는 중) — rc.x, rc.y 를 bn 이 움직임
- *   bn.step(rc, strong)         반 박자마다 (strong = 정박) → 다음 점으로 휙 + 터짐
+ *   bn.step(rc, strong)         반 박자마다 (strong = 정박) → 다음 점으로 휙 + 터짐 · 나갔으면 true
  *   bn.release(rc)              손 뗌
  *   bn.update(rc, dt)           매 프레임 → 끝나면 그린 비율(0~1), 아니면 -1
  *   bn.draw(ctx, dt)            남은 그림(네온 자국) 그리기 — 원반보다 먼저
@@ -62,9 +62,10 @@
 
     function step(rc, strong) {
       var b = rc.bn;
-      if (!b || !b.hold || rc.t < FLY || b.step >= STEPS || b.mt < 1) return;
+      if (!b || !b.hold || rc.t < FLY || b.step >= STEPS || b.mt < 1) return false;
       b.from = b.to; b.step++; b.to = b.step / STEPS * N; b.mt = 0; b.strong = strong;
       rc.spin = Math.max(rc.spin, strong ? 34 : 24);
+      return true; // 한 칸 나감 (효과음용)
     }
     function release(rc) { if (rc.bn) rc.bn.hold = false; }
 

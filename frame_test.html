@@ -7,7 +7,7 @@
   <script src="./js/test_mode.js?v=3"></script>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #120d16; color: #f6e2b0; font-family: sans-serif; }
-    #ft-canvas { position: fixed; inset: 0; }
+    #ft-canvas { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     .ft-bar { position: fixed; left: 0; right: 0; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: calc(10px + env(safe-area-inset-top)) 10px 10px; background: rgba(10, 6, 12, 0.7); font-size: 13px; }
     .ft-bar select, .ft-bar button { font: 700 14px sans-serif; padding: 8px 10px; border-radius: 10px; border: 2px solid #8c7444; background: #1b1520; color: #f6e2b0; }
     .ft-bar button { background: #c62b22; color: #fff; border-color: #5a120e; }
@@ -34,7 +34,8 @@
   <script src="./js/stage/stage_song_riri.js?v=3"></script>
   <script src="./js/stage/board_ripple.js?v=11"></script>
   <script src="./js/stage/lp_fx.js?v=3"></script>
-  <script src="./js/stage/disc_bonus.js?v=5"></script>
-  <script src="./js/test/frame_test.js?v=11"></script>
+  <script src="./js/stage/disc_bonus.js?v=6"></script>
+  <script src="./js/stage/disc_sfx.js?v=1"></script>
+  <script src="./js/test/frame_test.js?v=13"></script>
 </body>
 </html>

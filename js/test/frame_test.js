@@ -6,6 +6,8 @@
  *   색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300(보너스) · 금색 500(보너스) — 테두리를 그 색 네온 먹물이 감쌈
  *   보너스(빨강 · 금색): 누르고 있으면 반 박자마다 한 칸씩 터지며 네온 먹물로 별 · 달 · 큰 원 · ∞ 를 그림 (8칸 = 4박자)
  *     다 그리면 크게 터지고 ×2 · 중간에 손을 떼면 그린 만큼만 (disc_bonus.js)
+ *   판정: 누른 순간이 박자에 얼마나 가까운지 — PERFECT ±50ms(×1.5) · GREAT ±100ms(×1) · GOOD ±150ms(×0.6) · 그 밖 MISS(0점, 원반 깨짐)
+ *     빈 칸 누름 · 안 누르고 놓침도 MISS · 연속 콤보 표시 · 타격음은 disc_sfx.js (코드 합성)
  *   키보드: 판 안을 보이지 않는 3×3 칸으로 나눠 칸마다 키 하나 — Q W E / A S D / Z X C (숫자 키패드 7 8 9 / 4 5 6 / 1 2 3)
  *   판은 빈 칸 중 아무 칸, 칸 안에서도 살짝 어긋난 자리에 생김 · 컴퓨터(마우스 · 키보드)에선 판 아래에 키 글자가 뜸
  */
@@ -87,7 +89,26 @@
     var r = Math.random() * tot; for (i = 0; i < COLORS.length; i++) { r -= COLORS[i].w; if (r < 0) return COLORS[i]; }
     return COLORS[0];
   }
-  var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, lastHalf = -1; // 점수 · 점수 글자 · 보너스 그리기
+  var score = 0, pops = [], bn = null, holdRec = null, holdKey = -1, holdPtr = -1, lastHalf = -1;
+  var combo = 0, judges = [], curBpm = 120;
+  var sfx = window.GangsiDiscSfx.create(function () { try { A.unlock(); return A.getContext(); } catch (e) { return null; } });
+  // 박자 판정: 지금이 가장 가까운 박자에서 몇 초 어긋났는지
+  function beatErr() {
+    var t = src ? actx.currentTime - start - song.firstBeatSec - (L.settings && L.settings.offsetMs || 0) / 1000 : demoT;
+    var bl = 60 / curBpm, ph = t / bl;
+    return Math.abs(ph - Math.round(ph)) * bl;
+  }
+  var GRADES = [
+    { name: "PERFECT", win: 0.05, mul: 1.5, c: "255,225,120" },
+    { name: "GREAT", win: 0.1, mul: 1, c: "120,220,255" },
+    { name: "GOOD", win: 0.15, mul: 0.6, c: "140,235,150" }
+  ];
+  function grade() { var e = beatErr(); for (var i = 0; i < GRADES.length; i++) if (e <= GRADES[i].win) return GRADES[i]; return null; }
+  function judge(x, y, name, c) { judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
+  function missAt(x, y) {
+    combo = 0; judge(x, y, "MISS", "170,160,170"); sfx.miss();
+    if (navigator.vibrate) try { navigator.vibrate(40); } catch (er) {}
+  } // 점수 · 점수 글자 · 보너스 그리기
   function pop(x, y, text, c, big) { pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
   var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
   var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
@@ -107,6 +128,17 @@
     fx.appear(x, y, board.w * RR);
   }
   function hitRec(rc) {
+    var g = grade();
+    if (!g) { // 박자 밖: 원반이 금 가며 흐려짐 · 0점
+      rc.st = "out"; rc.t = 0; rc.missed = 1;
+      fx.vanish(rc.x, rc.y, rc.r * 0.5, "150,140,150");
+      missAt(rc.x, rc.y - rc.r);
+      return;
+    }
+    combo++;
+    rc.mul = g.mul;
+    judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c);
+    sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
     if (rc.col.bonus) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
       bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3);
@@ -116,7 +148,8 @@
     }
     rc.st = "hit"; rc.t = 0; rc.spin = 30;
     fx.hit(rc.x, rc.y, rc.r, rc.col.c);
-    score += rc.col.pts; pop(rc.x, rc.y - rc.r, "+" + rc.col.pts, rc.col.c);
+    var pts = Math.round(rc.col.pts * g.mul / 10) * 10;
+    score += pts; pop(rc.x, rc.y + rc.r * 0.2, "+" + pts, rc.col.c);
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
   }
   var missCell = -1, missT = 0; // 빈 칸을 눌렀을 때 그 칸이 잠깐 붉게
@@ -180,6 +213,36 @@
       ctx.moveTo(Math.cos(a) * r * 1.05, Math.sin(a) * r * 1.05);
       ctx.quadraticCurveTo(Math.cos(a + 0.25) * (r * 1.05 + len * 0.6), Math.sin(a + 0.25) * (r * 1.05 + len * 0.6), Math.cos(a + 0.45) * (r * 1.05 + len), Math.sin(a + 0.45) * (r * 1.05 + len));
       ctx.strokeStyle = "rgba(" + c + ",0.55)"; ctx.lineWidth = r * 0.07; ctx.lineCap = "round"; ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // 판정 글자: PERFECT 는 금빛으로 크게 튀어나옴 · MISS 는 잿빛으로 흔들리며 가라앉음
+  function drawJudges(dt, bw) {
+    ctx.save();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (var i = judges.length - 1; i >= 0; i--) {
+      var j = judges[i], max = 0.6;
+      j.t += dt;
+      if (j.t > max) { judges.splice(i, 1); continue; }
+      var u = j.t / max, miss = j.name === "MISS", perfect = j.name === "PERFECT";
+      var sc = u < 0.12 ? 0.4 + u / 0.12 * (perfect ? 0.95 : 0.75) : (perfect ? 1.35 : 1.15) - Math.min(0.2, (u - 0.12) * 0.6);
+      var fs = bw * (perfect ? 0.075 : 0.062) * sc, x = j.x + (miss ? Math.sin(j.t * 60) * 3 * (1 - u) : 0), y = j.y + (miss ? u * 14 : -u * 16);
+      ctx.globalAlpha = u > 0.65 ? (1 - u) / 0.35 : 1;
+      ctx.font = "italic 900 " + fs.toFixed(0) + "px sans-serif";
+      ctx.lineWidth = fs * 0.2; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.strokeText(j.name, x, y);
+      var g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "rgb(" + j.c + ")"); g.addColorStop(1, miss ? "#5a5060" : "rgb(" + j.c + ")");
+      ctx.shadowColor = "rgba(" + j.c + "," + (miss ? 0.3 : 1) + ")"; ctx.shadowBlur = fs * (perfect ? 0.8 : 0.4);
+      ctx.fillStyle = g; ctx.fillText(j.name, x, y);
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+    // 콤보 (총점 아래)
+    if (combo >= 2) {
+      ctx.font = "900 " + (bw * 0.042).toFixed(0) + "px sans-serif";
+      ctx.lineWidth = bw * 0.01; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.fillStyle = "#ffd27a";
+      ctx.strokeText(combo + " COMBO", board.x + bw / 2, board.y + bw * 0.215);
+      ctx.fillText(combo + " COMBO", board.x + bw / 2, board.y + bw * 0.215);
     }
     ctx.restore();
   }
@@ -262,6 +325,17 @@
     ctx.fillText(k, rc.x, y + 1);
     ctx.restore();
   }
+  // 보너스 원반 위 "꾹!" (누르고 있어야 그림을 그림)
+  function drawHold(rc) {
+    var fs = Math.max(11, rc.r * 0.42), y = rc.y - rc.r * 1.12 - Math.abs(Math.sin(lastMs / 180)) * 4;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
+    ctx.font = "900 " + fs.toFixed(0) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = fs * 0.22; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.strokeText("꾹!", rc.x, y);
+    ctx.shadowColor = "rgba(" + rc.col.c + ",1)"; ctx.shadowBlur = fs * 0.6;
+    ctx.fillStyle = "rgb(" + rc.col.c + ")"; ctx.fillText("꾹!", rc.x, y);
+    ctx.restore();
+  }
   function drawMiss(dt) {
     if (missT <= 0) return;
     missT -= dt;
@@ -281,32 +355,42 @@
     e.preventDefault();
     if (!showKeys) showKeys = true; // 키보드를 쓰면 글자 보이기
     var rc = RECS.filter(function (r) { return r.cell === c && (r.st === "in" || r.st === "idle"); })[0];
-    if (rc) { hitRec(rc); if (rc.st === "draw") holdKey = c; } else { missCell = c; missT = 0.25; }
+    if (rc) { hitRec(rc); if (rc.st === "draw") holdKey = c; }
+    else { missCell = c; missT = 0.25; var uv = cellUV(c); missAt(board.x + uv[0] * board.w, board.y + uv[1] * board.h); }
   });
   // 손 떼기 (키 · 마우스 · 손가락) → 그리던 보너스 멈춤
-  function letGo() { if (holdRec) { bn.release(holdRec); holdRec = null; } holdKey = -1; }
+  function letGo() { if (holdRec) { bn.release(holdRec); holdRec = null; } holdKey = -1; holdPtr = -1; }
   addEventListener("keyup", function (e) {
     var c = PAD.indexOf(e.code);
     if (c < 0 && /^Key[A-Z]$/.test(e.code)) c = KEYS.indexOf(e.code.slice(3));
     if (c >= 0 && c === holdKey) letGo();
   });
-  addEventListener("pointerup", letGo);
-  addEventListener("pointercancel", letGo);
+  // 누르던 그 손가락(포인터)을 뗄 때만 멈춤 — 다른 손가락 · 화면 스크롤 취소로는 안 멈춤
+  addEventListener("pointerup", function (e) { if (e.pointerId === holdPtr) letGo(); });
+  addEventListener("pointercancel", function (e) { if (e.pointerId === holdPtr && e.pointerType === "mouse") letGo(); });
+  cv.addEventListener("contextmenu", function (e) { e.preventDefault(); }); // 길게 눌러도 메뉴 안 뜨게
   addEventListener("blur", letGo);
 
   // 판 누르기: 휙 돌고 한 번에 불꽃이 확 튐
   cv.addEventListener("pointerdown", function (e) {
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+    var hitAny = false;
     RECS.forEach(function (rc) {
-      if ((rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.09) * 1.15) return;
+      if (hitAny || (rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.09) * 1.15) return;
+      hitAny = true;
       hitRec(rc);
+      if (rc.st === "draw") holdPtr = e.pointerId;
     });
+    // 판 안 빈 곳을 누르면 MISS
+    if (!hitAny && e.clientX > board.x + board.w * 0.1 && e.clientX < board.x + board.w * 0.9 && e.clientY > board.y + board.h * 0.08 && e.clientY < board.y + board.h * 0.92) missAt(e.clientX, e.clientY);
   });
 
   function frame(ms) {
     requestAnimationFrame(frame);
     var dt = lastMs ? Math.min(0.05, (ms - lastMs) / 1000) : 0.016; lastMs = ms;
     // 박자: 음악이 있으면 곡 박자, 없으면 120 BPM 시범 박자
-    var bpm = src ? song.bpm : 120, t = src ? actx.currentTime - start - song.firstBeatSec : (demoT += dt);
+    var bpm = curBpm = src ? song.bpm : 120, t = src ? actx.currentTime - start - song.firstBeatSec : (demoT += dt);
     var b = Math.floor(t / (60 / bpm));
     if (b !== lastBeat && b >= 0) {
       lastBeat = b;
@@ -318,7 +402,7 @@
     var hb = Math.floor(t / (30 / bpm));
     if (hb !== lastHalf && hb >= 0) {
       lastHalf = hb;
-      RECS.forEach(function (rc) { if (rc.st === "draw") bn.step(rc, hb % 2 === 0); });
+      RECS.forEach(function (rc) { if (rc.st === "draw" && bn.step(rc, hb % 2 === 0)) sfx.step(rc.bn.step, hb % 2 === 0); });
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.max(W, H) * 0.7);
@@ -342,13 +426,14 @@
         if (q >= 1) { rc.st = "idle"; rc.t = 0; rc.s = 1; }
       } else if (rc.st === "idle") {
         rc.s = 1 + Math.sin(rc.t * 6) * 0.015;
-        if (rc.t > LIFE) { rc.st = "out"; rc.t = 0; }
+        if (rc.t > LIFE) { rc.st = "out"; rc.t = 0; missAt(rc.x, rc.y - rc.r); } // 놓침
       } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
         rc.s = 1.05;
         fx.spin(rc.x, rc.y, bw * RR, rc.ang, rc.spin, dt, rc.col.c);
         var fr = bn.update(rc, dt);
         if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
-          var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) / 10) * 10;
+          var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) * (rc.mul || 1) / 10) * 10;
+          if (fr >= 1) sfx.finish();
           score += bonus;
           fx.hit(rc.x, rc.y, bw * RR * (fr >= 1 ? 1.8 : 1), rc.col.c);
           if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 2.4, rc.col.c);
@@ -371,12 +456,14 @@
       rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
       if (showKeys && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
+      if (rc.col.bonus && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
     }
     drawMiss(dt);
     fx.draw(ctx, dt);
     drawPops(dt, bx, by, bw);
+    drawJudges(dt, bw);
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
-  window.FrameTest = { recs: function () { return RECS; }, bn: bn }; // 자동 점검용
+  window.FrameTest = { recs: function () { return RECS; }, bn: bn, err: beatErr, combo: function () { return combo; }, score: function () { return score; } }; // 자동 점검용
 })();
