@@ -439,9 +439,8 @@
         judge(rc.x, rc.y - board.w * 0.09, g.name, g.c); judges[judges.length - 1].tag = rc;
         pop(rc.x + board.w * 0.08, rc.y, "+" + sp, rc.col.c);
         if (g.name === "PERFECT") MV.burst(); else MV.kick(0.6);
-        // 그림 박자에 맞춰 판에 있던 원반도 하나씩 (먼저 생긴 것부터) 같이 터짐 — 같은 판정 그대로
-        var wait = RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; });
-        if (wait.length) hitRec(wait[0], g);
+        // 그림 박자마다 판에 있는 원반을 전부 같이 터뜨림 (그리는 중에 새로 생긴 것도 다음 박자에) — 같은 판정 그대로
+        RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; }).forEach(function (r) { hitRec(r, g); });
       });
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
