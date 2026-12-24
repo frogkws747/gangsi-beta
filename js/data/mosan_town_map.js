@@ -16,7 +16,7 @@
  "width": 1530,
  "height": 2720,
  "assets": {
-  "baseImage": "./assets/maps/mosan_town_base.webp?v=2",
+  "baseImage": "./assets/maps/mosan_town_base.webp?v=3",
   "overlayImage": "./assets/maps/mosan_town_overlay.webp?v=1",
   "depthImage": "./assets/maps/mosan_town_depth.jpg?v=1"
  },
