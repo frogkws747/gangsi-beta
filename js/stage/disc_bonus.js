@@ -83,44 +83,90 @@
         b.trail.push([rc.x, rc.y]); b.last = idx;
         if (b.mt >= 1) { // 도착: 터짐 (정박은 크게)
           fx.hit(rc.x, rc.y, b.size * (b.strong ? 0.2 : 0.12), rc.col.c);
+          fx.node(rc.x, rc.y, b.size * (b.strong ? 0.22 : 0.15), rc.col.c);
+          b.nodes = b.nodes || []; b.nodes.push([rc.x, rc.y, 0, b.strong]); // 마디: 빛나는 점이 남음
           if (b.step >= STEPS) b.done = true;
         }
       } else if (!b.trail.length) { p = at(b, 0); rc.x = p[0]; rc.y = p[1]; b.trail.push(p); }
       if (b.done || (!b.hold && b.mt >= 1)) {
-        marks.push({ pts: b.trail, c: rc.col.c, t: 0, max: 0.9 });
+        marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 2.6 : 1.6, w: Math.max(3, b.size * 0.04), full: b.done });
         return b.step / STEPS;
       }
       return -1;
     }
 
-    // 네온 먹물 자국: 겉빛(넓게, 흐리게) + 속빛(가늘게, 밝게)
+    var clock = 0;
+    function path(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); }
+    // 네온 먹물 선: 넓은 겉빛 → 번지는 빛 → 색 심지 → 흰 심지 → 위로 흐르는 빛 조각
     function stroke(ctx, pts, c, a, w) {
       if (pts.length < 2) return;
-      ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-      ctx.strokeStyle = "rgba(" + c + "," + (0.28 * a).toFixed(3) + ")"; ctx.lineWidth = w * 3.2; ctx.stroke();
-      ctx.strokeStyle = "rgba(" + c + "," + (0.75 * a).toFixed(3) + ")"; ctx.lineWidth = w * 1.4; ctx.stroke();
-      ctx.strokeStyle = "rgba(255,255,255," + (0.9 * a).toFixed(3) + ")"; ctx.lineWidth = w * 0.45; ctx.stroke();
+      path(ctx, pts);
+      ctx.strokeStyle = "rgba(" + c + "," + (0.12 * a).toFixed(3) + ")"; ctx.lineWidth = w * 7; ctx.stroke();
+      ctx.strokeStyle = "rgba(" + c + "," + (0.22 * a).toFixed(3) + ")"; ctx.lineWidth = w * 4.6; ctx.stroke();
+      ctx.strokeStyle = "rgba(" + c + "," + (0.45 * a).toFixed(3) + ")"; ctx.lineWidth = w * 2.8; ctx.stroke();
+      ctx.strokeStyle = "rgba(" + c + "," + Math.min(1, a).toFixed(3) + ")"; ctx.lineWidth = w * 1.6; ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255," + Math.min(1, 0.95 * a).toFixed(3) + ")"; ctx.lineWidth = w * 0.6; ctx.stroke();
+      ctx.setLineDash([w * 1.5, w * 7]); ctx.lineDashOffset = -clock * w * 40; // 흐르는 기운
+      ctx.strokeStyle = "rgba(255,255,240," + Math.min(1, a).toFixed(3) + ")"; ctx.lineWidth = w * 1.3; ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    function nodes(ctx, list, c, a, w, dt) { // 마디: 맥박 뛰는 점 + 고리
+      list.forEach(function (n) {
+        n[2] += dt;
+        var pul = 0.5 + 0.5 * Math.sin(n[2] * 9), r = w * (n[3] ? 2.2 : 1.6) * (1 + 0.25 * pul);
+        var g = ctx.createRadialGradient(n[0], n[1], 0, n[0], n[1], r * 2.4);
+        g.addColorStop(0, "rgba(255,255,255," + Math.min(1, a).toFixed(3) + ")");
+        g.addColorStop(0.35, "rgba(" + c + "," + (0.8 * a).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(" + c + ",0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n[0], n[1], r * 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(" + c + "," + (0.7 * a * (1 - pul * 0.5)).toFixed(3) + ")"; ctx.lineWidth = w * 0.5;
+        ctx.beginPath(); ctx.arc(n[0], n[1], r * (1.6 + pul * 0.8), 0, Math.PI * 2); ctx.stroke();
+      });
+    }
+    function comet(ctx, pts, c, w) { // 머리 뒤 혜성 꼬리 (최근 점일수록 굵고 밝게)
+      var n = Math.min(24, pts.length);
+      for (var i = 1; i < n; i++) {
+        var p0 = pts[pts.length - i - 1], p1 = pts[pts.length - i], k = 1 - i / n;
+        ctx.strokeStyle = "rgba(255,255,255," + (0.8 * k).toFixed(3) + ")"; ctx.lineWidth = w * (1 + 3 * k);
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+      }
+      var h = pts[pts.length - 1], g = ctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], w * 9);
+      g.addColorStop(0, "rgba(255,255,255,0.9)"); g.addColorStop(0.3, "rgba(" + c + ",0.6)"); g.addColorStop(1, "rgba(" + c + ",0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h[0], h[1], w * 9, 0, Math.PI * 2); ctx.fill();
+    }
+    function sprinkle(pts, c, rate, dt) { // 선을 따라 불씨
+      var n = rate * dt;
+      while (n > 0) { if (Math.random() < n) { var p = pts[Math.floor(Math.random() * pts.length)]; fx.dust(p[0], p[1], c); } n -= 1; }
     }
 
     function draw(ctx, dt, live) {
+      clock += dt;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.lineCap = "round"; ctx.lineJoin = "round";
-      (live || []).forEach(function (rc) { if (rc.st === "draw" && rc.bn) stroke(ctx, rc.bn.trail, rc.col.c, 1, Math.max(3, rc.bn.size * 0.035)); });
+      (live || []).forEach(function (rc) {
+        if (rc.st !== "draw" || !rc.bn || rc.bn.trail.length < 2) return;
+        var b = rc.bn, w = Math.max(3, b.size * 0.04);
+        stroke(ctx, b.trail, rc.col.c, 1, w);
+        nodes(ctx, b.nodes || [], rc.col.c, 1, w, dt);
+        comet(ctx, b.trail, rc.col.c, w);
+        sprinkle(b.trail, rc.col.c, 26, dt);
+      });
       for (var i = marks.length - 1; i >= 0; i--) {
         var m = marks[i];
         m.t += dt;
         if (m.t > m.max) { marks.splice(i, 1); continue; }
-        var u = m.t / m.max, a = u < 0.15 ? 1 + u / 0.15 * 0.6 : 1.6 * (1 - (u - 0.15) / 0.85); // 번쩍 → 사라짐
-        stroke(ctx, m.pts, m.c, Math.min(1, a), 4 + (u < 0.15 ? u / 0.15 * 3 : 3 * (1 - u)));
-        // 그림 위에서 반짝이 몇 개
-        if (Math.random() < dt * 8 && m.pts.length) { var p = m.pts[Math.floor(Math.random() * m.pts.length)]; fx.appear(p[0], p[1], 6); }
+        var u = m.t / m.max, fl = m.full ? 0.12 : 0.08;
+        var a = u < fl ? 1 + u / fl * 0.8 : 1.8 * Math.pow(1 - (u - fl) / (1 - fl), 1.4); // 크게 번쩍 → 천천히 사라짐
+        var flick = u < 0.35 ? 0.85 + 0.15 * Math.sin(m.t * 60) : 1;                      // 처음엔 전기처럼 파르르
+        stroke(ctx, m.pts, m.c, Math.min(1.4, a) * flick, m.w * (1 + (u < fl ? u / fl : Math.max(0, 1 - (u - fl) * 3)) * (m.full ? 1.2 : 0.5)));
+        nodes(ctx, m.nodes, m.c, Math.min(1, a), m.w, dt);
+        if (m.pts.length) sprinkle(m.pts, m.c, (m.full ? 40 : 18) * (1 - u), dt);
       }
       ctx.restore();
     }
 
-    return { start: start, step: step, release: release, update: update, draw: draw, STEPS: STEPS };
+    return { start: start, step: step, release: release, update: update, draw: draw, STEPS: STEPS, marks: function () { return marks.map(function (m) { return +m.t.toFixed(2); }); } };
   }
 
   window.GangsiDiscBonus = { create: create, shapes: SHAPES };

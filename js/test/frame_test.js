@@ -378,5 +378,5 @@
     rp.draw(ctx, bx, by, bw, bh, dt);
   }
   requestAnimationFrame(frame);
-  window.FrameTest = { recs: function () { return RECS; } }; // 자동 점검용
+  window.FrameTest = { recs: function () { return RECS; }, bn: bn }; // 자동 점검용
 })();

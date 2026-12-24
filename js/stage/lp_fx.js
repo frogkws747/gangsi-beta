@@ -6,6 +6,7 @@
  *   fx.hit(x, y, r)      섬광 · 충격파 고리 2겹 · 4갈래 별빛 · 불꽃 줄기 터짐 · 불씨
  *   fx.spin(x, y, r, ang, speed, dt)  도는 동안: 테두리 금빛 잔상 고리 + 불꽃 + ♪ 음표 (매 프레임, 그리기 전에)
  *   fx.vanish(x, y, r)   안으로 빨려 들었다 퍽 — 별빛 · 레코드 조각
+ *   fx.dust(x, y, c) · fx.node(x, y, r, c)  선 위 불씨 · 마디 빛 (보너스 그림용)
  *   fx.draw(ctx, dt)     매 프레임 (판들보다 나중에)
  */
 (function () {
@@ -182,7 +183,14 @@
       ctx.restore();
     }
 
-    return { appear: appear, hit: hit, spin: spin, vanish: vanish, draw: draw, count: function () { return P.length; } };
+    // 선 위 불씨: 작은 불씨 하나 + 가끔 짧은 불꽃 (보너스 그림 선을 따라)
+    function dust(x, y, c) {
+      ember(x + rnd(-3, 3), y + rnd(-3, 3), rnd(-25, 25), rnd(-50, -10), rnd(0.4, 0.9), Math.random() < 0.6 ? tint(c) : WHITE, rnd(4, 9));
+      if (Math.random() < 0.25) streak(x, y, rnd(0, TAU), rnd(80, 200), rnd(0.12, 0.25), true, c);
+    }
+    function node(x, y, r, c) { ring(x, y, r * 0.3, r * 1.6, 0.35, c || "255,240,200", 3); flash(x, y, r * 1.4, 0.25, tint(c)); }
+
+    return { appear: appear, hit: hit, spin: spin, vanish: vanish, dust: dust, node: node, draw: draw, count: function () { return P.length; } };
   }
 
   window.GangsiLpFx = { create: create };
