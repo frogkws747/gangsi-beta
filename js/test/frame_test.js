@@ -344,8 +344,9 @@
   // 박자 안내 고리: 한 박 동안 크게 → 원반 테두리로 오므라듦 (닿는 순간 = 누를 때)
   //   잘 보이게: 겉빛 번짐 + 흰 심지 + 고리를 따라 도는 혜성 4개 + 닿을 자리(원반 테두리) 점선 표적 + 닿기 직전 번쩍
   function drawCue(rc) {
-    var ph = cuePh, k = Math.min(1, rc.s), base = rc.r * k, r = base * (1.02 + 0.75 * (1 - ph)), c = rc.col.c;
-    var a = (0.5 + 0.5 * ph) * rc.a, T = performance.now() / 1000, i;
+    // 고리 크기는 원반이 '퐁' 하고 커지는 동안에도 원래 크기 기준 → 생길 때 고리가 밖으로 튀어나갔다 오므라드는(고리가 두 번처럼 보이는) 일이 없게
+    var ph = cuePh, base = rc.r / Math.max(0.01, rc.s), r = base * (1.02 + 0.75 * (1 - ph)), c = rc.col.c;
+    var a = (0.5 + 0.5 * ph) * rc.a * (rc.st === "in" ? Math.min(1, rc.t / 0.12) : 1), T = performance.now() / 1000, i;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     // 닿을 자리: 원반 테두리 점선 표적 (가까워질수록 또렷)

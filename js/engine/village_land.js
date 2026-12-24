@@ -27,6 +27,23 @@
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   }
 
+  // 게임(가로 전체화면)에서 돌아왔으면: 화면을 처음 누를 때 다시 전체화면 + 가로 고정 (stage_layout.js 가 표시)
+  //   브라우저는 페이지를 옮기면 가로 고정을 풀고, 다시 걸려면 사용자가 한 번 눌러야 해서 첫 터치에 건다
+  try {
+    if (sessionStorage.getItem("gangsi.keepLand") === "1") {
+      var relock = function () {
+        sessionStorage.removeItem("gangsi.keepLand");
+        removeEventListener("pointerdown", relock, true);
+        var el = document.documentElement;
+        if (!el.requestFullscreen || document.fullscreenElement) return;
+        el.requestFullscreen().then(function () {
+          if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
+        }).catch(function () {});
+      };
+      addEventListener("pointerdown", relock, true);
+    }
+  } catch (e) {}
+
   new MutationObserver(apply).observe(ui, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", apply);
   window.addEventListener("orientationchange", function () { window.setTimeout(apply, 120); });

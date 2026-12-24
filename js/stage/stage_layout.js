@@ -108,6 +108,12 @@
     } catch (e) {}
   };
 
+  // 게임에서 다른 화면(마을 등)으로 넘어갈 때 가로 전체화면이었으면 표시 → 마을에서 첫 터치에 다시 가로로 (village_land.js)
+  //   (페이지를 옮기면 브라우저가 전체화면 · 가로 고정을 무조건 풀어서)
+  addEventListener("pagehide", function () {
+    try { if ((document.fullscreenElement || document.webkitFullscreenElement) && window.innerWidth > window.innerHeight) sessionStorage.setItem("gangsi.keepLand", "1"); } catch (e) {}
+  });
+
   // ---------- 전체화면 전환 버튼 (게임 화면 위 줄 + 시작 화면) ----------
   function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement; }
   function toast(msg) {
