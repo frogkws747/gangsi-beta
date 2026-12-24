@@ -15,9 +15,7 @@
   var BEAT = S.beatSec(song);
   var chart = S.buildChart(song);
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  function $(id) { return document.getElementById(id); }
 
   var canvas = $("stage-canvas");
   var ctx = canvas.getContext("2d");
@@ -186,6 +184,7 @@
     chart = S.buildChart(song);
     S.neon.build(chart);
     if (S.arena) S.arena.reset(chart);
+    if (S.disc) { S.disc.reset(chart.notes); chart.notes = []; } // 태극 원반 모드(stage_disc.js): 붓 획 없음 (배틀 적 공격 시간은 위에서 이미 계산)
     cur = 0;
     drawing = null;
     combo = 0;
@@ -243,9 +242,9 @@
     S.clips.pauseAll();
     mode = "result";
     $("hud").classList.add("hidden");
-    var total = chart.notes.length || 1;
+    var notes = S.disc ? S.disc.results() : chart.notes, total = notes.length || 1;
     var sum = 0;
-    chart.notes.forEach(function (n) { sum += GRADE_VALUE[n.result ? n.result.grade : "MISS"] || 0; });
+    notes.forEach(function (n) { sum += GRADE_VALUE[n.result ? n.result.grade : "MISS"] || 0; });
     var acc = Math.round((sum / total) * 1000) / 10;
     var rank = acc >= 92 ? "S" : acc >= 80 ? "A" : acc >= 65 ? "B" : acc >= 45 ? "C" : "D";
     var avg = 0;
@@ -293,12 +292,7 @@
     st.total++;
   }
 
-  function vibrate(p) {
-    if (!L.settings.vibrate) return;
-    try {
-      if (navigator.vibrate) navigator.vibrate(p);
-    } catch (e) {}
-  }
+  function vibrate(p) { if (L.settings.vibrate) try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
   function resolveHit(n, res, pt, points) {
     var s = L.settings;
@@ -319,7 +313,8 @@
     if (g === "PERFECT") fx.burst(pt.x, pt.y, Math.round(s.particles * 0.3 * cm), 0.9, "#ffd457");
     fx.flash(0.5 * gf * cm);
     var kind = kindOf(n);
-    if (TAP) {
+    if (n.disc) vibrate(S.haptic ? S.haptic.hit(g, cm) : 12); // 태극 원반: 소리 · 글자 · 불꽃은 disc_game.js 가
+    else if (TAP) {
       if (kind === "long") { // 일격: 크게 멈추고 번쩍 + 강한 킥 + 굵은 진동
         fx.snap(points, L.STROKES[n.strokeId].path, g, gf * cm);
         fx.hitstop(140);
@@ -357,7 +352,7 @@
     $("hud-combo").textContent = "0";
     if (points) fx.snap(points, L.STROKES[n.strokeId].path, "MISS", 0);
     if (pt) fx.burst(pt.x, pt.y, 4, 0.4, "#6b5d50");
-    var path = L.STROKES[n.strokeId].path;
+    var path = n.disc ? [pt] : L.STROKES[n.strokeId].path;
     var mp = pt || path[path.length - 1];
     fx.shatter(mp.x, mp.y);
     fx.danger();
@@ -365,7 +360,7 @@
     S.neon.missHit();
     S.stems.setLead(false, actx); // 놓침 → 내 연주가 쑥 빠짐
     vibrate(S.haptic ? S.haptic.miss() : [8, 40, 8]); // 미스 진동
-    fx.popup("MISS", reason || (res && res.reason) || "", L.GRADE_COLOR.MISS, 1, 270, lay.popY(300, 470));
+    if (!n.disc) fx.popup("MISS", reason || (res && res.reason) || "", L.GRADE_COLOR.MISS, 1, 270, lay.popY(300, 470));
     if (S.arena) S.arena.miss();
   }
 
@@ -407,6 +402,7 @@
   function onDown(e) {
     e.preventDefault();
     if (mode !== "playing") return;
+    if (S.disc) return void S.disc.down(e);
     if (TAP && !drawing) {
       var qn = currentNote();
       if (qn && kindOf(qn) !== "long") return quickDown(e, qn);
@@ -523,6 +519,7 @@
     }
     S.clips.update(t, chart);
     S.neon.update(t);
+    if (S.disc) S.disc.update(dt);
     if (S.arena) {
       // 배틀(battle.html): 승부가 나면 곡 도중이라도 끝
       S.arena.update(t, dt, sec);
@@ -626,7 +623,7 @@
     ctx.scale(scale, scale);
     ctx.save();
     ctx.translate(0, PAPER_DY);
-    drawPaper(bounce, phase);
+    if (!S.disc) drawPaper(bounce, phase);
 
     if (mode === "playing") {
       var n = currentNote();
@@ -654,6 +651,7 @@
     ctx.restore();
     fx.drawPopups(ctx); // 판정 글씨는 부적판 위쪽 빈 곳(네온 앞)에
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (S.disc && mode === "playing") S.disc.draw(ctx);
     fx.drawFlash(ctx, viewW, viewH);
   }
 
@@ -676,7 +674,11 @@
   canvas.addEventListener("pointercancel", onUp);
   window.addEventListener("resize", resize);
   // 일시정지 · 화면 숨김(visibilitychange) 처리는 stage_pause.js — 상태를 여기서 빌려 준다
-  S.play = { mode: function () { return mode; }, setMode: function (m) { mode = m; drawing = null; la.setBrushSpeed(0); }, ctx: function () { return actx; }, restart: onStart, quit: quit };
+  var OFF = { x: -999, y: -999 }; // 태극 원반 판정은 부적판 좌표가 없음 → 붓 불꽃은 화면 밖에
+  S.play = { t: songT, lay: function () { return lay; }, view: function () { return [viewW, viewH]; }, section: function () { return sectionAt(songT()); },
+    discHit: function (g, errMs) { var s = sectionAt(songT()); resolveHit({ disc: 1, phase: (s && s.phase) || 1 }, { grade: g, errMs: errMs, reason: "" }, OFF, []); },
+    discMiss: function () { var s = sectionAt(songT()); resolveMiss({ disc: 1, phase: (s && s.phase) || 1 }, "", null, OFF); },
+    mode: function () { return mode; }, setMode: function (m) { mode = m; drawing = null; la.setBrushSpeed(0); }, ctx: function () { return actx; }, restart: onStart, quit: quit };
 
   // 검증용 읽기 창구
   S.debug = {
