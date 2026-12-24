@@ -13,7 +13,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25g";
+      var BUILD = "2026-12-25h";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -139,7 +139,7 @@
   <script src="./js/stage/stage_hitfx.js?v=9"></script>
   <script src="./js/stage/stage_guide.js?v=1"></script>
   <script src="./js/stage/board_ripple.js?v=13"></script>
-  <script src="./js/stage/lp_fx.js?v=4"></script>
+  <script src="./js/stage/lp_fx.js?v=5"></script>
   <script src="./js/stage/disc_bonus.js?v=7"></script>
   <script src="./js/stage/disc_sfx.js?v=1"></script>
   <script src="./js/stage/disc_game.js?v=3"></script>

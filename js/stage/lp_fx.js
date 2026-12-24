@@ -2,7 +2,7 @@
  * LP판 이펙트 (lp_fx) — 판이 생길 때 · 누를 때 · 도는 동안 · 사라질 때의 빛·불꽃 연출 (Canvas 2D, 그림 파일 없음)
  * 쓰기: var fx = GangsiLpFx.create();
  *   (hit · spin · vanish 의 마지막 c = "r,g,b" 를 주면 고리 · 불씨 · 불꽃 겉빛이 그 색으로)
- *   fx.appear(x, y, r)   빛 고리가 안으로 모여듦 + 반짝
+ *   fx.appear(x, y, r)   가운데서 퍼지는 빛 + 반짝 (안으로 오므라드는 고리는 박자 안내와 헷갈려서 안 씀)
  *   fx.hit(x, y, r)      섬광 · 충격파 고리 2겹 · 4갈래 별빛 · 불꽃 줄기 터짐 · 불씨
  *   fx.spin(x, y, r, ang, speed, dt)  도는 동안: 테두리 금빛 잔상 고리 + 불꽃 + ♪ 음표 (매 프레임, 그리기 전에)
  *   fx.vanish(x, y, r)   안으로 빨려 들었다 퍽 — 별빛 · 레코드 조각
@@ -62,8 +62,9 @@
 
     // ── 연출 묶음 ──
     function appear(x, y, r) {
-      add({ k: "gather", x: x, y: y, r: r * 2.4, t: 0, max: 0.28 });
-      for (var i = 0; i < 10; i++) { var a = rnd(0, TAU), d = r * rnd(1.4, 2.4); ember(x + Math.cos(a) * d, y + Math.sin(a) * d, -Math.cos(a) * d * 3, -Math.sin(a) * d * 3, 0.3, WHITE, rnd(6, 10)); }
+      // 안으로 모여드는 고리는 박자 안내 고리(누를 때 알려 주는 것)와 헷갈려서 뺌 → 가운데서 퍼지는 빛 + 반짝이만
+      flash(x, y, r * 1.6, 0.22, WHITE);
+      for (var i = 0; i < 10; i++) { var a = rnd(0, TAU), d = r * rnd(0.3, 0.6); ember(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * r * 2.2, Math.sin(a) * r * 2.2, 0.3, WHITE, rnd(5, 8)); }
       star(x, y, r * 1.1, 0.35, rnd(0, 1));
     }
     function hit(x, y, r, c) {
