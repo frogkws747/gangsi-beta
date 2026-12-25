@@ -225,7 +225,7 @@
         trimBanners();
         (mine ? B.me : B.ai).feelFlash = 0.6;
       } else if (ev.type === "miss") {
-        nums.push({ side: ev.side, text: "헛돎", life: 0, color: "#bbb", army: true });
+        nums.push({ side: ev.side, text: "MISS", life: 0, color: "#bbb", army: true });
       }
     }
   }
