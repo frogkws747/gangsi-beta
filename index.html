@@ -18,7 +18,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26s";
+      var BUILD = "2026-12-26t";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -199,20 +199,20 @@
   <script src="./js/config.js?v=10" defer></script>
   <script src="./js/data/brush_art.js?v=8" defer></script>
   <script src="./js/data/songs.js?v=8" defer></script>
-  <script src="./js/data/mosan_village_map.js?v=13" defer></script>
+  <script src="./js/data/mosan_village_map.js?v=14" defer></script>
   <script src="./js/data/mountain_mid_map.js?v=2" defer></script>
   <script src="./js/data/mountain_top_map.js?v=3" defer></script>
   <script src="./js/data/mosan_edge_map.js?v=3" defer></script>
   <script src="./js/data/mosan_town_map.js?v=5" defer></script>
-  <script src="./js/data/mosan_city_map.js?v=6" defer></script>
+  <script src="./js/data/mosan_city_map.js?v=7" defer></script>
   <script src="./js/engine/audio.js?v=8" defer></script>
   <script src="./js/engine/input.js?v=8" defer></script>
   <script src="./js/engine/talisman_renderer.js?v=9" defer></script>
-  <script src="./js/engine/kim_sprites.js?v=14" defer></script>
+  <script src="./js/engine/kim_sprites.js?v=15" defer></script>
   <script src="./js/engine/stage_renderer.js?v=11" defer></script>
   <script src="./js/engine/map_path.js?v=1" defer></script>
   <script src="./js/engine/map_loading.js?v=1" defer></script>
-  <script src="./js/engine/map_renderer.js?v=26" defer></script>
+  <script src="./js/engine/map_renderer.js?v=27" defer></script>
   <script src="./js/data/spirits.js?v=3" defer></script>
   <script src="./js/engine/mimi_pet.js?v=10" defer></script>
   <script src="./js/engine/map_depth.js?v=3" defer></script>
@@ -221,7 +221,7 @@
   <script src="./js/engine/map_time.js?v=3" defer></script>
   <script src="./js/engine/next_goal.js?v=7" defer></script>
   <script src="./js/engine/save_backup.js?v=1" defer></script>
-  <script src="./js/engine/pet_quest.js?v=21" defer></script>
+  <script src="./js/engine/pet_quest.js?v=22" defer></script>
   <script src="./js/engine/minimap.js?v=5" defer></script>
   <script src="./js/engine/village_tutorial.js?v=6" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>

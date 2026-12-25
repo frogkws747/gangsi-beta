@@ -79,10 +79,10 @@
     M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "action2", "portrait"]);
     SETS[id] = key;
   });
-  // 중앙역 도심 주민 30명(mosan_city_map.js npcs): 정면 그림 한 장씩, 모두 같은 키(h 92)로 그린다
-  ["chef", "baker", "barista", "florist", "rider", "guide", "police", "fire", "mail", "sanit",
-   "books", "musician", "store", "barber", "pharma", "fitness", "yoga", "tkd", "groomer", "mechanic",
-   "dev", "office", "police2", "emt", "cleaner", "busker", "skater", "influencer", "dogwalker", "tourist"].forEach(function (id) {
+  // 중앙역 도심 주민 21명(mosan_city_map.js npcs): 정면 그림 한 장씩, 모두 같은 키(h 92)로 그린다
+  // 자리가 없어 뺀 9명(npc_waiting.js)을 새 마을에 쓸 때 여기에 다시 적는다: chef florist rider fire sanit fitness mechanic police2 emt
+  ["baker", "barista", "guide", "police", "mail", "books", "musician", "store", "barber", "pharma", "yoga",
+   "tkd", "groomer", "dev", "office", "cleaner", "busker", "skater", "influencer", "dogwalker", "tourist"].forEach(function (id) {
     var key = "city_" + id;
     M.engine[key] = makeSet(key + "_", ["front"]);
     SETS[key] = key;

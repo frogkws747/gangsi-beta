@@ -183,16 +183,16 @@
     }
   ],
   "npcs": [
-    {"id": "npc_go_dalbae", "name": "고달배", "col": 4, "row": 16, "facing": "right", "role": "partner", "sprite": "go"},
-    {"id": "npc_soonja", "name": "순자 할매", "col": 5, "row": 14, "facing": "down", "role": "rumor", "sprite": "soonja", "line": "순자 할매 · \"아이고 이단아, 밥은 먹고 다니냐? 텃밭 파 좀 가져가라. 강시도 파 먹으면 기운 난대이~\"", "h": 92},
-    {"id": "npc_park", "name": "박영감", "col": 9, "row": 19, "facing": "up", "role": "lore", "sprite": "park", "line": "박영감 · \"에헴! 당산나무 그늘엔 해 진 뒤에 함부로 들어가지 말게. 밤산에서 내려온 것들이 그 그늘을 좋아하거든.\"", "h": 94},
-    {"id": "npc_jisoo", "name": "편의점 지수", "col": 15, "row": 15, "facing": "left", "role": "side_request", "sprite": "jisoo", "line": "24시 편의점 지수 · \"삑! 컵라면 하나 1,200원이요. 새벽에 강시 손님이 와서 삼각김밥을 통째로 사 갔어요…\"", "h": 96},
-    {"id": "npc_minwoo", "name": "민우", "col": 2, "row": 16, "facing": "right", "role": "kid", "sprite": "minwoo", "line": "동네 꼬마 민우 · \"형! 내 새총 부적 봤어? 이거 맞으면 강시도 멈춘다? …아마도?\"", "h": 82},
-    {"id": "npc_han", "name": "한사장", "col": 13, "row": 18, "facing": "left", "role": "shop", "sprite": "han", "line": "전당포 한사장 · \"흠… 이 부적, 진품이군. 오래된 물건엔 원귀가 붙기 쉬우니 값은 좀 깎아야겠어.\"", "h": 100},
-    {"id": "npc_kang", "name": "강반장", "col": 10, "row": 7, "facing": "down", "role": "shop", "sprite": "kang", "line": "철물점 강반장 · \"출장소 문 삐걱대면 말만 해! 렌치 하나면 다 고쳐. 강시 관짝도 고쳐 줄까? 하하!\"", "h": 100},
-    {"id": "npc_chulsoo", "name": "철수 삼촌", "col": 2, "row": 25, "facing": "right", "role": "farmer", "sprite": "chulsoo", "line": "농부 철수 삼촌 · \"올해 배추 농사 대박이여! 근데 밤마다 누가 배추를 콩콩 뛰면서 뽑아 가더라고…\"", "h": 96},
-    {"id": "npc_harin", "name": "하린", "col": 14, "row": 16, "facing": "left", "role": "streamer", "sprite": "harin", "line": "스트리머 하린 · \"여러분 안녕~ 지금 모산리 강시 출장소 앞이에요! 이단 도사님, 한 마디만 해 주세요!\"", "h": 90},
-    {"id": "npc_taeho", "name": "태호", "col": 1, "row": 11, "facing": "right", "role": "rider", "sprite": "taeho", "line": "배달 라이더 태호 · \"부웅~ 모산리 끝까지 15분 컷! 근데 밤산 쪽 주문은 좀… 거긴 강시가 길을 막더라고요.\"", "h": 96}
+    {"id": "npc_go_dalbae", "name": "고달배", "col": 5, "row": 14, "x": 480, "y": 1262, "facing": "down", "role": "partner", "sprite": "go"},
+    {"id": "npc_soonja", "name": "순자 할매", "col": 12, "row": 18, "x": 1090, "y": 1540, "facing": "down", "role": "rumor", "sprite": "soonja", "line": "순자 할매 · \"아이고 이단아, 밥은 먹고 다니냐? 텃밭 파 좀 가져가라. 강시도 파 먹으면 기운 난대이~\"", "h": 92},
+    {"id": "npc_park", "name": "박영감", "col": 12, "row": 7, "x": 1050, "y": 655, "facing": "down", "role": "lore", "sprite": "park", "line": "박영감 · \"에헴! 당산나무 그늘엔 해 진 뒤에 함부로 들어가지 말게. 밤산에서 내려온 것들이 그 그늘을 좋아하거든.\"", "h": 94},
+    {"id": "npc_jisoo", "name": "편의점 지수", "col": 12, "row": 14, "x": 1030, "y": 1245, "facing": "down", "role": "side_request", "sprite": "jisoo", "line": "24시 편의점 지수 · \"삑! 컵라면 하나 1,200원이요. 새벽에 강시 손님이 와서 삼각김밥을 통째로 사 갔어요…\"", "h": 96},
+    {"id": "npc_minwoo", "name": "민우", "col": 5, "row": 25, "x": 470, "y": 2200, "facing": "right", "role": "kid", "sprite": "minwoo", "line": "동네 꼬마 민우 · \"형! 내 새총 부적 봤어? 이거 맞으면 강시도 멈춘다? …아마도?\"", "h": 82},
+    {"id": "npc_han", "name": "한사장", "col": 14, "row": 14, "x": 1232, "y": 1245, "facing": "down", "role": "shop", "sprite": "han", "line": "전당포 한사장 · \"흠… 이 부적, 진품이군. 오래된 물건엔 원귀가 붙기 쉬우니 값은 좀 깎아야겠어.\"", "h": 100},
+    {"id": "npc_kang", "name": "강반장", "col": 16, "row": 14, "x": 1388, "y": 1250, "facing": "down", "role": "shop", "sprite": "kang", "line": "철물점 강반장 · \"출장소 문 삐걱대면 말만 해! 렌치 하나면 다 고쳐. 강시 관짝도 고쳐 줄까? 하하!\"", "h": 100},
+    {"id": "npc_chulsoo", "name": "철수 삼촌", "col": 4, "row": 26, "x": 394, "y": 2280, "facing": "left", "role": "farmer", "sprite": "chulsoo", "line": "농부 철수 삼촌 · \"올해 배추 농사 대박이여! 근데 밤마다 누가 배추를 콩콩 뛰면서 뽑아 가더라고…\"", "h": 96},
+    {"id": "npc_harin", "name": "하린", "col": 7, "row": 14, "x": 610, "y": 1264, "facing": "left", "role": "streamer", "sprite": "harin", "line": "스트리머 하린 · \"여러분 안녕~ 지금 모산리 강시 출장소 앞이에요! 이단 도사님, 한 마디만 해 주세요!\"", "h": 90},
+    {"id": "npc_taeho", "name": "태호", "col": 3, "row": 15, "x": 315, "y": 1285, "facing": "right", "role": "rider", "sprite": "taeho", "line": "배달 라이더 태호 · \"부웅~ 모산리 끝까지 15분 컷! 근데 밤산 쪽 주문은 좀… 거긴 강시가 길을 막더라고요.\"", "h": 96}
   ],
   "riverRipples": [
     {

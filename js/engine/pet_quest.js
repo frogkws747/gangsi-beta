@@ -97,7 +97,7 @@
       id: "yuna", name: "유나", unknown: "골목을 서성이는 강시", sprite: "yuna", h: 84, reward: "yuna",
       album: { title: "유나의 앨범", song: "yuna_top" },
       face: "./assets/chars/yuna_portrait.webp?v=1",
-      npc: { map: "mosanTown", col: 4, row: 9, facing: "right" }, // 모산읍 시내 위쪽 · 옥탑방 건물 옆 골목
+      npc: { map: "mosanTown", col: 4, row: 9, dx: -48, facing: "right" }, // 모산읍 시내 위쪽 · 옥탑방 건물 옆 골목
       steps: [
         {
           at: "npc",
@@ -269,7 +269,7 @@
       id: "sora", name: "소라", unknown: "놀이터를 맴도는 강시", sprite: "sora", npcSprite: "sora_q", h: 88, // 보드를 찾기 전엔 보드 없는 그림
       album: { title: "소라의 앨범", song: "sora_rail" },
       face: "./assets/chars/sora_portrait.webp?v=2",
-      npc: { map: "mosanCity", col: 5, row: 19, facing: "left" }, // 중앙역 도심 · 한옥 공원 팔각정 놀이터
+      npc: { map: "mosanCity", col: 5, row: 19, dx: -78, dy: 14, facing: "left" }, // 중앙역 도심 · 한옥 공원 팔각정 놀이터
       steps: [
         {
           at: "npc",
@@ -513,7 +513,7 @@
     if (!npcObj[p.id]) {
       if (p.id === "yuna" && M.engine.addSpriteSet) M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);
       npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.npcSprite || p.sprite, col: p.npc.col, row: p.npc.row,
-        px: p.npc.col * TILE + TILE / 2, py: p.npc.row * TILE + TILE * 0.62, facing: p.npc.facing || "down", near: false, h: p.h };
+        px: p.npc.col * TILE + TILE / 2 + (p.npc.dx || 0), py: p.npc.row * TILE + TILE * 0.62 + (p.npc.dy || 0), facing: p.npc.facing || "down", near: false, h: p.h };
     }
     return npcObj[p.id];
   }

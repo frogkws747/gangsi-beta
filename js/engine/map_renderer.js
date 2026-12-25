@@ -110,7 +110,7 @@
     hideToast();
     if (el.secret) el.secret.classList.add("hidden");
   }
-  function mkNpc(n) { return { id: n.id, name: n.name, role: n.role, col: n.col, row: n.row, px: tileX(n.col), py: tileY(n.row), facing: n.facing || "down", near: false, sprite: n.sprite, line: n.line, h: n.h }; }
+  function mkNpc(n) { return { id: n.id, name: n.name, role: n.role, col: n.col, row: n.row, px: n.x || tileX(n.col), py: n.y || tileY(n.row), facing: n.facing || "down", near: false, sprite: n.sprite, line: n.line, h: n.h }; }
   // 다른 지도로 건너가기(map_travel 이 부른다): 지도마다 라이벌·NPC 상태를 기억해 두고 김이단·강시를 도착 칸에 세운다
   var saved = {};
   // 막힌 칸(벽·건물)에 서 있게 되면 가장 가까운 걸을 수 있는 칸으로 (어떤 이유로든 갇히지 않게)
@@ -236,15 +236,15 @@
     }
     return null;
   }
-  function npcAt(c, r) {
-    for (var i = 0; i < npcs.length; i++) if (npcs[i].col === c && npcs[i].row === r) return npcs[i];
+  function npcAt(x, y) { // 누른 자리가 주민 몸(발끝~머리)에 닿았나. 주민은 인도처럼 칸에서 벗어난 자리(x, y)에도 선다
+    for (var i = 0; i < npcs.length; i++) if (Math.abs(npcs[i].px - x) < 36 && y < npcs[i].py + 16 && y > npcs[i].py - (npcs[i].h || 98)) return npcs[i];
     return null;
   }
   function updateNpcNear() {
-    var near = null;
+    var near = null, best = 1e9; // 여럿이 나란히 서 있으면 가장 가까운 사람이 말한다
     for (var i = 0; i < npcs.length; i++) {
-      var n = npcs[i];
-      if (Math.abs(n.col - player.col) <= 1 && Math.abs(n.row - player.row) <= 1) { near = n; break; }
+      var n = npcs[i], d = Math.abs(n.px - player.px) + Math.abs(n.py - player.py);
+      if (Math.abs(n.col - player.col) <= 1 && Math.abs(n.row - player.row) <= 1 && d < best) { near = n; best = d; }
     }
     for (var k = 0; k < npcs.length; k++) {
       if (npcs[k] === near && !npcs[k].near) { npcs[k].near = true; showToast(npcs[k].line || LINES[npcs[k].id] || npcs[k].name); }
@@ -623,7 +623,7 @@
     if (!inMap(col, row)) return;
     var portal = portalAt(col, row);
     if (portal && !portal.to) { showToast(LINES[portal.id] || portal.name); return; }
-    var npc = npcAt(col, row);
+    var npc = npcAt(cx + lx, cy + ly);
     if (npc) { npc.near = true; showToast(npc.line || LINES[npc.id] || npc.name); return; }
     if (rival && !rival.cleared && rival.col === col && rival.row === row) {
       showToast("라이벌 백도사 · \"정통 도사의 부적을 보여 주지. …겨우 그 정도 실력으로 온 거야?\"");
