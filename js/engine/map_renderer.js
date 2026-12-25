@@ -113,10 +113,34 @@
   function mkNpc(n) { return { id: n.id, name: n.name, role: n.role, col: n.col, row: n.row, px: tileX(n.col), py: tileY(n.row), facing: n.facing || "down", near: false, sprite: n.sprite, line: n.line, h: n.h }; }
   // 다른 지도로 건너가기(map_travel 이 부른다): 지도마다 라이벌·NPC 상태를 기억해 두고 김이단·강시를 도착 칸에 세운다
   var saved = {};
+  // 막힌 칸(벽·건물)에 서 있게 되면 가장 가까운 걸을 수 있는 칸으로 (어떤 이유로든 갇히지 않게)
+  function nearestWalkable(c, r) {
+    if (walkable(c, r)) return [c, r];
+    var seen = {}, q = [[Math.max(0, Math.min(map.cols - 1, c)), Math.max(0, Math.min(map.rows - 1, r))]];
+    seen[q[0][0] + "," + q[0][1]] = 1;
+    for (var i = 0; i < q.length; i++) {
+      var p = q[i];
+      if (walkable(p[0], p[1])) return p;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+        var k = (p[0] + d[0]) + "," + (p[1] + d[1]);
+        if (!seen[k] && inMap(p[0] + d[0], p[1] + d[1])) { seen[k] = 1; q.push([p[0] + d[0], p[1] + d[1]]); }
+      });
+    }
+    var sp = (map.spawns && map.spawns.player) || { col: c, row: r };
+    return [sp.col, sp.row];
+  }
+  function unstick() {
+    var p = nearestWalkable(player.col, player.row);
+    if (p[0] === player.col && p[1] === player.row) return;
+    player.col = p[0]; player.row = p[1]; player.px = tileX(p[0]); player.py = tileY(p[1]); player.step = null; player.path = [];
+    if (follower) { follower.col = p[0]; follower.row = p[1]; follower.px = player.px; follower.py = player.py; follower.step = null; }
+    trail = [{ col: p[0], row: p[1] }, { col: p[0], row: p[1] }];
+  }
   function travel(next, c, r, face) {
     saved[map.id] = { rival: rival, npcs: npcs, secret: secretFound };
     var sv = saved[next.id] || {}, fr = r + (face === "down" ? -1 : 1);
     map = next; rival = sv.rival || null; secretFound = !!sv.secret; npcs = sv.npcs || (map.npcs || []).map(mkNpc);
+    var ok = nearestWalkable(c, r); c = ok[0]; r = ok[1]; fr = r + (face === "down" ? -1 : 1);
     baseImg = overlayImg = lowImg = null; baseFail = overlayFail = false; guide = null; keyDir = null;
     player.col = c; player.row = r; player.px = tileX(c); player.py = tileY(r); player.step = null; player.path = []; player.facing = face || "up";
     if (!walkable(c, fr)) fr = r; if (follower) { follower.col = c; follower.row = fr; follower.px = tileX(c); follower.py = tileY(fr); follower.step = null; follower.facing = player.facing; }
@@ -151,6 +175,7 @@
     return true;
   }
   function updatePlayer(dt) {
+    if (!player.step && !walkable(player.col, player.row)) unstick();
     if (player.step) {
       var ox = player.px, oy = player.py;
       var arrived = advance(player, dt);
