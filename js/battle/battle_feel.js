@@ -117,6 +117,7 @@
   }
 
   // ---------- 다음 박에 바꾸기 ----------
+  var nextShown = null;
   var pending = null; // { el, at(곡 시간) }
 
   function nextBeat(t) {
@@ -145,6 +146,10 @@
         pending = null;
         paint();
       }
+      // 속성 반응: 지금 바꾸면 터지는 다음 느낌판을 빛나게 (battle_power.js)
+      var P = B.pw, m = P && P.mark, nx = m && t < m.until && t - P.reactAt > 6 ? B.NEXT_FEEL[m.el] : null;
+      if (nx === B.me.feel || pending) nx = null;
+      if (nx !== nextShown) { nextShown = nx; FEELS.forEach(function (id) { discs[id].classList.toggle("next", id === nx); }); }
     },
     reset: function (el) {
       pending = null;
@@ -215,11 +220,15 @@
 
   // 전장 아래쪽에 붙이기
   S.feel.place = function (r) {
+    var ui = window.GangsiFit ? window.GangsiFit.k : 1; // 태블릿 · PC 에선 판도 같이 크게
+    r = { x: r.x / ui, y: r.y / ui, w: r.w / ui, h: r.h / ui };
     var w = Math.min(r.w * 0.8, 300);
     if (strip._w !== w) {
       strip._w = w;
       strip.style.width = w + "px";
-      var pad = Math.max(0, w / 2 - 26) + "px"; // 첫·끝 판도 가운데에 올 수 있게
+      var fit = w >= 258; // 네 판이 다 들어가면 밀지 않고 한눈에
+      strip.classList.toggle("fit", fit);
+      var pad = (fit ? 8 : Math.max(0, w / 2 - 26)) + "px"; // 좁으면 첫·끝 판도 가운데에 올 수 있게
       strip.style.paddingLeft = pad;
       strip.style.paddingRight = pad;
     }

@@ -6,14 +6,16 @@
   <meta name="theme-color" content="#120d16" />
   <title>이단 강시 사무소 — 배틀 시험판</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
-  <link rel="stylesheet" href="./css/battle.css?v=6" />
+  <link rel="stylesheet" href="./css/battle.css?v=7" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
   <link rel="stylesheet" href="./css/battle_lobby.css?v=3" />
+  <link rel="stylesheet" href="./css/ui_fit.css?v=1" />
+  <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26r";
+      var BUILD = "2026-12-26s";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -59,6 +61,7 @@
           <b>내 파티 <small id="party-count"></small><span id="ess-count" class="ess"></span></b>
           <div id="party-list" class="party-pick"></div>
           <p id="synergy-note" class="synergy-note"></p>
+          <p class="synergy-note team-line"><span>조합 · <span id="team-note"></span></span><button id="btn-how" type="button" class="how-btn">전투 방법</button></p>
         </div>
         <div class="bl-go">
           <button id="btn-hand" class="hand-btn" data-short="1">오른손 ↔</button>
@@ -78,6 +81,21 @@
       <b>👥 동료 고르기 <small>누르면 1번 자리에 들어가요 (4명) · ⚔️ 공격형 ✨ 마법형</small></b>
       <div id="party-all" class="party-all"></div>
       <button id="btn-party-done" class="big-btn">완료</button>
+    </div>
+  </div>
+
+  <div id="how-sheet" class="bl-sheet hidden">
+    <div class="bl-sheet-box how-box">
+      <b>전투 방법</b>
+      <ul>
+        <li><b>필살 부적</b> 박자를 잘 맞추면 게이지가 차요. 다 차면 다음 GREAT 이상에서 4연타! 지금 고른 느낌에 따라 종류가 달라요.</li>
+        <li><b>강공격 막기</b> 상대가 붉게 빛나면 다음 3번이 방패예요. 3번 다 GREAT 이상이면 반격해요.</li>
+        <li><b>속성 반응</b> 느낌판을 이 순서로 바꾸면 터져요 (빛나는 판이 다음 차례)
+          <span class="how-ring">❄️ 차갑게 → 🔥 강렬하게 : <i>피해 +60%</i><br />🔥 강렬하게 → 💤 느긋하게 : <i>상대가 1번 잠듦</i><br />💤 느긋하게 → ♨️ 애절하게 : <i>피해 +30% · 화상 3초 더</i><br />♨️ 애절하게 → ❄️ 차갑게 : <i>피해 +20% · 크게 밀기</i></span></li>
+        <li><b>기세</b> 10 · 20 · 40콤보 이상이면 공격 +5 · 10 · 15%</li>
+        <li><b>파티 조합</b> 공격형 3명 이상 <i>돌격대</i> · 마법형 3명 이상 <i>주술단</i> · 2명씩 <i>음양 조화</i> · 미미·유나·리리·소라 중 2명 이상 <i>사무소 식구</i> · 정화한 대장 원귀 2명 이상 <i>대장 연합</i></li>
+      </ul>
+      <button id="btn-how-done" class="big-btn">알겠어</button>
     </div>
   </div>
 
@@ -125,15 +143,17 @@
   <script src="./js/stage/stage_stems.js?v=1"></script>
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_layout.js?v=11"></script>
-  <script src="./js/battle/battle_rules.js?v=13"></script>
+  <script src="./js/battle/battle_rules.js?v=14"></script>
   <script src="./js/data/spirits.js?v=3"></script>
-  <script src="./js/battle/battle_spirits.js?v=6"></script>
+  <script src="./js/battle/battle_spirits.js?v=7"></script>
   <script src="./js/battle/battle_scene.js?v=2"></script>
-  <script src="./js/battle/battle_backdrop.js?v=4"></script>
+  <script src="./js/battle/battle_backdrop.js?v=5"></script>
   <script src="./js/battle/battle_impact.js?v=1"></script>
-  <script src="./js/battle/battle_field.js?v=20"></script>
-  <script src="./js/battle/battle_feel.js?v=4"></script>
-  <script src="./js/battle/battle_main.js?v=33"></script>
+  <script src="./js/battle/battle_power.js?v=1"></script>
+  <script src="./js/battle/battle_field.js?v=21"></script>
+  <script src="./js/battle/battle_power_fx.js?v=1"></script>
+  <script src="./js/battle/battle_feel.js?v=5"></script>
+  <script src="./js/battle/battle_main.js?v=34"></script>
   <script src="./js/battle/battle_growth.js?v=2"></script>
   <script src="./js/data/hero.js?v=1"></script>
   <script src="./js/stage/stage_board.js?v=13"></script>

@@ -60,3 +60,18 @@ body.land .small-how { display: none; }
 .party-card.on { opacity: 1; border-color: #ffd457; box-shadow: 0 0 10px rgba(255, 212, 87, 0.45); }
 .party-card.fan-on small { color: #ffd457; }
 .party-card i { position: absolute; top: 2px; left: 4px; font-style: normal; font-size: 11px; color: #ffd457; }
+
+/* 속성 반응: 지금 누르면 터지는 다음 느낌판이 빛남 (battle_power.js) */
+.lp-disc.next { opacity: 1; animation: lpNext 0.7s ease-in-out infinite alternate; }
+.lp-disc.next::after { content: "반응!"; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); padding: 1px 5px; border-radius: 8px; background: #ffd457; color: #2a1606; font: 900 9px sans-serif; white-space: nowrap; }
+@keyframes lpNext { to { border-color: #ffd457; box-shadow: 0 0 16px #ffd457; } }
+.lp-strip.fit { justify-content: center; overflow: visible; }
+/* 준비 화면: 조합 한 줄 + 전투 방법 */
+.team-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #9fe6ff; }
+.how-btn { flex: none; padding: 5px 10px; border-radius: 9px; border: 1.5px solid #b0955a; background: #10141c; color: #f1d9a0; font: 800 12px sans-serif; }
+.how-box { text-align: left; }
+.how-box ul { margin: 0; padding: 0; list-style: none; overflow-y: auto; font-size: 13px; line-height: 1.55; color: #f3ead6; }
+.how-box li { padding: 7px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.how-box li > b { color: #ffd457; margin-right: 4px; }
+.how-box i { font-style: normal; color: #9fe6ff; }
+.how-ring { display: block; margin-top: 3px; }

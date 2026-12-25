@@ -87,7 +87,7 @@
       up = '<span class="up' + (can ? " can" : "") + '" data-up="' + u + '">' + (max ? "MAX" : "강화 하급" + c.low + (c.boss ? " 대장" + c.boss : "")) + "</span>";
     }
     return '<button class="party-card fc' + (pick >= 0 ? " on" : "") + (pick === 0 ? " lead" : "") + (fan ? " fan-on" : "") + '" data-id="' + u + '">' +
-      (pick >= 0 ? "<i>" + (pick + 1) + "</i>" : "") + '<em class="lv">Lv.' + lv + "</em>" + face + "<b>" + (B.role ? B.ROLE_ICON[B.role(u)] : "") + info.name + "</b>" +
+      (pick >= 0 ? "<i>" + (pick + 1) + "</i>" : "") + '<em class="lv">Lv.' + lv + "</em>" + face + '<b' + (info.name.length > 4 ? ' class="long"' : "") + ">" + (B.role ? B.ROLE_ICON[B.role(u)] : "") + info.name + "</b>" +
       (big ? up : "<small>♪ " + tr.title + "</small>") + "</button>";
   }
   function render() {
@@ -116,6 +116,7 @@
     $("synergy-note").textContent = fans.length
       ? "음악 시너지 " + fans.length + "명 · 공격 +" + Math.min(2, fans.length) * 20 + "%"
       : "음악이 파티 동료의 마음에서 나온 곡이면 시너지가 생겨요";
+    $("team-note").innerHTML = B.teamCombo(MY_POOL).map(function (c) { return "<b>" + c.name + "</b> " + c.desc; }).join(" · ");
   }
   B.lobbyRender = render;
   $("main-pick").addEventListener("click", function (e) {
@@ -156,6 +157,9 @@
   });
   $("btn-party-done").addEventListener("click", function () { $("party-sheet").classList.add("hidden"); });
   $("party-sheet").addEventListener("click", function (e) { if (e.target === this) this.classList.add("hidden"); });
+  $("btn-how").addEventListener("click", function () { $("how-sheet").classList.remove("hidden"); });
+  $("btn-how-done").addEventListener("click", function () { $("how-sheet").classList.add("hidden"); });
+  $("how-sheet").addEventListener("click", function (e) { if (e.target === this) this.classList.add("hidden"); });
   $("feel-pick").addEventListener("click", function (e) {
     var b = e.target.closest(".feel-chip");
     if (!b) return;
@@ -200,11 +204,11 @@
   S.arena = {
     reset: function (chart) {
       chartRef = chart;
-      // 첫 배틀(아직 한 번도 못 이김): 상대 체력 30 · 내 체력 250 → 누구나 통과. 한 번 이기면 원래대로 300 : 300
+      // 첫 배틀(아직 한 번도 못 이김): 상대 체력 45 · 내 체력 250 → 누구나 통과. 한 번 이기면 원래대로 300 : 300
       var first = true;
       try { first = window.localStorage.getItem(WON_KEY) !== "1"; } catch (e) {}
-      var rule = SP && B.spiritRule ? B.spiritRule(first) : { myHp: first ? 250 : 300, aiHp: first ? 30 : 300 };
-      if (fromVillage) rule = { myHp: 250, aiHp: 30 }; // 마을 백도사 = 1대1 튜토리얼: 늘 쉽게
+      var rule = SP && B.spiritRule ? B.spiritRule(first) : { myHp: first ? 250 : 300, aiHp: first ? 45 : 300 };
+      if (fromVillage) rule = { myHp: 250, aiHp: 45, heavy: 8 }; // 마을 백도사 = 1대1 튜토리얼: 늘 쉽게
       B.setup({
         myHp: rule.myHp, aiHp: rule.aiHp,
         myPool: MY_POOL, myMain: setup.main, myFeel: setup.feel,
@@ -214,6 +218,9 @@
         seed: (Date.now() & 0xffff) + 1
       });
       if (B.growth) B.me.boost = B.growth.boost(MY_POOL); // 정수로 키운 레벨만큼 공격력 ↑
+      B.pw.reset({ beat: 60 / S.SONG.bpm, first: S.SONG.firstBeatSec, notes: chart.notes.map(function (n) { return n.t1; }), heavy: rule.heavy || 14 }); // 리듬 전투 (battle_power.js)
+      B.fxReset();
+      if (B.banner) B.banner("조합 · " + B.pw.team.map(function (c) { return c.name; }).join(" + "), "#9fe6ff");
       // 상대도 같은 채보 박자에 공격 (조금씩 어긋나게)
       aiTimes = chart.notes.map(function (n, i) { return n.t1 + 0.12 + ((i * 37) % 10) / 50; });
       aiIdx = 0;
@@ -221,8 +228,8 @@
       aiThink = 20;
       S.feel.reset(setup.feel);
     },
-    hit: function (g) { B.attack(B.me, g); },
-    miss: function () { B.attack(B.me, "MISS"); },
+    hit: function (g) { B.pw.before(g); B.attack(B.me, g); B.pw.after(g); },
+    miss: function () { B.pw.before("MISS"); B.attack(B.me, "MISS"); B.pw.after("MISS"); },
     update: function (t, dt, sec) {
       var ph = phaseOf(sec);
       if (ph !== lastPhase) {
@@ -239,6 +246,7 @@
         aiIdx++;
       }
       B.tick(t, dt);
+      B.pw.tick(t);
     },
     over: function () { return !!B.result && B.endT > 1.4; },
     draw: function (ctx, t, r, bounce) {
@@ -278,10 +286,6 @@
     }
     $("result-title").textContent = win ? (fromVillage ? "라이벌 격파!" : "승리!") : res === "draw" ? "무승부" : "패배…";
     var how = B.byHp ? "3페이즈 종료 · 남은 체력 판정" : win ? B.ai.commander + " 격파!" : "이단이 쓰러짐";
-    var used = [1, 2, 3].map(function (ph) {
-      var m = B.mainFeel(B.me, ph);
-      return m ? B.ELEMENTS[m].icon : "·";
-    }).join(" ");
     // 결과 화면: 위(제목·원귀·승패 한 줄) / 보상 칩 / 기록 타일 6칸 — 가로·세로 모두 한 화면에
     var gifts = [];
     if (freed) gifts.push(["gold", "정화! " + SP.name + " → 동료"]);
@@ -300,8 +304,8 @@
       ["준 피해", B.me.stats.dmg],
       ["정확도", Math.round(acc) + "%"],
       ["릴 3개", B.me.stats.triples + "번"],
-      ["군중제어", B.me.stats.cc + "번"],
-      ["느낌", used]
+      ["필살 · 반격", B.pw.stats.ult + " · " + B.pw.stats.counter],
+      ["속성 반응", B.pw.stats.react + "번"]
     ];
     // 위: (정화·펫이면 전신 그림) + 금테 현판(동그라미 안 얼굴 · WIN · 한 줄)
     var big = SP && (freed || petGot) ? '<img class="rs-face big" src="' + SP.img("full") + '" alt="">' : "";

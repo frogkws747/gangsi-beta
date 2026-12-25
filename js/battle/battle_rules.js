@@ -207,7 +207,7 @@
     var slowK = B.t < s.slowUntil ? 0.7 : 1;
     var cc = el === ELEMENTS.ice || el === ELEMENTS.sleep;
     var synergy = 1 + (cc ? 0 : 0.2 * fans); // 공격 속성 + 메인곡 = 공격력 +20%/명
-    var dmg = Math.round(power(s) * GRADE[grade] * el.mult * synergy * slowK * (triple ? 1.3 : 1) * K_DMG);
+    var dmg = Math.round(power(s) * GRADE[grade] * el.mult * synergy * slowK * (triple ? 1.3 : 1) * (B.modify ? B.modify(s, grade) : 1) * K_DMG); // modify = 기세 · 조합 · 속성 반응 (battle_power.js)
     // 최전선이 상대 진영 깊숙하면 공성 보너스
     if (dmg < 2 && UNITS[s.pool[0]].solo) dmg = 2; // 1대1 백도사: 부하가 없어도 조금은 아프게
     var depth = s === B.me ? B.front : 1 - B.front;
@@ -265,4 +265,6 @@
   };
 
   B.power = power;
+  B.K_DMG = K_DMG;
+  B.hurt = hitCommander; // 필살 · 반격 · 강공격이 대장을 직접 때릴 때 (battle_power.js)
 })();

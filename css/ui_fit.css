@@ -1,0 +1,42 @@
+/* 기기별 화면 맞춤 — 배율(--ui)은 js/ui_fit.js 가 정함. 보통 폰은 1배라 그대로 */
+#village-ui, .vm-panel, .cover-bottom,
+#hud, .screen, .bl-sheet, .fs-float, .lp-strip, #pause-ov, .dance-label,
+.tu-coach, .tu-btns, .tu-skip { zoom: var(--ui, 1); }
+
+/* 시작 · 결과 화면: 남는 세로 공간이 있으면 가운데로 (길면 그대로 위에서부터 스크롤) */
+.screen { align-content: safe center; }
+
+/* 위 줄: 좁은 화면에서 곡 이름 · 점수 · 버튼이 겹치지 않게 */
+.hud-mid, .hud-top { overflow: hidden; }
+.hud-mid { overflow: visible; }
+.hud-song { overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.ui-narrow #hud { gap: 6px; padding-left: 8px; padding-right: 8px; }
+.ui-narrow #hud-combo { display: none; } /* 콤보는 원반판 위에 크게 나옴 */
+.ui-mid #hud-phase { display: none; }
+.ui-narrow #hud .mini-btn { min-width: 40px; margin-left: 0 !important; }
+
+/* 대전 준비 화면: 카드 글씨를 카드 너비에 맞춤 */
+.party-card.fc { container-type: inline-size; }
+.party-card.fc b { font-size: clamp(7px, 13.5cqw, 14px); white-space: nowrap; }
+.party-card.fc b.long { font-size: clamp(6px, 10.5cqw, 12px); }
+.party-card.fc .up { font-size: clamp(6px, 11.5cqw, 12px); white-space: nowrap; }
+.party-card.fc .lv { font-size: clamp(7px, 12.5cqw, 12px); }
+.party-card.fc small { font-size: clamp(6px, 10cqw, 10px); }
+.ui-narrow .bl .feel-chip { font-size: 12px; padding: 8px 0; }
+.ui-narrow .fs-float { width: 36px !important; height: 36px !important; top: 5px !important; right: 5px !important; }
+body.land .bl .ess { margin-right: 60px; }
+body.land .bl .party-edit { z-index: 0; }
+body.land .bl-col:last-child { padding-top: 6px; }
+
+/* 대화 컷신: 그림과 금테가 딱 맞게 (3:4), 화면 크기에 맞춰 가장 크게 */
+.pq-cut { container-type: size; }
+.pq-cut-img { height: auto; min-height: 0; max-width: none; width: min(100cqw - 24px, (100cqh - 250px) * 0.75); }
+/* 가로로 눕힌 폰: 그림은 왼쪽에 크게, 대화창은 오른쪽에 */
+@media (orientation: landscape) and (max-height: 560px) {
+  .pq-cut { justify-content: flex-start; padding: 8px 0 0 calc(max(12px, env(safe-area-inset-left)) + 4px); }
+  .pq-cut-img { width: min(46cqw, (100cqh - 20px) * 0.75); }
+  #village-ui:has(.pq-cut:not(.hidden)) .pq-dialog { left: calc(max(12px, env(safe-area-inset-left)) + min(46vw, (100vh - 20px) * 0.75) + 20px) !important;
+    right: calc(max(12px, env(safe-area-inset-right))) !important; width: auto; transform: none; }
+}
+/* 메뉴 옆 판: 큰 화면에서 붓 줄 간격을 넉넉히 */
+@media (min-width: 700px) and (min-height: 900px) { .vm-head { min-height: 84px; } }

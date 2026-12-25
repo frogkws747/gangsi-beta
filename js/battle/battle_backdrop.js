@@ -14,7 +14,7 @@
 (function () {
   var L = window.GangsiLab;
   var B = L.stage.battle;
-  var V = "?v=1";
+  var V = "?v=2";
   function load(n) { var im = new Image(); im.src = "./assets/battle/" + n + ".webp" + V; return im; }
   function ok(im) { return im.complete && im.naturalWidth; }
   // 어디서 싸우나: 지도 id → 도심 / 공원 / 갈대밭  (공원은 아직 지도가 없어 ?bg=park 로만 미리 보기)

@@ -48,10 +48,10 @@
   var HARD = [["PERFECT", 0.55], ["GREAT", 0.33], ["GOOD", 0.08], ["MISS", 0.04]];
   // first = 아직 한 번도 못 이김(첫 배틀) → 누구나 통과
   B.spiritRule = function (first) {
-    if (expert) return { myHp: 300, aiHp: 420, odds: HARD };
-    if (first) return { myHp: 250, aiHp: 30, odds: EASY };
-    if (low) return { myHp: 300, aiHp: 60, odds: EASY };
-    return { myHp: 300, aiHp: 90, odds: EASY };
+    if (expert) return { myHp: 300, aiHp: 520, heavy: 28, odds: HARD };
+    if (first) return { myHp: 250, aiHp: 45, heavy: 8, odds: EASY };
+    if (low) return { myHp: 300, aiHp: 90, heavy: 10, odds: EASY };
+    return { myHp: 300, aiHp: 140, heavy: 14, odds: EASY };
   };
 
   var IMG = {};

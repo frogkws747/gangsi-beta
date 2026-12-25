@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#120d16" />
   <title>이단 강시 사무소 — 플레이</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
+  <link rel="stylesheet" href="./css/ui_fit.css?v=1" />
+  <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26r";
+      var BUILD = "2026-12-26s";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -116,6 +118,7 @@
   <script src="./js/stage/stage_main.js?v=29"></script>
   <script src="./js/stage/pet_bonus.js?v=5"></script>
   <script src="./js/stage/stage_disc.js?v=13"></script>
+  <script src="./js/stage/stage_showfx.js?v=1"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>

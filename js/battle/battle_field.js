@@ -266,6 +266,7 @@
     var gy = r.y + r.h * 0.84;
     var ih = Math.min(r.h * 0.3, r.w * 0.21); // 대장 크기 (조금 작게 → 화면 끝에서 안 잘리게)
     var uh = ih * 0.68;
+    B.geo = { mx: sx(0.05), ax: sx(0.95), gy: gy, ih: ih, uh: uh, right: right }; // 리듬 전투 연출용 자리 (battle_power_fx.js)
 
     ctx.save();
     ctx.beginPath();
@@ -440,13 +441,18 @@
       var nx = nu.side === B.me ? mx : ax;
       if (nu.army) nx = sx(nu.side === B.me ? B.front - 0.12 : B.front + 0.12);
       ctx.globalAlpha = nu.life > 0.6 ? 1 - (nu.life - 0.6) / 0.3 : 1;
-      text(ctx, nu.text, nx, gy - ih * 0.9 - nu.life * 40, 17, nu.color);
+      text(ctx, nu.text, nx, gy - ih * 0.9 - nu.life * 40, 17 * (window.GangsiFit ? window.GangsiFit.k : 1), nu.color);
       ctx.globalAlpha = 1;
     }
     if (B.impactPost) B.impactPost(ctx, r);
     ctx.restore();
 
-    // 위쪽: 체력 · 속성 · 릴
+    // 위쪽: 체력 · 속성 · 릴 (태블릿 · PC 에선 GangsiFit 배율만큼 크게)
+    var ui = window.GangsiFit ? window.GangsiFit.k : 1;
+    ctx.save();
+    ctx.scale(ui, ui);
+    r = { x: r.x / ui, y: r.y / ui, w: r.w / ui, h: r.h / ui };
+    narrow = r.w < 560;
     var top = r.y + 76;
     var bw = r.w * 0.4;
     var myX = right ? r.x + r.w * 0.56 : r.x + r.w * 0.04;
@@ -480,5 +486,6 @@
       var msg = B.result === "win" ? "승리!" : B.result === "lose" ? "패배…" : "무승부";
       text(ctx, msg, r.x + r.w / 2, r.y + r.h * 0.38, Math.max(30, r.w * 0.09), B.result === "win" ? "#ffd457" : "#ff6a5a");
     }
+    ctx.restore();
   };
 })();

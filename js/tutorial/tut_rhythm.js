@@ -71,7 +71,7 @@
   function say(title, html) { $("tu-step").textContent = title; $("tu-text").innerHTML = html; }
 
   function intro() {
-    say("리듬 연습", "혼의 노래를 읽으려면 박자를 타야 해. 원반 누르는 법, 같이 연습해 보자! <small>(1분이면 돼)</small>");
+    say("리듬 연습", "영혼의 가락을 읽으려면 박자를 타야 해. 원반 누르는 법, 같이 연습해 보자! <small>(1분이면 돼)</small>");
     $("tu-prog").textContent = ""; tip("");
     buttons([{ label: "▶ 연습 시작", fn: function () { A.unlock && A.unlock(); start(0); } }]);
   }
@@ -92,7 +92,7 @@
       buttons([{ label: "다음 ▶", fn: function () { start(cur + 1); } }, { label: "↺ 이번 단계 다시", sub: true, fn: function () { start(cur); } }]);
     } else {
       try { localStorage.setItem("gangsi.tut.rhythm", "1"); } catch (e) {}
-      say("연습 끝!", "이제 혼의 노래를 읽을 수 있어. 곡에서도 똑같이 <b>고리가 테두리에 닿을 때</b> 누르면 돼. 마을에선 가고 싶은 곳을 눌러 걷고, <b>!</b> 표시가 뜬 영혼에게 말을 걸어 봐.");
+      say("연습 끝!", "이제 영혼의 가락을 읽을 수 있어. 곡에서도 똑같이 <b>고리가 테두리에 닿을 때</b> 누르면 돼. 마을에선 가고 싶은 곳을 눌러 걷고, <b>!</b> 표시가 뜬 영혼에게 말을 걸어 봐.");
       tip(""); $("tu-prog").textContent = "";
       buttons([{ label: back.indexOf("index.html") >= 0 ? "마을로" : "▶ 곡으로 돌아가기", href: back }, { label: "↺ 처음부터 다시", sub: true, fn: function () { start(0); } }]);
     }
@@ -108,10 +108,10 @@
   }
 
   function boardRect() {
-    var W = innerWidth, H = innerHeight, coach = $("tu-coach").getBoundingClientRect(), btn = $("tu-btns");
+    var W = innerWidth, H = innerHeight, FIT = window.GangsiFit, coach = FIT ? FIT.rect($("tu-coach")) : $("tu-coach").getBoundingClientRect(), btn = $("tu-btns");
     var land = W > H * 1.1, x, y, w, h;
     if (land) { x = coach.right + 8; y = 8; w = W - x - 8; h = H - 16; }
-    else { x = 0; y = coach.bottom + 4; w = W; h = H - y - (btn.classList.contains("hidden") ? 8 : btn.offsetHeight + 16); }
+    else { x = 0; y = coach.bottom + 4; w = W; h = H - y - (btn.classList.contains("hidden") ? 8 : btn.offsetHeight * (FIT ? FIT.k : 1) + 16); }
     var bw = Math.min(w, h * 0.9), bh = Math.min(h, bw / 0.75);
     return { x: x + (w - bw) / 2, y: y + (h - bh) / 2, w: bw, h: bh };
   }
