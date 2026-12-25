@@ -23,7 +23,6 @@
     artist: "이단이 읽은 리리의 마음 · 세상의 시선",
     owner: "riri",
     ownerName: "리리",
-    bonus: { red: "circle", gold: "inf" }, // 보너스 원반 그림: 빨강 · 금색 (disc_bonus.js — star moon circle inf heart sun bolt)
     needReward: "pet_riri", // 리리 퀘스트를 끝내야 곡 고르기에 열림(퀘스트 중엔 정화의 부적으로 바로 플레이)
     cover: P + "cover.webp?v=1",
     preview: 120,

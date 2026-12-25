@@ -10,7 +10,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25p";
+      var BUILD = "2026-12-25q";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -87,10 +87,10 @@
   <script src="./js/lab/lab_fx2.js?v=6"></script>
   <script src="./js/lab/lab_fire.js?v=11"></script>
   <script src="./js/stage/stage_chart.js?v=13"></script>
-  <script src="./js/stage/stage_song_nabi.js?v=10"></script>
-  <script src="./js/stage/stage_song_hwarang.js?v=11"></script>
-  <script src="./js/stage/stage_song_yuna.js?v=6"></script>
-  <script src="./js/stage/stage_song_riri.js?v=4"></script>
+  <script src="./js/stage/stage_song_nabi.js?v=11"></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=12"></script>
+  <script src="./js/stage/stage_song_yuna.js?v=7"></script>
+  <script src="./js/stage/stage_song_riri.js?v=5"></script>
   <script src="./js/stage/stage_beats.js?v=8"></script>
   <script src="./js/stage/stage_tap.js?v=2"></script>
   <script src="./js/stage/stage_hangul.js?v=2"></script>
@@ -109,11 +109,12 @@
   <script src="./js/stage/stage_guide.js?v=1"></script>
   <script src="./js/stage/board_ripple.js?v=13"></script>
   <script src="./js/stage/lp_fx.js?v=5"></script>
-  <script src="./js/stage/disc_bonus.js?v=8"></script>
+  <script src="./js/stage/disc_bonus.js?v=9"></script>
   <script src="./js/stage/disc_sfx.js?v=1"></script>
   <script src="./js/stage/disc_game.js?v=7"></script>
   <script src="./js/stage/stage_main.js?v=27"></script>
-  <script src="./js/stage/stage_disc.js?v=10"></script>
+  <script src="./js/stage/pet_bonus.js?v=1"></script>
+  <script src="./js/stage/stage_disc.js?v=11"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>

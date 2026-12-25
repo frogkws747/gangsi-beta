@@ -21,7 +21,6 @@
     artist: "이단이 읽은 유나의 마음 · 이단 강시 사무소 OST",
     owner: "yuna",
     ownerName: "유나",
-    bonus: { red: "moon", gold: "star" }, // 보너스 원반 그림: 빨강 · 금색 (disc_bonus.js — star moon circle inf heart sun bolt)
     needReward: "yuna", // 유나 에피소드를 끝내야 곡 고르기에 열림(에피소드 중엔 정화의 부적으로 바로 플레이)
     cover: P + "logo.webp?v=1",
     preview: 144,

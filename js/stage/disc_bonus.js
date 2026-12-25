@@ -1,6 +1,6 @@
 /**
  * 보너스 원반 (disc_bonus) — 금색 · 빨강 원반을 누르고 있으면 반 박자마다 한 칸씩, 이펙트를 터뜨리며 네온 먹물로 그림을 그린다
- * 그림: 곡 주인 강시마다 정한 그림 (곡 데이터의 bonus: { red, gold }) · 없으면 별 ★ · 초승달 · 큰 원 · ∞ 중 아무거나, 8칸 (= 4박자) → 다 그리면 그림이 번쩍 · 크게 터짐
+ * 그림: 데리고 다니는 강시 펫마다 정한 그림 (pet_bonus.js) · 펫이 없으면 별 ★ · 초승달 · 큰 원 · ∞ 중 아무거나, 8칸 (= 4박자) → 다 그리면 그림이 번쩍 · 크게 터짐
  * 손을 떼면 거기서 끝 (그린 만큼만 점수)
  * 쓰기: var bn = GangsiDiscBonus.create(fx);
  *   bn.start(rc, cx, cy, size)  rc(원반)를 그리기 모드로 (누르고 있는 중) — rc.x, rc.y 를 bn 이 움직임
@@ -60,11 +60,12 @@
       return [b.cx + (P[i][0] + (P[i + 1][0] - P[i][0]) * f) * b.size, b.cy + (P[i][1] + (P[i + 1][1] - P[i][1]) * f) * b.size];
     }
 
-    // want = 곡(강시)마다 정해 둔 그림 이름 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
+    // want = { shape: 그림 이름, who: 펫 이름 } — 데리고 다니는 펫의 그림 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
     function start(rc, cx, cy, size, want) {
-      var name = SHAPES[want] ? want : RANDOM[Math.floor(Math.random() * RANDOM.length)];
+      want = want || {};
+      var name = SHAPES[want.shape] ? want.shape : RANDOM[Math.floor(Math.random() * RANDOM.length)];
       rc.st = "draw"; rc.t = 0; rc.spin = 20;
-      rc.bn = { name: name, label: NAMES[name], pts: SHAPES[name], cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
+      rc.bn = { name: name, label: (want.who && SHAPES[want.shape] ? want.who + "의 " : "") + NAMES[name], pts: SHAPES[name], cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
         hold: true, step: 0, from: 0, to: 0, mt: 1, md: 0.12, done: false };
     }
 
