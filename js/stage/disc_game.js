@@ -187,10 +187,11 @@
       ctx.closePath();
       ctx.strokeStyle = "rgba(" + c + "," + (layer ? 0.9 : 0.35 * boost).toFixed(2) + ")";
       ctx.lineWidth = layer ? r * 0.06 : r * 0.22 * boost;
-      ctx.shadowColor = "rgba(" + c + ",1)"; ctx.shadowBlur = layer ? r * 0.25 : 0;
       ctx.stroke();
+      if (layer) { // 빛 번짐: shadowBlur(폰에서 매우 무거움) 대신 굵고 옅은 선
+        ctx.strokeStyle = "rgba(" + c + ",0.18)"; ctx.lineWidth = r * 0.2; ctx.stroke();
+      }
     }
-    ctx.shadowBlur = 0;
     // 먹 가닥: 천천히 도는 짧은 붓 꼬리 4개
     for (i = 0; i < 4; i++) {
       a = t * 0.9 + i * Math.PI / 2 + Math.sin(t * 2 + i) * 0.3;
@@ -341,13 +342,14 @@
     ctx.setLineDash([]);
     // 겉빛 번짐 (굵고 흐린 고리)
     ctx.globalAlpha = a * 0.45;
-    ctx.strokeStyle = "rgb(" + c + ")"; ctx.lineWidth = 8 + 10 * ph; ctx.shadowColor = "rgb(" + c + ")"; ctx.shadowBlur = 18;
+    //   (shadowBlur는 폰에서 매우 무거워서 → 굵기 다른 옅은 선 두 겹으로 번짐 흉내)
+    ctx.strokeStyle = "rgb(" + c + ")"; ctx.lineWidth = 8 + 10 * ph;
     ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = a * 0.2; ctx.lineWidth = 20 + 18 * ph; ctx.stroke();
     // 색 고리 + 흰 심지
-    ctx.shadowBlur = 10 + 10 * ph;
     ctx.globalAlpha = a; ctx.lineWidth = 3 + 4 * ph;
     ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255," + (0.55 + 0.45 * ph).toFixed(2) + ")"; ctx.lineWidth = 1.2 + 1.3 * ph;
+    ctx.strokeStyle = "rgba(255,255,255," + (0.55 + 0.45 * ph).toFixed(2) + ")"; ctx.lineWidth = 1.2 + 1.3 * ph;
     ctx.beginPath(); ctx.arc(rc.x, rc.y, r, 0, Math.PI * 2); ctx.stroke();
     // 고리를 따라 도는 혜성 4개 (꼬리 달린 빛)
     for (i = 0; i < 4; i++) {

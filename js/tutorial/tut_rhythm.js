@@ -116,7 +116,7 @@
     return { x: x + (w - bw) / 2, y: y + (h - bh) / 2, w: bw, h: bh };
   }
   function resize() {
-    var k = Math.min(3, devicePixelRatio || 1);
+    var k = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k);
     cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
   }

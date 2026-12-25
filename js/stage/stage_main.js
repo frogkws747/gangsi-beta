@@ -50,7 +50,7 @@
 
   // ---------- 화면 ----------
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, 2); // 3배 해상도 폰은 그리는 양이 2.25배 → 2배까지만 (렉 방지)
     viewW = window.innerWidth;
     viewH = window.innerHeight;
     canvas.width = Math.round(viewW * dpr);

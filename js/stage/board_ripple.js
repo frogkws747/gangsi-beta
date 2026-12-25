@@ -72,7 +72,7 @@
     }
 
     function draw(ctx, x, y, w, h, dt) {
-      var k = Math.min(3, window.devicePixelRatio || 1); // 화면 해상도 그대로 (그림 1200×1600)
+      var k = Math.min(2, window.devicePixelRatio || 1); // 화면 해상도 2배까지만 (3배 폰 렉 방지)
       var pw = Math.round(w * k), ph = Math.round(h * k);
       if (!prepare(pw, ph)) return;
       time += dt;
