@@ -20,7 +20,7 @@
  "assets": {
   "baseImage": "./assets/maps/mosan_city_base.webp?v=1",
   "overlayImage": "./assets/maps/mosan_city_overlay.webp?v=2",
-  "depthImage": "./assets/maps/mosan_city_depth.jpg?v=3"
+  "depthImage": "./assets/maps/mosan_city_depth.jpg?v=4"
  },
  "collisionGrid": [
   "111111011111111111",
