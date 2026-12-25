@@ -17,11 +17,20 @@
   var V = "?v=1";
   function load(n) { var im = new Image(); im.src = "./assets/battle/" + n + ".webp" + V; return im; }
   function ok(im) { return im.complete && im.naturalWidth; }
-  // 어디서 싸우나: 지도 id → 도심 / 갈대밭
+  // 어디서 싸우나: 지도 id → 도심 / 공원 / 갈대밭  (공원은 아직 지도가 없어 ?bg=park 로만 미리 보기)
+  //   도심 · 공원 = 1280×720 틀(원본 2688×1512)에 같이 맞춘 그림 여러 장 [이름, 원본 윗줄, 아랫줄] — 적힌 순서대로 그림(뒤 → 앞)
+  //   원본 1020줄 = 땅 윗선(지평선) · 1512줄까지인 그림(땅)은 화면 아래까지 늘림 · 밤하늘은 같이 씀(bc_sky)
+  var WIDE = {
+    city: [["bc_road", 1020, 1512], ["bc_city", 300, 1200]],          // 도로 → 빌딩 거리(가로등 · 전기함은 도로 앞)
+    park: [["bp_far", 670, 1010], ["bp_ground", 1020, 1512], ["bp_park", 400, 1220]] // 먼 빌딩 → 보도블록 → 공원 나무 · 가로등 · 벤치
+  };
   var Q = new URLSearchParams(window.location.search), MAPID = Q.get("map") || (Q.get("from") === "village" ? "mosanVillage" : "");
-  var CITY = { mosanVillage: 1, mosanEdge: 1, mosanTown: 1 }[MAPID] === 1;
-  var IM = CITY ? { sky: load("bc_sky"), city: load("bc_city"), road: load("bc_road") }
+  var THEME = Q.get("bg") || ({ mosanVillage: "city", mosanEdge: "city", mosanTown: "city" }[MAPID]) || "reeds";
+  if (THEME !== "reeds" && !WIDE[THEME]) THEME = "reeds";
+  var CITY = THEME !== "reeds", LAYERS = WIDE[THEME] || [];
+  var IM = CITY ? { sky: load("bc_sky") }
     : { sky: load("bf_sky"), mount: load("bf_mount"), ground: load("bf_ground"), reeds: load("bf_reeds"), front: load("bf_reeds_front") };
+  LAYERS.forEach(function (Ly) { IM[Ly[0]] = load(Ly[0]); });
   function ready() { for (var k in IM) if (!ok(IM[k])) return false; return true; }
 
   // 갈대밭: 원본 틀 1280×960 기준 · 자리는 전장 높이 비율 (0 = 위, 1 = 아래)
@@ -61,11 +70,14 @@
     g.drawImage(IM.sky, ox, o.skyY, sw, SH * c);
     if (CITY) {
       // 빌딩 거리 + 도로: 폭은 전장의 1.6배(가운데만 보임) · 도로 윗선 = 지평선 · 도로는 화면 아래까지 늘림
-      var cs = w * CPOS.wide / 1280, cx = (w - 1280 * cs) / 2, ry = h * CPOS.roadTop - 10 * cs; // 빌딩 그림 아래 40줄은 도로와 겹침
-      var cityY = ry - (1020 - 300) * 1280 / 2688 * cs;
-      g.drawImage(IM.city, cx, cityY, 1280 * cs, 429 * cs);
-      g.drawImage(IM.road, cx, ry, 1280 * cs, Math.max(234 * cs, h - ry));
-      o.mount = { y: cityY, h: (ry - cityY) }; // 별은 빌딩 위로만
+      var cs = w * CPOS.wide / 1280, cx = (w - 1280 * cs) / 2, ry = h * CPOS.roadTop - 10 * cs, k0 = 1280 / 2688 * cs, cityY = ry;
+      LAYERS.forEach(function (Ly) {
+        var im = IM[Ly[0]], y = ry + (Ly[1] - 1020) * k0, hh = (Ly[2] - Ly[1]) * k0;
+        if (Ly[2] >= 1512) hh = Math.max(hh, h - y); // 땅은 화면 아래까지
+        g.drawImage(im, cx, y, 1280 * cs, hh);
+        cityY = Math.min(cityY, y);
+      });
+      o.mount = { y: cityY, h: (ry - cityY) }; // 별은 건물 · 나무 위로만
       o.fogY = ry - h * 0.1;
     } else {
     o.mount = { y: h * POS.mountBottom - 192 * c, h: 192 * c };
