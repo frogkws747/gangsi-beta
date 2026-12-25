@@ -79,6 +79,14 @@
     M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "action2", "portrait"]);
     SETS[id] = key;
   });
+  // 중앙역 도심 주민 30명(mosan_city_map.js npcs): 정면 그림 한 장씩, 모두 같은 키(h 92)로 그린다
+  ["chef", "baker", "barista", "florist", "rider", "guide", "police", "fire", "mail", "sanit",
+   "books", "musician", "store", "barber", "pharma", "fitness", "yoga", "tkd", "groomer", "mechanic",
+   "dev", "office", "police2", "emt", "cleaner", "busker", "skater", "influencer", "dogwalker", "tourist"].forEach(function (id) {
+    var key = "city_" + id;
+    M.engine[key] = makeSet(key + "_", ["front"]);
+    SETS[key] = key;
+  });
   // 나중에 생기는 그림 세트(정화한 원귀 펫 등)를 그때그때 불러오기
   M.engine.addSpriteSet = function (key, prefix, names) {
     if (SETS[key]) return;
