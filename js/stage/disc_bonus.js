@@ -123,19 +123,20 @@
       return [b.cx + (P[i][0] + (P[i + 1][0] - P[i][0]) * f) * b.size, b.cy + (P[i][1] + (P[i + 1][1] - P[i][1]) * f) * b.size];
     }
 
-    // want = { shape: 그림 이름, who: 펫 이름 } — 데리고 다니는 펫의 그림 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
+    // want = { shape: 그림 이름, who: 펫 이름, mul: 그 펫 레벨의 그림 점수 배율, steps: 몇 칸에 나눠 그릴지(작은 그림만) } — 데리고 다니는 펫의 그림 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
     function start(rc, cx, cy, size, want) {
       want = want || {};
       var name = SHAPES[want.shape] ? want.shape : RANDOM[Math.floor(Math.random() * RANDOM.length)];
       rc.st = "draw"; rc.t = 0; rc.spin = 20;
       rc.bn = { name: name, label: (want.who && SHAPES[want.shape] ? want.who + "의 " : "") + NAMES[name], pts: SHAPES[name], cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
-        hold: true, step: 0, from: 0, to: 0, mt: 1, md: 0.12, done: false };
+        mul: want.mul || 1, n: want.steps || STEPS, fly: want.steps ? 0 : FLY, hold: true, step: 0, from: 0, to: 0, mt: 1, md: 0.12, done: false };
     }
 
-    function step(rc, strong) {
+    // to = 작은 그림이 있어야 할 칸 (큰 그림과 박자를 똑같이 맞추려고 밖에서 정함)
+    function step(rc, strong, to) {
       var b = rc.bn;
-      if (!b || !b.hold || rc.t < FLY || b.step >= STEPS || b.mt < 1) return false;
-      b.from = b.to; b.step++; b.to = b.step / STEPS * N; b.mt = 0; b.strong = strong;
+      if (!b || !b.hold || b.step >= b.n || (!to && (rc.t < b.fly || b.mt < 1))) return false;
+      b.from = to ? b.last || 0 : b.to; b.step = Math.min(b.n, to || b.step + 1); b.to = b.step / b.n * N; b.mt = 0; b.strong = strong;
       rc.spin = Math.max(rc.spin, strong ? 34 : 24);
       return true; // 한 칸 나감 (효과음용)
     }
@@ -143,8 +144,8 @@
 
     function update(rc, dt) {
       var b = rc.bn, p;
-      if (rc.t < FLY) { // 그림 첫 점으로 휙
-        var f = rc.t / FLY, e = f * f * (3 - 2 * f); p = at(b, 0);
+      if (rc.t < b.fly) { // 그림 첫 점으로 휙
+        var f = rc.t / b.fly, e = f * f * (3 - 2 * f); p = at(b, 0);
         rc.x = b.x0 + (p[0] - b.x0) * e; rc.y = b.y0 + (p[1] - b.y0) * e;
         return -1;
       }
@@ -159,12 +160,12 @@
           if (b.onPang) b.onPang(b.strong);
           fx.node(rc.x, rc.y, b.size * (b.strong ? 0.22 : 0.15), rc.col.c);
           b.nodes = b.nodes || []; b.nodes.push([rc.x, rc.y, 0, b.strong]); // 마디: 빛나는 점이 남음
-          if (b.step >= STEPS) b.done = true;
+          if (b.step >= b.n) b.done = true;
         }
       } else if (!b.trail.length) { p = at(b, 0); rc.x = p[0]; rc.y = p[1]; b.trail.push(p); }
       if (b.done || (!b.hold && b.mt >= 1)) {
         marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 2.6 : 1.6, w: Math.max(3, b.size * 0.04), full: b.done });
-        return b.step / STEPS;
+        return b.step / b.n;
       }
       return -1;
     }
@@ -243,5 +244,5 @@
     return { start: start, step: step, release: release, update: update, draw: draw, STEPS: STEPS, marks: function () { return marks.map(function (m) { return +m.t.toFixed(2); }); } };
   }
 
-  window.GangsiDiscBonus = { create: create, shapes: SHAPES };
+  window.GangsiDiscBonus = { create: create, shapes: SHAPES, names: NAMES };
 })();

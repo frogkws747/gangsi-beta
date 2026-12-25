@@ -87,13 +87,14 @@
     { id: "red", c: "255,75,60", pts: 300, w: 11, bonus: true },
     { id: "gold", c: "255,205,70", pts: 500, w: 7, bonus: true }
   ];
-  // 보너스(빨강 · 금색) 확률은 콤보에 따라: 5콤보 1% · 10콤보 2% · 20콤보 8% · 50콤보 20% · 100콤보 이상 25% (그림 그리는 중엔 안 나옴)
+  // 보너스(빨강 · 금색) 확률은 콤보에 따라: 5콤보 1% · 10콤보 2% · 20콤보 8% · 50콤보 20% · 100콤보 이상 25% · 그림 그리는 도중에 나오면 그 자리에 작은 그림(mini)을 저절로 그림, 한 번에 3개까지
   function bonusChance(c) { return c >= 100 ? 0.25 : c >= 50 ? 0.2 : c >= 20 ? 0.08 : c >= 10 ? 0.02 : c >= 5 ? 0.01 : 0; }
+  function mainDraw() { return RECS.filter(function (r) { return r.st === "draw" && !r.mini; })[0]; } // 손으로 그리고 있는 큰 그림
   function pickColor() {
     var want = host.color && host.color(); // 연습판(tutorial)이 색을 정할 때만
     if (want) for (var k = 0; k < COLORS.length; k++) if (COLORS[k].id === want) return COLORS[k];
-    var drawing = RECS.some(function (r) { return r.st === "draw"; });
-    var bonus = !drawing && Math.random() < bonusChance(combo);
+    var busy = RECS.filter(function (r) { return r.mini && r.st === "draw" || r.col.bonus && (r.st === "in" || r.st === "idle"); }).length;
+    var bonus = busy < (mainDraw() ? 3 : 1) && Math.random() < bonusChance(combo);
     var list = COLORS.filter(function (c) { return !!c.bonus === bonus; });
     var tot = 0, i; for (i = 0; i < list.length; i++) tot += list[i].w;
     var r = Math.random() * tot; for (i = 0; i < list.length; i++) { r -= list[i].w; if (r < 0) return list[i]; }
@@ -123,24 +124,60 @@
   var RR = 0.105; // 판 반지름 (판 너비 비율)
   var showKeys = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; // 컴퓨터면 글자 보이기
   function cellUV(c) { return [0.16 + (c % 3 + 0.5) * 0.68 / 3, 0.15 + (Math.floor(c / 3) + 0.5) * 0.7 / 3]; }
+  // 그림 그리는 동안 펫 레벨만큼 더 뜨는 일반 구슬 (2업마다 1개 · pet_growth.js) — 바로 다음 칸에 그림과 같은 판정으로 터지며 점수 · 콤보 +
+  function spawnExtra(n) {
+    var used = {}, free = [], c;
+    RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || r.mini) used[r.cell] = 1; });
+    for (c = 0; c < 9; c++) if (!used[c]) free.push(c);
+    while (n-- > 0 && free.length > 1) { // 한 칸은 원래 나오는 원반 자리로 남김
+      c = free.splice(Math.floor(Math.random() * free.length), 1)[0];
+      var uv = cellUV(c), x = board.x + uv[0] * board.w, y = board.y + uv[1] * board.h;
+      RECS.push({ extra: 1, btn: -1, cell: c, u: uv[0], v: uv[1], x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
+      fx.appear(x, y, board.w * RR);
+    }
+  }
+  // 더 뜬 구슬이 한꺼번에 터질 때의 타격감: 개수만큼 흔들림 · 진동 · 쿵
+  function slam(n, g) {
+    if (!n) return;
+    shake = Math.max(shake, 8 + n * 1.5); sfx.hit(g.name, Math.min(4, n)); rp.beat((1.4 + n * 0.12) * power);
+    if (navigator.vibrate) try { navigator.vibrate(16 + n * 4); } catch (er) {}
+  }
+  function hitExtra(rc, g) {
+    var pts = Math.round(rc.col.pts * g.mul / 10) * 10;
+    combo++; score += pts; rc.st = "hit"; rc.t = 0; rc.spin = 30;
+    if (host.onExtra) host.onExtra();
+    fx.hit(rc.x, rc.y, rc.r * 0.6, rc.col.c); pop(rc.x, rc.y + rc.r * 0.2, "+" + pts, rc.col.c);
+    if (rc.col.bonus) startMini(rc, g);
+  }
+  // 그림 그리는 도중에 나온 빨강 · 금색: 그 자리에서 제 그림을 작게 저절로 그림
+  // 큰 그림에 남은 칸 수만큼 나눠 그려서 큰 그림과 똑같은 박자 · 똑같은 순간에 완성됨
+  function startMini(rc, g) {
+    var big = mainDraw(), left = bn.STEPS - big.bn.step, want = host.bonusShape && host.bonusShape(rc.col.id) || {};
+    want.steps = Math.max(1, left);
+    rc.mini = 1; rc.grade = g; rc.from = big.bn.step;
+    bn.start(rc, board.x + rc.u * board.w, board.y + rc.v * board.h, board.w * 0.1, want);
+    if (left < 1) bn.step(rc, true, 1); // 마지막 칸에 터졌으면 큰 그림과 함께 바로 완성
+  }
+  function minis() { return RECS.filter(function (r) { return r.mini && r.st === "draw"; }); }
   function spawn() {
     var used = {};
-    RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle") used[r.cell] = 1; });
+    RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || r.mini) used[r.cell] = 1; });
     var free = [];
     for (var c = 0; c < 9; c++) if (!used[c]) free.push(c);
-    if (!free.length || 9 - free.length >= MAX) return;
+    if (!free.length || RECS.filter(function (r) { return !r.extra && (r.st === "in" || r.st === "idle"); }).length >= MAX) return;
     var cell = free[Math.floor(Math.random() * free.length)], uv = cellUV(cell);
     var u = uv[0] + (Math.random() - 0.5) * 0.02, v = uv[1] + (Math.random() - 0.5) * 0.07; // 칸 안에서 살짝 어긋나게
     var x = board.x + u * board.w, y = board.y + v * board.h;
     // 게임패드 버튼 (A B X Y) 하나씩 — 판에 원반은 많아야 4개라 겹치지 않음
-    var usedB = {}; RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || r.st === "draw") usedB[r.btn] = 1; });
+    var usedB = {}; RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || (r.st === "draw" && !r.mini)) usedB[r.btn] = 1; });
     var freeB = [0, 1, 2, 3].filter(function (b) { return !usedB[b]; }), btn = freeB.length ? freeB[Math.floor(Math.random() * freeB.length)] : -1;
     RECS.push({ btn: btn, cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
     fx.appear(x, y, board.w * RR);
   }
   // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
-  function drawingGrade() { var d = RECS.filter(function (r) { return r.st === "draw"; })[0]; return d ? d.grade : null; }
+  function drawingGrade() { var d = mainDraw(); return d ? d.grade : null; }
   function hitRec(rc, forced) {
+    if (rc.extra) { if (forced) hitExtra(rc, forced); return; }
     var g = forced || grade();
     if (!g) { // 박자 밖: 원반이 금 가며 흐려짐 · 0점
       rc.st = "out"; rc.t = 0; rc.missed = 1;
@@ -155,6 +192,7 @@
     if (g.name === "PERFECT") host.burst(); else host.kick(0.6);
     judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c);
     sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
+    if (rc.col.bonus && mainDraw()) { fx.hit(rc.x, rc.y, rc.r * 0.6, rc.col.c); startMini(rc, g); return; }
     if (rc.col.bonus && !forced) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
       bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3, host.bonusShape && host.bonusShape(rc.col.id));
@@ -400,7 +438,7 @@
     e.preventDefault();
     if (!showKeys) showKeys = true; // 키보드를 쓰면 글자 보이기
     var rc = RECS.filter(function (r) { return r.cell === c && (r.st === "in" || r.st === "idle"); })[0];
-    if (rc) { hitRec(rc); if (rc.st === "draw") holdKey = c; }
+    if (rc) { hitRec(rc); if (rc.st === "draw" && !rc.mini) holdKey = c; }
     else { missCell = c; missT = 0.25; var uv = cellUV(c); missAt(board.x + uv[0] * board.w, board.y + uv[1] * board.h); }
   });
   // 게임패드 (표준 배치: 0 = A 아래 · 1 = B 오른쪽 · 2 = X 왼쪽 · 3 = Y 위 — 플스는 ✕ ○ □ △ 자리)
@@ -416,7 +454,7 @@
       if (down && !padPrev[i]) {
         padOn = true;
         var rc = RECS.filter(function (r) { return r.btn === i && (r.st === "in" || r.st === "idle"); })[0];
-        if (rc) { hitRec(rc); if (rc.st === "draw") holdPad = i; }
+        if (rc) { hitRec(rc); if (rc.st === "draw" && !rc.mini) holdPad = i; }
         else missAt(board.x + board.w / 2, board.y + board.h * 0.5);
       } else if (!down && padPrev[i] && holdPad === i) { holdPad = -1; letGo(); }
       padPrev[i] = down;
@@ -444,7 +482,7 @@
       if (hitAny || (rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.09) * 1.15) return;
       hitAny = true;
       hitRec(rc);
-      if (rc.st === "draw") holdPtr = e.pointerId;
+      if (rc.st === "draw" && !rc.mini) holdPtr = e.pointerId;
     });
     // 판 안 빈 곳을 누르면 MISS
     if (!hitAny && e.clientX > board.x + board.w * 0.1 && e.clientX < board.x + board.w * 0.9 && e.clientY > board.y + board.h * 0.08 && e.clientY < board.y + board.h * 0.92) missAt(e.clientX, e.clientY);
@@ -469,7 +507,8 @@
     if (hb !== lastHalf && hb >= 0) {
       lastHalf = hb;
       RECS.forEach(function (rc) {
-        if (rc.st !== "draw" || !bn.step(rc, hb % 2 === 0)) return;
+        if (rc.st !== "draw" || rc.mini || !bn.step(rc, hb % 2 === 0)) return;
+        minis().forEach(function (m) { bn.step(m, hb % 2 === 0, rc.bn.step - m.from); }); // 작은 그림도 같은 박자에 한 칸
         sfx.step(rc.bn.step, hb % 2 === 0);
         rc.bn.onPang = function (strong) { // 도착해서 팡! 할 때: 판이 흔들리고 테두리 물결 · 진동
           shake = Math.max(shake, strong ? 9 : 5);
@@ -477,14 +516,17 @@
           if (navigator.vibrate) try { navigator.vibrate(strong ? 18 : 8); } catch (er) {}
         };
         // 그림 속 박자도 판정: 보너스를 누를 때 받은 판정 그대로 한 칸마다 판정 · 콤보 · 점수
-        var g = rc.grade || GRADES[1], sp = Math.round(rc.col.pts * g.mul / 4 / 10) * 10;
+        var g = rc.grade || GRADES[1], sp = Math.round(rc.col.pts * g.mul * (rc.bn.mul || 1) / 4 / 10) * 10; // bn.mul = 펫 레벨의 그림 점수 배율
         combo++; score += sp; host.onStep(g.name);
         judges = judges.filter(function (j) { return j.tag !== rc; }); // 앞 칸 글자는 지우고 새 글자 (겹치지 않게)
         judge(rc.x, rc.y - board.w * 0.09, g.name, g.c); judges[judges.length - 1].tag = rc;
         pop(rc.x + board.w * 0.08, rc.y, "+" + sp, rc.col.c);
         if (g.name === "PERFECT") host.burst(); else host.kick(0.6);
         // 그림 박자마다 판에 있는 원반을 전부 같이 터뜨림 (그리는 중에 새로 생긴 것도 다음 박자에) — 같은 판정 그대로
+        slam(RECS.filter(function (r) { return r.extra && r.st === "in" || r.extra && r.st === "idle"; }).length, g);
         RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; }).forEach(function (r) { hitRec(r, g); });
+        // 홀수 칸(1·3·5·7)에 뜨고 바로 다음 칸에 터짐 → 그림 하나에 정확히 4번
+        if (rc.bn.step % 2 === 1 && host.orbs) spawnExtra(host.orbs());
       });
     }
   }
@@ -528,14 +570,19 @@
           else { rc.st = "out"; rc.t = 0; missAt(rc.x, rc.y - rc.r); } // 놓침
         }
       } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
-        rc.s = 1.05;
-        fx.spin(rc.x, rc.y, bw * RR, rc.ang, rc.spin, dt, rc.col.c);
+        rc.s = rc.mini ? 0.42 : 1.05;
+        fx.spin(rc.x, rc.y, bw * RR * (rc.mini ? 0.4 : 1), rc.ang, rc.spin, dt, rc.col.c);
         var fr = bn.update(rc, dt);
-        if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
-          var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) * (rc.mul || 1) / 10) * 10;
+        if (fr >= 0 && rc.mini) { // 작은 그림 완성
+          var mp = Math.round(rc.col.pts * fr * (rc.grade || GRADES[1]).mul * (rc.bn.mul || 1) / 10) * 10;
+          score += mp; fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 0.8, rc.col.c); pop(rc.bn.cx, rc.bn.cy, "+" + mp, rc.col.c);
+          rc.mini = 0; rc.st = "hit"; rc.t = 0.36; rc.free = 1;
+        } else if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
+          var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) * (rc.mul || 1) * (rc.bn.mul || 1) / 10) * 10;
           if (fr >= 1) sfx.finish();
           // 그림이 끝나면 판에 남은 원반도 모두 같은 판정으로 터뜨림 (끝나자마자 MISS 가 줄줄이 뜨지 않게)
           RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; }).forEach(function (r) { hitRec(r, rc.grade || GRADES[1]); });
+          minis().forEach(bn.release); // 큰 그림이 끝나면 작은 그림도 함께 끝 (일찍 떼면 그린 만큼)
           score += bonus;
           fx.hit(rc.x, rc.y, bw * RR * (fr >= 1 ? 1.8 : 1), rc.col.c);
           if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 2.4, rc.col.c);
@@ -557,9 +604,9 @@
       }
       rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
-      if (rc.st === "in" || rc.st === "idle") drawCue(rc);
-      if ((showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
-      if (rc.col.bonus && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
+      if (!rc.extra && (rc.st === "in" || rc.st === "idle")) drawCue(rc);
+      if (!rc.extra && (showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
+      if (rc.col.bonus && !rc.extra && !mainDraw() && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
     }
     drawMiss(dt);
     fx.draw(ctx, dt);

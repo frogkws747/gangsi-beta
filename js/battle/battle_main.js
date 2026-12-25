@@ -83,8 +83,8 @@
       : '<span class="face ghost" style="--c:' + info.color + '"></span>';
     var up = "";
     if (big && G) {
-      var g = G.get(), c = G.cost(lv), max = lv >= 10, can = !max && g.low >= c.low && g.boss >= c.boss;
-      up = '<span class="up' + (can ? " can" : "") + '" data-up="' + u + '">' + (max ? "MAX" : "강화 하급" + c.low + (c.boss ? " 대장" + c.boss : "")) + "</span>";
+      var can = window.GangsiGrowth.can(u);
+      up = '<span class="up' + (can ? " can" : "") + '" data-up="' + u + '">' + (can ? "레벨업 ▲" : "정보") + "</span>"; // 누르면 정보창 (pet_info.js)
     }
     return '<button class="party-card fc' + (pick >= 0 ? " on" : "") + (pick === 0 ? " lead" : "") + (fan ? " fan-on" : "") + '" data-id="' + u + '">' +
       (pick >= 0 ? "<i>" + (pick + 1) + "</i>" : "") + '<em class="lv">Lv.' + lv + "</em>" + face + '<b' + (info.name.length > 4 ? ' class="long"' : "") + ">" + (B.role ? B.ROLE_ICON[B.role(u)] : "") + info.name + "</b>" +
@@ -128,16 +128,11 @@
     if (tr.song && tr.song !== S.SONG.id) return window.location.reload(); // 곡이 바뀌면 새로 불러옴
     render();
   });
-  // 파티 카드: ⬆ = 레벨업, 그 밖 = 바꾸기 창 열기
+  // 파티 카드: 정보 · 레벨업 ▲ = 정보창, 그 밖 = 바꾸기 창 열기
   $("party-list").addEventListener("click", function (e) {
     var up = e.target.closest("[data-up]");
     if (up) {
-      if (B.growth && B.growth.up(up.dataset.up)) {
-        try { if (L.sfx && L.sfx.tick) L.sfx.tick(8); } catch (err) {}
-        render();
-        var c = $("party-list").querySelector('[data-id="' + up.dataset.up + '"]');
-        if (c) c.classList.add("pop");
-      }
+      if (window.GangsiPetInfo) window.GangsiPetInfo.open(up.dataset.up, render);
       return;
     }
     if (e.target.closest(".party-card, .party-edit")) $("party-sheet").classList.remove("hidden");

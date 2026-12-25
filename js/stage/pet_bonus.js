@@ -5,6 +5,7 @@
  * - 데리고 다니는 펫이 없거나 그림을 정하지 않은 펫이면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나
  * - 데리고 다니는 펫 = 마을 메뉴 🐾 펫에서 고른 것 (mimi_pet.js 와 같은 저장 gangsi_pet_follow_v1, 안 골랐으면 앞에서 3마리)
  * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 · cat 고양이 · fish 생선 · bell 방울 · mic 마이크 · wand 별 요술봉 · spray 락카 · riri 리리 글씨 · saturn 토성 (disc_bonus.js)
+ * - 레벨 효과: 그 펫 그림 점수 ↑ · 따라오는 펫이 2업 할 때마다 그림 그리는 동안 뜨는 일반 구슬 +1개 (js/data/pet_growth.js)
  * stage_disc.js 보다 먼저 불러온다.
  */
 (function () {
@@ -14,29 +15,31 @@
     nabi: { name: "나비", red: "bell", gold: "cat" },
     riri: { name: "리리", red: "spray", gold: "riri" }
   };
+  var REWARD = { mimi: "mimi", yuna: "yuna", nabi: "pet_nabi", riri: "pet_riri", sora: "pet_sora" };
+  function ghosts() { try { return (JSON.parse(localStorage.getItem("gangsi_spirits_v1") || "null") || {}).order || []; } catch (e) { return []; } }
+  function owns(id) { // 펫으로 얻었나
+    var R = window.GangsiLab && window.GangsiLab.rewards;
+    return REWARD[id] ? !!(R && R.has(REWARD[id])) : ghosts().indexOf(id) >= 0;
+  }
   function following() {
     var v = null;
     try { v = JSON.parse(localStorage.getItem("gangsi_pet_follow_v1") || "null"); } catch (e) {}
-    if (Array.isArray(v)) return v.slice(0, 3);
-    // 안 골랐으면 마을과 같은 순서로 앞에서 3마리: 미미 → 퀘스트 펫(나비 · 리리) → 유나
-    var R = window.GangsiLab && window.GangsiLab.rewards, out = [];
-    if (!R) return out;
-    if (R.has("mimi")) out.push("mimi");
-    if (R.has("pet_nabi")) out.push("nabi");
-    if (R.has("pet_riri")) out.push("riri");
-    if (R.has("yuna")) out.push("yuna");
-    return out.slice(0, 3);
+    if (Array.isArray(v)) return v.filter(owns).slice(0, 3);
+    // 안 골랐으면 마을과 같은 순서로 앞에서 3마리: 미미 → 퀘스트 펫(나비 · 리리 · 소라) → 유나 → 원귀 펫
+    return ["mimi", "nabi", "riri", "sora", "yuna"].filter(owns).concat(ghosts()).slice(0, 3);
   }
   window.GangsiPetBonus = {
     table: PET_BONUS,
     following: following,
+    owns: owns,
+    orbs: function () { return window.GangsiGrowth ? window.GangsiGrowth.orbs(following()) : 0; },
     // colId = "red" | "gold" → { shape, who } 또는 null
     pick: function (colId) {
       var list = following().filter(function (id) { return PET_BONUS[id] && PET_BONUS[id][colId]; });
       if (!list.length) return null;
-      var p = PET_BONUS[list[Math.floor(Math.random() * list.length)]]; // 데리고 다니는 펫 중 아무나
+      var id = list[Math.floor(Math.random() * list.length)], p = PET_BONUS[id], GR = window.GangsiGrowth; // 데리고 다니는 펫 중 아무나
       var sh = p[colId]; if (Array.isArray(sh)) sh = sh[Math.floor(Math.random() * sh.length)];
-      return { shape: sh, who: p.name };
+      return { shape: sh, who: p.name, mul: GR ? GR.drawAt(GR.lv(id)) : 1 };
     }
   };
 })();

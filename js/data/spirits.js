@@ -98,9 +98,9 @@
       function mix(x) { return x.map(function (v) { return [Math.random(), v]; }).sort(function (p, q) { return p[0] - q[0]; }).map(function (p) { return p[1]; }); }
       return mix(a).concat(mix(b)).slice(0, 3);
     },
-    // 마을에서 따라다닐 펫: 최근에 정화한 2명 { key: "ev_x" | "lw_y", name }
+    // 마을에서 따라다닐 수 있는 원귀 펫 전부 (얻은 순서 · 누가 따라올지는 메뉴에서 3마리까지) { key: "ev_x" | "lw_y", name }
     pets: function () {
-      return load().order.slice(-2).map(function (k) {
+      return load().order.map(function (k) {
         var low = k.indexOf("lw_") === 0, d = low ? lowById(k.slice(3)) : byId(k.slice(3));
         return d ? { key: k, name: d.name } : null;
       }).filter(Boolean);

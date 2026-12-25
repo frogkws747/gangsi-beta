@@ -64,6 +64,7 @@
   }
   function toggle(id) {
     var was = openId;
+    if (window.GangsiPetInfo) window.GangsiPetInfo.close();
     openId = was === id ? null : id;
     // 닫히는 칸은 내용을 남겨둔 채 접고, 새 칸은 내용을 채운 뒤 펼친다
     list.querySelectorAll(".vm-sec").forEach(function (el) {
@@ -250,14 +251,9 @@
   // ── 🐾 펫 ──
   function petList() {
     var a = [];
-    if (L && L.rewards && L.REWARD_INFO) {
-      var got = L.rewards.has("mimi"), info = L.REWARD_INFO.mimi;
-      a.push({ id: "mimi", name: got ? info.name : "???", img: info.img, on: got, note: got ? "졸졸 따라다녀요" : "첫 앨범 곡을 모두 C 이상으로" });
-    }
-    if (L && L.rewards && L.rewards.has("yuna")) a.push({ id: "yuna", name: "유나", img: "./assets/chars/yuna_portrait.webp?v=1", on: true, note: "아이돌 강시 · 배틀 동료" });
-    var PQ = M.engine.petQuest; // 퀘스트 동료 (나비 · 리리 …): 얻었으면 함께, 아직이면 ??? + 힌트
+    var PQ = M.engine.petQuest, R = L && L.rewards; // 퀘스트 펫 (미미 · 유나 · 나비 …): 얻었으면 함께, 아직이면 ??? + 힌트
     if (PQ) PQ.pets.forEach(function (p) {
-      var have = PQ.owned().some(function (o) { return o.id === p.id; });
+      var have = p.reward ? !!(R && R.has(p.reward)) : PQ.owned().some(function (o) { return o.id === p.id; });
       a.push({ id: p.id, name: have ? p.name : "???", img: "./assets/chars/" + p.sprite + "_portrait.webp?v=2", on: have,
         note: have ? "마을에서 함께해요" : (p.unknown || "어딘가의 강시") + (p.night ? " · 밤에 만나요" : "") });
     });
@@ -274,11 +270,21 @@
     html += a.map(function (p) {
       var f = p.on && can.indexOf(p.id) >= 0 ? '<button type="button" class="vm-follow' + (fol.indexOf(p.id) >= 0 ? " on" : "") + '" data-act="follow" data-id="' + esc(p.id) + '">' +
         (fol.indexOf(p.id) >= 0 ? "따라오는 중" : "따라오기") + "</button>" : "";
-      return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + "</b><small>" + esc(p.note) + "</small></span>" + f + "</div>";
+      var GR = window.GangsiGrowth, more = p.on && window.GangsiPetInfo ? '<button type="button" class="vm-info" data-act="petinfo" data-id="' + esc(p.id) + '">' + (GR.can(p.id) ? "레벨업 ▲" : "정보") + "</button>" : "";
+      return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + (p.on && GR ? "<em>Lv." + GR.lv(p.id) + "</em>" : "") + "</b><small>" + esc(p.note) + "</small></span>" +
+        (f || more ? '<div class="vm-pbtn">' + more + f + "</div>" : "") + "</div>";
     }).join("");
     var gold = L && L.rewards && L.rewards.has("mimi_gold");
     if (gold) html += '<button type="button" class="vm-act" data-act="skin">미미 옷 바꾸기</button>';
     return html + '<p class="vm-empty">원귀를 이기면 낮은 확률(5% 미만)로 펫이 돼요</p>';
+  }
+
+  // 펫 목록 다시 그리기 — 펼쳐 둔 정보(pet_info.js)와 스크롤 자리는 그대로
+  function petPaint(box) {
+    var PI = window.GangsiPetInfo, id = PI && PI.current(), node = id && PI.node(), top = list.scrollTop;
+    box.innerHTML = petBody();
+    var b = id && box.querySelector('[data-act="petinfo"][data-id="' + id + '"]');
+    if (b) { b.closest(".vm-pet").insertAdjacentElement("afterend", node); list.scrollTop = top; }
   }
 
   // ── 🧭 바로가기 · ⚙️ 설정 ──
@@ -328,8 +334,14 @@
     if (act.indexOf("bk-") === 0) { backup(act, el); return; }
     if (act === "follow") { // 따라다닐 펫 고르기 (최대 3마리 · mimi_pet.js)
       var r = M.engine.mapPet && M.engine.mapPet.toggle(id), box = el.closest(".vm-in");
-      if (box) box.innerHTML = petBody();
+      if (box) petPaint(box);
       if (r === "full" && box) { var tip = box.querySelector(".vm-follow-tip"); if (tip) tip.innerHTML = "3마리까지만 따라올 수 있어요 · 먼저 한 마리를 빼 주세요"; }
+      return;
+    }
+    if (act === "petinfo") { // 펫 정보창 (pet_info.js): 레벨 · 리듬 효과 · 꾹 누르는 그림
+      var PI = window.GangsiPetInfo, pin = el.closest(".vm-in");
+      if (PI.current() === id) PI.close();
+      else PI.open(id, function () { petPaint(pin); }, el.closest(".vm-pet"));
       return;
     }
     if (act === "song") {

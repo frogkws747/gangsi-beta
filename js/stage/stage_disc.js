@@ -21,9 +21,11 @@
     canSpawn: function (b) { var s = P.section(); return !!s && s.type === "play" && (!S.arena || !!noteBeats[b]); },
     every: function () { var s = P.section(); return S.arena || (s && s.phase >= 2) ? 1 : 2; },
     onHit: function (g, errMs) { P.discHit(g, errMs); },
-    onStep: function () {},
+    onStep: function () { P.discCombo(); }, // 그림 한 칸마다 콤보 +1 (판 위 콤보와 위쪽 콤보 숫자를 같게)
     onMiss: function () { P.discMiss(); },
     bonusShape: function (colId) { return window.GangsiPetBonus ? window.GangsiPetBonus.pick(colId) : null; }, // 데리고 다니는 펫의 보너스 그림 (pet_bonus.js)
+    orbs: function () { return window.GangsiPetBonus ? window.GangsiPetBonus.orbs() : 0; }, // 그림 그리는 동안 박자마다 더 뜨는 일반 구슬 수 (펫 레벨)
+    onExtra: function () { P.discCombo(); }, // 더 뜬 구슬이 터짐: 콤보만 +1 (정확도 · 배틀 공격 횟수는 그대로)
     kick: function (p) { if (S.neon) S.neon.kick(p); },
     burst: function () { if (S.neon) S.neon.burst(); },
     missFx: function () {}
@@ -47,6 +49,7 @@
     draw: function (ctx) { game.draw(ctx, lastDt); },
     down: function (e) { game.down(e); },
     results: function () { return game.results(); },
+    rows: function () { return [["점수", game.score().toLocaleString()]]; }, // 결과 화면에 더할 줄
     whenReady: function () { return game.whenReady(); }, // 시작 전에 그림을 다 받을 때까지 기다림 (stage_main onStart)
     game: game
   };

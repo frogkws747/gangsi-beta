@@ -253,9 +253,9 @@
     var rows = [
       ["정확도", acc + "% (" + rank + ")"],
       ["PERFECT", counts.PERFECT], ["GREAT", counts.GREAT], ["GOOD", counts.GOOD], ["MISS", counts.MISS],
-      ["최고 콤보", maxCombo],
+      ["최고 콤보", maxCombo]].concat(S.disc ? S.disc.rows() : [], [
       ["평균 박자 차이", (avg > 0 ? "+" : "") + avg + "ms " + (Math.abs(avg) <= 15 ? "딱 좋아요" : avg > 0 ? "(늦게 떼요)" : "(빨리 떼요)")]
-    ];
+    ]);
     [1, 2, 3].forEach(function (ph) {
       var st = phaseStats[ph];
       if (st && st.total) rows.push([ph + "페이즈 정확도", Math.round((st.sum / st.total) * 100) + "%"]);
@@ -677,7 +677,7 @@
   var OFF = { x: -999, y: -999 }; // 태극 원반 판정은 부적판 좌표가 없음 → 붓 불꽃은 화면 밖에
   S.play = { t: songT, lay: function () { return lay; }, view: function () { return [viewW, viewH]; }, section: function () { return sectionAt(songT()); },
     discHit: function (g, errMs) { var s = sectionAt(songT()); resolveHit({ disc: 1, phase: (s && s.phase) || 1 }, { grade: g, errMs: errMs, reason: "" }, OFF, []); },
-    discMiss: function () { var s = sectionAt(songT()); resolveMiss({ disc: 1, phase: (s && s.phase) || 1 }, "", null, OFF); },
+    discMiss: function () { var s = sectionAt(songT()); resolveMiss({ disc: 1, phase: (s && s.phase) || 1 }, "", null, OFF); }, discCombo: function () { maxCombo = Math.max(maxCombo, ++combo); $("hud-combo").textContent = String(combo); },
     mode: function () { return mode; }, setMode: function (m) { mode = m; drawing = null; la.setBrushSpeed(0); }, ctx: function () { return actx; }, restart: onStart, quit: quit };
 
   // 검증용 읽기 창구
