@@ -16,7 +16,8 @@
  *   album : 동료가 되면 함께 얻는 앨범 { title, song } — rewards.give("pet_" + id) 로 그 곡이 열린다(stage_records.js)
  *   reward: 있으면 "pet_"+id 대신 이 보상을 준다(유나 = "yuna": 배틀 동료 · 마을 펫 · 앨범). 이미 그 보상이 있으면 동료로 친다
  * 진행 상황은 localStorage "gangsi.petQuest" 에 저장. 주소 ?petreset=1 은 처음부터, ?pet=nabi · ?pet=all 은 바로 얻기(테스트 서버에서만).
- * 미미는 처음부터 함께하는 펫이라 여기 없다(mimi_pet.js 가 owned() 목록 앞에 붙인다).
+ * 미미: 첫 퀘스트(당산나무). 보상 "mimi" 라 동료가 되면 mimi_pet.js 가 owned() 목록 앞에 붙여 따라오게 한다.
+ *   대사 한 줄에 cut: "그림 주소" 를 붙이면 대화 도중 컷신 그림이 뜬다(cut: false 면 내림).
  * map_travel.js 뒤에 불러온다.
  */
 (function () {
@@ -29,6 +30,66 @@
   var SPEAKERS = { idan: { name: "김이단", face: "./assets/chars/kim_idan_portrait.webp?v=1" } };
   var I = "\u0001"; // 줄 앞에 붙이면 이단이 말함(물건을 주웠을 때 같은 혼잣말)
   var PETS = [
+    {
+      // 「이단의 첫 가락」 — 첫 동료. 당산나무 아래 울던 아기 강시. 이단이 처음으로 영혼의 기억(환영)을 보고 마음속 가락을 듣는다.
+      //   = 이단이 자기 능력을 처음 깨닫는 이야기. 대사 중 cut 은 컷신 그림(assets/stage/mimi_cut1~8.webp).
+      // 동료가 되면 보상 "mimi"(첫 앨범 · 마을 펫) — 예전에 첫 곡으로 미미를 얻은 저장은 이미 동료로 친다.
+      id: "mimi", name: "미미", unknown: "당산나무 아래 아기 강시", sprite: "mimi", h: 70, reward: "mimi",
+      album: { title: "첫 앨범", song: "gravity_anchor" },
+      face: "./assets/chars/mimi_portrait.webp?v=1",
+      npc: { map: "mosanVillage", col: 2, row: 6, facing: "right" }, // 마을 왼쪽 위 당산나무 아래
+      steps: [
+        {
+          at: "npc",
+          say: [
+            { who: "idan", cut: "./assets/stage/mimi_cut1.webp?v=1", text: "(당산나무 아래… 아주 작은 강시가 무릎을 끌어안고 떨고 있다. 한쪽 발엔 신발이 없다.)" },
+            { who: "idan", text: "\"…아기 강시? 괜찮아, 무서워하지 마. 나 나쁜 도사 아니야.\"" },
+            { who: "idan", text: "\"…아니, 모산파에서 쫓겨났으니 도사도 아니지만.\"" },
+            "…흐, 흐윽… 미… 미…",
+            { who: "idan", cut: "./assets/stage/mimi_cut2.webp?v=1", text: "(손을 내밀자, 작은 손이 소매 끝을 꼭 붙잡는다.)" },
+            { who: "idan", cut: "./assets/stage/mimi_cut3.webp?v=1", text: "(그 순간 — 눈앞이 따뜻하게 번진다. 등불 켜진 방, 흥얼거리는 자장가, 작은 발에 <b>꽃신</b>을 신겨 주는 손…)" },
+            { who: "idan", text: "\"…방금 그건 뭐지? 이 아이의… 기억?\"" },
+            { who: "idan", cut: "./assets/stage/mimi_cut4.webp?v=1", text: "\"그리고 이 노래… 귀가 아니라 가슴으로 들려. 이 아이 마음속에서 울리고 있어.\"" },
+            { who: "idan", text: "\"모산파에선 부적으로 영혼을 묶으라고만 가르쳤는데… 나는 <b>영혼의 마음이 들리는 거</b>였구나.\"" },
+            { who: "idan", text: "\"환영 속 그 꽃신… 검은 비단에 빨간 꽃. 네가 잃어버린 건 그거지? 찾아 줄게. 여기서 기다려.\"" },
+            "…미… (고개를 끄덕이며 소매를 놓는다)"
+          ],
+          tracker: "꽃신 찾기 · 모산리 당산나무 뒤쪽 뿌리"
+        },
+        {
+          at: { map: "mosanVillage", col: 1, row: 7 },
+          item: "아기 꽃신",
+          say: [
+            { who: "idan", cut: "./assets/stage/mimi_cut5.webp?v=1", text: "(당산나무 뿌리 틈, 이끼 사이에서 무언가 희미하게 빛난다 — 검은 비단에 빨간 꽃 자수. 환영에서 본 그 꽃신이다.)" },
+            { who: "idan", text: "\"…이렇게 가까이 있었는데. 혼자서는 못 찾았구나.\"" }
+          ],
+          tracker: "꽃신을 아기 강시에게 · 모산리 당산나무 아래"
+        },
+        {
+          at: "npc",
+          purify: { song: "gravity_anchor", button: "정화의 부적 그리기" },
+          say: [
+            "…! (꽃신을 보자 눈이 동그래진다)",
+            { who: "idan", text: "(꽃신을 신겨 주자, 가슴속 가락이 또렷하게 울린다.)" },
+            { who: "idan", cut: "./assets/stage/mimi_cut6.webp?v=1", text: "\"붓 끝이 안 떨려… 이 가락에 맞추면 부적을 그을 수 있을 것 같아!\"" },
+            { who: "idan", text: "\"박자에 맞춰 <b>정화의 부적</b>을 끝까지 그릴게. 조금만 참아.\"" }
+          ],
+          retry: [
+            "…미… (울먹이며 소매를 잡는다)",
+            { who: "idan", text: "\"괜찮아. 다시 한 번, 그 가락 그대로.\"" }
+          ],
+          after: [
+            { cut: "./assets/stage/mimi_cut7.webp?v=1", text: "…미미! (처음으로 또박또박) 엄마가… 미미라고 불렀어!" },
+            "꽃신 신고 아장아장 걸으면, 엄마가 노래 불러 줬어. 이제 다 기억나!",
+            { who: "idan", text: "\"미미. 예쁜 이름이다.\"" },
+            { who: "idan", text: "\"…너처럼 길을 잃은 영혼이 또 있겠지? 이제 알 것 같아. 내가 할 일이 뭔지.\"" },
+            { cut: "./assets/stage/mimi_cut8.webp?v=1", text: "미미도 같이 갈래! 도사님 따라갈래! 콩콩!" },
+            { who: "idan", text: "\"좋아. 오늘부터 이단 강시 사무소, 첫 번째 식구다.\"" }
+          ]
+        }
+      ],
+      wait: "…미… (당산나무 뒤쪽을 손가락으로 가리킨다)"
+    },
     {
       // 「꼭대기까지」 — 데뷔를 꿈꾸던 연습생. 기억은 없지만 살던 옥탑방 근처 골목이 이유도 모르게 마음 편해 머문다.
       //   사람들은 놀라 도망치고, 도망가지 않은 건 이단뿐. 연습생 시절 다이어리(이름·안무·가사·스케줄)로 기억을 되찾는다.
@@ -301,7 +362,7 @@
   // ---------- 화면(대화창 · 퀘스트 안내 · 동료 축하) ----------
   var ui = document.getElementById("village-ui");
   function mk(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; (parent || ui).appendChild(e); return e; }
-  var box = null, face, nameEl, textEl, nextBtn, tracker, joinEl;
+  var box = null, face, nameEl, textEl, nextBtn, tracker, joinEl, cutEl, cutImg;
   function buildUi() {
     if (box || !ui) return;
     box = mk("div", "v-dialog pq-dialog hidden");
@@ -313,12 +374,15 @@
     nextBtn.addEventListener("click", nextLine);
     tracker = mk("div", "pq-tracker hidden");
     joinEl = mk("div", "pq-join hidden");
+    cutEl = mk("div", "pq-cut hidden"); // 대화 도중 컷신 그림 (대사의 cut)
+    cutImg = mk("img", "pq-cut-img", cutEl);
   }
   var talk = null; // { pet, lines, i, done }
   function openTalk(p, lines, done, lastLabel) {
     buildUi();
     if (!box) return;
     talk = { pet: p, lines: lines, i: 0, done: done, last: lastLabel };
+    lines.forEach(function (ln) { if (ln && ln.cut) { var im = new Image(); im.src = ln.cut; } }); // 컷신 미리 불러오기
     showLine();
     box.classList.remove("hidden");
     document.body.classList.add("pq-open"); // 대화 중엔 아래쪽 다른 버튼 숨기기
@@ -331,6 +395,11 @@
     face.src = sp ? sp.face : p.face;
     nameEl.textContent = sp ? sp.name : owned(p) ? p.name + " · 동료" : (p.unknown || p.name) + " · 펫 퀘스트"; // 이름을 되찾기 전엔 '이름 모를' 이름으로
     textEl.innerHTML = text;
+    // 컷신: 대사에 cut 이 있으면 그 그림을 띄우고, 다음 cut 이 나오거나 cut: false 이거나 대화가 끝날 때까지 둔다
+    if (ln && typeof ln === "object" && "cut" in ln) {
+      if (ln.cut) { cutImg.src = ln.cut; cutEl.classList.remove("hidden"); cutEl.classList.remove("pq-cut-in"); void cutEl.offsetWidth; cutEl.classList.add("pq-cut-in"); }
+      else cutEl.classList.add("hidden");
+    }
     nextBtn.textContent = talk.i < talk.lines.length - 1 ? "다음 ▶" : (talk.last || "알겠어!");
   }
   function nextLine() {
@@ -339,6 +408,7 @@
     var done = talk.done;
     talk = null;
     box.classList.add("hidden");
+    if (cutEl) cutEl.classList.add("hidden");
     document.body.classList.remove("pq-open");
     if (done) done();
   }

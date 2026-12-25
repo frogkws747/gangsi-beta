@@ -3,7 +3,6 @@
  * - 다음 목표(pet_quest.targets 의 첫 번째: 진행 중인 것 먼저, 없으면 새 이야기 하나)를 향해 금색 화살표
  * - 목표가 다른 지도에 있으면: 지도끼리 이어진 길(portal)을 따라 지금 지도에서 나가야 할 출구를 가리킨다
  * - 화면 안이면 그 칸 위에서 통통 튀는 화살표, 화면 밖이면 화면 가장자리에서 그쪽을 가리키는 화살표
- * - 첫 목표가 미미의 노래면 화살표 대신 위쪽 안내 줄이 반짝이고, 누르면 바로 그 곡으로
  * - 밤에 가야 하는 목표인데 낮이면 오른쪽 위 시간 버튼이 반짝인다
  * map_spirits.js 뒤에 불러온다.
  */
@@ -73,22 +72,12 @@
   }
 
   var acc = 0, cached = null, needNight = false, nightOn = false;
-  // 첫 목표(미미의 노래) 안내 줄을 누르면 바로 그 곡으로
-  document.addEventListener("click", function (e) {
-    var tr = e.target && e.target.closest && e.target.closest(".pq-tracker.wg-tap");
-    if (tr) { e.stopPropagation(); window.location.href = "./play.html?song=gravity_anchor"; }
-  }, true);
   var baseRender = R.render;
   R.render = function (ctx, dt) {
     baseRender(ctx, dt);
-    var Rw = window.GangsiLab && window.GangsiLab.rewards;
-    var wantMenu = !!(Rw && !Rw.has("mimi"));
-    var tr = document.querySelector(".pq-tracker"); // 첫 노래 안내 줄이 반짝 · 누르면 곡으로
-    if (tr && tr.classList.contains("wg-tap") !== wantMenu) tr.classList.toggle("wg-tap", wantMenu);
     if (needNight !== nightOn) { var tb = document.querySelector(".v-time"); if (tb) { tb.classList.toggle("wg-glow", needNight); nightOn = needNight; } }
     var info = R.getInfo();
     if (!info || !info.mapId || hidden(info)) return;
-    if (wantMenu) return; // 첫 목표는 미미의 노래 → 화살표 대신 안내 줄만 (안내가 두 갈래가 되지 않게)
     acc += dt || 0.016;
     if (!cached || acc > 0.5) { acc = 0; cached = goal(); }
     var g = cached;

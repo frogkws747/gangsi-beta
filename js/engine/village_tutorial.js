@@ -2,7 +2,7 @@
  * 마을 튜토리얼 — 처음 마을에 온 사람에게 김이단이 화면 아래에서 하나씩 알려 줌 (직접 해 봐야 다음으로)
  * 1) 화면을 눌러 걷기 (2칸 이상 움직이면)  2) 오른쪽 아래 작은 지도 누르기 (전체 지도가 열리면)
  * 3) ! 영혼에게 말 걸기 (퀘스트 대화가 시작되면)  4) 정화 대결 · 리듬 연습 안내 → 끝
- * 첫 앨범(미미)이 아직 없으면: 3) 지도 표시 설명(알겠어)  4) 미미의 노래로 첫 앨범 (▶ 미미의 노래 · 리듬 연습 먼저 · 나중에)
+ * 첫 앨범(미미)이 아직 없으면: 3) 지도 표시 설명(알겠어)  4) 당산나무 아래 아기 강시(미미 퀘스트)에게 가 보기 (알겠어 · 리듬 연습 먼저)
  * 대화 · 메뉴 · 전체 지도가 열려 있으면 잠깐 숨김. 끝나거나 ✕ 를 누르면 localStorage "gangsi.tut.village" = 1.
  * minimap.js · pet_quest.js 뒤에 불러온다.
  */
@@ -29,14 +29,14 @@
     { t: "마을 튜토리얼 3/4 · 영혼 찾기", h: "지도에서 <b class='y'>!</b> 는 새 이야기, <b class='b'>?</b> 는 다시 말 걸기, <b class='p'>✦</b> 는 찾을 물건이야. 머리 위에 <b class='y'>!</b> 가 뜬 영혼을 찾아가 눌러서 말을 걸어 봐." },
     { t: "마을 튜토리얼 4/4 · 정화", h: "영혼이 남긴 노래로 <b>리듬 대결</b>을 해서 마음을 달래 주면 동료가 돼. 원반 누르기가 처음이면 연습판부터 해 봐!", end: true }
   ];
-  // 아직 첫 앨범(미미)이 없으면: 3단계는 표시 설명만(알겠어로 넘김), 4단계는 미미의 노래로 첫 앨범 얻기
-  var SONG = "./play.html?song=gravity_anchor", first = false;
+  // 아직 미미가 없으면: 3단계는 표시 설명만(알겠어로 넘김), 4단계는 당산나무 아래 미미 퀘스트로 안내
+  var first = false;
   function firstTime() { var Rw = window.GangsiLab && window.GangsiLab.rewards; return !!(Rw && !Rw.has("mimi")); } // 보상 정보는 이 파일보다 늦게 준비될 수 있어 그때그때 확인
   function useFirst() {
     if (first || !firstTime()) return;
     first = true;
     STEPS[2] = { t: "마을 튜토리얼 3/4 · 지도 표시", h: "지도에서 <b class='y'>!</b> 는 새 이야기, <b class='b'>?</b> 는 다시 말 걸기, <b class='p'>✦</b> 는 찾을 물건이야. 금색 화살표가 다음에 갈 곳을 가리켜.", ok: true };
-    STEPS[3] = { t: "마을 튜토리얼 4/4 · 첫 노래", h: "먼저 <b>미미의 노래 「Gravity Anchor」</b>를 C 등급 이상으로 깨 봐. <b>첫 앨범</b>을 얻고 미미가 동료가 돼!", first: true, end: true };
+    STEPS[3] = { t: "마을 튜토리얼 4/4 · 첫 만남", h: "마을 왼쪽 위 <b>당산나무</b> 아래에서 누군가 울고 있어. <b>금색 화살표</b>를 따라가서 눌러 말을 걸어 봐.", first: true, end: true };
   }
   var cur = -1, start = null, talked = false, hinted = null;
 
@@ -49,10 +49,9 @@
       k.addEventListener("click", function () { show(3); }); btns.appendChild(k);
     }
     if (s.first) {
-      var g = document.createElement("a"); g.className = "vt-btn"; g.href = SONG; g.textContent = "▶ 미미의 노래"; g.addEventListener("click", function () { finish(true); });
-      var pr = document.createElement("a"); pr.className = "vt-btn sub"; pr.href = "./tutorial.html?back=" + encodeURIComponent(SONG); pr.textContent = "리듬 연습 먼저"; pr.addEventListener("click", function () { finish(true); });
-      var lt = document.createElement("button"); lt.type = "button"; lt.className = "vt-btn sub"; lt.textContent = "나중에"; lt.addEventListener("click", function () { finish(); });
-      btns.appendChild(g); btns.appendChild(pr); btns.appendChild(lt);
+      var lt = document.createElement("button"); lt.type = "button"; lt.className = "vt-btn"; lt.textContent = "알겠어"; lt.addEventListener("click", function () { finish(); });
+      var pr = document.createElement("a"); pr.className = "vt-btn sub"; pr.href = "./tutorial.html"; pr.textContent = "리듬 연습 먼저"; pr.addEventListener("click", function () { finish(true); });
+      btns.appendChild(lt); btns.appendChild(pr);
     } else if (s.end) {
       var a = document.createElement("a"); a.className = "vt-btn"; a.href = "./tutorial.html"; a.textContent = "리듬 연습"; a.addEventListener("click", function () { finish(true); });
       var b = document.createElement("button"); b.type = "button"; b.className = "vt-btn sub"; b.textContent = "알겠어"; b.addEventListener("click", function () { finish(); });

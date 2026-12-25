@@ -49,7 +49,7 @@
     var fresh = L.rewards ? L.rewards.check() : [];
     if (fromPet && L.rewards && L.rewards.give) {
       // 완주 = 정화 완료: 그 동료의 앨범을 얻고, 마을로 돌아가면 동료가 된다
-      var rid = fromPet === "yuna" ? "yuna" : "pet_" + fromPet; // 유나는 보상 "yuna"(배틀 동료 · 펫 · 앨범)
+      var rid = fromPet === "yuna" || fromPet === "mimi" ? fromPet : "pet_" + fromPet; // 유나 "yuna" · 미미 "mimi"(첫 앨범) 는 보상 이름 그대로
       if (L.rewards.give(rid)) fresh.push(rid);
       try {
         var pd = JSON.parse(window.localStorage.getItem(PURIFY_KEY) || "null") || { pet: fromPet };
