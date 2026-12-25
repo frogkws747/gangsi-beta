@@ -77,7 +77,7 @@
   }
   var dpr = 1, time = 0, acc = 0;
   function drawSmall(info) {
-    dpr = Math.min(3, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== SW * dpr) { cv.width = SW * dpr; cv.height = SH * dpr; cv.style.width = SW + "px"; cv.style.height = SH + "px"; }
     var ctx = cx, sx = SW / MW, sy = SH / MH, im = img(info.mapId);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -120,7 +120,7 @@
     // 칸 크기: 9:16 지도 3×3 이 들어가게
     var cw = Math.min((bw - gap * (COLS + 1)) / COLS, ((bh - gap * (ROWS + 1)) / ROWS) * 9 / 16), ch = cw * 16 / 9;
     var W = cw * COLS + gap * (COLS + 1), H = ch * ROWS + gap * (ROWS + 1);
-    dpr = Math.min(3, window.devicePixelRatio || 1);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
     bcv.width = Math.round(W * dpr); bcv.height = Math.round(H * dpr); bcv.style.width = W + "px"; bcv.style.height = H + "px";
     var ctx = bcx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

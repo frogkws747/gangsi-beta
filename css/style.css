@@ -422,13 +422,12 @@ html, body {
   padding: 8px 12px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(16, 10, 22, 0.74);
+  background: rgba(16, 10, 22, 0.84); /* 뒤 흐림(backdrop-filter)은 움직이는 마을 위에서 폰이 매 장면 다시 계산해서 무거움 → 뺌 */
   color: #f7f0dd;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   pointer-events: auto;
-  backdrop-filter: blur(4px);
 }
 
 #village-exit { left: 10px; }

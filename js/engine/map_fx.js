@@ -290,25 +290,40 @@
   }
 
   // 블룸 + 틸트시프트: 지금까지 그린 캔버스를 작게 줄였다가 다시 키워 흐림을 만든다
+  //   가볍게: 흐림 재료(작게 줄인 그림)는 2장면에 한 번만 새로 뜸 · 흐림 띠는 절반 크기로 만들어 키움
+  //   폰이 버벅이면(평균 40장면/초 미만) 흐림 · 번짐은 끄고 가장자리 어둡게만 (lite)
+  var blurTick = 0, lite = false, slowT = 0;
+  function watchSpeed(dt) {
+    if (lite || !dt) return;
+    if (dt > 0.2) return; // 지도 불러올 때 한 번 멈칫한 건 빼고
+    if (dt > 1 / 40) slowT += dt; else slowT = Math.max(0, slowT - dt * 0.5);
+    if (slowT > 1.5) lite = true;
+  }
   function postBlur(ctx, s, dof) {
     var cv = ctx.canvas;
     var cw = cv.width;
     var ch = cv.height;
     if (!cw || !ch) return;
-    if (small.width !== Math.round(cw / 10)) {
+    if (lite) { vignette(ctx, s, cw, ch); return; }
+    var hw = Math.round(cw / 2), hh = Math.round(ch / 2), fresh = false;
+    if (small.width !== Math.max(8, Math.round(cw / 10))) {
       small.width = Math.max(8, Math.round(cw / 10));
       small.height = Math.max(8, Math.round(ch / 10));
       mid.width = Math.max(8, Math.round(cw / 4));
       mid.height = Math.max(8, Math.round(ch / 4));
-      band.width = cw;
-      band.height = ch;
+      band.width = hw;
+      band.height = hh;
+      fresh = true;
     }
-    var sg = small.getContext("2d");
-    sg.clearRect(0, 0, small.width, small.height);
-    sg.drawImage(cv, 0, 0, small.width, small.height);
-    var mg = mid.getContext("2d");
-    mg.clearRect(0, 0, mid.width, mid.height);
-    mg.drawImage(cv, 0, 0, mid.width, mid.height);
+    if (fresh || (blurTick++ & 1) === 0) {
+      var sg = small.getContext("2d");
+      sg.clearRect(0, 0, small.width, small.height);
+      sg.drawImage(cv, 0, 0, small.width, small.height);
+      var mg = mid.getContext("2d");
+      mg.clearRect(0, 0, mid.width, mid.height);
+      mg.drawImage(cv, 0, 0, mid.width, mid.height);
+    }
+    var cwF = cw, chF = ch; cw = hw; ch = hh; // 띠는 절반 크기로
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -330,15 +345,22 @@
       bg.fillStyle = g;
       bg.fillRect(0, 0, cw, ch);
     }
-    ctx.drawImage(band, 0, 0);
+    cw = cwF; ch = chF;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(band, 0, 0, cw, ch);
 
     // 블룸: 밝은 곳이 몽글몽글 번지게
     ctx.globalCompositeOperation = "screen";
     ctx.globalAlpha = 0.14 + 0.2 * s.night + 0.1 * s.dusk;
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(small, 0, 0, cw, ch);
-
-    // 가장자리 어둡게
+    ctx.restore();
+    vignette(ctx, s, cw, ch);
+  }
+  // 가장자리 어둡게
+  function vignette(ctx, s, cw, ch) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     var v = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
@@ -355,6 +377,7 @@
     if (!info.baseLoaded && !info.baseFail) return;
     W = cfg.VIEW_W || W; H = cfg.VIEW_H || H; // 가로 화면 (village_land.js)
     t += dt;
+    watchSpeed(dt);
     if (info.mapId && (!map || map.id !== info.mapId)) useMap(info.mapId);
     clock = (clock + dt) % CYCLE;
     var p = fixed != null ? fixed : clock / CYCLE;
