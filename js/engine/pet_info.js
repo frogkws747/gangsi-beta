@@ -93,6 +93,7 @@
             list.map(function (s) { return DB.names[s]; }).join(" 또는 ") + "</b></figcaption></figure>";
         });
         h += "</div><p>빨강 · 금색 원반을 박자에 누른 채 <b>4박자 동안 떼지 마세요.</b> 일찍 떼면 그린 만큼만 점수가 돼요. 5콤보부터 나오고, 콤보가 높을수록 자주 나와요</p><p>그리는 도중에 빨강 · 금색이 또 나오면, 그 자리에 <b>작은 그림</b>을 저절로 그려서 큰 그림과 <b>같은 순간에 완성</b>돼요</p>";
+        if ([].concat(t.gold).indexOf("zap") >= 0) h += "<p>금색은 <b>번개</b>예요. 반 박자마다 판의 벽에 쾅! 부딪히며 8번 튕겨요</p>";
       } else h += "<p>전용 그림은 아직 없어요. 함께 다니는 다른 펫의 그림이나 별 · 달 · 보름 · 무한이 나와요</p>";
       h += "</div>";
     }
@@ -116,6 +117,7 @@
       var c = cv.getContext("2d"), rgb = cv.dataset.k === "red" ? "255,75,60" : "255,205,70", a = u > 2.8 ? Math.max(0, 1 - (u - 2.8) / 0.6) : 1, k;
       c.clearRect(0, 0, 200, 200); c.lineCap = c.lineJoin = "round";
       function line(m, w, col) { c.beginPath(); for (k = 0; k <= m; k++) c.lineTo(100 + pts[k][0] * 74, 100 + pts[k][1] * 74); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+      if (list[i] === "zap") { c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,0.45)"; c.strokeRect(100 - 0.8 * 74 - 5, 100 - 74 - 5, 1.6 * 74 + 10, 148 + 10); } // 부딪히는 벽
       line(pts.length - 1, 3, "rgba(" + rgb + ",0.22)");
       line(n, 14, "rgba(" + rgb + "," + 0.25 * a + ")"); line(n, 7, "rgba(" + rgb + "," + a + ")"); line(n, 2.5, "rgba(255,255,255," + a + ")");
       if (f < 1) { c.fillStyle = "#fff"; c.beginPath(); c.arc(100 + pts[n][0] * 74, 100 + pts[n][1] * 74, 8, 0, 6.3); c.fill(); }

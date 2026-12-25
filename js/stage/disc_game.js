@@ -113,12 +113,14 @@
   ];
   // 빠른 곡에서도 박자 사이 한가운데(엇박)만은 MISS 가 되게: 한 박의 40% 까지만
   function grade() { var e = beatErr(), cap = 0.4 * 60 / curBpm; for (var i = 0; i < GRADES.length; i++) if (e <= Math.min(GRADES[i].win, cap)) return GRADES[i]; return null; }
-  function judge(x, y, name, c) { judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
+  // 벽 가까이에서 뜬 글씨가 판 밖으로 잘리지 않게
+  function inX(x, m) { return Math.max(board.x + board.w * m, Math.min(board.x + board.w * (1 - m), x)); }
+  function judge(x, y, name, c) { x = inX(x, 0.34); judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
   function missAt(x, y) {
     combo = 0; judge(x, y, "MISS", "170,160,170"); sfx.miss(); host.missFx();
     results.push({ result: { grade: "MISS" } }); host.onMiss();
   }
-  function pop(x, y, text, c, big) { pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
+  function pop(x, y, text, c, big) { x = inX(x, 0.17); pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
   var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
   var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
   var RR = 0.105; // 판 반지름 (판 너비 비율)
@@ -195,7 +197,9 @@
     if (rc.col.bonus && mainDraw()) { fx.hit(rc.x, rc.y, rc.r * 0.6, rc.col.c); startMini(rc, g); return; }
     if (rc.col.bonus && !forced) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
-      bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3, host.bonusShape && host.bonusShape(rc.col.id));
+      var want = host.bonusShape && host.bonusShape(rc.col.id) || {};
+      want.box = [0.35 / 0.3, (board.h * 0.42 - board.w * 0.06) / (board.w * 0.3)]; // 튕기는 번개가 부딪힐 판 벽
+      bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3, want);
       holdRec = rc;
       if (navigator.vibrate) try { navigator.vibrate([15, 40, 15]); } catch (er) {}
       return;
@@ -283,6 +287,8 @@
       var fs = (p.big ? bw * 0.09 : bw * 0.055) * sc;
       ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
       ctx.font = "900 " + fs.toFixed(0) + "px sans-serif";
+      var tw = p.big ? ctx.measureText(p.text).width : 0; // 큰 글씨가 판 밖으로 잘리지 않게
+      if (tw > bw * 0.84) { fs *= bw * 0.84 / tw; ctx.font = "900 " + fs.toFixed(0) + "px sans-serif"; }
       ctx.lineWidth = fs * 0.16; ctx.strokeStyle = "rgba(10,6,14,0.85)";
       ctx.shadowColor = "rgba(" + p.c + ",1)"; ctx.shadowBlur = fs * 0.5;
       var y = p.y - u * (p.big ? 20 : 34);
@@ -511,7 +517,8 @@
         minis().forEach(function (m) { bn.step(m, hb % 2 === 0, rc.bn.step - m.from); }); // 작은 그림도 같은 박자에 한 칸
         sfx.step(rc.bn.step, hb % 2 === 0);
         rc.bn.onPang = function (strong) { // 도착해서 팡! 할 때: 판이 흔들리고 테두리 물결 · 진동
-          shake = Math.max(shake, strong ? 9 : 5);
+          shake = Math.max(shake, rc.bn.zap ? 13 : strong ? 9 : 5);
+          if (rc.bn.zap) { sfx.zap(strong); fx.hit(rc.x, rc.y, board.w * RR * 0.8, rc.col.c); } // 번개가 벽에 쾅
           rp.beat((strong ? 1.5 : 1) * power);
           if (navigator.vibrate) try { navigator.vibrate(strong ? 18 : 8); } catch (er) {}
         };

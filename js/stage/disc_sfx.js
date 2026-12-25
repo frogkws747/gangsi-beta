@@ -87,7 +87,15 @@
       tone(c, "square", 92, 80, t + 0.02, 0.005, 0.06, 0.22); // 낮게 떨림
     }
 
-    return { hit: hit, step: step, finish: finish, miss: miss };
+    function zap(strong) { // 번개가 벽에 부딪힘: 찌직 + 쾅
+      var c = ctx(); if (!c) return;
+      var t = c.currentTime + 0.005;
+      tone(c, "sawtooth", 1400, 90, t, 0.002, strong ? 0.2 : 0.14, 0.11);
+      hiss(c, t, 0.07, strong ? 0.5 : 0.35, "highpass", 3200); hiss(c, t + 0.045, 0.05, 0.25, "bandpass", 5200, 2);
+      tone(c, "sine", 170, 46, t, 0.003, strong ? 0.75 : 0.5, 0.16);
+    }
+
+    return { zap: zap, hit: hit, step: step, finish: finish, miss: miss };
   }
 
   window.GangsiDiscSfx = { create: create };

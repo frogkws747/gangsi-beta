@@ -11,7 +11,7 @@
  */
 (function () {
   var TAU = Math.PI * 2, N = 160;
-  var NAMES = { star: "별", moon: "달", circle: "보름", inf: "무한", heart: "하트", sun: "해", bolt: "번개", cat: "고양이", fish: "생선", bell: "방울", mic: "마이크", wand: "별 요술봉", spray: "락카", riri: "리리", saturn: "토성" };
+  var NAMES = { star: "별", moon: "달", circle: "보름", inf: "무한", heart: "하트", sun: "해", bolt: "번개", cat: "고양이", fish: "생선", bell: "방울", mic: "마이크", wand: "별 요술봉", spray: "락카", riri: "리리", saturn: "토성", board: "스케이트보드", zap: "튕기는 번개" };
   var RANDOM = ["star", "moon", "circle", "inf"]; // 곡에 정해 둔 그림이 없을 때 고르는 것 (예전 그대로)
 
   var CAT = [[-0.715, 0.865], [-0.644, 0.912], [-0.561, 0.952], [-0.474, 0.979], [-0.365, 0.996], [0.252, 0.999], [0.29, 0.989], [0.306, 0.976], [0.314, 0.959], [0.428, 0.959], [0.454, 0.98], [0.488, 0.994], [0.595, 0.999], [0.629, 0.992], [0.653, 0.973], [0.663, 0.953], [0.664, 0.931], [0.647, 0.891], [0.618, 0.865], [0.557, 0.846], [0.544, 0.829], [0.538, 0.808], [0.52, 0.596], [0.522, 0.486], [0.53, 0.406], [0.55, 0.341], [0.651, 0.146], [0.684, 0.04], [0.689, -0.054], [0.658, -0.235], [0.658, -0.301], [0.664, -0.325], [0.677, -0.348], [0.702, -0.366], [0.787, -0.378], [0.835, -0.399], [0.896, -0.471], [0.921, -0.537], [0.91, -0.567], [0.853, -0.62], [0.829, -0.691], [0.809, -0.726], [0.767, -0.769], [0.721, -0.8], [0.721, -0.85], [0.732, -0.918], [0.73, -0.949], [0.722, -0.965], [0.708, -0.969], [0.692, -0.962], [0.623, -0.904], [0.572, -0.904], [0.553, -0.956], [0.529, -0.993], [0.512, -1], [0.482, -0.982], [0.421, -0.898], [0.375, -0.787], [0.323, -0.735], [0.283, -0.67], [0.255, -0.595], [0.227, -0.445], [0.211, -0.409], [0.184, -0.372], [0.111, -0.29], [0.073, -0.26], [-0.138, -0.181], [-0.238, -0.125], [-0.321, -0.056], [-0.392, 0.025], [-0.442, 0.102], [-0.485, 0.187], [-0.519, 0.279], [-0.538, 0.354], [-0.561, 0.514], [-0.56, 0.73], [-0.61, 0.73], [-0.671, 0.675], [-0.705, 0.626], [-0.733, 0.562], [-0.747, 0.506], [-0.753, 0.385], [-0.742, 0.307], [-0.709, 0.208], [-0.548, -0.095], [-0.507, -0.201], [-0.492, -0.27], [-0.486, -0.335], [-0.496, -0.421], [-0.52, -0.495], [-0.554, -0.555], [-0.603, -0.612], [-0.657, -0.651], [-0.719, -0.68], [-0.784, -0.692], [-0.848, -0.682], [-0.887, -0.654], [-0.905, -0.613], [-0.904, -0.595], [-0.89, -0.565], [-0.852, -0.537], [-0.761, -0.519], [-0.713, -0.493], [-0.674, -0.444], [-0.653, -0.373], [-0.653, -0.29], [-0.673, -0.208], [-0.709, -0.125], [-0.819, 0.066], [-0.866, 0.162], [-0.907, 0.287], [-0.922, 0.404], [-0.911, 0.538], [-0.873, 0.66], [-0.807, 0.771]];
@@ -92,6 +92,12 @@
       var A1 = ring(t4), B1 = ring(t3), aA = Math.atan2(A1[1], A1[0]), aB = Math.atan2(B1[1], B1[0]);
       if (aB > aA) aB -= TAU;
       for (i = 1; i <= 24; i++) { a = aA + i / 24 * (aB - aA); p.push([Math.cos(a) * pr, Math.sin(a) * pr]); }
+    } else if (name === "board") { // 스케이트보드 옆모습: 윗면(양끝이 들림) → 앞바퀴 한 바퀴 → 아랫면 → 뒷바퀴 한 바퀴 → 처음
+      p.push([-0.98, -0.4], [-0.9, -0.42], [-0.78, -0.24], [-0.6, -0.14], [0.6, -0.14], [0.78, -0.24], [0.9, -0.42], [0.98, -0.4], [0.88, -0.14], [0.68, 0.02], [0.5, 0.02]);
+      for (i = 0; i <= 24; i++) { a = -Math.PI / 2 + i / 24 * TAU; p.push([0.5 + Math.cos(a) * 0.21, 0.23 + Math.sin(a) * 0.21]); }
+      p.push([-0.5, 0.02]);
+      for (i = 0; i <= 24; i++) { a = -Math.PI / 2 + i / 24 * TAU; p.push([-0.5 + Math.cos(a) * 0.21, 0.23 + Math.sin(a) * 0.21]); }
+      p.push([-0.68, 0.02], [-0.88, -0.14], [-0.98, -0.4]);
     } else if (name === "bolt") { // 번개
       p = [[0.25, -1], [-0.5, 0.12], [0.02, 0.12], [-0.25, 1], [0.55, -0.18], [0.04, -0.18], [0.25, -1]];
     } else { // ∞
@@ -111,8 +117,28 @@
     }
     return out;
   }
+  // 튕기는 번개: 반너비 hw · 반높이 hh 인 벽 안에서 당구공처럼 8번 튕겨 제자리로 (한 칸 = 벽에서 벽까지)
+  // 들어온 각도 그대로 튕김. 시작 높이(f)만 그때그때 달라서 매번 다른 모양
+  function zapPath(hw, hh, f) {
+    var tall = hh >= hw, A = tall ? hw : hh, B = tall ? hh : hw, out = [], hits = [], k;
+    // 짧은 쪽 벽(±A)에 6번 · 긴 쪽 벽(±B)에 2번: 짧은 쪽을 3번 왕복하는 동안 긴 쪽을 1번 왕복
+    var ts = [0, 1, 2, 3, 4, 5, 6], b0 = f * 2; // t = 짧은 쪽을 건넌 횟수, 긴 쪽 위치는 t/3 만큼
+    [2, 4].forEach(function (w) { ts.push((w - b0) * 1.5); });
+    ts.sort(function (x, y) { return x - y; });
+    function tri(x) { x = ((x % 4) + 4) % 4; return x <= 2 ? x - 1 : 3 - x; }
+    ts.forEach(function (t) { var a = tri(t * 2) * A, b = tri(b0 + t * 2 / 3) * B; hits.push(tall ? [a, b] : [b, a]); });
+    for (k = 0; k < 8; k++) {
+      var P = hits[k], Q = hits[k + 1], dx = Q[0] - P[0], dy = Q[1] - P[1], len = Math.hypot(dx, dy) || 1;
+      for (var i = 0; i < 20; i++) { // 찌직: 곧은 길 옆으로 삐죽삐죽 (벽에 닿는 끝은 정확히)
+        var j = i % 20 === 0 ? 0 : (i % 2 ? 1 : -1) * (0.3 + 0.7 * ((i * 7 + k * 5) % 10) / 10) * Math.min(0.07, len * 0.06);
+        out.push([P[0] + dx * i / 20 - dy / len * j, P[1] + dy * i / 20 + dx / len * j]);
+      }
+    }
+    out.push(hits[8]);
+    return out;
+  }
   var SHAPES = {};
-  Object.keys(NAMES).forEach(function (k) { SHAPES[k] = even(raw(k)); });
+  Object.keys(NAMES).forEach(function (k) { SHAPES[k] = k === "zap" ? zapPath(0.8, 1, 0.18) : even(raw(k)); });
 
   function create(fx) {
     var marks = []; // 다 그린 뒤 번쩍였다 사라지는 그림
@@ -123,12 +149,12 @@
       return [b.cx + (P[i][0] + (P[i + 1][0] - P[i][0]) * f) * b.size, b.cy + (P[i][1] + (P[i + 1][1] - P[i][1]) * f) * b.size];
     }
 
-    // want = { shape: 그림 이름, who: 펫 이름, mul: 그 펫 레벨의 그림 점수 배율, steps: 몇 칸에 나눠 그릴지(작은 그림만) } — 데리고 다니는 펫의 그림 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
+    // want = { shape: 그림 이름, who: 펫 이름, mul: 그 펫 레벨의 그림 점수 배율, steps: 몇 칸에 나눠 그릴지(작은 그림만), box: 튕기는 번개의 벽 [반너비, 반높이] (size 배수) } — 데리고 다니는 펫의 그림 (없으면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나)
     function start(rc, cx, cy, size, want) {
       want = want || {};
       var name = SHAPES[want.shape] ? want.shape : RANDOM[Math.floor(Math.random() * RANDOM.length)];
       rc.st = "draw"; rc.t = 0; rc.spin = 20;
-      rc.bn = { name: name, label: (want.who && SHAPES[want.shape] ? want.who + "의 " : "") + NAMES[name], pts: SHAPES[name], cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
+      rc.bn = { name: name, label: (want.who && SHAPES[want.shape] ? want.who + "의 " : "") + NAMES[name], pts: name === "zap" ? zapPath((want.box || [0.8, 1])[0], (want.box || [0.8, 1])[1], 0.1 + Math.random() * 0.13) : SHAPES[name], zap: name === "zap", cx: cx, cy: cy, size: size, x0: rc.x, y0: rc.y, trail: [],
         mul: want.mul || 1, n: want.steps || STEPS, fly: want.steps ? 0 : FLY, hold: true, step: 0, from: 0, to: 0, mt: 1, md: 0.12, done: false };
     }
 
@@ -164,7 +190,7 @@
         }
       } else if (!b.trail.length) { p = at(b, 0); rc.x = p[0]; rc.y = p[1]; b.trail.push(p); }
       if (b.done || (!b.hold && b.mt >= 1)) {
-        marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 2.6 : 1.6, w: Math.max(3, b.size * 0.04), full: b.done });
+        marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 2.6 : 1.6, w: Math.max(b.zap ? 2 : 3, b.size * (b.zap ? 0.02 : 0.04)), full: b.done, zap: b.zap });
         return b.step / b.n;
       }
       return -1;
@@ -172,6 +198,8 @@
 
     var clock = 0;
     function path(ctx, pts) { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); }
+    // 번개는 매 프레임 살짝 떨리게
+    function elec(pts, w, zap) { return zap ? pts.map(function (p) { return [p[0] + (Math.random() - 0.5) * w * 1.4, p[1] + (Math.random() - 0.5) * w * 1.4]; }) : pts; }
     // 네온 먹물 선: 넓은 겉빛 → 번지는 빛 → 색 심지 → 흰 심지 → 위로 흐르는 빛 조각
     function stroke(ctx, pts, c, a, w) {
       if (pts.length < 2) return;
@@ -221,8 +249,8 @@
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       (live || []).forEach(function (rc) {
         if (rc.st !== "draw" || !rc.bn || rc.bn.trail.length < 2) return;
-        var b = rc.bn, w = Math.max(3, b.size * 0.04);
-        stroke(ctx, b.trail, rc.col.c, 1, w);
+        var b = rc.bn, w = Math.max(b.zap ? 2 : 3, b.size * (b.zap ? 0.022 : 0.04)); // 번개는 가늘고 날카롭게
+        stroke(ctx, elec(b.trail, w, b.zap), rc.col.c, 1, w);
         nodes(ctx, b.nodes || [], rc.col.c, 1, w, dt);
         comet(ctx, b.trail, rc.col.c, w);
         sprinkle(b.trail, rc.col.c, 26, dt);
@@ -234,7 +262,7 @@
         var u = m.t / m.max, fl = m.full ? 0.12 : 0.08;
         var a = u < fl ? 1 + u / fl * 0.8 : 1.8 * Math.pow(1 - (u - fl) / (1 - fl), 1.4); // 크게 번쩍 → 천천히 사라짐
         var flick = u < 0.35 ? 0.85 + 0.15 * Math.sin(m.t * 60) : 1;                      // 처음엔 전기처럼 파르르
-        stroke(ctx, m.pts, m.c, Math.min(1.4, a) * flick, m.w * (1 + (u < fl ? u / fl : Math.max(0, 1 - (u - fl) * 3)) * (m.full ? 1.2 : 0.5)));
+        stroke(ctx, elec(m.pts, m.w, m.zap), m.c, Math.min(1.4, a) * flick, m.w * (1 + (u < fl ? u / fl : Math.max(0, 1 - (u - fl) * 3)) * (m.full ? 1.2 : 0.5)));
         nodes(ctx, m.nodes, m.c, Math.min(1, a), m.w, dt);
         if (m.pts.length) sprinkle(m.pts, m.c, (m.full ? 40 : 18) * (1 - u), dt);
       }

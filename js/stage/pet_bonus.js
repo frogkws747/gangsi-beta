@@ -4,7 +4,7 @@
  * - 펫이 여러 마리면 보너스 원반이 나올 때마다 그중 아무나 (완전 무작위)
  * - 데리고 다니는 펫이 없거나 그림을 정하지 않은 펫이면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나
  * - 데리고 다니는 펫 = 마을 메뉴 🐾 펫에서 고른 것 (mimi_pet.js 와 같은 저장 gangsi_pet_follow_v1, 안 골랐으면 앞에서 3마리)
- * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 · cat 고양이 · fish 생선 · bell 방울 · mic 마이크 · wand 별 요술봉 · spray 락카 · riri 리리 글씨 · saturn 토성 (disc_bonus.js)
+ * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 · cat 고양이 · fish 생선 · bell 방울 · mic 마이크 · wand 별 요술봉 · spray 락카 · riri 리리 글씨 · saturn 토성 · board 스케이트보드 · zap 튕기는 번개 (disc_bonus.js)
  * - 레벨 효과: 그 펫 그림 점수 ↑ · 따라오는 펫이 2업 할 때마다 그림 그리는 동안 뜨는 일반 구슬 +1개 (js/data/pet_growth.js)
  * stage_disc.js 보다 먼저 불러온다.
  */
@@ -13,7 +13,8 @@
     yuna: { name: "유나", red: "mic", gold: "wand" },
     mimi: { name: "미미", red: "saturn", gold: ["star", "moon"] }, // 목록이면 그중 아무거나
     nabi: { name: "나비", red: "bell", gold: "cat" },
-    riri: { name: "리리", red: "spray", gold: "riri" }
+    riri: { name: "리리", red: "spray", gold: "riri" },
+    sora: { name: "소라", red: "board", gold: "zap" } // 금색 = 판의 벽에 부딪히며 튕기는 번개
   };
   var REWARD = { mimi: "mimi", yuna: "yuna", nabi: "pet_nabi", riri: "pet_riri", sora: "pet_sora" };
   function ghosts() { try { return (JSON.parse(localStorage.getItem("gangsi_spirits_v1") || "null") || {}).order || []; } catch (e) { return []; } }
