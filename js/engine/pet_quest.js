@@ -205,7 +205,7 @@
       // 「레일 위 올라타」 — 넘어져도 깔깔 웃으며 다시 보드에 오르던 스케이터 소녀. 기억을 잃은 채 중앙역 도심 한옥 공원
       //   팔각정 놀이터를 이유도 모르고 맴돈다. 이단이 본 환영(분수 광장 돌다리에서 날아간 보드)을 따라 스케이트보드를 찾아 주면
       //   보드 밑판의 이름 스티커와 함께 이름 · 기억이 돌아온다.
-      id: "sora", name: "소라", unknown: "놀이터를 맴도는 강시", sprite: "sora", h: 88,
+      id: "sora", name: "소라", unknown: "놀이터를 맴도는 강시", sprite: "sora", npcSprite: "sora_q", h: 88, // 보드를 찾기 전엔 보드 없는 그림
       album: { title: "소라의 앨범", song: "sora_rail" },
       face: "./assets/chars/sora_portrait.webp?v=2",
       npc: { map: "mosanCity", col: 5, row: 19, facing: "left" }, // 중앙역 도심 · 한옥 공원 팔각정 놀이터
@@ -437,7 +437,7 @@
   function npcOf(p) {
     if (!npcObj[p.id]) {
       if (p.id === "yuna" && M.engine.addSpriteSet) M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);
-      npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.sprite, col: p.npc.col, row: p.npc.row,
+      npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.npcSprite || p.sprite, col: p.npc.col, row: p.npc.row,
         px: p.npc.col * TILE + TILE / 2, py: p.npc.row * TILE + TILE * 0.62, facing: p.npc.facing || "down", near: false, h: p.h };
     }
     return npcObj[p.id];
