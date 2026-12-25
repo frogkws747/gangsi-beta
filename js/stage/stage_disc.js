@@ -74,6 +74,9 @@
     card.href = "./tutorial.html?back=" + encodeURIComponent("." + location.pathname.replace(/^.*\//, "/") + location.search);
     card.textContent = "처음이라면? 리듬 연습 먼저 (1분)";
     card.style.cssText = "display:block;margin:6px auto 10px;padding:11px 16px;max-width:320px;border-radius:12px;border:2px solid #ffd23f;background:rgba(255,210,63,0.14);color:#ffe9a8;font:900 15px sans-serif;text-align:center;text-decoration:none";
-    startBtn.parentNode.insertBefore(card, startBtn);
+    // 대전 화면은 시작 버튼이 손 바꾸기와 한 줄(.bl-go)이라, 그 줄 위에 따로 놓는다 (안 그러면 시작 버튼이 찌그러짐)
+    var row = startBtn.parentNode.classList.contains("bl-go") ? startBtn.parentNode : null;
+    if (row) { card.style.margin = "0 0 8px"; card.style.maxWidth = "none"; row.parentNode.insertBefore(card, row); }
+    else startBtn.parentNode.insertBefore(card, startBtn);
   }
 })();

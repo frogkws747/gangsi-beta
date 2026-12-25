@@ -67,7 +67,8 @@
   freeLow();
 
   if (fromVillage) {
-    $("battle-title").textContent = "백도사와 첫 대결!";
+    $("battle-title").innerHTML = '<img src="./assets/chars/baek_portrait.webp" alt="" style="width:64px;height:64px;vertical-align:middle;' +
+      'border-radius:50%;background:#1b1426;margin-right:8px">백도사와 첫 대결!'; // 배너의 빈 동그라미 틀에 백도사 얼굴
     $("battle-sub").textContent = "모산리 길목을 막은 라이벌 백도사 · 이기면 마을 길이 열려요";
   }
 
