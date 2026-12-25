@@ -6,6 +6,7 @@
  * - 보너스: 누르고 있으면 반 박자마다 한 칸씩 팡! 하며 그림(별 · 달 · 원 · ∞)을 그림 (disc_bonus.js)
  *   그리는 박자마다 판에 있는 원반을 전부 같은 판정으로 터뜨림 · 끝나면 남은 원반도 모두
  * - 키보드: Q W E / A S D / Z X C (숫자패드 7~9 / 4~6 / 1~3)
+ * - 게임패드: 원반마다 A · B · X · Y 중 하나가 붙음 (판에 원반은 많아야 4개) → 그 버튼으로 치기 · 보너스는 꾹
  * 쓰기: var g = GangsiDiscGame.create(canvas, host)
  *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지),
  *            onHit(grade, errMs), onStep(grade), onMiss(), kick(p), burst(), missFx() }
@@ -131,7 +132,10 @@
     var cell = free[Math.floor(Math.random() * free.length)], uv = cellUV(cell);
     var u = uv[0] + (Math.random() - 0.5) * 0.02, v = uv[1] + (Math.random() - 0.5) * 0.07; // 칸 안에서 살짝 어긋나게
     var x = board.x + u * board.w, y = board.y + v * board.h;
-    RECS.push({ cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
+    // 게임패드 버튼 (A B X Y) 하나씩 — 판에 원반은 많아야 4개라 겹치지 않음
+    var usedB = {}; RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || r.st === "draw") usedB[r.btn] = 1; });
+    var freeB = [0, 1, 2, 3].filter(function (b) { return !usedB[b]; }), btn = freeB.length ? freeB[Math.floor(Math.random() * freeB.length)] : -1;
+    RECS.push({ btn: btn, cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
     fx.appear(x, y, board.w * RR);
   }
   // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
@@ -295,7 +299,21 @@
   }
 
   // 판 아래 키 글자 (작은 먹빛 딱지)
+  var PADB = [{ k: "A", c: "#4cc35a" }, { k: "B", c: "#e5483f" }, { k: "X", c: "#3f8ee5" }, { k: "Y", c: "#f2c230" }];
+  // 게임패드: 원반 아래 동그란 버튼 딱지 (A 초록 · B 빨강 · X 파랑 · Y 노랑)
+  function drawPadKey(rc) {
+    var b = PADB[rc.btn]; if (!b) return;
+    var rr = Math.max(10, rc.r * 0.3), y = rc.y + rc.r * 1.05 + rr * 0.6;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
+    ctx.fillStyle = "rgba(14,10,18,0.9)"; ctx.beginPath(); ctx.arc(rc.x, y, rr * 1.12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(rc.x, y, rr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "900 " + (rr * 1.3).toFixed(0) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(b.k, rc.x, y + 1);
+    ctx.restore();
+  }
   function drawKey(rc) {
+    if (padOn) { drawPadKey(rc); return; }
     var k = KEYS[rc.cell], fs = Math.max(11, rc.r * 0.42), y = rc.y + rc.r * 1.05 + fs * 0.2, w = fs * 1.5, h = fs * 1.25;
     ctx.save();
     ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
@@ -383,6 +401,25 @@
     if (rc) { hitRec(rc); if (rc.st === "draw") holdKey = c; }
     else { missCell = c; missT = 0.25; var uv = cellUV(c); missAt(board.x + uv[0] * board.w, board.y + uv[1] * board.h); }
   });
+  // 게임패드 (표준 배치: 0 = A 아래 · 1 = B 오른쪽 · 2 = X 왼쪽 · 3 = Y 위 — 플스는 ✕ ○ □ △ 자리)
+  //   원반마다 붙은 버튼을 누르면 그 원반을 침 · 보너스는 그 버튼을 꾹 · 원반이 없는 버튼 = MISS
+  var padOn = false, padPrev = [false, false, false, false], holdPad = -1;
+  addEventListener("gamepadconnected", function () { padOn = true; });
+  function pollPad() {
+    var gs = navigator.getGamepads ? navigator.getGamepads() : [], gp = null, i;
+    for (i = 0; i < gs.length; i++) if (gs[i] && gs[i].connected) { gp = gs[i]; break; }
+    if (!gp) return;
+    for (i = 0; i < 4; i++) {
+      var btn = gp.buttons[i], down = !!(btn && (btn.pressed || btn.value > 0.5));
+      if (down && !padPrev[i]) {
+        padOn = true;
+        var rc = RECS.filter(function (r) { return r.btn === i && (r.st === "in" || r.st === "idle"); })[0];
+        if (rc) { hitRec(rc); if (rc.st === "draw") holdPad = i; }
+        else missAt(board.x + board.w / 2, board.y + board.h * 0.5);
+      } else if (!down && padPrev[i] && holdPad === i) { holdPad = -1; letGo(); }
+      padPrev[i] = down;
+    }
+  }
   // 손 떼기 (키 · 마우스 · 손가락) → 그리던 보너스 멈춤
   function letGo() { if (holdRec) { bn.release(holdRec); holdRec = null; } holdKey = -1; holdPtr = -1; }
   addEventListener("keyup", function (e) {
@@ -415,6 +452,7 @@
   // 박자 진행 (그리기 전에 매 프레임)
   function update(dt) {
     if (!host.playing()) return;
+    pollPad();
     curBpm = host.bpm();
     var t = host.beatTime(), b = Math.floor(t / (60 / curBpm));
     cuePh = t / (60 / curBpm) - Math.floor(t / (60 / curBpm));
@@ -518,7 +556,7 @@
       rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
       if (rc.st === "in" || rc.st === "idle") drawCue(rc);
-      if (showKeys && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
+      if ((showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
       if (rc.col.bonus && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
     }
     drawMiss(dt);
