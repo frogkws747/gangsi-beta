@@ -69,7 +69,7 @@
   // 모산리 주민 9명: front back left right action(가까이 가면 하는 동작) portrait full
   ["park", "minwoo", "jisoo", "han", "kang", "soonja", "chulsoo", "harin", "taeho", "nabi", "riri", "sora", "sora_q"].forEach(function (id) {
     var key = "res_" + id;
-    M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "portrait"], id === "sora_q" ? "?v=3" : id === "sora" ? "?v=2" : V); // 소라: 새 그림 (sora_q = 보드 찾기 전, 보드 없는 그림)
+    M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "portrait"], id === "sora_q" ? "?v=4" : id === "sora" ? "?v=2" : V); // 소라: 새 그림 (sora_q = 보드 찾기 전, 보드 없는 그림)
     SETS[id] = key;
   });
   // 밤산 중턱 사람들(map_hikers.js): 스님 · 산 관리자 · 등산 커플(여·남) · 심마니 · 열혈 등산객
