@@ -208,9 +208,13 @@
     // 깊이 d(0 = 지평선, 1 = 맨 앞) → 화면 y
     groundY: function (r, d) { return r.y + r.h * (HZ + (NEAR - HZ) * d); },
     back: function (ctx, r, t, bounce, right, fx) {
-      var key = Math.round(r.w) + "x" + Math.round(r.h);
-      if (key !== ckey) { cache = build(r.w, r.h); ckey = key; }
-      ctx.drawImage(cache, r.x, r.y, r.w, r.h);
+      var BD = B.backdrop;
+      if (BD && BD.ready()) BD.back(ctx, r, t); // 그림 배경 (battle_backdrop.js) — 다 받기 전엔 아래 그려 둔 배경
+      else {
+        var key = Math.round(r.w) + "x" + Math.round(r.h);
+        if (key !== ckey) { cache = build(r.w, r.h); ckey = key; }
+        ctx.drawImage(cache, r.x, r.y, r.w, r.h);
+      }
       // 진영 색이 땅에 스며듦: 내 쪽 금빛 / 상대 쪽 보랏빛
       var gtop = r.y + r.h * HZ, gh = r.h * (1 - HZ);
       var mine = ctx.createLinearGradient(0, gtop, 0, gtop + gh);
@@ -224,6 +228,8 @@
       ctx.fillStyle = foe;
       ctx.fillRect(right ? r.x : fx, gtop, right ? fx - r.x : r.x + r.w - fx, gh);
     },
+    // 캐릭터 앞에 오는 것 (앞 갈대)
+    fore: function (ctx, r, t) { var BD = B.backdrop; if (BD && BD.ready()) BD.fore(ctx, r, t); },
     // 최전선: 땅에서 솟은 빛의 장막
     front: function (ctx, r, fx, bounce, t) {
       var y0 = this.groundY(r, 0.25), y1 = this.groundY(r, 1), wv = 10 + 8 * bounce;

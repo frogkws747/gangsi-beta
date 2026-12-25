@@ -403,6 +403,8 @@
       if (s0 === null) break;
     }
 
+    SC.fore(ctx, r, t); // 앞 갈대 (캐릭터 발치를 가리며 흔들림)
+
     // 빛가루 · 붉은 기운
     for (var d = dust.length - 1; d >= 0; d--) {
       var p = dust[d];

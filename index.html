@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26c";
+      var BUILD = "2026-12-26d";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -222,7 +222,7 @@
   <script src="./js/engine/minimap.js?v=4" defer></script>
   <script src="./js/engine/village_tutorial.js?v=2" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>
-  <script src="./js/engine/map_spirits.js?v=8" defer></script>
+  <script src="./js/engine/map_spirits.js?v=9" defer></script>
   <!-- v8: 손맛 실험실 모듈 공유(판정·연출·효과음) + 본 게임 연결 다리 -->
   <script src="./js/lab/lab_core.js?v=10" defer></script>
   <script src="./js/lab/lab_audio.js?v=6" defer></script>

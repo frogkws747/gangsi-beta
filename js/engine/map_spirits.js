@@ -142,7 +142,8 @@
   window.addEventListener("pagehide", saveSpot);
   function fight(o) {
     saveSpot();
-    window.location.href = "./battle.html?from=field&" + (o.kind === "boss" ? "spirit=" : "low=") + encodeURIComponent(o.sid);
+    var mi = R.getInfo(); // 싸우는 곳(지도) → 배틀 배경 (도심 / 갈대밭)
+    window.location.href = "./battle.html?from=field&" + (o.kind === "boss" ? "spirit=" : "low=") + encodeURIComponent(o.sid) + (mi && mi.mapId ? "&map=" + encodeURIComponent(mi.mapId) : "");
   }
 
   // 배틀에서 돌아오면 원래 지도·자리·시각으로
