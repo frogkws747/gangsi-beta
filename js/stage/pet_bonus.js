@@ -4,14 +4,14 @@
  * - 펫이 여러 마리면 보너스 원반이 나올 때마다 차례로 돌아가며 (1번 펫 → 2번 → 3번 → 1번 …)
  * - 데리고 다니는 펫이 없거나 그림을 정하지 않은 펫이면 예전처럼 별 · 달 · 보름 · ∞ 중 아무거나
  * - 데리고 다니는 펫 = 마을 메뉴 🐾 펫에서 고른 것 (mimi_pet.js 와 같은 저장 gangsi_pet_follow_v1, 안 골랐으면 앞에서 3마리)
- * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 (disc_bonus.js)
+ * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 · cat 고양이 (disc_bonus.js)
  * stage_disc.js 보다 먼저 불러온다.
  */
 (function () {
   var PET_BONUS = {
     yuna: { name: "유나", red: "moon", gold: "star" },
     mimi: { name: "미미", red: "bolt", gold: "star" },
-    nabi: { name: "나비", red: "heart", gold: "sun" },
+    nabi: { name: "나비", red: "cat", gold: "sun" },
     riri: { name: "리리", red: "circle", gold: "inf" }
   };
   function following() {
