@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26h";
+      var BUILD = "2026-12-26i";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -202,11 +202,11 @@
   <script src="./js/data/mountain_top_map.js?v=3" defer></script>
   <script src="./js/data/mosan_edge_map.js?v=3" defer></script>
   <script src="./js/data/mosan_town_map.js?v=5" defer></script>
-  <script src="./js/data/mosan_city_map.js?v=1" defer></script>
+  <script src="./js/data/mosan_city_map.js?v=3" defer></script>
   <script src="./js/engine/audio.js?v=8" defer></script>
   <script src="./js/engine/input.js?v=8" defer></script>
   <script src="./js/engine/talisman_renderer.js?v=9" defer></script>
-  <script src="./js/engine/kim_sprites.js?v=10" defer></script>
+  <script src="./js/engine/kim_sprites.js?v=11" defer></script>
   <script src="./js/engine/stage_renderer.js?v=11" defer></script>
   <script src="./js/engine/map_path.js?v=1" defer></script>
   <script src="./js/engine/map_loading.js?v=1" defer></script>
@@ -217,13 +217,13 @@
   <script src="./js/engine/map_fx.js?v=6" defer></script>
   <script src="./js/engine/map_travel.js?v=2" defer></script>
   <script src="./js/engine/map_time.js?v=2" defer></script>
-  <script src="./js/engine/next_goal.js?v=3" defer></script>
+  <script src="./js/engine/next_goal.js?v=4" defer></script>
   <script src="./js/engine/save_backup.js?v=1" defer></script>
-  <script src="./js/engine/pet_quest.js?v=17" defer></script>
+  <script src="./js/engine/pet_quest.js?v=18" defer></script>
   <script src="./js/engine/minimap.js?v=5" defer></script>
   <script src="./js/engine/village_tutorial.js?v=2" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>
-  <script src="./js/engine/map_spirits.js?v=10" defer></script>
+  <script src="./js/engine/map_spirits.js?v=11" defer></script>
   <!-- v8: 손맛 실험실 모듈 공유(판정·연출·효과음) + 본 게임 연결 다리 -->
   <script src="./js/lab/lab_core.js?v=10" defer></script>
   <script src="./js/lab/lab_audio.js?v=6" defer></script>
@@ -244,9 +244,10 @@
   <script src="./js/stage/stage_song_hwarang.js?v=12" defer></script>
   <script src="./js/stage/stage_song_yuna.js?v=7" defer></script>
   <script src="./js/stage/stage_song_riri.js?v=5" defer></script>
-  <script src="./js/stage/stage_beats.js?v=8" defer></script>
+  <script src="./js/stage/stage_song_sora.js?v=1" defer></script>
+  <script src="./js/stage/stage_beats.js?v=9" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
-  <script src="./js/stage/stage_records.js?v=11" defer></script>
+  <script src="./js/stage/stage_records.js?v=12" defer></script>
   <script src="./js/engine/song_select.js?v=10" defer></script>
   <script src="./js/engine/menu_bridge.js?v=10" defer></script>
   <script src="./js/engine/cover_screen.js?v=2" defer></script>

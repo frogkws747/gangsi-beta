@@ -66,12 +66,14 @@
     { id: "album_nabi", title: "나비의 앨범", songs: ["nabi_sunday"], needReward: "pet_nabi" },
     { id: "album_riri", title: "리리의 앨범", songs: ["riri_picture"], needReward: "pet_riri" }, // 리리 퀘스트(pet_quest.js)
     // 유나 에피소드(pet_quest.js · 모산읍 시내 옥탑방 골목)를 끝내면 유나가 동료가 되고 이 앨범이 열린다
-    { id: "album_yuna", title: "유나의 앨범", songs: ["yuna_top"], needReward: "yuna" }
+    { id: "album_yuna", title: "유나의 앨범", songs: ["yuna_top"], needReward: "yuna" },
+    { id: "album_sora", title: "소라의 앨범", songs: ["sora_rail"], needReward: "pet_sora" } // 소라 퀘스트(pet_quest.js · 중앙역 도심)
   ];
   L.REWARD_INFO = {
     mimi: { title: "첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 펫처럼 졸졸 따라다녀요", img: "./assets/chars/mimi_portrait.webp?v=1" },
     yuna: { title: "유나가 함께해요!", name: "아이돌 강시 유나", desc: "부적 대전 동료 + 마을에서 졸졸 따라다녀요", img: "./assets/chars/yuna_portrait.webp?v=1" },
     pet_riri: { title: "새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
+    pet_sora: { title: "새 앨범 획득!", name: "소라의 앨범", desc: "소라의 마음에서 읽어 낸 곡 「레일 위 올라타」가 곡 고르기에 열렸어요", img: "./assets/chars/sora_portrait.webp?v=2" },
     pet_nabi: { title: "새 앨범 획득!", name: "나비의 앨범", desc: "나비의 마음에서 읽어 낸 곡이 곡 고르기에 열렸어요", img: "./assets/chars/nabi_portrait.webp?v=1" },
     mimi_gold: { title: "S랭크 달성!", name: "미미 황금 옷", desc: "미미가 반짝이는 황금 옷으로 갈아입어요 (마을 · 배틀)", img: "./assets/chars/mimi_gold_portrait.webp?v=1" }
   };
@@ -101,7 +103,7 @@
     // 테스트 서버(js/test_mode.js)에서만 전곡 열림 · ?pet=all 이면 동료 전부 (본섭에는 없음)
     allSongs: function () {
       if (!window.GANGSI_TEST) return false;
-      if (/[?&]pet=all\b/.test(window.location.search)) ["yuna", "pet_nabi", "pet_riri"].forEach(function (id) { if (!L.rewards.has(id)) L.rewards.give(id); });
+      if (/[?&]pet=all\b/.test(window.location.search)) ["yuna", "pet_nabi", "pet_riri", "pet_sora"].forEach(function (id) { if (!L.rewards.has(id)) L.rewards.give(id); });
       return true;
     },
     songOpen: function (songId) {

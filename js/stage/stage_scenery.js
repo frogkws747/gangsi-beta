@@ -7,7 +7,9 @@
  *     만화 컷:   { comic:[{src, pan}], from, step } → 컷이 한 장씩 미끄러져 들어와 만화 한 쪽이 되고,
  *               다 모이면 컷마다 확대해서 훑음 (컷 바뀔 때 하얗게 번쩍)
  * - 날리는 것(fx): 벚꽃잎 / 햇빛 먼지 / 민들레 씨 / 낙엽 / 눈 / 반딧불(+별똥별) / 부적 종이 / 속도선
+ *            + 음표(note) / 스프레이 물감(spray) / 바퀴 불꽃(spark, 박자마다 튐) / 빙글빙글 별(star)
  * - siren: true → 박자마다 빨강·파랑 경광등 빛
+ * - beat: "bounce"(박자마다 그림이 통 튐) / "pop"(마디마다 만화 집중선 '쾅' + 흔들림) / "neon"(네온이 박자에 깜빡)
  * - 판정 반응: scenery.hit = "soft"(계절 바람 한 줄기) / "ink"(먹물 튀김 + 부적 종이 + 번쩍)
  * - (댄스 구간의 곡 주인 강시 그림 scenery.dancer 는 이제 그리지 않음)
  * stage_neon.js 다음, stage_main.js 전에 불러온다.
@@ -32,7 +34,7 @@
   var scenes = SC.scenes.map(function (s, i) {
     var o = {
       from: s.from, fx: s.fx || "dust", focus: s.focus == null ? 0.4 : s.focus, focusY: s.focusY == null ? 0.5 : s.focusY,
-      pan: s.pan, panY: s.panY, siren: !!s.siren, step: s.step || barSec * 2, panDur: s.panDur || barSec * 4
+      pan: s.pan, panY: s.panY, siren: !!s.siren, beat: s.beat || "", step: s.step || barSec * 2, panDur: s.panDur || barSec * 4
     };
     if (s.poster) o.poster = s.poster; // 포스터 펼침 (stage_poster.js)
     else if (s.comic) o.comic = s.comic.map(function (c) { var p = pic(c.src); p.pan = c.pan || [0.3, 0.7]; return p; });
@@ -41,7 +43,8 @@
   });
   scenes.forEach(function (s, i) { s.to = i + 1 < scenes.length ? scenes[i + 1].from : song.endSec; });
 
-  var parts = [], stars = [], splats = [];
+  var parts = [], stars = [], splats = [], pops = [];
+  var lastBeat = -1, beatKick = 0;
   var imp = { flash: 0, red: 0, cut: 0, shake: 0 };
   var lastT = 0, gust = 0, lastScene = -1;
   var chartRef = null;
@@ -55,6 +58,10 @@
     snow: { colors: ["#ffffff", "#eef6ff"], size: [1.5, 4], fall: 0.05, sway: 0.03, n: 60 },
     firefly: { colors: ["#fff38a", "#d8ff8a"], size: [1.5, 3], fall: 0, sway: 0.04, n: 26, glow: true, blink: true },
     paper: { colors: ["#f6cf55", "#ffd96b"], size: [5, 8], fall: 0.12, sway: 0.12, n: 14 },
+    note: { colors: ["#7dffa8", "#ffe14a", "#ffffff", "#8fe8ff"], size: [7, 11], fall: -0.07, sway: 0.06, n: 12, glow: true },
+    spray: { colors: ["#ff5fa2", "#4fd8ff", "#ffe14a", "#6dff8a", "#b07cff"], size: [1.5, 4.5], fall: 0.012, sway: 0.04, n: 46 },
+    spark: { colors: ["#ffd25a", "#ff9a3c", "#fff3b0"], size: [5, 12], fall: 0, sway: 0, n: 0, glow: true, gravity: 1.5 },
+    star: { colors: ["#ffe14a", "#fff2a0", "#ffb43c"], size: [5, 9], fall: 0, sway: 0.03, n: 12, blink: true, glow: true },
     speed: { colors: ["rgba(255,255,255,0.55)", "rgba(255,220,160,0.5)"], size: [30, 90], fall: 0, sway: 0, n: 16, vx: -1.6 },
     none: { colors: ["#fff"], size: [1, 1], fall: 0, sway: 0, n: 0 }
   };
@@ -161,13 +168,59 @@
     };
   }
 
+  // 바퀴 불꽃: 아래쪽 한 점에서 위로 튀었다가 떨어짐
+  function sparkBurst(n, cx) {
+    var x = cx == null ? 0.3 + Math.random() * 0.4 : cx;
+    for (var i = 0; i < n; i++) {
+      var p = spawn("spark", true);
+      p.x = x + (Math.random() - 0.5) * 0.06; p.y = 0.86 + Math.random() * 0.06;
+      p.v = -(0.5 + Math.random() * 0.7); p.vx = (Math.random() - 0.5) * 0.9;
+      parts.push(p);
+    }
+  }
+  function starPath(ctx, r) {
+    ctx.beginPath();
+    for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath();
+  }
+
   function drawPart(ctx, p, t, x0, w, h) {
     var g = FX[p.kind];
     var px = x0 + p.x * w, py = p.y * h;
     ctx.globalAlpha = g.blink ? 0.35 + 0.65 * Math.max(0, Math.sin(t * 2.2 + p.ph)) : 0.9;
     ctx.fillStyle = p.c;
     if (g.glow) { ctx.shadowColor = p.c; ctx.shadowBlur = p.s * 4; }
-    if (p.kind === "speed") {
+    if (p.kind === "spark") { // 불꽃: 날아가는 방향으로 짧은 꼬리
+      ctx.strokeStyle = p.c;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px - p.vx * p.s * 3, py - p.v * p.s * 3);
+      ctx.stroke();
+    } else if (p.kind === "note") { // 음표: 동그란 머리 + 기둥 + 깃발, 박자마다 통 커짐
+      var ns = p.s * (1 + 0.35 * beatKick);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(Math.sin(t * 2 + p.ph) * 0.25);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, ns * 0.55, ns * 0.4, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(ns * 0.4, -ns * 1.6, ns * 0.16, ns * 1.6);
+      ctx.beginPath();
+      ctx.moveTo(ns * 0.56, -ns * 1.6);
+      ctx.quadraticCurveTo(ns * 1.2, -ns * 1.2, ns * 0.9, -ns * 0.7);
+      ctx.lineTo(ns * 0.56, -ns * 1.1);
+      ctx.fill();
+      ctx.restore();
+    } else if (p.kind === "star") { // 빙글빙글 별
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(p.spin);
+      starPath(ctx, p.s * (1 + 0.3 * beatKick));
+      ctx.fill();
+      ctx.restore();
+    } else if (p.kind === "speed") {
       ctx.strokeStyle = p.c;
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -208,7 +261,7 @@
     build: function (chart) { chartRef = chart; parts = []; splats = []; },
     prewarm: function () { imp.flash = imp.red = 0; },
     pauseAll: function () {},
-    reset: function () { parts = []; splats = []; lastScene = -1; },
+    reset: function () { parts = []; splats = []; pops = []; lastScene = -1; lastBeat = -1; },
     kick: function (power) {
       var kind = scenes[sceneIndexAt(lastT)].fx;
       if (INK) {
@@ -223,6 +276,7 @@
       var extra = Math.round(6 * power);
       for (var i = 0; i < extra; i++) { var p = spawn(kind, true); p.x = Math.random() * 0.4; p.boost = 1; parts.push(p); }
       if (kind === "firefly" && Math.random() < 0.7) shoot();
+      if (kind === "spark") sparkBurst(Math.round(4 + 6 * power));
     },
     burst: function () {
       imp.flash = 0.8;
@@ -257,6 +311,17 @@
         }
       }
       if (sc.fx === "firefly" && Math.random() < dt * 0.35) shoot();
+      // 박자마다: 음표·별 통통 / 불꽃 튐 / 마디 첫 박에 만화 집중선
+      beatKick *= Math.exp(-dt * 7);
+      var bn = Math.floor((t - song.firstBeatSec) / beatSec);
+      if (bn !== lastBeat && t >= song.firstBeatSec && dt > 0) {
+        lastBeat = bn;
+        beatKick = 1;
+        if (sc.fx === "spark") sparkBurst(bn % 2 ? 4 : 8);
+        if (sc.fx === "note" && Math.random() < 0.6) parts.push(spawn("note", false));
+        if (sc.beat === "pop" && bn % song.beatsPerBar === 0) { pops.push({ life: 0 }); imp.shake = Math.max(imp.shake, 0.45); }
+      }
+      pops = pops.filter(function (q) { q.life += dt; return q.life < 0.45; });
       stars = stars.filter(function (s) { s.life += dt; return s.life < s.max; });
       splats = splats.filter(function (s) { s.life += dt; return s.life < 0.9; });
       var kind = sc.fx, f = FX[kind] || FX.none;
@@ -267,6 +332,7 @@
       else if (mine < f.n && Math.random() < 0.5) parts.push(spawn(kind, f.fall === 0 && !f.vx));
       parts = parts.filter(function (p) {
         var g = FX[p.kind];
+        if (g.gravity) p.v += g.gravity * dt;
         p.y += p.v * dt;
         p.x += p.vx * dt + Math.sin(t * 0.8 + p.ph) * g.sway * dt + gust * 0.25 * dt * (p.boost ? 1.6 : 1);
         if (gust > 0.05) p.spin += dt * 6 * gust;
@@ -285,6 +351,7 @@
       var mix = prev ? Math.min(1, (t - cur.from) / FADE) : 1;
       // 박자 숨쉬기 (신나는 곡은 더 크게) + 아주 천천히 다가가는 카메라
       var zoom = 1.02 + (INK ? 0.03 : 0.012) * bounce + ((t - cur.from) % 60) * 0.0004;
+      if (cur.beat === "bounce" || cur.beat === "pop") zoom += 0.025 * beatKick; // 박자마다 그림이 통
       var VW = ctx.canvas.clientWidth || window.innerWidth;
       var sideOn = VW - w > 40, ox = x0 > 0 ? 0 : x0 + w, ow = VW - w;
       // 가로 화면: 부적판 쪽에도 같은 그림을 어둡게 깔아 화면이 이어지게
@@ -323,6 +390,42 @@
         ctx.fillRect(x0, 0, w, h);
         ctx.globalCompositeOperation = "source-over";
       }
+
+      // 네온 깜빡: 박자마다 분홍·하늘색 빛이 번쩍 (가끔 지직)
+      if (cur.beat === "neon") {
+        var nb = Math.floor((t - song.firstBeatSec) / beatSec), pink = nb % 2 === 0;
+        var na = 0.1 + 0.32 * beatKick + (Math.random() < 0.04 ? 0.15 : 0);
+        var ng = ctx.createRadialGradient(pink ? x0 + w * 0.85 : x0 + w * 0.15, h * 0.25, 4, pink ? x0 + w * 0.85 : x0 + w * 0.15, h * 0.25, Math.max(w, h) * 0.8);
+        var nc = pink ? "255,70,170" : "60,210,255";
+        ng.addColorStop(0, "rgba(" + nc + "," + na.toFixed(3) + ")");
+        ng.addColorStop(1, "rgba(" + nc + ",0)");
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = ng;
+        ctx.fillRect(x0, 0, w, h);
+        ctx.globalCompositeOperation = "source-over";
+      }
+      // 만화 집중선 '쾅': 가운데로 모이는 하얀 선 + 노란 별 번쩍
+      pops.forEach(function (q) {
+        var k = q.life / 0.45, a = 1 - k, cx = x0 + w * 0.5, cy = h * 0.55, R = Math.max(w, h) * 0.75;
+        ctx.save();
+        ctx.globalAlpha = a * 0.85;
+        ctx.fillStyle = "#ffffff";
+        for (var li = 0; li < 28; li++) {
+          var la = li * 0.2244 + (li % 3) * 0.05, r0 = R * (0.42 + ((li * 17) % 9) / 40) * (1 - 0.25 * ease(k)), wd = 0.018 + ((li * 7) % 4) * 0.006;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(la) * r0, cy + Math.sin(la) * r0);
+          ctx.lineTo(cx + Math.cos(la - wd) * R, cy + Math.sin(la - wd) * R);
+          ctx.lineTo(cx + Math.cos(la + wd) * R, cy + Math.sin(la + wd) * R);
+          ctx.fill();
+        }
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#ffe14a";
+        ctx.translate(x0 + w * 0.82, h * 0.22);
+        ctx.rotate(k * 1.5);
+        starPath(ctx, Math.min(w, h) * (0.04 + 0.05 * ease(k * 2)));
+        ctx.fill();
+        ctx.restore();
+      });
 
       // 먹물 튀김 (성공할 때): 울퉁불퉁한 먹 덩어리 + 사방으로 튀는 방울
       splats.forEach(function (s) {

@@ -28,6 +28,7 @@
     { id: "hwarang_siren", title: "도심의 사이렌", genre: "액션 힙합 · 화랑", song: "hwarang_siren" },
     { id: "riri_picture", title: "가질 수 없는 그림", genre: "그래피티 록 · 리리", song: "riri_picture", locked: true, needReward: "pet_riri" },
     { id: "yuna_top", title: "꼭대기까지", genre: "아이돌 · 유나", song: "yuna_top", locked: true, needReward: "yuna" }, // 유나를 얻으면 열림 (battle_main.js)
+    { id: "sora_rail", title: "레일 위 올라타", genre: "스케이트 힙합 · 소라", song: "sora_rail", locked: true, needReward: "pet_sora" },
     { id: "mimi_song", title: "미미의 자장가", genre: "자장가", locked: true },
     { id: "wisp_song", title: "도깨비불 메탈", genre: "헤비메탈", locked: true },
     { id: "water_song", title: "물귀신의 노래", genre: "락발라드", locked: true }
@@ -48,7 +49,7 @@
     gong: { name: "공", tag: "징 치는 아이", atk: 4, theme: "wisp_song", kind: "sprite", spr: "gong", icon: "./assets/chars/gong_portrait.webp?v=1" },
     riri: { name: "리리", tag: "그래피티", atk: 4, theme: "riri_picture", kind: "sprite", spr: "riri", icon: "./assets/chars/riri_portrait.webp?v=2" }, // 리리 퀘스트 보상
     bong: { name: "봉", tag: "비트박서", atk: 4, theme: "ga", kind: "sprite", spr: "bong", icon: "./assets/chars/bong_portrait.webp?v=1" },
-    sora: { name: "소라", tag: "스케이터", atk: 4, theme: "hwarang_siren", kind: "sprite", spr: "sora", icon: "./assets/chars/sora_portrait.webp?v=1" },
+    sora: { name: "소라", tag: "스케이터", atk: 4, theme: "sora_rail", kind: "sprite", spr: "sora", ver: 2, icon: "./assets/chars/sora_portrait.webp?v=2" }, // 소라 퀘스트 보상 (새 그림)
     pangpang: { name: "팡팡", tag: "비보이", atk: 4, theme: "ga", kind: "sprite", spr: "pangpang", icon: "./assets/chars/pangpang_portrait.webp?v=1" },
     dudu: { name: "두두", tag: "졸린 먹보", atk: 3, theme: "nabi_sunday", kind: "sprite", spr: "dudu", icon: "./assets/chars/dudu_portrait.webp?v=1", heal: 1 },
     kiki: { name: "키키", tag: "DJ", atk: 4, theme: "ga", kind: "sprite", spr: "kiki", icon: "./assets/chars/kiki_portrait.webp?v=1" },

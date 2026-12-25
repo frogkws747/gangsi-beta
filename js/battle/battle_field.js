@@ -20,7 +20,7 @@
     var u = U[id];
     if (u.kind !== "sprite") return;
     var file = id === "mimi" ? MIMI : u.spr;
-    ["left", "right"].forEach(function (d) { img(u.spr + "_" + d, "./assets/chars/" + file + "_" + d + ".webp?v=1"); });
+    ["left", "right"].forEach(function (d) { img(u.spr + "_" + d, "./assets/chars/" + file + "_" + d + ".webp?v=" + (u.ver || 1)); });
     img(id + "_icon", u.icon);
   });
   ["left", "right"].forEach(function (d) { img("kim_idan_" + d, "./assets/chars/kim_idan_" + d + ".webp?v=1"); });

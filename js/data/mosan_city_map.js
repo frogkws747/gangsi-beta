@@ -19,8 +19,8 @@
  "height": 2720,
  "assets": {
   "baseImage": "./assets/maps/mosan_city_base.webp?v=1",
-  "overlayImage": "./assets/maps/mosan_city_overlay.webp?v=1",
-  "depthImage": "./assets/maps/mosan_city_depth.jpg?v=1"
+  "overlayImage": "./assets/maps/mosan_city_overlay.webp?v=2",
+  "depthImage": "./assets/maps/mosan_city_depth.jpg?v=3"
  },
  "collisionGrid": [
   "111111011111111111",
@@ -41,10 +41,10 @@
   "101111011111011111",
   "101111011111011111",
   "000000000000011111",
-  "101111011111000000",
-  "101111011111011111",
-  "101111011111011111",
-  "101111011111011111",
+  "101101011111000000",
+  "101100011111011111",
+  "101101011111011111",
+  "101101011111011111",
   "000000000000000000",
   "101111011111011111",
   "101111011111011111",

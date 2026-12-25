@@ -37,6 +37,7 @@
   if (G) ROSTER = ROSTER.concat(G.LOWER.map(function (l) { return "lw_" + l.id; }), G.won());
   if (L.rewards && L.rewards.has("yuna")) ROSTER.splice(1, 0, "yuna"); // 「꼭대기까지」 클리어 보상
   if (L.rewards && L.rewards.has("pet_riri")) ROSTER.splice(1, 0, "riri"); // 리리 퀘스트(정화의 부적) 보상
+  if (L.rewards && L.rewards.has("pet_sora")) ROSTER.splice(1, 0, "sora"); // 소라 퀘스트(정화의 부적) 보상
   B.TRACKS.forEach(function (tr) {
     if (tr.needReward && L.rewards && L.rewards.has(tr.needReward)) tr.locked = false;
     if (tr.song && S.SONGS[tr.song] && L.rewards && L.rewards.allSongs && L.rewards.allSongs()) tr.locked = false; // 테스트 서버 전곡

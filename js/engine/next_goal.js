@@ -1,7 +1,7 @@
 /**
  * 다음 목표 한 줄 — 진행 중인 퀘스트가 없을 때 마을 화면 위 안내 줄(pet_quest.js 의 tracker)에 보여 준다
  * - 처음 하는 사람이 "지금 뭘 하지?" 에서 길을 잃지 않게, 아직 안 한 것 중 가장 앞의 것 하나만
- * - 순서: 미미(첫 곡) → 유나(꼭대기까지) → 나비 → 리리 → 대장 원귀 정화 → 다음 부적 종이
+ * - 순서: 미미(첫 곡) → 유나(꼭대기까지) → 나비 → 리리 → 소라 → 대장 원귀 정화 → 다음 부적 종이
  * 부르기: window.Moshan.engine.nextGoal() → 글자 (없으면 "")
  */
 (function () {
@@ -16,6 +16,7 @@
       var own = PQ.owned().map(function (p) { return p.id; });
       if (own.indexOf("nabi") < 0) return "밤에 산 정상에 올라가 보세요 · 고양이를 안은 강시가 기다려요";
       if (own.indexOf("riri") < 0) return "밤에 마을 오른쪽 → 모산읍 시내 기찻길 아래 굴다리 앞에 가 보세요";
+      if (own.indexOf("sora") < 0) return "모산읍 시내 오른쪽 → 중앙역 도심 한옥 공원 팔각정 놀이터에 가 보세요";
     }
     if (G && G.won().length < G.LIST.length) return "대장 원귀 정화 " + G.won().length + "/" + G.LIST.length + " · 밤에 돌아다니면 원귀가 나와요";
     if (H) {

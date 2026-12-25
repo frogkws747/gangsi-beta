@@ -16,13 +16,13 @@
   // 마을의 바라보는 방향 → 그림
   var BY_FACING = { down: "front", up: "back", left: "left", right: "right" };
 
-  function makeSet(prefix, names) {
+  function makeSet(prefix, names, ver) {
     var img = {};
     for (var i = 0; i < names.length; i++) {
       (function (n) {
         var im = new Image();
         im.onload = function () { img[n] = im; };
-        im.src = "./assets/chars/" + prefix + n + ".webp" + V;
+        im.src = "./assets/chars/" + prefix + n + ".webp" + (ver || V);
       })(names[i]);
     }
     return {
@@ -67,9 +67,9 @@
   // 라이벌 백도사: front back left right slash(목검) cast(부적) portrait full
   M.engine.baekSprites = makeSet("baek_", ["front", "back", "left", "right", "slash", "cast", "portrait", "full"]);
   // 모산리 주민 9명: front back left right action(가까이 가면 하는 동작) portrait full
-  ["park", "minwoo", "jisoo", "han", "kang", "soonja", "chulsoo", "harin", "taeho", "nabi", "riri"].forEach(function (id) {
+  ["park", "minwoo", "jisoo", "han", "kang", "soonja", "chulsoo", "harin", "taeho", "nabi", "riri", "sora"].forEach(function (id) {
     var key = "res_" + id;
-    M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "portrait"]);
+    M.engine[key] = makeSet(id + "_", ["front", "back", "left", "right", "action", "portrait"], id === "sora" ? "?v=2" : V); // 소라: 새 그림
     SETS[id] = key;
   });
   // 밤산 중턱 사람들(map_hikers.js): 스님 · 산 관리자 · 등산 커플(여·남) · 심마니 · 열혈 등산객
