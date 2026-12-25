@@ -1,8 +1,8 @@
 /**
  * 부적 대전 — 그림 배경 (battle backdrop)
  * 배경 두 가지 (싸우는 곳에 따라 · battle.html?map=<지도 id>)
- *   갈대밭(밤산 · 메뉴에서 바로 시작): 별 하늘 → 산 → 땅 → 안개 → 갈대(뒤) → [진영 건물 · 캐릭터] → 앞 갈대
- *   도심(모산리 · 모산읍 어귀 · 시내 · 백도사 라이벌전): 별 하늘 → 빌딩 거리 → 안개 → 도로(횡단보도)
+ *   갈대밭(모산읍 어귀 · 밤산 · 모산리 · 메뉴에서 바로 시작): 별 하늘 → 산 → 땅 → 안개 → 갈대(뒤) → [진영 건물 · 캐릭터] → 앞 갈대
+ *   도심(모산읍 시내만): 별 하늘 → 빌딩 거리 → 안개 → 도로(횡단보도) · 그 밖(논 · 산 같은 노지)은 모두 갈대밭
  * - 하늘 · 산 · 땅은 화면 크기마다 한 번만 한 장으로 합쳐 둠(캐시) → 매 장면엔 붙이기만
  * - 갈대: 미리 화면 크기로 줄여 둔 그림을 가로 띠로 잘라 띠마다 옆으로 살짝 밀어 그림
  *         (이삭 쪽은 많이 · 뿌리 쪽은 거의 안 움직임 → 바람에 휘청)
@@ -25,7 +25,7 @@
     park: [["bp_far", 670, 1010], ["bp_ground", 1020, 1512], ["bp_park", 400, 1220]] // 먼 빌딩 → 보도블록 → 공원 나무 · 가로등 · 벤치
   };
   var Q = new URLSearchParams(window.location.search), MAPID = Q.get("map") || (Q.get("from") === "village" ? "mosanVillage" : "");
-  var THEME = Q.get("bg") || ({ mosanVillage: "city", mosanEdge: "city", mosanTown: "city" }[MAPID]) || "reeds";
+  var THEME = Q.get("bg") || ({ mosanTown: "city" }[MAPID]) || "reeds";
   if (THEME !== "reeds" && !WIDE[THEME]) THEME = "reeds";
   var CITY = THEME !== "reeds", LAYERS = WIDE[THEME] || [];
   var IM = CITY ? { sky: load("bc_sky") }
