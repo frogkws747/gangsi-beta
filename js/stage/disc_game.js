@@ -2,7 +2,7 @@
  * 태극 원반 리듬 (disc_game) — 부적판 자리에 놓는 얼굴 태극 원반 놀이 (frame_test.html 에서 다듬은 것)
  * - 박자마다 판 위 빈 칸(3×3)에 원반이 작게 생겨 커짐 → 박자에 맞춰 누르기 (바깥 고리가 테두리에 닿는 순간)
  * - 판정: PERFECT ±70ms · GREAT ±130ms · GOOD ±200ms(한 박의 40%까지) · 그 밖 · 빈 곳 · 놓침 = MISS
- * - 색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300 · 금색 500 (빨강 · 금색 = 보너스, 5콤보 이상일 때 10%)
+ * - 색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300 · 금색 500 (빨강 · 금색 = 보너스, 콤보가 높을수록 자주: 5콤보 1% ~ 100콤보 25%)
  * - 보너스: 누르고 있으면 반 박자마다 한 칸씩 팡! 하며 그림(별 · 달 · 원 · ∞)을 그림 (disc_bonus.js)
  *   그리는 박자마다 판에 있는 원반을 전부 같은 판정으로 터뜨림 · 끝나면 남은 원반도 모두
  * - 키보드: Q W E / A S D / Z X C (숫자패드 7~9 / 4~6 / 1~3)
@@ -86,12 +86,13 @@
     { id: "red", c: "255,75,60", pts: 300, w: 11, bonus: true },
     { id: "gold", c: "255,205,70", pts: 500, w: 7, bonus: true }
   ];
-  // 보너스(빨강 · 금색)는 5콤보 이상일 때 10% 확률로만 (그림 그리는 중엔 안 나옴). 나머지는 파랑 · 초록 · 보라
+  // 보너스(빨강 · 금색) 확률은 콤보에 따라: 5콤보 1% · 10콤보 2% · 20콤보 8% · 50콤보 20% · 100콤보 이상 25% (그림 그리는 중엔 안 나옴)
+  function bonusChance(c) { return c >= 100 ? 0.25 : c >= 50 ? 0.2 : c >= 20 ? 0.08 : c >= 10 ? 0.02 : c >= 5 ? 0.01 : 0; }
   function pickColor() {
     var want = host.color && host.color(); // 연습판(tutorial)이 색을 정할 때만
     if (want) for (var k = 0; k < COLORS.length; k++) if (COLORS[k].id === want) return COLORS[k];
     var drawing = RECS.some(function (r) { return r.st === "draw"; });
-    var bonus = combo >= 5 && !drawing && Math.random() < 0.1;
+    var bonus = !drawing && Math.random() < bonusChance(combo);
     var list = COLORS.filter(function (c) { return !!c.bonus === bonus; });
     var tot = 0, i; for (i = 0; i < list.length; i++) tot += list[i].w;
     var r = Math.random() * tot; for (i = 0; i < list.length; i++) { r -= list[i].w; if (r < 0) return list[i]; }
