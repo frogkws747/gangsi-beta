@@ -66,14 +66,16 @@
     // 느린 회선: 큰 지도(약 900KB)가 오기 전에 작은 미리보기(○○_base_low.webp)를 먼저 흐릿하게 깐다
     var want = map;
     if (/_base\.webp/.test(a.baseImage || "")) loadImage(a.baseImage.replace(/_base\.webp(\?.*)?$/, "_base_low.webp?v=1"), function (img) { if (map === want) lowImg = img; }, function () {});
-    loadImage(a.baseImage, function (img) { baseImg = img; }, function () {
+    // 늦게 온 그림은 그 지도일 때만 쓴다 (마을 그림이 산 정상으로 넘어간 뒤에 도착해 덮어쓰던 버그)
+    function mine(f) { return function (img) { if (map === want) f(img); }; }
+    loadImage(a.baseImage, mine(function (img) { baseImg = img; }), mine(function () {
       if (!a.baseFallbackPng) { baseFail = true; return; }
-      loadImage(a.baseFallbackPng, function (img) { baseImg = img; }, function () { baseFail = true; });
-    });
-    loadImage(a.overlayImage, function (img) { overlayImg = img; }, function () {
+      loadImage(a.baseFallbackPng, mine(function (img) { baseImg = img; }), mine(function () { baseFail = true; }));
+    }));
+    loadImage(a.overlayImage, mine(function (img) { overlayImg = img; }), mine(function () {
       if (!a.overlayFallbackPng) { overlayFail = true; return; }
-      loadImage(a.overlayFallbackPng, function (img) { overlayImg = img; }, function () { overlayFail = true; });
-    });
+      loadImage(a.overlayFallbackPng, mine(function (img) { overlayImg = img; }), mine(function () { overlayFail = true; }));
+    }));
   }
 
   // ── 초기화 / 리셋 ──
