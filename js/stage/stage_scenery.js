@@ -9,7 +9,7 @@
  * - 날리는 것(fx): 벚꽃잎 / 햇빛 먼지 / 민들레 씨 / 낙엽 / 눈 / 반딧불(+별똥별) / 부적 종이 / 속도선
  * - siren: true → 박자마다 빨강·파랑 경광등 빛
  * - 판정 반응: scenery.hit = "soft"(계절 바람 한 줄기) / "ink"(먹물 튀김 + 부적 종이 + 번쩍)
- * - 댄스(쉬는) 구간엔 곡 주인 강시 그림(scenery.dancer)이 박자에 둥실
+ * - (댄스 구간의 곡 주인 강시 그림 scenery.dancer 는 이제 그리지 않음)
  * stage_neon.js 다음, stage_main.js 전에 불러온다.
  */
 (function () {
@@ -41,7 +41,6 @@
   });
   scenes.forEach(function (s, i) { s.to = i + 1 < scenes.length ? scenes[i + 1].from : song.endSec; });
 
-  var dancer = pic(SC.dancer || "");
   var parts = [], stars = [], splats = [];
   var imp = { flash: 0, red: 0, cut: 0, shake: 0 };
   var lastT = 0, gust = 0, lastScene = -1;
@@ -205,7 +204,6 @@
         if (s.poster) { if (S.posterFx) S.posterFx.load(s, song); return; }
         (s.comic || [s.pic]).forEach(function (p) { p.img.src = p.src; });
       });
-      if (SC.dancer) dancer.img.src = dancer.src;
     },
     build: function (chart) { chartRef = chart; parts = []; splats = []; },
     prewarm: function () { imp.flash = imp.red = 0; },
@@ -385,23 +383,7 @@
         ctx.shadowBlur = 0;
       });
 
-      // 쉬는(댄스) 구간: 곡 주인 강시가 박자에 둥실
-      var sec = sectionAt(t);
-      if (sec && sec.type === "dance" && dancer.ready && !cur.poster) {
-        var dk = Math.min(1, (t - sec.t0) / 0.6, (sec.t1 - t) / 0.6);
-        if (dk > 0) {
-          // 그림 속 인물과 겹치지 않게 오른쪽 아래에서 (조금 작게)
-          var dh = Math.min(h * 0.3, w * 0.42), dw = dh * (dancer.img.width / dancer.img.height);
-          var hop = bounce * h * (INK ? 0.04 : 0.025), cx = x0 + w * 0.76, fy = h * 0.84;
-          ctx.globalAlpha = dk;
-          ctx.fillStyle = "rgba(0,0,0,0.25)";
-          ctx.beginPath();
-          ctx.ellipse(cx, fy, dw * 0.35, dh * 0.05, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.drawImage(dancer.img, cx - dw / 2, fy - dh - hop, dw, dh);
-          ctx.globalAlpha = 1;
-        }
-      }
+      // (댄스 구간에 곡 주인 강시가 작게 통통 뛰던 그림은 뺌 — 어색하다는 의견)
 
       // 판정 반응: 성공 = 빛 / 실패 = 붉은 기운 / 컷 전환 = 하얗게 번쩍
       if (imp.flash > 0.02) {
