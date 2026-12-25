@@ -69,11 +69,11 @@
     { id: "album_yuna", title: "유나의 앨범", songs: ["yuna_top"], needReward: "yuna" }
   ];
   L.REWARD_INFO = {
-    mimi: { title: "🎁 첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 펫처럼 졸졸 따라다녀요", img: "./assets/chars/mimi_portrait.webp?v=1" },
-    yuna: { title: "🎤 유나가 함께해요!", name: "아이돌 강시 유나", desc: "부적 대전 동료 + 마을에서 졸졸 따라다녀요", img: "./assets/chars/yuna_portrait.webp?v=1" },
-    pet_riri: { title: "💿 새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
-    pet_nabi: { title: "💿 새 앨범 획득!", name: "나비의 앨범", desc: "나비의 마음에서 읽어 낸 곡이 곡 고르기에 열렸어요", img: "./assets/chars/nabi_portrait.webp?v=1" },
-    mimi_gold: { title: "🏆 S랭크 달성!", name: "미미 황금 옷", desc: "미미가 반짝이는 황금 옷으로 갈아입어요 (마을 · 배틀)", img: "./assets/chars/mimi_gold_portrait.webp?v=1" }
+    mimi: { title: "첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 펫처럼 졸졸 따라다녀요", img: "./assets/chars/mimi_portrait.webp?v=1" },
+    yuna: { title: "유나가 함께해요!", name: "아이돌 강시 유나", desc: "부적 대전 동료 + 마을에서 졸졸 따라다녀요", img: "./assets/chars/yuna_portrait.webp?v=1" },
+    pet_riri: { title: "새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
+    pet_nabi: { title: "새 앨범 획득!", name: "나비의 앨범", desc: "나비의 마음에서 읽어 낸 곡이 곡 고르기에 열렸어요", img: "./assets/chars/nabi_portrait.webp?v=1" },
+    mimi_gold: { title: "S랭크 달성!", name: "미미 황금 옷", desc: "미미가 반짝이는 황금 옷으로 갈아입어요 (마을 · 배틀)", img: "./assets/chars/mimi_gold_portrait.webp?v=1" }
   };
   var RKEY = "gangsi_rewards_v1";
   function loadR() {

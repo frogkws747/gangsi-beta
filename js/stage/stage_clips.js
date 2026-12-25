@@ -189,7 +189,7 @@
           f.shown = true;
           if (v && !meta.failed) v.classList.add("show");
           if (label) {
-            label.textContent = (s.clip === "gireok" ? "📜 " : meta && meta.holds ? "🎞️ " : "🕺 ") + s.name;
+            label.textContent = s.name;
             label.classList.add("show");
           }
         }

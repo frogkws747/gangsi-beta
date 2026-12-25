@@ -67,7 +67,7 @@
   if ($("battle-title")) {
     $("battle-title").innerHTML = '<img src="' + sp.img("portrait") + '" alt="" style="width:64px;height:64px;vertical-align:middle;' +
       'border-radius:50%;border:2px solid ' + sp.color + ';background:#1b1426;margin-right:8px">' + sp.name;
-    $("battle-sub").textContent = (expert ? "🔥 익스퍼트 · " : "🌱 쉬움 · ") + (low ? "하급 원귀 · 이기면 정수, 낮은 확률로 펫" :
+    $("battle-sub").textContent = (expert ? "익스퍼트 · " : "쉬움 · ") + (low ? "하급 원귀 · 이기면 정수, 낮은 확률로 펫" :
       "대장 원귀 · 이기면 정화돼서 동료 + 정수, 낮은 확률로 펫 (" + G.won().length + "/" + G.LIST.length + " 정화)");
   }
 
@@ -77,7 +77,7 @@
     if (aiCmd > lastCmd + 0.1) { // 새 공격
       count++;
       pose = count % 2 ? "action" : "action2";
-      if (count % 3 === 1 && B.banner) B.banner("⚡ " + sp.name + " · " + sp.skills[count % 2 ? 0 : 1] + "!", sp.color);
+      if (count % 3 === 1 && B.banner) B.banner(sp.name + " · " + sp.skills[count % 2 ? 0 : 1] + "!", sp.color);
     }
     lastCmd = aiCmd;
     var cast = aiCmd > 0;

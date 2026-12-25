@@ -302,7 +302,7 @@
     var row = document.createElement("div");
     row.id = "sync-row";
     row.className = "sync-row";
-    row.innerHTML = '<b>🎧 싱크 보정</b><button type="button" data-d="-10">−10</button><span id="sync-val"></span>' +
+    row.innerHTML = '<b>싱크 보정</b><button type="button" data-d="-10">−10</button><span id="sync-val"></span>' +
       '<button type="button" data-d="10">+10</button><small>+ = 내가 늦게 누름</small>';
     host.parentNode.insertBefore(row, host);
     var val = row.querySelector("#sync-val");

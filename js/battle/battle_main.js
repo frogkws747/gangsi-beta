@@ -66,7 +66,7 @@
   freeLow();
 
   if (fromVillage) {
-    $("battle-title").textContent = "⚔️ 백도사와 첫 대결!";
+    $("battle-title").textContent = "백도사와 첫 대결!";
     $("battle-sub").textContent = "모산리 길목을 막은 라이벌 백도사 · 이기면 마을 길이 열려요";
   }
 
@@ -82,27 +82,27 @@
     var up = "";
     if (big && G) {
       var g = G.get(), c = G.cost(lv), max = lv >= 10, can = !max && g.low >= c.low && g.boss >= c.boss;
-      up = '<span class="up' + (can ? " can" : "") + '" data-up="' + u + '">' + (max ? "MAX" : "⬆💠" + c.low + (c.boss ? " 🔶" + c.boss : "")) + "</span>";
+      up = '<span class="up' + (can ? " can" : "") + '" data-up="' + u + '">' + (max ? "MAX" : "강화 하급" + c.low + (c.boss ? " 대장" + c.boss : "")) + "</span>";
     }
     return '<button class="party-card fc' + (pick >= 0 ? " on" : "") + (pick === 0 ? " lead" : "") + (fan ? " fan-on" : "") + '" data-id="' + u + '">' +
       (pick >= 0 ? "<i>" + (pick + 1) + "</i>" : "") + '<em class="lv">Lv.' + lv + "</em>" + face + "<b>" + (B.role ? B.ROLE_ICON[B.role(u)] : "") + info.name + "</b>" +
-      (big ? up : "<small>🎵" + tr.title + "</small>") + "</button>";
+      (big ? up : "<small>♪ " + tr.title + "</small>") + "</button>";
   }
   function render() {
     var main = B.track(setup.main);
     $("party-list").innerHTML = MY_POOL.map(function (u) { return card(u, true); }).join("") +
-      '<button class="party-edit" id="btn-party-edit">✏️<br>교체</button>';
+      '<button class="party-edit" id="btn-party-edit">교체</button>';
     $("party-all").innerHTML = MY_POOL.concat(ROSTER.filter(function (u) { return MY_POOL.indexOf(u) < 0 && u !== B.spiritLow; }))
       .map(function (u) { return card(u, false); }).join("");
     var g = B.growth ? B.growth.get() : null;
     var hr = window.GangsiHero ? window.GangsiHero.get() : null;
-    $("ess-count").textContent = (hr ? "🧙 Lv." + hr.lv + "  " : "") + (g ? "💠 " + g.low + "  🔶 " + g.boss : "");
+    $("ess-count").textContent = (hr ? "Lv." + hr.lv + "  " : "") + (g ? "하급 " + g.low + "  대장 " + g.boss : "");
     // 잠긴 곡 수: 곡 파일이 있는 동료 곡만 센다 (미미의 자장가 등 아직 없는 곡 자리는 안내하지 않음)
     var open = B.TRACKS.filter(function (tr) { return !tr.locked; }), locked = B.TRACKS.filter(function (tr) { return tr.locked && tr.song; }).length;
     $("main-pick").innerHTML = open.map(function (tr) {
       return '<button class="main-lp' + (tr.id === setup.main ? " on" : "") + '" data-id="' + tr.id + '"><span class="disc"></span><b>' +
         tr.title + "</b></button>";
-    }).join("") + (locked ? '<span class="main-lock">🔒 ' + locked + "곡 · 동료 곡을 구하면 열려요</span>" : "");
+    }).join("") + (locked ? '<span class="main-lock">' + locked + "곡 · 동료 곡을 구하면 열려요</span>" : "");
     $("feel-pick").innerHTML = B.FEELS.map(function (id) {
       var e = B.ELEMENTS[id];
       return '<button class="feel-chip' + (setup.feel === id ? " on" : "") + '" data-el="' + id + '" style="--c:' + e.color + '">' +
@@ -112,7 +112,7 @@
     $("feel-desc").textContent = fe ? fe.name + " · " + fe.desc : "";
     var fans = MY_POOL.filter(function (u) { return B.UNITS[u].theme === main.id; });
     $("synergy-note").textContent = fans.length
-      ? "✨ 음악 시너지 " + fans.length + "명 · 공격 +" + Math.min(2, fans.length) * 20 + "%"
+      ? "음악 시너지 " + fans.length + "명 · 공격 +" + Math.min(2, fans.length) * 20 + "%"
       : "음악이 파티 동료의 마음에서 나온 곡이면 시너지가 생겨요";
   }
   B.lobbyRender = render;
@@ -274,7 +274,7 @@
       petGot = true;
       if (SP.low) GS.purifyLow(SP.id); else GS.petBoss(SP.id);
     }
-    $("result-title").textContent = win ? (fromVillage ? "⚔️ 라이벌 격파!" : "⚔️ 승리!") : res === "draw" ? "🤝 무승부" : "패배…";
+    $("result-title").textContent = win ? (fromVillage ? "라이벌 격파!" : "승리!") : res === "draw" ? "무승부" : "패배…";
     var how = B.byHp ? "3페이즈 종료 · 남은 체력 판정" : win ? B.ai.commander + " 격파!" : "이단이 쓰러짐";
     var used = [1, 2, 3].map(function (ph) {
       var m = B.mainFeel(B.me, ph);
@@ -282,24 +282,24 @@
     }).join(" ");
     // 결과 화면: 위(제목·원귀·승패 한 줄) / 보상 칩 / 기록 타일 6칸 — 가로·세로 모두 한 화면에
     var gifts = [];
-    if (freed) gifts.push(["gold", "✨ 정화! " + SP.name + " → 동료"]);
+    if (freed) gifts.push(["gold", "정화! " + SP.name + " → 동료"]);
     if (win && SP && B.growth) {
       var gl = SP.low ? 2 : B.ai.pool.length, gb = SP.low ? 0 : 1;  // 대장전: 하급(부하 수)+대장1, 하급전: 하급2
       B.growth.give(gl, gb);
-      if (petGot) gifts.push(["gold", "🍀 펫 획득! " + SP.name]);
-      else if (!GS.isPet(petKey)) gifts.push(["dim", "🐾 펫 실패 (4%)"]);
-      gifts.push(["", "💠 하급 +" + gl + (gb ? " · 🔶 대장 +" + gb : "")]);
+      if (petGot) gifts.push(["gold", "펫 획득! " + SP.name]);
+      else if (!GS.isPet(petKey)) gifts.push(["dim", "펫 실패 (4%)"]);
+      gifts.push(["", "하급 +" + gl + (gb ? " · 대장 +" + gb : "")]);
       var HR = window.GangsiHero, xp = SP.low ? 50 : 150 + (freed ? 100 : 0), hg = HR ? HR.gain(xp) : null; // 이단 경험치
-      if (hg) gifts.push([hg.up ? "gold" : "", "🧙 이단 " + (hg.up ? "레벨업! " : "") + "Lv." + hg.lv + " (+" + xp + ")"]);
-      if (hg && hg.paper) gifts.push(["gold", "📜 새 부적 종이: " + HR.PAPERS[hg.paper].name + "!"]);
+      if (hg) gifts.push([hg.up ? "gold" : "", "이단 " + (hg.up ? "레벨업! " : "") + "Lv." + hg.lv + " (+" + xp + ")"]);
+      if (hg && hg.paper) gifts.push(["gold", "새 부적 종이: " + HR.PAPERS[hg.paper].name + "!"]);
     }
     var tiles = [
       ["남은 체력", B.me.hp + " : " + B.ai.hp],
       ["준 피해", B.me.stats.dmg],
       ["정확도", Math.round(acc) + "%"],
-      ["🎰 릴 3개", B.me.stats.triples + "번"],
+      ["릴 3개", B.me.stats.triples + "번"],
       ["군중제어", B.me.stats.cc + "번"],
-      ["💿 느낌", used]
+      ["느낌", used]
     ];
     // 위: (정화·펫이면 전신 그림) + 금테 현판(동그라미 안 얼굴 · WIN · 한 줄)
     var big = SP && (freed || petGot) ? '<img class="rs-face big" src="' + SP.img("full") + '" alt="">' : "";

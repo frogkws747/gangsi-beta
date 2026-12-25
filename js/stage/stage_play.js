@@ -29,10 +29,10 @@
   document.title = song.title + " — 이단 강시 사무소";
 
   if (fromVillage && $("song-meta")) {
-    $("song-meta").textContent += " · ⚔️ 백도사와 한 판!";
+    $("song-meta").textContent += " · 백도사와 한 판!";
   }
   if (fromPet && $("song-meta")) {
-    $("song-meta").textContent += " · ✨ 정화의 부적 — 끝까지 그리면 미련이 풀려요";
+    $("song-meta").textContent += " · 정화의 부적 — 끝까지 그리면 미련이 풀려요";
   }
 
   S.onFinish = function (res) {
@@ -42,8 +42,8 @@
       var note = document.createElement("p");
       note.className = "how";
       note.textContent = r.plays === 1
-        ? "💿 음악 저장고에 LP판이 꽂혔어요! 메뉴에서 언제든 다시 할 수 있어요."
-        : "💿 음악 저장고 기록 갱신 · 최고 " + r.bestRank + " (" + r.bestAcc + "%) · " + r.plays + "회째";
+        ? "음악 저장고에 LP판이 꽂혔어요! 메뉴에서 언제든 다시 할 수 있어요."
+        : "음악 저장고 기록 갱신 · 최고 " + r.bestRank + " (" + r.bestAcc + "%) · " + r.plays + "회째";
       body.appendChild(note);
     }
     var fresh = L.rewards ? L.rewards.check() : [];
@@ -64,14 +64,14 @@
       var box = document.createElement("div");
       box.className = "reward-pop";
       box.innerHTML = '<img src="' + info.img + '" alt="">' +
-        "<p><b>" + (info.title || "🎁 보상!") + " 보상: " + info.name + "</b><br>" + info.desc + "</p>";
+        "<p><b>" + (info.title || "보상!") + " 보상: " + info.name + "</b><br>" + info.desc + "</p>";
       body.appendChild(box);
     });
     lastWin = (res.acc || 0) >= 45; // C 등급 이상이면 라이벌전 승리
     if (fromPet && $("btn-village-back")) {
       $("btn-village-back").classList.remove("hidden");
-      $("btn-village-back").textContent = "🏘️ 정화 완료 — 마을로 돌아가기";
-      if ($("result-title")) $("result-title").textContent = "✨ 정화 완료!";
+      $("btn-village-back").textContent = "정화 완료 — 마을로 돌아가기";
+      if ($("result-title")) $("result-title").textContent = "정화 완료!";
     }
     if (fromVillage && $("btn-village-back")) {
       $("btn-village-back").classList.remove("hidden");

@@ -208,20 +208,20 @@
         if (!units.length) bolts.push({ from: mine, i: -1, life: 0, dur: 0.32, color: el.color });
         if (ev.triple) {
           var id = (mine ? B.me : B.ai).reels[0];
-          banners.push({ text: "🎰 " + U[id].name + " ×3!", life: 0, mine: mine, color: "#ffd457" });
+          banners.push({ text: U[id].name + " ×3!", life: 0, mine: mine, color: "#ffd457" });
           trimBanners();
         }
       } else if (ev.type === "dmg") {
         nums.push({ side: ev.side, text: "-" + ev.amount, life: 0, color: ev.kind === "burn" ? "#ff9a6a" : ev.kind === "siege" ? "#ffd457" : "#ffffff" });
       } else if (ev.type === "sleep") {
-        banners.push({ text: "💤 " + (ev.side === B.me ? "내 부대가" : "상대 부대가") + " 잠들었다!", life: 0, mine: !mine, color: "#c9a7ff" });
+        banners.push({ text: (ev.side === B.me ? "내 부대가" : "상대 부대가") + " 잠들었다!", life: 0, mine: !mine, color: "#c9a7ff" });
       } else if (ev.type === "slept") {
-        nums.push({ side: ev.side, text: "💤 쿨쿨", life: 0, color: "#c9a7ff", army: true });
+        nums.push({ side: ev.side, text: "쿨쿨", life: 0, color: "#c9a7ff", army: true });
       } else if (ev.type === "breach") {
-        banners.push({ text: mine ? "⚔️ 돌파! 대장에게 큰 피해" : "⚠️ 뚫렸다!", life: 0, mine: mine, color: mine ? "#ffd457" : "#ff6a5a" });
+        banners.push({ text: mine ? "돌파! 대장에게 큰 피해" : "뚫렸다!", life: 0, mine: mine, color: mine ? "#ffd457" : "#ff6a5a" });
       } else if (ev.type === "feel") {
         var fe = E[ev.el];
-        banners.push({ text: (mine ? "💿 " : "💿 상대: ") + fe.icon + " " + fe.feel + "!", life: 0, mine: mine, color: fe.color });
+        banners.push({ text: (mine ? "" : "상대: ") + fe.feel + "!", life: 0, mine: mine, color: fe.color });
         trimBanners();
         (mine ? B.me : B.ai).feelFlash = 0.6;
       } else if (ev.type === "miss") {
@@ -251,7 +251,7 @@
     ctx.textBaseline = "middle";
     ctx.textAlign = alignRight ? "right" : "left";
     ctx.fillStyle = curEl.color;
-    var label = narrow ? curEl.feel + (fans ? " 🎵" : "") : curEl.feel + " · " + curEl.name + (fans ? " 🎵×" + fans : "");
+    var label = narrow ? curEl.feel + (fans ? " ♪" : "") : curEl.feel + " · " + curEl.name + (fans ? " ♪×" + fans : "");
     ctx.fillText(label, alignRight ? x0 - 6 : x0 + total + 6, y + 8);
   }
 
@@ -452,8 +452,8 @@
     var ph = B.phase - 1;
     var myEl = B.phaseEl(B.me), aiEl = B.phaseEl(B.ai);
     var myFans = B.fans(B.me).length, aiFans = B.fans(B.ai).length;
-    bar(ctx, myX, top, bw, 11, B.me.hp / (B.me.max || B.HP), B.me.hp < (B.me.max || B.HP) * 0.3 ? "#ff6a5a" : "#6fdc8c", "🧧 김이단 " + B.me.hp, right);
-    bar(ctx, aiX, top, bw, 11, B.ai.hp / (B.ai.max || B.HP), "#e04a6a", "👑 " + B.ai.commander + " " + B.ai.hp, !right);
+    bar(ctx, myX, top, bw, 11, B.me.hp / (B.me.max || B.HP), B.me.hp < (B.me.max || B.HP) * 0.3 ? "#ff6a5a" : "#6fdc8c", "김이단 " + B.me.hp, right);
+    bar(ctx, aiX, top, bw, 11, B.ai.hp / (B.ai.max || B.HP), "#e04a6a", B.ai.commander + " " + B.ai.hp, !right);
     // 페이즈 기록: ①②③ 칸에 그 페이즈에 쓴 곡 속성 색. 상대의 다음 페이즈는 시작 전까지 "?"
     phasePills(ctx, B.me, right ? myX + bw : myX, top + 15, right, true, myEl, myFans);
     phasePills(ctx, B.ai, right ? aiX : aiX + bw, top + 15, !right, false, aiEl, aiFans);

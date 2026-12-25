@@ -61,9 +61,9 @@
   var flow = document.querySelector(".flow");
   if (flow) flow.innerHTML = "<li><b>1페이즈</b> 2박마다 원반 하나</li>" +
     "<li><b>2페이즈부터</b> 박자마다 원반</li>" +
-    '<li class="dance">✨ 5콤보 이상이면 빨강·금색 보너스 원반</li>';
+    '<li class="dance">5콤보 이상이면 빨강·금색 보너스 원반</li>';
   var rot = document.querySelector(".rotate-tip");
-  if (rot) rot.innerHTML = "📱 세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!";
+  if (rot) rot.innerHTML = "세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!";
   if (how) how.innerHTML = "박자마다 생기는 <b>태극 원반</b>을 바깥 고리가 테두리에 닿는 순간 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.";
 
   // 리듬 연습(tutorial.html)을 아직 안 했으면: 시작 버튼 위에 연습판 안내 (끝나면 이 화면으로 돌아옴)
@@ -72,7 +72,7 @@
   if (!done && startBtn && startBtn.parentNode) {
     var card = document.createElement("a");
     card.href = "./tutorial.html?back=" + encodeURIComponent("." + location.pathname.replace(/^.*\//, "/") + location.search);
-    card.textContent = "🥁 처음이라면? 리듬 연습 먼저 (1분)";
+    card.textContent = "처음이라면? 리듬 연습 먼저 (1분)";
     card.style.cssText = "display:block;margin:6px auto 10px;padding:11px 16px;max-width:320px;border-radius:12px;border:2px solid #ffd23f;background:rgba(255,210,63,0.14);color:#ffe9a8;font:900 15px sans-serif;text-align:center;text-decoration:none";
     startBtn.parentNode.insertBefore(card, startBtn);
   }

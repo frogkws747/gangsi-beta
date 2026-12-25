@@ -10,7 +10,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25u";
+      var BUILD = "2026-12-25v";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -29,7 +29,7 @@
 
   <!-- 강시 댄스 영상: 댄스 구간에만 페이드 인/아웃 (소리 없음, 음악은 Web Audio) -->
   <div id="clip-layer"></div>
-  <div id="dance-label" class="dance-label">🕺 강시 댄스 타임!</div>
+  <div id="dance-label" class="dance-label">강시 댄스 타임!</div>
 
   <header id="hud" class="hidden">
     <button id="btn-quit" class="mini-btn" aria-label="나가기">✕</button>
@@ -47,22 +47,22 @@
     <p id="song-meta" class="song">120 BPM · 약 3분</p>
     <ol class="flow">
       <li><b>초기</b> 직선·곡선·ㄱ</li>
-      <li class="dance">🧟 강시가 박자를 탄다?!</li>
+      <li class="dance">강시가 박자를 탄다?!</li>
       <li><b>중기</b> ㄷ·V·지그재그·ㄹ</li>
-      <li class="dance">🕺 강시 댄스 타임</li>
+      <li class="dance">강시 댄스 타임</li>
       <li><b>중기 후반</b> 계단·원·심전도</li>
-      <li class="dance">🧟 강시 들썩들썩</li>
+      <li class="dance">강시 들썩들썩</li>
       <li><b>절정</b> 심전도·지그재그·빠른 V</li>
-      <li class="dance">⚔️ 기럭 도사 — 일도양단!</li>
+      <li class="dance">기럭 도사 — 일도양단!</li>
     </ol>
     <p class="how">시작 관문에서 누르고 가이드를 따라 이어 긋다가, <b>빨간 원이 닫힐 때 손 떼기</b>. 보라색 ♪ 꼭짓점은 그 박자에 지나가기.</p>
-    <button id="btn-hand" class="hand-btn">✋ 오른손: 원반판 오른쪽  ↔ 바꾸기</button>
-    <p class="rotate-tip">📱 세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!</p>
+    <button id="btn-hand" class="hand-btn">오른손: 원반판 오른쪽  ↔ 바꾸기</button>
+    <p class="rotate-tip">세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!</p>
     <button id="btn-start" class="big-btn">▶ 시작</button>
     <p id="load-status" class="status">음악 불러오는 중…</p>
     <div class="links">
-      <a href="./lab.html">🎯 손맛 연습실 (지연 보정)</a>
-      <a href="./battle.html">⚔️ 배틀 시험판</a>
+      <a href="./lab.html">손맛 연습실 (지연 보정)</a>
+      <a href="./battle.html">배틀 시험판</a>
       <a href="./index.html?menu=1">← 메뉴</a>
     </div>
   </section>
@@ -70,10 +70,10 @@
   <section id="result-screen" class="screen hidden">
     <h1 id="result-title">완주!</h1>
     <div id="result-body"></div>
-    <button id="btn-village-back" class="big-btn village-btn hidden">🏘️ 마을로 돌아가기</button>
+    <button id="btn-village-back" class="big-btn village-btn hidden">마을로 돌아가기</button>
     <button id="btn-retry" class="big-btn">↺ 다시 하기</button>
     <div class="links">
-      <a href="./lab.html">🎯 손맛 연습실</a>
+      <a href="./lab.html">손맛 연습실</a>
       <a href="./index.html?menu=1">← 메뉴</a>
     </div>
   </section>
@@ -92,15 +92,15 @@
   <script src="./js/stage/stage_song_yuna.js?v=7"></script>
   <script src="./js/stage/stage_song_riri.js?v=5"></script>
   <script src="./js/stage/stage_beats.js?v=8"></script>
-  <script src="./js/stage/stage_tap.js?v=2"></script>
+  <script src="./js/stage/stage_tap.js?v=3"></script>
   <script src="./js/stage/stage_hangul.js?v=2"></script>
-  <script src="./js/stage/stage_records.js?v=10"></script>
-  <script src="./js/stage/stage_clips.js?v=7"></script>
+  <script src="./js/stage/stage_records.js?v=11"></script>
+  <script src="./js/stage/stage_clips.js?v=8"></script>
   <script src="./js/stage/stage_stems.js?v=1"></script>
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_poster.js?v=2"></script>
   <script src="./js/stage/stage_scenery.js?v=5"></script>
-  <script src="./js/stage/stage_layout.js?v=10"></script>
+  <script src="./js/stage/stage_layout.js?v=11"></script>
   <script src="./js/data/hero.js?v=1"></script>
   <script src="./js/stage/stage_queue.js?v=4"></script>
   <script src="./js/stage/stage_board.js?v=13"></script>
@@ -112,15 +112,15 @@
   <script src="./js/stage/disc_bonus.js?v=12"></script>
   <script src="./js/stage/disc_sfx.js?v=1"></script>
   <script src="./js/stage/disc_game.js?v=7"></script>
-  <script src="./js/stage/stage_main.js?v=27"></script>
+  <script src="./js/stage/stage_main.js?v=28"></script>
   <script src="./js/stage/pet_bonus.js?v=3"></script>
-  <script src="./js/stage/stage_disc.js?v=11"></script>
+  <script src="./js/stage/stage_disc.js?v=12"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>
   <script src="./js/stage/stage_haptic.js?v=2"></script>
   <script src="./js/stage/stage_guard.js?v=1"></script>
   <script src="./js/stage/stage_ending.js?v=3"></script>
-  <script src="./js/stage/stage_play.js?v=7"></script>
+  <script src="./js/stage/stage_play.js?v=8"></script>
 </body>
 </html>

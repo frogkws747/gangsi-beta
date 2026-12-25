@@ -513,7 +513,7 @@
     var sec = sectionAt(t);
     if (sec && sec.index !== secIdx) {
       secIdx = sec.index;
-      $("hud-phase").textContent = sec.type === "dance" ? "🕺 " + sec.name : sec.phase + "페이즈 · " + sec.name;
+      $("hud-phase").textContent = sec.type === "dance" ? sec.name : sec.phase + "페이즈 · " + sec.name;
       if (sec.type === "play" && !S.arena) fx.popup(sec.phase + "페이즈", sec.name, "#ffd457", 1.2, 270, lay.popY(470, 470));
       else S.stems.setLead(true, actx); // 댄스 구간은 곡 전체가 나오게
     }
