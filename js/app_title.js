@@ -79,7 +79,7 @@
   btnMute.addEventListener("click", function () {
     state.muted = !state.muted;
     audio.setMuted(state.muted);
-    btnMute.textContent = state.muted ? "🔇 소리 꺼짐" : "🔊 소리 켜짐";
+    btnMute.textContent = state.muted ? "소리 꺼짐" : "소리 켜짐";
   });
 
   document.getElementById("btn-start").addEventListener("click", function () { A.startGame(); });

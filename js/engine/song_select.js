@@ -61,7 +61,7 @@
       '<div class="ss-wheel"><div class="ss-ring"><i></i></div><div class="ss-marker"></div></div>' +
       '<div class="ss-info"></div>' +
       '<div class="ss-top"><button type="button" class="ss-close" aria-label="닫기">✕</button>' +
-      '<b>💿 곡 고르기</b><span class="ss-count"></span></div>' +
+      '<b>곡 고르기</b><span class="ss-count"></span></div>' +
       '<div class="ss-hint">↕ 위아래로 밀어서 판 돌리기 · 판을 누르면 플레이</div>';
     document.body.appendChild(root);
     wheel = root.querySelector(".ss-wheel");
@@ -258,7 +258,7 @@
       '<div class="ss-card">' +
       '<p class="ss-no">TRACK ' + (i + 1) + " / " + songs.length + (r ? "" : ' <span class="ss-new">NEW</span>') + "</p>" +
       '<h2 class="ss-title">' + esc(s.title) + "</h2>" +
-      '<p class="ss-owner">' + (s.ownerName ? "🎵 " + esc(s.ownerName) + "의 마음" : esc(s.artist || "")) + "</p>" +
+      '<p class="ss-owner">' + (s.ownerName ? "" + esc(s.ownerName) + "의 마음" : esc(s.artist || "")) + "</p>" +
       '<div class="ss-stats">' +
       "<span><small>BPM</small>" + esc(s.bpm) + "</span>" +
       "<span><small>길이</small>" + mmss(s.endSec) + "</span>" +

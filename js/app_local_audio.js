@@ -20,11 +20,11 @@
     var info = audio.getAudioSourceInfo(state.songId);
     var prefix = song.title + ": ";
     if (info.mode === "custom") {
-      localAudioName.textContent = prefix + "🎵 " + info.name + " (" + info.durationSec.toFixed(1) + "s) 재생 준비됨";
+      localAudioName.textContent = prefix + "" + info.name + " (" + info.durationSec.toFixed(1) + "s) 재생 준비됨";
     } else if (info.mode === "ai") {
       localAudioName.textContent = prefix + "AI 음원 준비됨 (" + info.durationSec.toFixed(1) + "s)";
     } else if (info.error) {
-      localAudioName.textContent = prefix + "⚠ 음원 읽기 실패 (" + info.error + ") → 합성 비트로 재생";
+      localAudioName.textContent = prefix + "음원 읽기 실패 (" + info.error + ") → 합성 비트로 재생";
     } else {
       localAudioName.textContent = prefix + "불러온 음원 없음 · 기본 합성 비트로 재생합니다";
     }

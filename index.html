@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-25v";
+      var BUILD = "2026-12-25w";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -83,27 +83,27 @@
         <div class="tc-right">
 
         <div class="selector-group shelf-group">
-          <label class="group-label">💿 음악 저장고 <span id="shelf-count" class="shelf-count"></span></label>
+          <label class="group-label">음악 저장고 <span id="shelf-count" class="shelf-count"></span></label>
           <div id="record-shelf" class="record-shelf"></div>
         </div>
 
         <div class="action-stack">
-          <a id="btn-lab" href="./lab.html" class="btn-village btn-lab">🎯 손맛 연습실 (튜토리얼 · 지연 보정)</a>
-          <button id="btn-village" type="button" class="btn-village">🏘️ 모산리 마을 탐험</button>
-          <a id="btn-battle" href="./battle.html" class="btn-village btn-battle">⚔️ 부적 대전 (배틀 시험판 · 강시 크루)</a>
+          <a id="btn-lab" href="./lab.html" class="btn-village btn-lab">손맛 연습실 (튜토리얼 · 지연 보정)</a>
+          <button id="btn-village" type="button" class="btn-village">모산리 마을 탐험</button>
+          <a id="btn-battle" href="./battle.html" class="btn-village btn-battle">부적 대전 (배틀 시험판 · 강시 크루)</a>
           <div class="toggle-row">
-            <button id="btn-mute" type="button" class="btn-ghost">🔊 소리 켜짐</button>
+            <button id="btn-mute" type="button" class="btn-ghost">소리 켜짐</button>
           </div>
         </div>
         </div>
 
         <details class="old-mode">
-          <summary>🧪 예전 부적 모드 (테스트용)</summary>
+          <summary>예전 부적 모드 (테스트용)</summary>
         <div class="selector-group">
           <label class="group-label">부적 곡 선택</label>
           <div id="song-buttons" class="chip-row">
-            <button type="button" class="chip active" data-song="pig">🐷 탐욕 돼지</button>
-            <button type="button" class="chip" data-song="thumb">👍 합격 따봉</button>
+            <button type="button" class="chip active" data-song="pig">탐욕 돼지</button>
+            <button type="button" class="chip" data-song="thumb">합격 따봉</button>
           </div>
         </div>
 
@@ -157,7 +157,7 @@
           <p class="group-label" style="margin-top: 10px;">실제 AI 음원 테스트 (로컬 MP3 · WAV · OGG)</p>
           <div class="chip-row">
             <input id="local-audio-input" type="file" accept="audio/*" hidden />
-            <button id="btn-test-audio" type="button" class="chip chip-test">🎵 내 음원 테스트</button>
+            <button id="btn-test-audio" type="button" class="chip chip-test">내 음원 테스트</button>
             <button id="btn-clear-audio" type="button" class="chip chip-test" disabled>↺ 원래대로</button>
           </div>
           <p id="local-audio-name" class="diff-desc">불러온 음원 없음 · 기본 합성 비트로 재생합니다</p>
@@ -171,7 +171,7 @@
       <div class="result-actions">
         <button id="btn-retry" type="button" class="btn-primary">다시 그리기</button>
         <button id="btn-home" type="button" class="btn-secondary">처음으로</button>
-        <button id="btn-village-return" type="button" class="btn-secondary hidden">🏘️ 마을로 돌아가기</button>
+        <button id="btn-village-return" type="button" class="btn-secondary hidden">마을로 돌아가기</button>
       </div>
     </section>
 
@@ -206,7 +206,7 @@
   <script src="./js/engine/input.js?v=8" defer></script>
   <script src="./js/engine/talisman_renderer.js?v=9" defer></script>
   <script src="./js/engine/kim_sprites.js?v=10" defer></script>
-  <script src="./js/engine/stage_renderer.js?v=10" defer></script>
+  <script src="./js/engine/stage_renderer.js?v=11" defer></script>
   <script src="./js/engine/map_path.js?v=1" defer></script>
   <script src="./js/engine/map_loading.js?v=1" defer></script>
   <script src="./js/engine/map_renderer.js?v=22" defer></script>
@@ -215,14 +215,14 @@
   <script src="./js/engine/map_depth.js?v=3" defer></script>
   <script src="./js/engine/map_fx.js?v=5" defer></script>
   <script src="./js/engine/map_travel.js?v=2" defer></script>
-  <script src="./js/engine/map_time.js?v=1" defer></script>
-  <script src="./js/engine/next_goal.js?v=2" defer></script>
+  <script src="./js/engine/map_time.js?v=2" defer></script>
+  <script src="./js/engine/next_goal.js?v=3" defer></script>
   <script src="./js/engine/save_backup.js?v=1" defer></script>
-  <script src="./js/engine/pet_quest.js?v=16" defer></script>
-  <script src="./js/engine/minimap.js?v=2" defer></script>
-  <script src="./js/engine/village_tutorial.js?v=1" defer></script>
+  <script src="./js/engine/pet_quest.js?v=17" defer></script>
+  <script src="./js/engine/minimap.js?v=3" defer></script>
+  <script src="./js/engine/village_tutorial.js?v=2" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>
-  <script src="./js/engine/map_spirits.js?v=7" defer></script>
+  <script src="./js/engine/map_spirits.js?v=8" defer></script>
   <!-- v8: 손맛 실험실 모듈 공유(판정·연출·효과음) + 본 게임 연결 다리 -->
   <script src="./js/lab/lab_core.js?v=10" defer></script>
   <script src="./js/lab/lab_audio.js?v=6" defer></script>
@@ -233,9 +233,9 @@
   <script src="./js/lab/lab_fire.js?v=11" defer></script>
   <script src="./js/engine/feel_bridge.js?v=10" defer></script>
   <script src="./js/app_gauge.js?v=1" defer></script>
-  <script src="./js/app.js?v=10" defer></script>
-  <script src="./js/app_local_audio.js?v=1" defer></script>
-  <script src="./js/app_title.js?v=1" defer></script>
+  <script src="./js/app.js?v=11" defer></script>
+  <script src="./js/app_local_audio.js?v=2" defer></script>
+  <script src="./js/app_title.js?v=2" defer></script>
   <script src="./js/app_input.js?v=1" defer></script>
   <script src="./js/app_debug.js?v=1" defer></script>
   <script src="./js/stage/stage_chart.js?v=13" defer></script>
@@ -246,11 +246,11 @@
   <script src="./js/stage/stage_beats.js?v=8" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
   <script src="./js/stage/stage_records.js?v=11" defer></script>
-  <script src="./js/engine/song_select.js?v=9" defer></script>
-  <script src="./js/engine/menu_bridge.js?v=9" defer></script>
+  <script src="./js/engine/song_select.js?v=10" defer></script>
+  <script src="./js/engine/menu_bridge.js?v=10" defer></script>
   <script src="./js/engine/cover_screen.js?v=2" defer></script>
   <script src="./js/data/hero.js?v=1" defer></script>
   <script src="./js/engine/village_land.js?v=4" defer></script>
-  <script src="./js/engine/village_menu.js?v=10" defer></script>
+  <script src="./js/engine/village_menu.js?v=11" defer></script>
 </body>
 </html>

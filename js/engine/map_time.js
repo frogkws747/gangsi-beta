@@ -12,10 +12,10 @@
 
   // 하루(0~1) 안의 자리: map_fx 의 하늘 색과 맞춘 값
   var SLOTS = [
-    { id: "morning", name: "아침", icon: "🌅", p: 0.93 },
-    { id: "noon", name: "점심", icon: "☀️", p: 0.15 },
-    { id: "evening", name: "저녁", icon: "🌇", p: 0.4 },
-    { id: "night", name: "밤", icon: "🌙", p: 0.65 }
+    { id: "morning", name: "아침", icon: "", p: 0.93 },
+    { id: "noon", name: "점심", icon: "", p: 0.15 },
+    { id: "evening", name: "저녁", icon: "", p: 0.4 },
+    { id: "night", name: "밤", icon: "", p: 0.65 }
   ];
   function isNightAt(p) { return p >= 0.5 && p <= 0.86; }
   function slotOf(p) {
@@ -51,7 +51,7 @@
     try { var sfx = window.GangsiLab && window.GangsiLab.sfx; if (sfx && sfx.tick) sfx.tick(slot === SLOTS[3] ? 0 : 6); } catch (err) {}
   }
   function label(slot) {
-    if (btn) btn.textContent = slot.icon + " " + slot.name;
+    if (btn) btn.textContent = slot.name;
   }
 
   var shown = -1;

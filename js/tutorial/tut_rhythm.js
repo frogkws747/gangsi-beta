@@ -37,7 +37,7 @@
     color: function () { if (!st || !st.color) return null; return (spawnN++ % 2) ? "gold" : "red"; },
     onHit: function (g, err) {
       if (!st) return;
-      if (st.kind === "hit") { count++; tip(g === "PERFECT" ? "완벽해! ✨" : Math.abs(err) < 40 ? "좋아!" : err > 0 ? "좋아! 아주 살짝 늦었어" : "좋아! 아주 살짝 빨랐어", "ok"); }
+      if (st.kind === "hit") { count++; tip(g === "PERFECT" ? "완벽해!" : Math.abs(err) < 40 ? "좋아!" : err > 0 ? "좋아! 아주 살짝 늦었어" : "좋아! 아주 살짝 빨랐어", "ok"); }
       else tip("그대로 꾹 누르고 있어!", "ok");
       prog();
     },
@@ -92,9 +92,9 @@
       buttons([{ label: "다음 ▶", fn: function () { start(cur + 1); } }, { label: "↺ 이번 단계 다시", sub: true, fn: function () { start(cur); } }]);
     } else {
       try { localStorage.setItem("gangsi.tut.rhythm", "1"); } catch (e) {}
-      say("연습 끝! 🎉", "이제 혼의 노래를 읽을 수 있어. 곡에서도 똑같이 <b>고리가 테두리에 닿을 때</b> 누르면 돼. 마을에선 가고 싶은 곳을 눌러 걷고, <b>!</b> 표시가 뜬 영혼에게 말을 걸어 봐.");
+      say("연습 끝!", "이제 혼의 노래를 읽을 수 있어. 곡에서도 똑같이 <b>고리가 테두리에 닿을 때</b> 누르면 돼. 마을에선 가고 싶은 곳을 눌러 걷고, <b>!</b> 표시가 뜬 영혼에게 말을 걸어 봐.");
       tip(""); $("tu-prog").textContent = "";
-      buttons([{ label: back.indexOf("index.html") >= 0 ? "🏘️ 마을로" : "▶ 곡으로 돌아가기", href: back }, { label: "↺ 처음부터 다시", sub: true, fn: function () { start(0); } }]);
+      buttons([{ label: back.indexOf("index.html") >= 0 ? "마을로" : "▶ 곡으로 돌아가기", href: back }, { label: "↺ 처음부터 다시", sub: true, fn: function () { start(0); } }]);
     }
   }
 

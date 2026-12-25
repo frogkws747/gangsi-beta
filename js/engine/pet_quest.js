@@ -65,7 +65,7 @@
         },
         {
           at: "npc",
-          purify: { song: "yuna_top", button: "✨ 정화의 부적 그리기" },
+          purify: { song: "yuna_top", button: "정화의 부적 그리기" },
           say: [
             "그 수첩… (떨리는 손으로 받아 든다) …유나. <b>유나</b>. 제 이름이에요.",
             "(한 장씩 넘기며) 이 동작… 이 가사… 다 기억나요. 데뷔하고 싶어서 매일 새벽까지 연습했어요. 저 옥탑방 옥상에서, 혼자서요.",
@@ -122,7 +122,7 @@
         {
           at: "npc",
           // 마지막: 정화의 부적 — 이단이 나비의 마음에서 읽어 낸 가락에 맞춰 부적을 끝까지 그리면(곡 완주) 미련이 풀리고 동료 + 앨범
-          purify: { song: "nabi_sunday", button: "✨ 정화의 부적 그리기" },
+          purify: { song: "nabi_sunday", button: "정화의 부적 그리기" },
           say: [
             "(딸랑—) …이 소리. 이 소리예요.",
             "\"나비네 막내\"… 나비. 제 이름이… <b>나비</b>였어요.",
@@ -179,7 +179,7 @@
         },
         {
           at: "npc",
-          purify: { song: "riri_picture", button: "✨ 정화의 부적 그리기" },
+          purify: { song: "riri_picture", button: "정화의 부적 그리기" },
           say: [
             "…그 가방. (끈의 글씨를 손끝으로 더듬는다) …리리. <b>리리</b>. …제 이름이에요.",
             "(스케치북을 넘기며) 은하수, 토성, 별자리… 기억나요. 새벽 두 시마다 몰래 나와서 이 굴다리에 그렸어요. 사람들은 <b>낙서</b>라고 부르고 다음 날이면 회색 페인트로 덮었지만요.",
@@ -291,11 +291,11 @@
       var pd = pending();
       if (pd && pd.pet === p.id && !owned(p)) text = "정화의 부적 다시 그리기 · " + (p.night ? "밤에 " : "") + (p.unknown || p.name) + "에게";
     }
-    if (text) text = "📜 " + text;
-    else if (M.engine.nextGoal) text = M.engine.nextGoal(); // 진행 중인 퀘스트가 없으면 다음 목표 (next_goal.js)
+    var quest = !!text;
+    if (!quest && M.engine.nextGoal) text = M.engine.nextGoal(); // 진행 중인 퀘스트가 없으면 다음 목표 (next_goal.js)
     tracker.innerHTML = text;
     tracker.classList.toggle("hidden", !text);
-    tracker.classList.toggle("goal", text.indexOf("📜") !== 0);
+    tracker.classList.toggle("goal", !quest);
   }
   var joinTimer = 0;
   function showJoin(p) {
@@ -303,7 +303,7 @@
     if (!joinEl) return;
     var song = p.album && window.GangsiLab && window.GangsiLab.stage && window.GangsiLab.stage.SONGS[p.album.song];
     joinEl.innerHTML = '<img src="' + p.face + '" alt="" /><b>새 동료!</b><span>' + p.name + "(이)가 일행이 되었다</span>" +
-      (p.album ? '<em class="pq-album">💿 앨범 획득 · ' + p.album.title + (song ? "<small>「" + song.title + "」 곡이 열렸어요</small>" : "") + "</em>" : "");
+      (p.album ? '<em class="pq-album">앨범 획득 · ' + p.album.title + (song ? "<small>「" + song.title + "」 곡이 열렸어요</small>" : "") + "</em>" : "");
     joinEl.classList.remove("hidden");
     joinTimer = p.album ? 4.6 : 3.2;
     var sfx = window.GangsiLab && window.GangsiLab.sfx;

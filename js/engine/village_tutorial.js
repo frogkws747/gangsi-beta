@@ -34,7 +34,7 @@
     cur = i; var s = STEPS[i];
     stepEl.textContent = s.t; textEl.innerHTML = s.h; btns.innerHTML = "";
     if (s.end) {
-      var a = document.createElement("a"); a.className = "vt-btn"; a.href = "./tutorial.html"; a.textContent = "🥁 리듬 연습"; a.addEventListener("click", function () { finish(true); });
+      var a = document.createElement("a"); a.className = "vt-btn"; a.href = "./tutorial.html"; a.textContent = "리듬 연습"; a.addEventListener("click", function () { finish(true); });
       var b = document.createElement("button"); b.type = "button"; b.className = "vt-btn sub"; b.textContent = "알겠어"; b.addEventListener("click", function () { finish(); });
       btns.appendChild(a); btns.appendChild(b);
     }

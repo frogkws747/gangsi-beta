@@ -154,7 +154,7 @@
       ctx.fillStyle = "#ffe999";
       ctx.font = "900 22px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(view.overdrive ? "✨ 오버드라이브 대성공! ✨" : "부적 부착 완료! 달밤 무대 개장", W * 0.5, 98);
+      ctx.fillText(view.overdrive ? "오버드라이브 대성공!" : "부적 부착 완료! 달밤 무대 개장", W * 0.5, 98);
       ctx.fillStyle = "#d9cbb0";
       ctx.font = "700 13px sans-serif";
       ctx.fillText("[" + view.song.title + "]  부적 1→" + view.jiangshiCount + "장 분열 부착!", W * 0.5, 124);

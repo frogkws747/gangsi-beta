@@ -45,12 +45,12 @@
   var list = wrap.querySelector(".vm-list");
 
   var SECTIONS = [
-    { id: "hero", icon: "🧙", name: "김이단", sub: heroSub, body: heroBody },
-    { id: "album", icon: "💿", name: "앨범 모음", sub: albumSub, body: albumBody },
-    { id: "dex", icon: "👻", name: "원귀 도감", sub: dexSub, body: dexBody },
-    { id: "pet", icon: "🐾", name: "펫", sub: petSub, body: petBody },
-    { id: "go", icon: "🧭", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습 · 손맛 연습실"; }, body: goBody },
-    { id: "set", icon: "⚙️", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
+    { id: "hero", icon: "", name: "김이단", sub: heroSub, body: heroBody },
+    { id: "album", icon: "", name: "앨범 모음", sub: albumSub, body: albumBody },
+    { id: "dex", icon: "", name: "원귀 도감", sub: dexSub, body: dexBody },
+    { id: "pet", icon: "", name: "펫", sub: petSub, body: petBody },
+    { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습 · 손맛 연습실"; }, body: goBody },
+    { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
   ];
   var openId = null;
 
@@ -58,7 +58,7 @@
     list.innerHTML = SECTIONS.map(function (s) {
       var on = s.id === openId;
       return '<section class="vm-sec' + (on ? " open" : "") + '" data-sec="' + s.id + '">' +
-        '<button type="button" class="vm-head"><i>' + s.icon + "</i><span><b>" + esc(s.name) + "</b><small>" + esc(s.sub()) + "</small></span><em>▾</em></button>" +
+        '<button type="button" class="vm-head"><span><b>' + esc(s.name) + "</b><small>" + esc(s.sub()) + "</small></span><em>▾</em></button>" +
         '<div class="vm-body"><div class="vm-in">' + (on ? s.body() : "") + "</div></div></section>";
     }).join("");
   }
@@ -167,7 +167,7 @@
     var h = H.get(), max = h.lv >= H.MAX, pct = max ? 100 : Math.round(h.exp / H.need(h.lv) * 100);
     var papers = H.PAPERS.map(function (p, i) {
       var name = i ? p.name : "먹판", lv = i ? p.lv : 1, got = h.lv >= lv;
-      return '<li class="' + (got ? "got" : "") + '"><span class="vm-paper p' + i + '"></span><b>' + esc(name) + "</b><small>" + (got ? "✔ 열림" : "🔒 Lv." + lv) + "</small></li>";
+      return '<li class="' + (got ? "got" : "") + '"><span class="vm-paper p' + i + '"></span><b>' + esc(name) + "</b><small>" + (got ? "열림" : "Lv." + lv) + "</small></li>";
     }).join("");
     return '<div class="vm-hero"><img src="./assets/chars/kim_idan_portrait.webp?v=1" alt="" onerror="this.style.visibility=\'hidden\'">' +
       "<div><b>Lv." + h.lv + (max ? " (최대)" : "") + "</b>" +
@@ -200,7 +200,7 @@
       var rank = !x.open ? '<em class="lock"></em>' : x.r ? '<em class="rk rank-' + esc(x.r.bestRank) + '">' + esc(x.r.bestRank) + (x.r.fullCombo ? "<small>FC</small>" : "") + "</em>" : '<em class="new"></em>';
       return '<button type="button" class="vm-song' + (x.open ? "" : " locked") + '" data-act="song" data-id="' + esc(x.id) + '">' +
         '<span class="vm-lp" style="--lp:' + esc(s.lpColor || "#ffd457") + '"><span style="' + face + '"></span></span>' +
-        "<span><b>" + esc(x.open ? s.title : "???") + "</b><small>" + (x.open ? (s.ownerName ? "🎵 " + esc(s.ownerName) + " · " : "") + esc(s.bpm) + " BPM" + (x.r ? " · " + esc(x.r.plays) + "회" : "") : "동료를 구하면 열려요") + "</small></span>" + rank + "</button>";
+        "<span><b>" + esc(x.open ? s.title : "???") + "</b><small>" + (x.open ? (s.ownerName ? "" + esc(s.ownerName) + " · " : "") + esc(s.bpm) + " BPM" + (x.r ? " · " + esc(x.r.plays) + "회" : "") : "동료를 구하면 열려요") + "</small></span>" + rank + "</button>";
     }).join("") + "</div>";
   }
 
@@ -214,7 +214,7 @@
     return "대장 " + w + "/" + G.LIST.length + " · 하급 " + lo + "/" + G.LOWER.length;
   }
   function tile(key, d, img, state) {
-    var label = { pet: "🐾 펫", won: "✨ 정화", beat: "⚔️ 이김", none: "" }[state];
+    var label = { pet: "펫", won: "정화", beat: "이김", none: "" }[state];
     return '<button type="button" class="vm-ghost ' + state + '" data-act="ghost" data-id="' + key + '" style="--c:' + esc(d.color) + '">' +
       '<span class="vm-gimg"><img src="' + esc(img) + '" alt="" loading="lazy"></span><b>' + (state === "none" ? "???" : esc(d.name)) + "</b>" +
       (label ? "<small>" + label + "</small>" : "") + "</button>";
@@ -229,15 +229,15 @@
       return tile("lw_" + l.id, l, G.lowImg(l.id, "portrait"), lp.indexOf(l.id) >= 0 ? "pet" : ld.indexOf(l.id) >= 0 ? "beat" : "none");
     }).join("");
     return '<div class="vm-detail hidden"></div>' +
-      '<h4>👑 대장 원귀 <small>배틀에서 이기면 정화 → 동료</small></h4><div class="vm-ghosts">' + boss + "</div>" +
-      '<h4>👻 하급 원귀 <small>밤에 마을 논 · 산 중턱 · 정상에 나와요</small></h4><div class="vm-ghosts">' + low + "</div>";
+      '<h4>대장 원귀 <small>배틀에서 이기면 정화 → 동료</small></h4><div class="vm-ghosts">' + boss + "</div>" +
+      '<h4>하급 원귀 <small>밤에 마을 논 · 산 중턱 · 정상에 나와요</small></h4><div class="vm-ghosts">' + low + "</div>";
   }
   function ghostDetail(key, el) {
     var low = key.indexOf("lw_") === 0, id = key.slice(3), d = low ? G.lowById(id) : G.byId(id);
     var box = el.closest(".vm-in").querySelector(".vm-detail");
     if (!d || !box) return;
     if (el.classList.contains("none")) {
-      box.innerHTML = '<p class="vm-empty">아직 만나지 못한 원귀예요. ' + (low ? "밤에 돌아다녀 보세요 🌙" : "부적 대전에서 만나요 ⚔️") + "</p>";
+      box.innerHTML = '<p class="vm-empty">아직 만나지 못한 원귀예요. ' + (low ? "밤에 돌아다녀 보세요" : "부적 대전에서 만나요") + "</p>";
     } else {
       box.innerHTML = '<img src="' + esc(low ? G.lowImg(id, "full") : G.img(id, "full")) + '" alt="" onerror="this.src=\'' + esc(low ? G.lowImg(id, "portrait") : G.img(id, "portrait")) + '\'">' +
         "<div><b style=\"color:" + esc(d.color) + '">' + esc(d.name) + "</b><small>" + (low ? "하급 원귀" : "대장 원귀") + "</small>" +
@@ -273,27 +273,27 @@
     var html = can.length ? '<p class="vm-empty vm-follow-tip">마을에서 따라다니는 펫 <b>' + fol.length + "/" + (MP.max || 3) + "</b> · 「따라오기」를 눌러 골라요</p>" : "";
     html += a.map(function (p) {
       var f = p.on && can.indexOf(p.id) >= 0 ? '<button type="button" class="vm-follow' + (fol.indexOf(p.id) >= 0 ? " on" : "") + '" data-act="follow" data-id="' + esc(p.id) + '">' +
-        (fol.indexOf(p.id) >= 0 ? "🐾 따라오는 중" : "따라오기") + "</button>" : "";
+        (fol.indexOf(p.id) >= 0 ? "따라오는 중" : "따라오기") + "</button>" : "";
       return '<div class="vm-pet' + (p.on ? "" : " locked") + '"><img src="' + esc(p.img) + '" alt=""><span><b>' + esc(p.name) + "</b><small>" + esc(p.note) + "</small></span>" + f + "</div>";
     }).join("");
     var gold = L && L.rewards && L.rewards.has("mimi_gold");
-    if (gold) html += '<button type="button" class="vm-act" data-act="skin">👘 미미 옷 바꾸기</button>';
+    if (gold) html += '<button type="button" class="vm-act" data-act="skin">미미 옷 바꾸기</button>';
     return html + '<p class="vm-empty">원귀를 이기면 낮은 확률(5% 미만)로 펫이 돼요</p>';
   }
 
   // ── 🧭 바로가기 · ⚙️ 설정 ──
   function goBody() {
-    return '<a class="vm-act" href="./battle.html">⚔️ 부적 대전 <small>강시 크루 배틀</small></a>' +
-      '<a class="vm-act" href="./tutorial.html">🥁 리듬 연습 <small>튜토리얼 · 원반 누르는 법</small></a>' +
-      '<a class="vm-act" href="./lab.html">🎯 손맛 연습실 <small>지연 보정</small></a>';
+    return '<a class="vm-act" href="./battle.html">부적 대전 <small>강시 크루 배틀</small></a>' +
+      '<a class="vm-act" href="./tutorial.html">리듬 연습 <small>튜토리얼 · 원반 누르는 법</small></a>' +
+      '<a class="vm-act" href="./lab.html">손맛 연습실 <small>지연 보정</small></a>';
   }
   function setBody() {
     var m = $("btn-mute");
-    return '<button type="button" class="vm-act" data-act="mute">' + esc(m ? m.textContent : "🔊 소리") + "</button>" +
-      '<button type="button" class="vm-act" data-act="grid">🔲 격자 보기</button>' +
-      '<button type="button" class="vm-act" data-act="title">🏠 처음 화면 (예전 메뉴)</button>' +
-      '<button type="button" class="vm-act" data-act="bk-out">💾 기록 내보내기 <small>코드로 백업</small></button>' +
-      '<button type="button" class="vm-act" data-act="bk-in">📥 기록 불러오기 <small>백업 코드 붙여넣기</small></button>' +
+    return '<button type="button" class="vm-act" data-act="mute">' + esc(m ? m.textContent : "소리") + "</button>" +
+      '<button type="button" class="vm-act" data-act="grid">격자 보기</button>' +
+      '<button type="button" class="vm-act" data-act="title">처음 화면 (예전 메뉴)</button>' +
+      '<button type="button" class="vm-act" data-act="bk-out">기록 내보내기 <small>코드로 백업</small></button>' +
+      '<button type="button" class="vm-act" data-act="bk-in">기록 불러오기 <small>백업 코드 붙여넣기</small></button>' +
       '<div class="vm-bk hidden"><textarea rows="4" spellcheck="false"></textarea><div><button type="button" class="vm-act" data-act="bk-go"></button></div><p class="vm-empty"></p></div>';
   }
 
@@ -304,22 +304,22 @@
     var ta = box.querySelector("textarea"), go = box.querySelector("[data-act=bk-go]"), msg = box.querySelector("p");
     if (act === "bk-out") {
       box.classList.remove("hidden");
-      ta.value = BK.make(); ta.readOnly = true; go.textContent = "📋 코드 복사하기"; go.dataset.mode = "copy";
+      ta.value = BK.make(); ta.readOnly = true; go.textContent = "코드 복사하기"; go.dataset.mode = "copy";
       msg.textContent = "이 코드를 메모장이나 카톡 '나에게 보내기'에 붙여 두세요. 폰을 바꿔도 불러오기로 되살릴 수 있어요.";
     } else if (act === "bk-in") {
       box.classList.remove("hidden");
-      ta.value = ""; ta.readOnly = false; ta.placeholder = "GANGSI1:로 시작하는 백업 코드를 붙여 넣으세요"; go.textContent = "📥 이 코드로 불러오기"; go.dataset.mode = "load";
+      ta.value = ""; ta.readOnly = false; ta.placeholder = "GANGSI1:로 시작하는 백업 코드를 붙여 넣으세요"; go.textContent = "이 코드로 불러오기"; go.dataset.mode = "load";
       msg.textContent = "불러오면 지금 폰의 기록은 백업 코드의 기록으로 바뀌어요.";
     } else if (go.dataset.mode === "copy") {
       ta.select();
-      var ok = function () { msg.textContent = "✅ 복사했어요! 안전한 곳에 붙여 두세요."; };
+      var ok = function () { msg.textContent = "복사했어요! 안전한 곳에 붙여 두세요."; };
       if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(ok, function () { document.execCommand("copy"); ok(); });
       else { document.execCommand("copy"); ok(); }
     } else if (go.dataset.mode === "load") {
       if (!ta.value.trim()) { msg.textContent = "코드를 먼저 붙여 넣어 주세요."; return; }
       if (!window.confirm("지금 기록을 지우고 백업 코드의 기록으로 바꿀까요?")) return;
-      if (BK.load(ta.value)) { msg.textContent = "✅ 불러왔어요! 다시 시작할게요…"; window.setTimeout(function () { window.location.reload(); }, 700); }
-      else msg.textContent = "❌ 코드가 맞지 않아요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.";
+      if (BK.load(ta.value)) { msg.textContent = "불러왔어요! 다시 시작할게요…"; window.setTimeout(function () { window.location.reload(); }, 700); }
+      else msg.textContent = "코드가 맞지 않아요. 처음부터 끝까지 빠짐없이 붙여 넣었는지 확인해 주세요.";
     }
   }
 
@@ -329,7 +329,7 @@
     if (act === "follow") { // 따라다닐 펫 고르기 (최대 3마리 · mimi_pet.js)
       var r = M.engine.mapPet && M.engine.mapPet.toggle(id), box = el.closest(".vm-in");
       if (box) box.innerHTML = petBody();
-      if (r === "full" && box) { var tip = box.querySelector(".vm-follow-tip"); if (tip) tip.innerHTML = "⚠️ 3마리까지만 따라올 수 있어요 · 먼저 한 마리를 빼 주세요"; }
+      if (r === "full" && box) { var tip = box.querySelector(".vm-follow-tip"); if (tip) tip.innerHTML = "3마리까지만 따라올 수 있어요 · 먼저 한 마리를 빼 주세요"; }
       return;
     }
     if (act === "song") {

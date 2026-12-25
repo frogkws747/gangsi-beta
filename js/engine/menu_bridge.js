@@ -66,7 +66,7 @@
     }
     if ($("shelf-count")) $("shelf-count").textContent = list.length ? list.length + "장" + (ALL_OPEN ? " · 시험판 전곡 해금" : "") : "";
     if (!list.length) {
-      box.innerHTML = '<p class="shelf-empty">아직 비어 있어요. 곡을 끝까지 플레이하면 LP판이 꽂혀요 💿</p>';
+      box.innerHTML = '<p class="shelf-empty">아직 비어 있어요. 곡을 끝까지 플레이하면 LP판이 꽂혀요</p>';
       return;
     }
     // 작은 LP 줄 하나 → 누르면 곡 고르기 화면 (곡 하나씩 카드, 위아래 스와이프)
@@ -74,7 +74,7 @@
       box.innerHTML = '<button type="button" class="shelf-open"><span class="mini">' + list.map(function (r) {
         var o = (S.SONGS[r.id] || {}).owner;
         return '<span style="background-color:' + esc(r.lpColor) + (o ? ";background-image:url(./assets/chars/" + esc(o) + "_portrait.webp?v=1)" : "") + '"></span>';
-      }).join("") + "</span><b>💿 곡 고르기</b><small>위아래로 넘기며 골라요 ›</small></button>";
+      }).join("") + "</span><b>곡 고르기</b><small>위아래로 넘기며 골라요 ›</small></button>";
       box.querySelector(".shelf-open").addEventListener("click", function () { window.Moshan.engine.openSongSelect(); });
       return;
     }
@@ -87,7 +87,7 @@
         '<span class="lp-disc"><span class="lp-label' + (face ? " face" : "") + '" style="background-color:' + esc(r.lpColor) + face + '"></span></span>' +
         '<span class="lp-info">' +
         '<b class="lp-title">' + esc(r.title) + "</b>" +
-        '<span class="lp-meta">' + (s.ownerName ? "🎵 " + esc(s.ownerName) + "의 마음 · " : "") + esc(r.bpm) + " BPM" +
+        '<span class="lp-meta">' + (s.ownerName ? "" + esc(s.ownerName) + "의 마음 · " : "") + esc(r.bpm) + " BPM" +
         (r.fresh ? "" : " · " + esc(r.plays) + "회") + "</span>" +
         "</span>" +
         (r.fresh ? '<span class="lp-rank lp-new">NEW</span>'
@@ -123,8 +123,8 @@
     var img = wearing === "mimi_gold" ? L.REWARD_INFO.mimi_gold.img : info.img;
     card.className = "pet-card" + (got ? " got" : " locked") + (wearing === "mimi_gold" ? " gold" : "");
     card.innerHTML = '<img src="' + esc(img) + '" alt="">' +
-      "<span><b>" + (got ? "🐾 " + esc(info.name) + " 함께하는 중" : "🔒 첫 앨범 보상 · ???") + "</b>" +
-      "<small>" + (got ? (gold ? "👘 황금 옷 획득!" : "마을에서 졸졸 따라다녀요 · S랭크면 황금 옷!") : "첫 앨범 곡을 모두 C 이상으로 깨면 아기 강시가 따라와요") + "</small></span>" +
+      "<span><b>" + (got ? "" + esc(info.name) + " 함께하는 중" : "첫 앨범 보상 · ???") + "</b>" +
+      "<small>" + (got ? (gold ? "황금 옷 획득!" : "마을에서 졸졸 따라다녀요 · S랭크면 황금 옷!") : "첫 앨범 곡을 모두 C 이상으로 깨면 아기 강시가 따라와요") + "</small></span>" +
       (gold ? '<button class="pet-skin" type="button">' + (wearing === "mimi_gold" ? "기본 옷" : "황금 옷") + "</button>" : "");
     var sb = card.querySelector(".pet-skin");
     if (sb) sb.addEventListener("click", function () { L.rewards.toggleMimiSkin(); renderPet(); });

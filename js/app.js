@@ -532,7 +532,7 @@
       var cr = input.getChargeProgress();
       if (cr >= 1 && !state.overdrive) {
         state.overdrive = true;
-        showBanner("⚡ 기 충전 완료! 위로 휙 밀어 발사하세요!");
+        showBanner("기 충전 완료! 위로 휙 밀어 발사하세요!");
       }
       if (phaseTime >= cfg.CHARGE_MAX_SEC && cr < 1) {
         setPhase("launch");

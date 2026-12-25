@@ -107,7 +107,7 @@
       "align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:92vw";
     nameEl = document.createElement("span");
     var go = document.createElement("button");
-    go.textContent = "⚔️ 싸우기";
+    go.textContent = "싸우기";
     go.className = "v-spirit-go";
     go.style.cssText = "background:#ff5a5a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:900 15px sans-serif";
     var no = document.createElement("button");
@@ -127,7 +127,7 @@
     ui.style.display = o ? "flex" : "none";
     if (o) {
       ui.style.borderColor = o.color;
-      nameEl.innerHTML = (o.kind === "boss" ? "👑 대장 원귀 " : "👻 하급 원귀 ") + "<b style='color:" + o.color + "'>" + o.name + "</b> 출몰!";
+      nameEl.innerHTML = (o.kind === "boss" ? "대장 원귀 " : "하급 원귀 ") + "<b style='color:" + o.color + "'>" + o.name + "</b> 출몰!";
     }
   }
   // 지금 자리(지도·칸·시각)를 남겨 둔다 — 배틀·곡 플레이 등 어떤 이유로 마을을 떠나도 돌아오면 그 자리에서

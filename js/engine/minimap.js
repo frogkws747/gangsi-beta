@@ -99,7 +99,7 @@
 
   // ---------- 전체 지도 ----------
   var big = document.createElement("div"); big.className = "mm-big hidden";
-  big.innerHTML = '<div class="mm-big-top"><b>🗺️ 모산 지도</b><button type="button" class="mm-x" aria-label="닫기">✕</button></div>';
+  big.innerHTML = '<div class="mm-big-top"><b>모산 지도</b><button type="button" class="mm-x" aria-label="닫기">✕</button></div>';
   var bcv = document.createElement("canvas"), bcx = bcv.getContext("2d");
   var legend = document.createElement("p"); legend.className = "mm-legend";
   legend.innerHTML = '<i class="me"></i>나 · <i class="q1">!</i>새 이야기 · <i class="q2">?</i>다시 말 걸기 · <i class="q3">✦</i>찾을 물건 · <i class="ar">▲</i>다른 지도로';
@@ -171,7 +171,7 @@
       if (!WORLD[q.map]) return;
       var a = pt(q.map, (q.col + 0.5) * TILE, (q.row + 0.5) * TILE);
       mark(ctx, a[0], a[1], q.mark, 8, time);
-      var lbl = q.name + (q.night ? " 🌙밤" : "");
+      var lbl = q.name + (q.night ? " (밤)" : "");
       ctx.save(); ctx.font = "900 " + fs + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
       var w = ctx.measureText(lbl).width + 8; ctx.fillStyle = "rgba(60,20,60,0.9)"; ctx.fillRect(a[0] - w / 2, a[1] + 11, w, fs + 6);
       ctx.fillStyle = "#ffd9f2"; ctx.fillText(lbl, a[0], a[1] + 14); ctx.restore();

@@ -10,17 +10,17 @@
   M.engine.nextGoal = function () {
     var L = window.GangsiLab, R = L && L.rewards, S = L && L.stage, PQ = M.engine.petQuest, G = window.GangsiSpirits, H = window.GangsiHero;
     function title(id) { return S && S.SONGS && S.SONGS[id] ? S.SONGS[id].title : id; }
-    if (R && !R.has("mimi")) return "🎵 ☰ 메뉴 → 앨범 모음에서 「" + title("gravity_anchor") + "」을 C 등급 이상으로 깨면 미미가 동료가 돼요";
-    if (R && !R.has("yuna") && !(PQ && PQ.stepOf("yuna") > 0)) return "🏠 마을 오른쪽 → 모산읍 시내 위쪽 옥탑방 골목에 가 보세요 · 누군가 혼자 서성이고 있어요";
+    if (R && !R.has("mimi")) return "☰ 메뉴 → 앨범 모음에서 「" + title("gravity_anchor") + "」을 C 등급 이상으로 깨면 미미가 동료가 돼요";
+    if (R && !R.has("yuna") && !(PQ && PQ.stepOf("yuna") > 0)) return "마을 오른쪽 → 모산읍 시내 위쪽 옥탑방 골목에 가 보세요 · 누군가 혼자 서성이고 있어요";
     if (PQ) {
       var own = PQ.owned().map(function (p) { return p.id; });
-      if (own.indexOf("nabi") < 0) return "🌙 밤에 산 정상에 올라가 보세요 · 고양이를 안은 강시가 기다려요";
-      if (own.indexOf("riri") < 0) return "🌙 밤에 마을 오른쪽 → 모산읍 시내 기찻길 아래 굴다리 앞에 가 보세요";
+      if (own.indexOf("nabi") < 0) return "밤에 산 정상에 올라가 보세요 · 고양이를 안은 강시가 기다려요";
+      if (own.indexOf("riri") < 0) return "밤에 마을 오른쪽 → 모산읍 시내 기찻길 아래 굴다리 앞에 가 보세요";
     }
-    if (G && G.won().length < G.LIST.length) return "⚔️ 대장 원귀 정화 " + G.won().length + "/" + G.LIST.length + " · 밤에 돌아다니면 원귀가 나와요";
+    if (G && G.won().length < G.LIST.length) return "대장 원귀 정화 " + G.won().length + "/" + G.LIST.length + " · 밤에 돌아다니면 원귀가 나와요";
     if (H) {
       var h = H.get();
-      for (var i = 1; i < H.PAPERS.length; i++) if (h.lv < H.PAPERS[i].lv) return "🧙 Lv." + h.lv + " → Lv." + H.PAPERS[i].lv + " 「" + H.PAPERS[i].name + "」 부적 종이까지 · 원귀를 잡으면 경험치";
+      for (var i = 1; i < H.PAPERS.length; i++) if (h.lv < H.PAPERS[i].lv) return "Lv." + h.lv + " → Lv." + H.PAPERS[i].lv + " 「" + H.PAPERS[i].name + "」 부적 종이까지 · 원귀를 잡으면 경험치";
     }
     return "";
   };
