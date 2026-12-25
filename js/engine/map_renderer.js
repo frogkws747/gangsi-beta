@@ -256,7 +256,8 @@
     return (rv.triggerCols || []).indexOf(c) >= 0 && (rv.triggerRows || []).indexOf(r) >= 0;
   }
   function checkRival() {
-    if (!rival || rival.cleared) return;
+    var Rw = window.GangsiLab && window.GangsiLab.rewards; // 첫 앨범(미미의 노래) 전엔 백도사가 길을 막지 않는다 — 처음엔 대결보다 첫 노래부터
+    if (!rival || rival.cleared || (Rw && !Rw.has("mimi"))) return;
     if (!inTrigger(player.col, player.row)) { rival.armed = true; return; }
     if (!rival.armed || dialogOpen()) return;
     rival.armed = false;
@@ -677,6 +678,7 @@
     finishRival: finishRival, clearRival: function () { if (rival) { rival.cleared = true; rival.alert = false; } },
     travel: travel,
     toggleGrid: function () { setGrid(!gridOn); return gridOn; },
+    toast: function (t) { showToast(t); }, // 다른 모듈(map_time 등)이 아래 안내 줄을 띄울 때
     getInfo: function () {
       return {
         col: player ? player.col : -1, row: player ? player.row : -1,

@@ -12,10 +12,10 @@
 
   // 하루(0~1) 안의 자리: map_fx 의 하늘 색과 맞춘 값
   var SLOTS = [
-    { id: "morning", name: "아침", icon: "", p: 0.93 },
-    { id: "noon", name: "점심", icon: "", p: 0.15 },
-    { id: "evening", name: "저녁", icon: "", p: 0.4 },
-    { id: "night", name: "밤", icon: "", p: 0.65 }
+    { id: "morning", name: "아침", icon: "", p: 0.93, say: "아침 · 사람들이 거리로 나왔어요. 원귀는 숨었어요. (시간 버튼을 누를 때마다 아침 → 점심 → 저녁 → 밤)" },
+    { id: "noon", name: "점심", icon: "", p: 0.15, say: "점심 · 사람들과 이야기하기 좋은 시간이에요. 원귀는 밤에만 나와요." },
+    { id: "evening", name: "저녁", icon: "", p: 0.4, say: "저녁 · 해가 지고 있어요. 한 번 더 누르면 밤이에요." },
+    { id: "night", name: "밤", icon: "", p: 0.65, say: "밤 · 원귀와 밤에만 나오는 영혼이 나타나요! 사람들은 집으로 돌아갔어요." }
   ];
   function isNightAt(p) { return p >= 0.5 && p <= 0.86; }
   function slotOf(p) {
@@ -48,10 +48,11 @@
     if (to <= now) to += 1; // 늘 앞으로(해가 지는 쪽으로) 흘러가게
     tween = { from: now, to: to, t: 0, slot: slot };
     label(slot);
+    if (R.toast && slot.say) R.toast(slot.say); // 시간대마다 무엇이 달라지는지 한 줄 설명
     try { var sfx = window.GangsiLab && window.GangsiLab.sfx; if (sfx && sfx.tick) sfx.tick(slot === SLOTS[3] ? 0 : 6); } catch (err) {}
   }
   function label(slot) {
-    if (btn) btn.textContent = slot.name;
+    if (btn) btn.textContent = slot.name + " ▸"; // ▸ : 누르면 다음 시간으로
   }
 
   var shown = -1;
