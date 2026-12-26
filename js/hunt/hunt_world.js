@@ -152,7 +152,7 @@
   }
   function take(q) {
     var up = H.gear.take(q.it), gr = H.gear.GRADES[q.it.g]; W.got.push(q.it); H.sfx.pick();
-    W.fx.push({ k: "text", x: W.x, y: W.y - 78 - (W.got.length % 3) * 18, text: H.gear.name(q.it) + (up ? " 착용!" : ""), c: gr.c, t: 0, max: 1.3 });
+    W.fx.push({ k: "text", x: W.x, y: W.y - 78 - (W.got.length % 3) * 28, text: H.gear.title(q.it) + (up ? " 착용!" : ""), c: gr.c, t: 0, max: 1.3 });
   }
   function stepLoot(dt) {
     W.loot = W.loot.filter(function (q) {
