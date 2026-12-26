@@ -1,20 +1,20 @@
 /**
- * 명상수련 장비 (hunt_gear) — 드롭 · 조합 · 착용. 저장은 "gangsi_medit_v1" 의 bag = { "부위:등급:단계": 개수 }
+ * 명상수련 장비 (hunt_gear) — 드롭 · 합성 · 착용. 저장은 "gangsi_medit_v1" 의 bag = { "부위:등급:단계": 개수 }
  * - 부위 여섯 (무기 · 투구 · 가슴 · 신발 · 반지 · 목걸이). 반지만 둘을 낌 → 모두 일곱 칸
  * - 등급마다 1~5단계. 같은 부위 · 등급 · 단계는 똑같은 물건이라 개수만 셈. 가장 좋은 것을 저절로 낌
  * - 드롭: 단에 따라 한 등급만 나옴 (GRADES 의 at). 단계는 STEP 의 비율로
- * - 조합: 똑같은 것(부위 · 등급 · 단계) 5개 → 한 단계 위 1개 (꼭 됨). 5단계 5개 → 확률(up)로 다음 등급 1단계, 안 되면 재료 하나만 사라짐
+ * - 합성: 똑같은 것(부위 · 등급 · 단계) 5개 = 본템 1 + 재료 4. LUCK 의 확률로 1~3단 승격 (5단계 다음은 다음 등급 1단계), 실패하면 재료만 사라지고 본템은 그대로
  *   끼고 있는 것도 재료로 셈. 반지만 빈 칸이 생기지 않게 낀 둘은 빼고 셈
  */
 (function () {
   var H = window.GangsiHunt, V = H.level;
   var GRADES = [
-    { name: "노말", at: 1, c: "205,210,220", up: 80 },
-    { name: "레어", at: 20, c: "95,170,255", up: 70 },
-    { name: "에픽", at: 60, c: "190,120,255", up: 60 },
-    { name: "유니크", at: 150, c: "255,190,70", up: 50 },
-    { name: "전설", at: 400, c: "255,95,80", up: 40 },
-    { name: "신화", at: 1000, c: "120,255,225", up: 0 }
+    { name: "노말", at: 1, c: "205,210,220" },
+    { name: "레어", at: 20, c: "95,170,255" },
+    { name: "에픽", at: 60, c: "190,120,255" },
+    { name: "유니크", at: 150, c: "255,190,70" },
+    { name: "전설", at: 400, c: "255,95,80" },
+    { name: "신화", at: 1000, c: "120,255,225" }
   ];
   // 값: r = 등급 × 5 + 단계 (1~30)
   var KINDS = {
@@ -25,7 +25,7 @@
     ring: { name: "반지", stat: "crit", desc: "치명타 확률", sign: "+", u: "%", n: 2, val: function (r) { return r * 0.5; }, d: "M9 2h6l2 3-3 3a7 7 0 1 1-4 0L7 5zM12 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" },
     neck: { name: "목걸이", stat: "cd", desc: "치명타 피해", sign: "+", u: "%", val: function (r) { return r * 3; }, d: "M3 3h3c0 6 2 9 6 9s6-3 6-9h3c0 7-2.500 11-6.500 12L16 18l-4 4-4-4 1.500-3C5.500 14 3 10 3 3z" }
   };
-  var STEP = [40, 28, 17, 10, 5], NEED = 5, RATE = { small: 0.025, big: 0.1 };
+  var STEP = [40, 28, 17, 10, 5], NEED = 5, LUCK = [[3, 1], [2, 5], [1, 30]], RATE = { small: 0.025, big: 0.1 };
   var USUAL = [[1, 0], [5, 3.2], [10, 3.8], [20, 4.3], [30, 8.6], [60, 9.6], [100, 14.2], [150, 15], [250, 20], [400, 21], [600, 25.5], [1000, 26.5], [1400, 29]]; // [단, 보통 이만큼(r)] 한 단에 한 번씩 깨며 모이는 대로 조합했을 때를 재어 조금 낮춘 값
   function bag(s) { return s.bag || (s.bag = {}); }
   function rank(g, st) { return g * 5 + st; }
@@ -39,18 +39,19 @@
     while (t < 4 && (r -= STEP[t]) >= 0) t++;
     return { k: ks[Math.floor(Math.random() * ks.length)], g: zone(n), s: t + 1 };
   }
-  // 조합할 수 있는 것 가운데 가장 낮은 것 [등급, 단계]. ok = 될 확률(%)
+  // 합성할 수 있는 것 가운데 가장 낮은 것의 값 r (1~29). 없으면 0
   function stock(s, k) { return KINDS[k].n ? all(s, k).slice(KINDS[k].n) : all(s, k); }
   function plan(s, k) {
-    var n = {}, r, a = stock(s, k); a.forEach(function (x) { var i = rank(x[0], x[1]); n[i] = (n[i] || 0) + 1; });
-    for (r = 1; r < GRADES.length * 5; r++) if (n[r] >= NEED) { var st = (r - 1) % 5 + 1, g = (r - st) / 5; return { g: g, s: st, ok: st < 5 ? 100 : GRADES[g].up }; }
-    return null;
+    var n = {}, r; stock(s, k).forEach(function (x) { var i = rank(x[0], x[1]); n[i] = (n[i] || 0) + 1; });
+    for (r = 1; r < GRADES.length * 5; r++) if (n[r] >= NEED) return r;
+    return 0;
   }
+  function item(k, r) { var g = Math.ceil(r / 5) - 1; return { k: k, g: g, s: r - g * 5 }; }
   function fuse(s, k) {
-    var p = plan(s, k); if (!p) return null;
-    if (Math.random() * 100 >= p.ok) { add(s, k, p.g, p.s, -1); return { k: k, g: p.g, s: p.s, fail: true }; }
-    add(s, k, p.g, p.s, -NEED); var up = p.s === 5, g = up ? p.g + 1 : p.g, t = up ? 1 : p.s + 1;
-    add(s, k, g, t, 1); return { k: k, g: g, s: t, ok: up };
+    var r = plan(s, k), a, b, d = Math.random() * 100, up = 0, i; if (!r) return null;
+    for (i = 0; i < LUCK.length; i++) if ((d -= LUCK[i][1]) < 0) { up = LUCK[i][0]; break; }
+    a = item(k, r); b = item(k, Math.min(GRADES.length * 5, r + up));
+    add(s, k, a.g, a.s, -NEED); add(s, k, b.g, b.s, 1); b.up = up; b.grade = b.g > a.g; return b;
   }
   function sum(list) { var o = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cd: 0 }; list.forEach(function (x) { o[KINDS[x[0]].stat] += KINDS[x[0]].val(x[1]); }); return o; }
   function name(it) { return GRADES[it.g].name + " " + KINDS[it.k].name + " " + it.s + "단계"; }
@@ -75,17 +76,19 @@
         w.forEach(function (x) { v += K.val(rank(x[0], x[1])); }); if (p) any = true;
         h += '<div class="ht-gear"><span class="ht-ic">' + w.concat(K.n && w.length < 2 ? [[-1]] : [], !w.length && !K.n ? [[-1]] : []).slice(0, K.n || 1).map(function (x) { return H.gear.icon(k, x[0]); }).join("") + "</span><div><b>" + K.name + "</b> " +
           (w.length ? w.map(function (x) { return '<u style="color:rgb(' + GRADES[x[0]].c + ')">' + GRADES[x[0]].name + " " + x[1] + "단계</u>"; }).join(" · ") : "없음") + "<small>" + K.desc + " " + (v ? K.sign : "") + v + K.u + "</small>" + (left.length ? "<small>" + left.join(" · ") + (Object.keys(cnt).length > 4 ? " …" : "") + "</small>" : "") + "</div>" +
-          '<button type="button" data-fuse="' + k + '"' + (p ? "" : " disabled") + ">합성<small>" + (p ? (p.s === 5 ? "등급↑ " + p.ok + "%" : p.s + "단→" + (p.s + 1) + "단") : most + "/5개") + "</small></button></div>";
+          '<button type="button" data-fuse="' + k + '"' + (p ? "" : " disabled") + ">합성<small>" + (p ? item(k, p).s + "단 5개" : most + "/5개") + "</small></button></div>";
       }
-      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에 모두 올려요" : "똑같은 것이 5개 모이면 할 수 있어요") + "</small></button>" + h + '<p class="ht-tip">똑같은 것 5개 → 한 단계 위 1개 · <b>5단계 5개 → 다음 등급!</b><br />다음 등급은 확률로 돼요. 안 되면 재료 하나만 사라져요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
+      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에 모두 합성해요" : "똑같은 것이 5개 모이면 할 수 있어요") + "</small></button>" + h + '<p class="ht-tip">똑같은 것 5개로 합성 · 5단계 다음은 <b>다음 등급</b><br />성공 30% 1단 승격 · <b>대성공</b> 5% 2단 승격 · 1% 3단 승격<br />실패하면 재료 4개만 사라지고 본템 1개는 그대로 남아요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
         GRADES.map(function (x, i) { return '<u style="color:rgb(' + x.c + ')">' + x.name + "</u> " + x.at + (GRADES[i + 1] ? "~" + (GRADES[i + 1].at - 1) : "~" + V.MAX) + "단"; }).join(" · ") + "</p>";
     },
-    // 합성: 한 부위 한 번, 또는 "all" = 자동 합성 (더 올릴 것이 없을 때까지, 5단계 5개의 확률 도전도 함께). 돌려주는 값 = 알림 글
+    // 합성: 한 부위 한 번, 또는 "all" = 자동 합성 (더 올릴 것이 없을 때까지, 5단계 5개의 다음 등급 도전도 함께). 돌려주는 값 = 알림 글
     press: function (k) {
-      var s = V.load(), got = [], r, x, up = 0, bad = 0;
+      var s = V.load(), got = [], r, x, n = [0, 0, 0, 0], grade = 0;
       if (k !== "all") { r = fuse(s, k); if (r) got.push(r); } else for (x in KINDS) while ((r = fuse(s, x))) got.push(r);
-      if (!got.length) return null; V.save(s); got.forEach(function (o) { if (o.ok) up++; if (o.fail) bad++; }); r = got[0];
-      return { up: up, text: got.length > 1 ? "합성 " + (got.length - bad) + "번" + (up ? " · ✨ 등급 상승 <b>" + up + "번</b>" : "") + (bad ? " · 실패 " + bad + "번" : "") : r.fail ? "등급 상승 실패… 재료 하나가 사라졌어요" : (up ? "✨ 등급 상승! " : "") + '<b style="color:rgb(' + GRADES[r.g].c + ')">' + name(r) + "</b>" };
+      if (!got.length) return null; V.save(s); r = got[0];
+      got.forEach(function (o) { n[o.up]++; if (o.grade) grade++; });
+      var big = n[2] + n[3], it = '<b style="color:rgb(' + GRADES[r.g].c + ')">' + name(r) + "</b>";
+      return { big: big, up: big + n[1], text: got.length > 1 ? "합성 " + got.length + "번 · 성공 " + n[1] + (big ? " · <b>대성공 " + big + "</b>" : "") + " · 실패 " + n[0] + (grade ? " · 등급 상승 " + grade : "") : r.up > 1 ? "✨ 대성공! " + r.up + "단 승격 " + it : r.up ? "성공! " + it : "실패… 본템은 그대로 " + it };
     }
   };
 })();
