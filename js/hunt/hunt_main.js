@@ -48,7 +48,7 @@
     $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
     $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치 · 장비로 해 봐요" : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화");
     var team = H.minion.team(f); $("foe-sub").textContent += " · 부하 " + team.map(function (t) { return t.name.replace(" 원귀", ""); }).join(" · ");
-    var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv), pn = V.pets(lv), plv = party.length ? Math.floor(party.reduce(function (a, id) { return a + window.GangsiGrowth.lv(id); }, 0) / party.length * 10) / 10 : 0; data.pt = V.load().pt; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강" + "<br />" : "") + (pn[0] ? (party.length >= pn[0] && plv >= pn[1] ? "✅" : "❌") + " 동료 " + party.length + "마리" + (pn[1] > 1 ? " 평균 Lv." + plv : "") + " / 필요 " + pn[0] + "마리" + (pn[1] > 1 ? " Lv." + pn[1] : "") + "<br />" : "") + (data.pt > 0 ? "❌ 안 쓴 점수 " + data.pt + "점" : "✅ 점수 다 씀") + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
+    var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv), pn = V.pets(lv), plv = party.length ? Math.floor(party.reduce(function (a, id) { return a + window.GangsiGrowth.lv(id); }, 0) / party.length * 10) / 10 : 0; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강" + "<br />" : "") + (pn[0] ? (party.length >= pn[0] && plv >= pn[1] ? "✅" : "❌") + " 동료 " + party.length + "마리" + (pn[1] > 1 ? " 평균 Lv." + plv : "") + " / 필요 " + pn[0] + "마리" + (pn[1] > 1 ? " Lv." + pn[1] : "") + "<br />" : "") + (function (z) { var c = H.gear.canForge(z), t = (c ? ["명성 " + z.pt] : []).concat(z.nd > 0 ? ["내단 " + z.nd] : []); return t.length ? "❌ 안 씀: " + t.join(" · ") : "✅ 재화 다 씀"; })(V.load()) + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
     s.forEach(function (id, i) {
       var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
@@ -65,18 +65,21 @@
     var U = party.map(unit), k = [], y = X.syn(U.map(function (u) { return u.art; })); if (y.pair) k.push("같은 술법: " + X.ARTS[y.pair].name + " +40%, 모든 피해 +15%"); if (y.trio) k.push("불 · 얼음 · 번개: 모든 피해 +15%, 속성 반응 +50%"); if (U.length > 1 && !k.length) k.push("시너지 없음 (조합표를 봐요)");
     $("kin").textContent = U.length ? "선봉 " + U[0].name + ": " + ro(X.ARTS[U[0].art].name) + " 시작" + (k.length ? " · " + k.join(" · ") : "") : "";
   }
-  // 남은 명상점수 (준비 화면 · 결과 화면의 단추)
-  function points() { var n = V.load().pt; document.querySelectorAll(".ht-sbtn").forEach(function (b) { b.innerHTML = "능력치 · <b>" + n + "점</b>"; b.classList.toggle("on", n > 0); });
-    var s = V.load(), can = Object.keys(H.gear.KINDS).some(function (k) { return H.gear.plan(s, k); }); document.querySelectorAll(".ht-gbtn").forEach(function (b) { b.innerHTML = "장비" + (can ? " · <b>합성 가능</b>" : ""); b.classList.toggle("on", can); }); }
+  // 남은 재화 (준비 화면 · 결과 화면의 단추)
+  function points() {
+    var s = V.load(), can = Object.keys(H.gear.KINDS).some(function (k) { return H.gear.plan(s, k); }), fo = H.gear.canForge(s);
+    document.querySelectorAll(".ht-sbtn").forEach(function (b) { b.innerHTML = "능력치<small>환영내단 " + s.nd + "</small>"; b.classList.toggle("on", s.nd > 0); });
+    document.querySelectorAll(".ht-gbtn").forEach(function (b) { b.innerHTML = "장비 · 강화<small>명성 " + s.pt + (can ? " · 합성 가능" : "") + "</small>"; b.classList.toggle("on", can || fo); });
+  }
   function stats() {
-    var s = V.load(), sp = V.spent(s), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>" + (sp ? '<button type="button" class="ht-stat ht-reset" data-reset="' + sp + '">↺ 쓴 점수 ' + sp + "점 모두 돌려받기</button>" : ""), k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
+    var s = V.load(), sp = V.spent(s).nd, h = '<p class="ht-pt">남은 환영내단 <b>' + s.nd + "</b></p>" + (sp ? '<button type="button" class="ht-stat ht-reset" data-reset="nd" data-sum="' + sp + '">↺ 능력치에 쓴 내단 ' + sp + " 모두 돌려받기</button>" : ""), k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
     var now = { atk: (me.atk - 1) * 100, hp: X.HP + me.hp, def: (1 - me.hurt) * 100, beat: (me.beat - 1) * 100, spd: (me.spd - 1) * 100, crit: me.crit * 100, cd: me.cd * 100 }; // 능력치 + 장비를 합친 지금 값
     for (k in V.STATS) {
       var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, z = +now[k].toFixed(1), q = gear[k];
-      h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? z : (z ? t.sign : "") + z + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "1점에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + (q ? " · 장비 " + t.sign + q + t.u : "") + (gear.forge[k] ? " · 강화 " + (k === "def" ? "방어력 " : "") + "+" + gear.forge[k] + (k === "atk" ? "%" : "") : "") + "</small></div>" +
-        [1, 10].map(function (n) { return '<button type="button" data-up="' + k + '" data-n="' + n + '"' + (end || s.pt < 1 ? " disabled" : "") + ">+" + n + "</button>"; }).join("") + "</div>";
+      h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? z : (z ? t.sign : "") + z + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "내단 1에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + (q ? " · 장비 " + t.sign + q + t.u : "") + (gear.forge[k] ? " · 강화 " + (k === "def" ? "방어력 " : "") + "+" + gear.forge[k] + (k === "atk" ? "%" : "") : "") + "</small></div>" +
+        [1, 10].map(function (n) { return '<button type="button" data-up="' + k + '" data-n="' + n + '"' + (end || s.nd < 1 ? " disabled" : "") + ">+" + n + "</button>"; }).join("") + "</div>";
     }
-    return h + '<p class="ht-tip">큰 숫자는 장비와 강화까지 합친 값이에요 · 치명타 확률은 합쳐서 100%까지<br />처음 깬 단 +5점 (10단마다 +10점 더) · 이미 깬 단을 다시 깨도 +3점 · 져도 1분 넘게 버티면 +1점<br />같은 점수로 무기와 방어구도 강화할 수 있어요 (장비 → 강화)</p><h4>앨범 보너스 · 명상점수 +' + al.sum + '%</h4><p class="ht-tip">앨범에서 노래를 깬 최고 등급마다 명상점수를 더 받아요<br />S +5% · A +3% · B +2% · C +1% (곡마다 더해요 · D 는 없음)<br />1점이 안 되는 몫은 모아 두었다가 1점이 되면 드려요 (지금 ' + Math.floor((s.more || 0) + 1e-6) + '% 모음)</p>' +
+    return h + '<p class="ht-tip">큰 숫자는 장비와 강화까지 합친 값이에요 · 치명타 확률은 합쳐서 100%까지<br /><b>환영내단</b> 능력치에 써요: 처음 깬 단 +2 (10단마다 +5 더) · 다시 깬 단 +1<br /><b>명성</b> 무기 · 방어구 강화에 써요: 처음 깬 단 +5 (10단마다 +10 더) · 다시 깬 단 +3 · 져도 1분 넘게 버티면 +1</p><h4>앨범 보너스 · 명성과 환영내단 +' + al.sum + '%</h4><p class="ht-tip">앨범에서 노래를 깬 최고 등급마다 명성과 환영내단을 더 받아요<br />S +5% · A +3% · B +2% · C +1% (곡마다 더해요 · D 는 없음)<br />1이 안 되는 몫은 모아 두었다가 1이 되면 드려요 (지금 명성 ' + Math.floor((s.more || 0) + 1e-6) + '% · 내단 ' + Math.floor((s.more2 || 0) + 1e-6) + '% 모음)</p>' +
       al.list.map(function (x) { return '<div class="ht-song' + (x.add ? " on" : "") + '"><span>♪ ' + (x.open ? x.title : "아직 못 얻은 앨범") + "</span><b>" + (x.rank || "-") + "</b><i>+" + x.add + "%</i></div>"; }).join("");
   }
   var gearTop = 0;
@@ -89,8 +92,9 @@
     if (f) { if (f.disabled) return; var note = H.gear.press(f.dataset.fuse); if (note) { L.audio.unlock(); H.sfx[note.big ? "win" : note.up ? "level" : "pick"](); } this.innerHTML = H.gear.sheet(note && note.text); this.scrollTop = f.dataset.fuse === "all" ? 0 : top; points(); return; }
     var rs = e.target.closest("[data-reset]");
     if (rs) {
-      if (!rs.classList.contains("on")) { rs.classList.add("on"); rs.innerHTML = "정말요? 능력치와 강화가 모두 0이 돼요<br />한 번 더 누르면 " + rs.dataset.reset + "점을 돌려받아요"; return; }
-      V.reset(); L.audio.unlock(); H.sfx.pick(); data = V.load(); this.innerHTML = stats(); this.scrollTop = 0; points(); return;
+      var nd = rs.dataset.reset === "nd";
+      if (!rs.classList.contains("on")) { rs.classList.add("on"); rs.innerHTML = "정말요? " + (nd ? "능력치가" : "모든 강화가") + " 0이 돼요<br />한 번 더 누르면 " + (nd ? "환영내단 " : "명성 ") + rs.dataset.sum + "을 돌려받아요"; return; }
+      V.reset(rs.dataset.reset); L.audio.unlock(); H.sfx.pick(); data = V.load(); this.innerHTML = nd ? stats() : H.gear.info(rs.dataset.kind); this.scrollTop = 0; points(); return;
     }
     var b = e.target.closest("[data-up]"); if (!b || b.disabled) return;
     if (V.raise(b.dataset.up, +b.dataset.n)) { L.audio.unlock(); H.sfx.pick(); data = V.load(); }
@@ -109,7 +113,7 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명상점수를 받아 능력치를 올리거나 무기와 방어구를 강화해요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 명상점수를 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 다음 판부터 힘이 되고, 져도 주운 것은 남아요. 필요한 장비를 모을 때까지 여러 판 돌아 보세요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 다음 판부터 힘이 되고, 져도 주운 것은 남아요. 필요한 장비를 모을 때까지 여러 판 돌아 보세요</small></div>';
     else if (kind === "stat") h = stats();
     else if (kind === "gear") h = H.gear.sheet();
     else {

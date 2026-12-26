@@ -79,3 +79,4 @@ body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
 .ht-song { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: 4px 0; border-radius: 9px; background: #1c1430; color: #9a90b4; font-size: 14px; } .ht-song span { flex: 1; min-width: 0; } .ht-song i { width: 40px; text-align: right; font-style: normal; } .ht-song.on, .ht-song.on b { color: #ffd457; }
 .ht-reset { width: 100%; margin: 4px 0 10px; } .ht-reset.on { border-color: #ff7a6a; color: #ffb0a4; line-height: 1.4; padding: 8px; height: auto; } #foe-need b { color: #ff9a8a; }
 #foe-need { line-height: 1.3; } @media (max-height: 660px) and (orientation: portrait) { .ht-wrap { gap: 7px; } .ht-foe img { width: 62px; height: 62px; } .ht-foe h1 { font-size: 22px; } }
+.ht-sbtn small, .ht-gbtn small { display: block; margin-top: 1px; font-size: 12px; color: #ffd457; } .ht-item button small { white-space: nowrap; letter-spacing: -0.5px; } .ht-item button { width: 50px; }
