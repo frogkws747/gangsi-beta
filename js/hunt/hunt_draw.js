@@ -3,7 +3,7 @@
  * 세상 칸 → 화면: 짧은 쪽이 400칸(가로 화면은 540칸)이 되게 늘림. 이단이 가운데
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, orbSp = [], fine = 2, GLOW = {};
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, orbSp = [], PATH = {}, fine = 2, GLOW = {};
   function pic(src) { var i = IMG[src]; if (!i) { i = IMG[src] = new Image(); i.src = src; } return i.complete && i.naturalWidth ? i : null; }
   function chr(n) { return "./assets/chars/" + n + ".webp?v=1"; }
   function glow(c) { // 둥근 빛 한 장을 색마다 만들어 돌려씀
@@ -141,6 +141,12 @@
     for (y = y0; y < oy + v.h / 2; y += N) for (x = x0; x < ox + v.w / 2; x += N) g.drawImage(floor, x, y, N + 0.5, N + 0.5);
     ring(W); H.arts.under(g);
     var pr = 120 + W.pulse * 22; g.globalAlpha = 0.16 + W.pulse * 0.1; g.drawImage(glow("255,220,150"), W.x - pr, W.y - 10 - pr * 0.7, pr * 2, pr * 1.4); g.globalAlpha = 1; // 이단 둘레 등불: 박자에 맞춰 밝아짐
+    W.loot.forEach(function (q) { // 장비: 등급 빛깔의 빛기둥 + 그림
+      var gr = H.gear.GRADES[q.it.g], K2 = H.gear.KINDS[q.it.k], b = Math.sin(W.t * 4 + q.x) * 3 - 8, hi = 60 + q.it.g * 12, P = PATH[q.it.k] || (PATH[q.it.k] = new Path2D(K2.d));
+      g.globalCompositeOperation = "lighter"; var lg = g.createLinearGradient(0, q.y - hi, 0, q.y); lg.addColorStop(0, "rgba(" + gr.c + ",0)"); lg.addColorStop(1, "rgba(" + gr.c + ",0.55)"); g.fillStyle = lg; g.fillRect(q.x - 9, q.y - hi, 18, hi); g.globalCompositeOperation = "source-over";
+      g.drawImage(glow(gr.c), q.x - 26, q.y - 26 + b, 52, 52);
+      g.save(); g.translate(q.x - 15, q.y - 15 + b); g.scale(1.25, 1.25); g.lineWidth = 2.6; g.lineJoin = "round"; g.strokeStyle = "#140c20"; g.stroke(P); g.fillStyle = "rgb(" + gr.c + ")"; g.fill(P, "evenodd"); g.restore();
+    });
     W.gems.forEach(function (q) { var r = q.v > 2 ? 11 : 8, b = Math.sin(W.t * 5 + q.x) * 2; g.drawImage(glow(q.v > 2 ? "255,205,90" : "120,215,255"), q.x - r, q.y - r + b, r * 2, r * 2); });
     var L = W.foes.map(function (f) { return [f.y, drawFoe, f]; });
     W.pets.forEach(function (p) { L.push([p.y, drawPet, p]); });

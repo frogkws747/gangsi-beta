@@ -14,7 +14,7 @@
     var st = cfg.st;
     W = H.W = {
       cfg: cfg, st: st, t: 0, x: 0, y: 0, hp: X.HP + cfg.me.hp, max: X.HP + cfg.me.hp, face: "down", moving: false, walk: 0, safe: 0, hit: 0, cast: 0,
-      foes: [], shots: [], bad: [], gems: [], fx: [], pets: [], trail: [], up: {},
+      foes: [], shots: [], bad: [], gems: [], loot: [], got: [], fx: [], pets: [], trail: [], up: {},
       lv: 1, xp: 0, kills: 0, combo: 0, best: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, dmg: 0,
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null
     };
@@ -108,6 +108,7 @@
   // soft = 술법 · 반응의 피해 (멈칫 없이 가볍게) · "dot" = 타는 피해
   function hurt(f, d, c, kx, ky, soft) {
     if (f.dead || W.over) return;
+    var crit = soft !== "dot" && Math.random() < W.cfg.me.crit; if (crit) d *= 1 + W.cfg.me.cd; // 치명타
     f.hp -= d; f.flash = soft === "dot" ? 0.05 : 0.12; W.dmg += d;
     // 밀려남: 한 번에 옮기지 않고 확 밀렸다 서서히 멈춤. 밀리는 동안은 못 다가옴
     var m = Math.hypot(kx, ky) || 1, kb = (f.boss ? 25 : f.kind === "big" ? 120 : 235) * (soft ? 0.45 : 1), ux = kx / m, uy = ky / m;
@@ -118,7 +119,7 @@
       H.fx.burst(f.x - ux * 6, f.y - f.h * 0.45, c, (one ? 1 : 0.7) * pw * (f.kind === "small" ? 0.85 : 1.15), Math.atan2(uy, ux)); H.sfx.hit((one ? 1.15 : 0.7) * pw);
       if (one) { H.fx.stop(pw > 1.1 ? 0.055 : 0.035); H.fx.kick(ux, uy, 7 * pw); H.fx.shake(3.5 * pw); if (pw > 1.1) H.fx.punch(0.022); H.buzz(pw > 1.1 ? 18 : 10); }
     }
-    if (W.fx.length < 160) { W.fx.push({ k: "text", x: f.x + rnd(-8, 8), y: f.y - f.h - 4, text: String(Math.max(1, Math.round(d))), c: c, t: 0, max: 0.6, pop: 1, big: d > 40 }); spray(f.x, f.y - f.h * 0.45, c, 4); }
+    if (W.fx.length < 160) { W.fx.push({ k: "text", x: f.x + rnd(-8, 8), y: f.y - f.h - 4, text: Math.max(1, Math.round(d)) + (crit ? "!" : ""), c: crit ? "255,120,40" : c, t: 0, max: 0.6, pop: 1, big: crit || d > 40 * W.cfg.me.atk }); spray(f.x, f.y - f.h * 0.45, c, 4); }
     if (f.hp <= 0) die(f, c, ux, uy);
   }
   function splash(x, y, d, not, c, boom) {
@@ -131,7 +132,7 @@
     if (f.boss && W.st.tr.revive && !f.again) { // 염라: 한 번 되살아남
       f.again = true; f.hp = f.max * 0.2; f.act = ""; f.cd = 1.5; H.sfx.roar(); H.fx.frame("heavy", W.st.c); H.fx.shake(14); if (H.banner) H.banner(f.foe.name + " 되살아남!", f.foe.color); return;
     }
-    f.dead = true; W.kills++;
+    f.dead = true; W.kills++; drop(f);
     if (f.boss && W.bosses.some(function (o) { return !o.dead; })) { // 쌍혼: 하나가 먼저 가라앉음
       H.sfx.heavy(); H.fx.frame("heavy", rgbOf(f.foe.color)); H.fx.stop(0.14); H.fx.shake(16); H.fx.burst(f.x, f.y - f.h * 0.45, "255,225,140", 3); W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.9, h: f.h, boss: 1 }); return;
     }
@@ -143,6 +144,23 @@
     if (f.kind === "big" && W.st.tr.split) for (var sp = -1; sp < 2; sp += 2) { var s2 = put("small"); s2.x = f.x + sp * 18; s2.y = f.y; s2.vx = sp * 160; s2.vy = 0; }
     W.gems.push({ x: f.x, y: f.y - 6, v: f.xp, t: 0, go: 0 });
     if (W.phase < 3 && --W.left <= 0) nextPhase(); // 정해진 수를 잡으면 다음 페이즈
+  }
+  // 장비 드롭: 바닥에 떨어지고, 다가가면 끌려옴. 이기면 남은 것도 모두 들어옴 (그 판에 주운 것은 다음 판부터 힘이 됨)
+  function drop(f) {
+    var n = f.boss ? (W.bosses.some(function (o) { return !o.dead; }) ? 1 : 2) : Math.random() < H.gear.chance(f) ? 1 : 0;
+    while (n--) { var a = Math.random() * TAU; W.loot.push({ x: f.x, y: f.y - 4, vx: Math.cos(a) * 90, vy: Math.sin(a) * 60, it: H.gear.roll(W.st.n), t: 0, go: 0 }); }
+  }
+  function take(q) {
+    var up = H.gear.take(q.it), gr = H.gear.GRADES[q.it.g]; W.got.push(q.it); H.sfx.pick();
+    W.fx.push({ k: "text", x: W.x, y: W.y - 78 - (W.got.length % 3) * 18, text: H.gear.name(q.it) + (up ? " 착용!" : ""), c: gr.c, t: 0, max: 1.3 });
+  }
+  function stepLoot(dt) {
+    W.loot = W.loot.filter(function (q) {
+      q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= Math.exp(-dt * 5); q.vy *= Math.exp(-dt * 5);
+      var m = Math.hypot(q.x - W.x, q.y - W.y + 16);
+      if (q.t > 0.45 && (q.go || W.over === "win" || m < 80 + 55 * lvOf("magnet"))) { q.go += dt; var s = Math.min(m, (200 + q.go * 900) * dt); q.x += (W.x - q.x) / (m || 1) * s; q.y += (W.y - 16 - q.y) / (m || 1) * s; if (m < 16) { take(q); return false; } }
+      return true;
+    });
   }
   function ouch(d) {
     if (W.safe > 0 || W.over) return;
@@ -211,7 +229,7 @@
     W.phaseBeat = ph; W.pulse = Math.max(0, 1 - ph * 2.2);
     W.safe -= dt; W.cast -= dt; W.hit *= Math.exp(-dt * 6); W.orb.born += dt;
     if (W.judge) W.judge.t += dt;
-    if (W.over) { W.endT += dt; ease(dt); return; }
+    if (W.over) { W.endT += dt; if (W.over === "win") stepLoot(dt); ease(dt); return; }
     // 이단
     var d = H.input.dir(), sp = X.SPEED * W.cfg.me.spd * (1 + 0.12 * lvOf("speed"));
     W.moving = Math.hypot(d[0], d[1]) > 0.05;
@@ -269,6 +287,7 @@
     if (W.chain) stepChain(b, dt);
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(8); return false; } return s.t < s.max; });
     W.foes = W.foes.filter(function (f) { return !f.dead; });
+    stepLoot(dt);
     // 혼 조각
     var mag = 80 + 55 * lvOf("magnet");
     W.gems = W.gems.filter(function (g) {
@@ -283,5 +302,7 @@
   }
   function ease(dt) { W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } return p.t < p.max; }); }
   H.onSong = function () { if (!W) return; W.pressed = -9; if (W.chain) endChain(); }; // 곡이 바뀌면 박자를 새로 셈
-  H.world = { start: start, step: step, level: lvOf, power: power, hurt: hurt };
+  // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
+  function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
+  H.world = { sweep: sweep, start: start, step: step, level: lvOf, power: power, hurt: hurt };
 })();

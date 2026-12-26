@@ -7,14 +7,14 @@
   <title>이단 퇴마사 — 명상수련</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
-  <link rel="stylesheet" href="./css/hunt.css?v=3" />
+  <link rel="stylesheet" href="./css/hunt.css?v=4" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=2" />
   <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zf";
+      var BUILD = "2026-12-26zg";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -43,7 +43,7 @@
       <div class="ht-foe"><img id="foe-face" alt="" /><div><h1 id="foe-name"></h1><p id="foe-sub"></p></div></div>
       <div class="ht-row"><b>두 곡 <small>누르면 다른 곡으로</small></b><div id="song-pick" class="ht-songs"></div></div>
       <div class="ht-row"><b>동료 <small id="pet-count"></small></b><div id="pet-pick" class="ht-pets"></div><p id="kin" class="ht-kin"></p></div>
-      <button type="button" class="ht-stat" data-open="stat"></button>
+      <div class="ht-two"><button type="button" class="ht-stat ht-sbtn" data-open="stat"></button><button type="button" class="ht-stat ht-gbtn" data-open="gear"></button></div>
       <button id="btn-start" class="big-btn">▶ 수련 시작</button>
       <p id="load-status" class="status"></p>
       <div class="links"><button type="button" class="ht-link" data-open="how">하는 법</button><button type="button" class="ht-link" data-open="book">조합표</button><a href="./index.html?village=1">← 마을</a></div>
@@ -68,7 +68,7 @@
       <div class="rs-head"><h1 id="result-title"></h1><div id="result-hero"></div></div>
       <div class="rs-side">
         <div id="result-body"></div>
-        <button type="button" class="ht-stat" data-open="stat"></button>
+        <div class="ht-two"><button type="button" class="ht-stat ht-sbtn" data-open="stat"></button><button type="button" class="ht-stat ht-gbtn" data-open="gear"></button></div>
         <div class="rs-btns"><button id="btn-village-back" class="big-btn village-btn">마을로</button><button id="btn-retry" class="big-btn">다음</button></div>
       </div>
     </div>
@@ -92,12 +92,13 @@
   <script src="./js/hunt/hunt_music.js?v=3"></script>
   <script src="./js/hunt/hunt_input.js?v=2"></script>
   <script src="./js/hunt/hunt_rules.js?v=3"></script>
-  <script src="./js/hunt/hunt_level.js?v=2"></script>
+  <script src="./js/hunt/hunt_level.js?v=3"></script>
+  <script src="./js/hunt/hunt_gear.js?v=1"></script>
   <script src="./js/hunt/hunt_fx.js?v=2"></script>
   <script src="./js/hunt/hunt_sfx.js?v=2"></script>
   <script src="./js/hunt/hunt_arts.js?v=2"></script>
-  <script src="./js/hunt/hunt_world.js?v=5"></script>
-  <script src="./js/hunt/hunt_draw.js?v=5"></script>
-  <script src="./js/hunt/hunt_main.js?v=4"></script>
+  <script src="./js/hunt/hunt_world.js?v=6"></script>
+  <script src="./js/hunt/hunt_draw.js?v=6"></script>
+  <script src="./js/hunt/hunt_main.js?v=5"></script>
 </body>
 </html>

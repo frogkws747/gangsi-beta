@@ -46,7 +46,7 @@
     $("lv-num").textContent = lv + "단"; $("lv-tier").textContent = t.name + " · " + t.desc; $("lv-tier").style.color = "rgb(" + t.c + ")";
     document.querySelectorAll("[data-go]").forEach(function (b) { b.disabled = clampLv(lv + +b.dataset.go) === lv; });
     $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
-    $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치로 해 봐요" : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화"); points();
+    $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치 · 장비로 해 봐요" : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화"); points();
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
     s.forEach(function (id, i) {
       var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
@@ -64,17 +64,21 @@
     $("kin").textContent = U.length ? "선봉 " + U[0].name + ": " + ro(X.ARTS[U[0].art].name) + " 시작" + (k.length ? " · " + k.join(" · ") : "") : "";
   }
   // 남은 명상점수 (준비 화면 · 결과 화면의 단추)
-  function points() { var n = V.load().pt; document.querySelectorAll(".ht-stat").forEach(function (b) { b.innerHTML = "명상점수 <b>" + n + "점</b> · 능력치 " + (n ? "올리기" : "보기"); b.classList.toggle("on", n > 0); }); }
+  function points() { var n = V.load().pt; document.querySelectorAll(".ht-sbtn").forEach(function (b) { b.innerHTML = "능력치 · <b>" + n + "점</b>"; b.classList.toggle("on", n > 0); });
+    var s = V.load(), can = Object.keys(H.gear.KINDS).some(function (k) { return H.gear.plan(s, k); }); document.querySelectorAll(".ht-gbtn").forEach(function (b) { b.innerHTML = "장비" + (can ? " · <b>합성 가능</b>" : ""); b.classList.toggle("on", can); }); }
   function stats() {
-    var s = V.load(), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>", k;
+    var s = V.load(), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>", k, gear = H.gear.bonus(s), me = V.body(s.up, gear);
+    var now = { atk: (me.atk - 1) * 100, hp: X.HP + me.hp, def: (1 - me.hurt) * 100, beat: (me.beat - 1) * 100, spd: (me.spd - 1) * 100, crit: me.crit * 100, cd: me.cd * 100 }; // 능력치 + 장비를 합친 지금 값
     for (k in V.STATS) {
-      var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, now = +(v * t.per).toFixed(1);
-      h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? X.HP + now : (now ? t.sign : "") + now + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "1점에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + "</small></div>" +
+      var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, z = +now[k].toFixed(1), q = gear[k];
+      h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? z : (z ? t.sign : "") + z + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "1점에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + (q ? " · 장비 " + t.sign + q + t.u : "") + "</small></div>" +
         [1, 10].map(function (n) { return '<button type="button" data-up="' + k + '" data-n="' + n + '"' + (end || s.pt < 1 ? " disabled" : "") + ">+" + n + "</button>"; }).join("") + "</div>";
     }
-    return h + '<p class="ht-tip">처음 깬 단 +2점 (10단마다 +5점 더) · 이미 깬 단을 다시 깨도 +1점<br />막히면 깬 단을 다시 돌아 점수를 모아 보세요.</p>';
+    return h + '<p class="ht-tip">큰 숫자는 장비까지 합친 값이에요 · 치명타 확률은 합쳐서 100%까지<br />처음 깬 단 +2점 (10단마다 +5점 더) · 이미 깬 단을 다시 깨도 +1점<br />막히면 깬 단을 다시 돌아 점수를 모아 보세요.</p>';
   }
   $("sheet-body").addEventListener("click", function (e) {
+    var f = e.target.closest("[data-fuse]"), top = this.scrollTop;
+    if (f) { if (f.disabled) return; var note = H.gear.press(f.dataset.fuse); if (note) { L.audio.unlock(); H.sfx[note.up ? "level" : "pick"](); } this.innerHTML = H.gear.sheet(note && note.text); this.scrollTop = f.dataset.fuse === "all" ? 0 : top; points(); return; }
     var b = e.target.closest("[data-up]"); if (!b || b.disabled) return;
     if (V.raise(b.dataset.up, +b.dataset.n)) { L.audio.unlock(); H.sfx.pick(); data = V.load(); }
     var y = this.scrollTop; this.innerHTML = stats(); this.scrollTop = y; points();
@@ -92,14 +96,15 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명상점수를 받아 능력치를 올려요. 처음 깬 단은 정수도 얻어요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명상점수를 받아 능력치를 올려요. 처음 깬 단은 정수도 얻어요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 한 단계 위로, 5단계 5개는 확률로 다음 등급이 돼요. 이번에 주운 것은 다음 판부터 힘이 돼요</small></div>';
     else if (kind === "stat") h = stats();
+    else if (kind === "gear") h = H.gear.sheet();
     else {
       h = "<h4>진화 · 술법 3단계 + 짝 수행</h4>"; for (k in X.EVO) h += rec(X.ARTS[k].name + " + " + X.WAYS[X.EVO[k].way].name, X.EVO[k].name, X.EVO[k].desc);
       h += "<h4>속성 반응 · 한 적에게 두 속성이 겹치면</h4>" + rec("불 + 얼음", X.REACT["fire+ice"].name, X.REACT["fire+ice"].desc) + rec("얼음 + 번개", X.REACT["bolt+ice"].name, X.REACT["bolt+ice"].desc) + rec("불 + 번개", X.REACT["bolt+fire"].name, X.REACT["bolt+fire"].desc);
       h += "<h4>동료</h4>" + '<div class="ht-rec">맨 앞 <b>선봉</b>의 술법을 가지고 시작해요</div><div class="ht-rec">같은 술법 동료가 <b>둘 이상</b>이면 그 술법 피해 +40%</div>';
     }
-    $("sheet-title").textContent = { how: "하는 법", stat: "능력치", book: "조합표" }[kind]; $("sheet-body").innerHTML = h; $("sheet-body").scrollTop = 0; $("sheet").classList.remove("hidden");
+    $("sheet-title").textContent = { how: "하는 법", stat: "능력치", gear: "장비", book: "조합표" }[kind]; $("sheet-body").innerHTML = h; $("sheet-body").scrollTop = 0; $("sheet").classList.remove("hidden");
   }
   document.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { sheet(b.dataset.open); }; });
   $("btn-sheet").onclick = function () { $("sheet").classList.add("hidden"); };
@@ -120,8 +125,8 @@
   function begin() {
     if (busy) return; busy = true;
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
-    var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), me: V.body(V.load().up) };
-    if (TEST && lv > data.best + 1) cfg.me = V.body(V.auto(lv - 1)); // 시험으로 건너뛴 단은 거기까지 깨고 고루 올린 셈 치고
+    var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), me: V.body(V.load().up, H.gear.bonus(V.load())) };
+    if (TEST && lv > data.best + 1) cfg.me = V.usual(lv - 1); // 시험으로 건너뛴 단은 거기까지 깨고 고루 올린, 보통 장비를 낀 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
     (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
@@ -148,9 +153,10 @@
   }
 
   function finish() {
-    var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS, f = W.cfg.foe;
+    H.world.sweep(); var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS, f = W.cfg.foe;
     H.state = "result"; H.input.clear();
-    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, gifts = win ? V.clear(lv) : [];
+    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, gifts = win ? V.clear(lv) : [], got = {};
+    W.got.forEach(function (it) { got[it.g] = (got[it.g] || 0) + 1; }); for (var gr in got) gifts.push(["", '<u style="color:rgb(' + H.gear.GRADES[gr].c + ')">' + H.gear.GRADES[gr].name + "</u> 장비 +" + got[gr]]);
     data = V.load(); back = win && lv < V.MAX ? "next" : "again";
     $("result-title").textContent = lv + "단 " + (win ? "다스림 완료!" : "실패…");
     $("result-hero").innerHTML = '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + f.img("portrait") + '" alt=""><div class="rs-res">' + (win ? "CLEAR" : "FAIL") + '</div><div class="rs-how">' + (win ? f.name + "의 마음이 가라앉았어요" : (W.phase > 2 ? "본체" : W.phase > 1 ? "큰 사념체" : "작은 사념체") + " 앞에서 이단이 쓰러짐") + "</div></div>";
