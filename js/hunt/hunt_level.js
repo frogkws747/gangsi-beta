@@ -1,9 +1,9 @@
 /**
  * 명상수련 단계 (hunt_level) — 1단~2000단. 정화한 원귀를 차례로 다스린다. 앨범 · 펫은 여기서 안 나옴 (마을에서만)
- * - 저장: localStorage "gangsi_medit_v1" = { best: 깬 가장 높은 단, songs: [첫 곡, 둘째 곡], party: [동료], pt: 남은 명상점수, up: { 능력치: 올린 수 }, bag · seen · forge: 장비와 무기 강화(hunt_gear.js) }
- * - 명상점수: 한 판 깰 때마다 받아서 능력치(STATS)를 직접 올림. 처음 깬 단 +2 (10단마다 +5 더) · 다시 깬 단 +1
+ * - 저장: localStorage "gangsi_medit_v1" = { best: 깬 가장 높은 단, songs: [첫 곡, 둘째 곡], party: [동료], pt: 남은 명상점수, more: 1점이 안 된 앨범 보너스(100 = 1점), up: { 능력치: 올린 수 }, bag · seen · forge: 장비와 무기 강화(hunt_gear.js) }
+ * - 명상점수: 한 판 깰 때마다 받아서 능력치(STATS)를 직접 올림. 처음 깬 단 +5 (10단마다 +10 더) · 다시 깬 단 +3
  *   원귀의 세기는 "점수를 고루 쓴 사람"(auto)과 그 단에 필요한 장비(hunt_gear.js 의 NEEDS)에 맞춤 → 장비를 모으지 않으면 못 이김
- * - 무기 강화: 같은 명상점수로 (hunt_gear.js)
+ * - 무기 · 방어구 강화: 같은 명상점수로 (hunt_gear.js)
  * - 진화: 정해진 단을 넘을 때마다 원귀의 이름 · 빛 · 버릇이 하나씩 더해짐 (앞의 버릇도 그대로)
  */
 (function () {
@@ -30,14 +30,27 @@
     spd: { name: "걸음", desc: "걷는 빠르기", per: 0.5, max: 60, sign: "+", u: "%" },
     crit: { name: "치명타 확률", desc: "", per: 0.5, max: 200, sign: "+", u: "%" },
     cd: { name: "치명타 피해", desc: "", per: 1, max: 200, sign: "+", u: "%" }
-  }, CAP = 760, CD = 50; // CAP = 공격 말고 나머지를 다 올리는 데 드는 점수 · CD = 치명타의 기본 추가 피해(%)
-  function hard(n) { return n < 2 ? 1.7 : n < 30 ? 3.1 : n < 400 ? Math.max(2, 3.1 - (n - 30) * 0.015) : Math.max(1.5, 2 - (n - 400) * 0.0008); } // 난이도: 원귀의 체력과 공격에 곱함. 2단부터 바로 어려움 · 400단부터는 원귀의 버릇이 많아져서 조금씩 낮춤
-  function total(n) { return n * 2 + Math.floor(n / 10) * 5; } // n단까지 처음 깨며 받는 점수
+  }, CAP = 760, CD = 50, AGAIN = 3; // AGAIN = 다시 깬 단의 점수 · CAP = 공격 말고 나머지를 다 올리는 데 드는 점수 · CD = 치명타의 기본 추가 피해(%)
+  function hard(n) { return n < 2 ? 1.7 : n <= 20 ? 3.1 + (n - 2) * 0.06 : n < 400 ? Math.max(2, 3.3 - (n - 20) * 0.015) : Math.max(1.5, 2 - (n - 400) * 0.0008); } // 난이도: 원귀의 체력과 공격에 곱함. 2단부터 바로 어렵고 20단 커트라인에서 가장 조여짐 · 400단부터는 원귀의 버릇이 많아져서 조금씩 낮춤
+  function total(n) { return n * 5 + Math.floor(n / 10) * 10; } // n단까지 처음 깨며 받는 점수
   function half(p) { return Math.min(p * 0.5, CAP); }          // 고루 쓴 사람이 공격 말고 나머지에 쓴 점수
+  // 필요한 장비를 모으느라 다시 깬 판 수 (모의로 잰 값) [단, 판]
+  var FARM = [[1, 0], [2, 4], [10, 14], [20, 41], [60, 56], [150, 90], [2000, 400]];
+  function farm(n) { for (var i = 1; i < FARM.length - 1 && FARM[i][0] < n; i++); var a = FARM[i - 1], b = FARM[i]; return (a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0])) * AGAIN; }
+  // 앨범 보너스: 앨범에서 노래를 끝까지 깬 최고 등급마다 명상점수 +% (곡마다 더함). 1점이 안 되는 몫은 more 에 모아 둠
+  var SONG = { S: 5, A: 3, B: 2, C: 1 };
+  function album() {
+    var L = window.GangsiLab, r = {}, o = { sum: 0, list: [] }; if (!L || !L.records) return o;
+    L.records.list().forEach(function (x) { r[x.id] = x.bestRank; });
+    (L.stage.SONG_ORDER || Object.keys(L.stage.SONGS)).forEach(function (id) { var v = SONG[r[id]] || 0; o.sum += v; o.list.push({ title: L.stage.SONGS[id].title, rank: r[id] || "", add: v, open: !L.rewards || L.rewards.songOpen(id) }); });
+    return o;
+  }
   function load() {
     var s = null; try { s = JSON.parse(window.localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!s || !(s.best >= 0)) s = { best: 0 };
     if (!s.up) { s.up = {}; s.pt = total(s.best); } // 점수가 생기기 전에 깬 단의 몫
+    else if (s.v !== 2) s.pt = (s.pt || 0) + total(s.best) - (s.best * 2 + Math.floor(s.best / 10) * 5); // 점수가 늘기 전에 깬 단의 모자란 몫 (한 번만)
+    if (s.v !== 2) { ["forge", "seen"].forEach(function (k) { var o = {}, i; for (i in s[k] || {}) o[i.split(":").length < 3 ? "weapon:" + i : i] = s[k][i]; s[k] = o; }); s.v = 2; save(s); } // 무기만 강화하던 때의 저장
     return s;
   }
   function save(s) { try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -52,22 +65,21 @@
     },
     low: function (id) { var d = G.lowById(id); return { id: d.id, low: true, name: d.name, color: d.color, skills: d.skills, img: function (p) { return G.lowImg(id, p); } }; },
     mk: function (id) { var d = G.byId(id); return { id: id, name: d.name, color: d.color, skills: d.skills, song: d.song, img: function (p) { return G.img(id, p); } }; },
-    STATS: STATS,
+    STATS: STATS, SONG: SONG, album: album,
     // 능력치 올리기: 남은 점수와 끝까지 남은 만큼만. 돌려주는 값 = 올린 수
     raise: function (id, n) { var s = load(), t = STATS[id], v = s.up[id] || 0; n = Math.min(n, s.pt, t.max ? t.max - v : n); if (n > 0) { s.up[id] = v + n; s.pt -= n; save(s); } return Math.max(0, n); },
     // 올린 수 → 싸움에서 쓰는 값
-    //   gear = H.gear.bonus(). 무기 강화(forge)는 공격 능력치에 더해지고, 공격 · 방어는 장비가 그 위에 곱해지고 나머지는 더해짐. 치명타 확률은 다 합쳐 100% 까지
+    //   gear = H.gear.bonus(). 공격 · 방어는 능력치 · 강화(forge) · 장비가 서로 곱해지고 나머지는 더해짐. 치명타 확률은 다 합쳐 100% 까지
     body: function (up, gear) {
       function v(k) { return (up[k] || 0) * STATS[k].per; }
-      return { atk: (1 + (v("atk") + gear.forge) / 100) * (1 + gear.atk / 100), hp: v("hp") + gear.hp, hurt: (1 - v("def") / 100) * (1 - gear.def / 100), beat: 1 + v("beat") / 100, spd: 1 + (v("spd") + gear.spd) / 100,
+      return { atk: (1 + v("atk") / 100) * (1 + gear.forge.atk / 100) * (1 + gear.atk / 100), hp: v("hp") + gear.hp + gear.forge.hp, hurt: (1 - v("def") / 100) * (1 - gear.def / 100) / (1 + gear.forge.def / 100), beat: 1 + v("beat") / 100, spd: 1 + (v("spd") + gear.spd) / 100,
         crit: Math.min(1, (v("crit") + gear.crit) / 100), cd: (CD + v("cd") + gear.cd) / 100 };
     },
-    // 필요한 장비를 다 모으고 점수를 고루 쓴 사람
-    ready: function (n) { var a = H.level.auto(n), e = H.gear.auto(n); e.forge = a.forge; return H.level.body(a, e); },
-    auto: function (n) {
-      var p = total(n - 1) + (n > 1 ? Math.min(5 + 3 * n, 305) + Math.max(0, n - 100) * 0.5 : 0), f = H.gear.forgeAuto(H.gear.need(n), Math.round(p * 0.4)); // 파밍하며 다시 깬 점수까지 · 열에 넷은 무기 강화에
-      p -= f[1]; var o = half(p), a = { atk: Math.round(p - o) }, k; a.forge = f[0];
-      for (k in STATS) if (STATS[k].max) a[k] = Math.round(o * STATS[k].max / CAP); return a;
+    // 커트라인에 선 사람: 필요한 장비를 다 모으고, 커트라인만큼 강화하고, 남은 점수를 능력치에 고루 다 씀 (m = 강화와 능력치를 그 몇 배만 한 사람)
+    ready: function (n, m) { var a = H.level.auto(n, m), e = H.gear.auto(n); e.forge = a.forge; return H.level.body(a, e); },
+    auto: function (n, m) {
+      if (m === undefined) m = 1; var f = H.gear.forgeAuto(n, m), p = Math.max(0, (total(n - 1) + farm(n)) * m - f.cost), o = half(p), a = { atk: p - o, forge: f.forge }, k;
+      for (k in STATS) if (STATS[k].max) a[k] = o * STATS[k].max / CAP; return a;
     },
     stage: function (n) {
       // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · syn = 동료 시너지를 갖춘 만큼 · m = 그 단의 장비를 다 모은 사람 → hp 는 그 사람의 공격과 치명타를, hurt 는 체력과 방어를 따라감
@@ -80,11 +92,12 @@
         rate: 2.8 + 2 * d, max: Math.round(34 + 24 * d), hurt: hd * (0.6 + 0.75 * d) * Math.pow((1 + m.hp / 100) / m.hurt, 0.98), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
       };
     },
-    // 깼을 때: 처음 깬 단이면 명상점수 + 정수 + 경험치, 다시 깬 단이면 명상점수 1 + 경험치 조금
+    // 깼을 때: 처음 깬 단이면 명상점수 + 정수 + 경험치, 다시 깬 단이면 명상점수 3 + 경험치 조금
     clear: function (n) {
-      var s = load(), fresh = n > s.best, out = [], xp = fresh ? 30 : 10, HR = window.GangsiHero, hg, pt = fresh ? total(n) - total(s.best) : 1;
-      s.pt += pt; if (fresh) s.best = n; save(s);
-      out.push(["gold", "명상점수 +" + pt]);
+      var s = load(), fresh = n > s.best, out = [], xp = fresh ? 30 : 10, HR = window.GangsiHero, hg, pt = fresh ? total(n) - total(s.best) : AGAIN, al = album().sum, ex;
+      s.more = (s.more || 0) + pt * al; ex = Math.floor(s.more / 100); s.more -= ex * 100;
+      s.pt += pt + ex; if (fresh) s.best = n; save(s);
+      out.push(["gold", "명상점수 +" + pt]); if (ex) out.push(["gold", "앨범 보너스 +" + ex]);
       if (fresh) {
         var boss = n % 10 === 0 ? 1 : 0;
         window.GangsiGrowth.give(1, boss);
