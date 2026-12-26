@@ -35,7 +35,8 @@
   function total(n) { return n * 5 + Math.floor(n / 10) * 10; } // n단까지 처음 깨며 받는 점수
   function half(p) { return Math.min(p * 0.5, CAP); }          // 고루 쓴 사람이 공격 말고 나머지에 쓴 점수
   // 필요한 장비를 모으느라 다시 깬 판 수 (모의로 잰 값) [단, 판]
-  var FARM = [[1, 0], [2, 4], [10, 14], [20, 41], [60, 56], [150, 90], [2000, 400]];
+  // 60단부터는 드롭이 넉넉해서, 한 단에 한 판쯤 더 돈 사람에 맞춤
+  var FARM = [[1, 0], [2, 4], [10, 14], [20, 41], [60, 56], [150, 146], [2000, 1996]];
   function farm(n) { for (var i = 1; i < FARM.length - 1 && FARM[i][0] < n; i++); var a = FARM[i - 1], b = FARM[i]; return (a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0])) * AGAIN; }
   // 앨범 보너스: 앨범에서 노래를 끝까지 깬 최고 등급마다 명상점수 +% (곡마다 더함). 1점이 안 되는 몫은 more 에 모아 둠
   var SONG = { S: 5, A: 3, B: 2, C: 1 };
@@ -107,6 +108,13 @@
       hg = HR.gain(xp); out.push([hg.up ? "gold" : "", "이단 " + (hg.up ? "레벨업! " : "") + "Lv." + hg.lv + " (+" + xp + ")"]);
       if (hg.paper) out.push(["gold", "새 부적 종이: " + HR.PAPERS[hg.paper].name + "!"]);
       return out;
-    }
+    },
+    // 졌을 때: 1분 이상 버텼으면 명상점수 1 (일부러 바로 지는 것이 이득이 되지 않게)
+    lose: function (sec) { if (sec < 60) return []; var s = load(); s.pt++; save(s); return [["gold", "명상점수 +1"], ["", "져도 1분 넘게 버티면 1점"]]; },
+    // 능력치와 강화에 쓴 점수를 모두 돌려받기
+    spent: function (s) { var n = 0, k; for (k in s.up) n += s.up[k]; for (k in s.forge || {}) n += s.forge[k]; return n; },
+    reset: function () { var s = load(), n = H.level.spent(s), k; s.seen = s.seen || {}; for (k in s.forge || {}) s.seen[k] = 1; s.pt += n; s.up = {}; s.forge = {}; save(s); return n; },
+    // 그 단에 필요한 동료 [마리, 평균 레벨]
+    pets: function (n) { return n < 2 ? [0, 1] : n < 5 ? [2, 1] : n < 20 ? [3, 1] : n < 60 ? [4, 3] : n < 200 ? [4, 6] : [4, 10]; }
   };
 })();

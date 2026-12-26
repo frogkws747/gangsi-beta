@@ -48,7 +48,7 @@
     $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
     $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치 · 장비로 해 봐요" : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화");
     var team = H.minion.team(f); $("foe-sub").textContent += " · 부하 " + team.map(function (t) { return t.name.replace(" 원귀", ""); }).join(" · ");
-    var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv); data.pt = V.load().pt; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강<br />" : "") + (data.pt > 0 ? "❌ 안 쓴 점수 " + data.pt + "점" : "✅ 점수 다 씀") + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
+    var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv), gap = H.gear.gap(lv), pn = V.pets(lv), plv = party.length ? Math.floor(party.reduce(function (a, id) { return a + window.GangsiGrowth.lv(id); }, 0) / party.length * 10) / 10 : 0; data.pt = V.load().pt; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강" + (gap < 1 ? " <b>(공격 -" + Math.ceil((1 - gap) * 100 - 1e-6) + "%)</b>" : "") + "<br />" : "") + (pn[0] ? (party.length >= pn[0] && plv >= pn[1] ? "✅" : "❌") + " 동료 " + party.length + "마리" + (pn[1] > 1 ? " 평균 Lv." + plv : "") + " / 필요 " + pn[0] + "마리" + (pn[1] > 1 ? " Lv." + pn[1] : "") + "<br />" : "") + (data.pt > 0 ? "❌ 안 쓴 점수 " + data.pt + "점" : "✅ 점수 다 씀") + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
     s.forEach(function (id, i) {
       var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
@@ -69,14 +69,14 @@
   function points() { var n = V.load().pt; document.querySelectorAll(".ht-sbtn").forEach(function (b) { b.innerHTML = "능력치 · <b>" + n + "점</b>"; b.classList.toggle("on", n > 0); });
     var s = V.load(), can = Object.keys(H.gear.KINDS).some(function (k) { return H.gear.plan(s, k); }); document.querySelectorAll(".ht-gbtn").forEach(function (b) { b.innerHTML = "장비" + (can ? " · <b>합성 가능</b>" : ""); b.classList.toggle("on", can); }); }
   function stats() {
-    var s = V.load(), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>", k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
+    var s = V.load(), sp = V.spent(s), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>" + (sp ? '<button type="button" class="ht-stat ht-reset" data-reset="' + sp + '">↺ 쓴 점수 ' + sp + "점 모두 돌려받기</button>" : ""), k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
     var now = { atk: (me.atk - 1) * 100, hp: X.HP + me.hp, def: (1 - me.hurt) * 100, beat: (me.beat - 1) * 100, spd: (me.spd - 1) * 100, crit: me.crit * 100, cd: me.cd * 100 }; // 능력치 + 장비를 합친 지금 값
     for (k in V.STATS) {
       var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, z = +now[k].toFixed(1), q = gear[k];
       h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? z : (z ? t.sign : "") + z + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "1점에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + (q ? " · 장비 " + t.sign + q + t.u : "") + (gear.forge[k] ? " · 강화 " + (k === "def" ? "방어력 " : "") + "+" + gear.forge[k] + (k === "atk" ? "%" : "") : "") + "</small></div>" +
         [1, 10].map(function (n) { return '<button type="button" data-up="' + k + '" data-n="' + n + '"' + (end || s.pt < 1 ? " disabled" : "") + ">+" + n + "</button>"; }).join("") + "</div>";
     }
-    return h + '<p class="ht-tip">큰 숫자는 장비와 강화까지 합친 값이에요 · 치명타 확률은 합쳐서 100%까지<br />처음 깬 단 +5점 (10단마다 +10점 더) · 이미 깬 단을 다시 깨도 +3점<br />같은 점수로 무기와 방어구도 강화할 수 있어요 (장비 → 강화)</p><h4>앨범 보너스 · 명상점수 +' + al.sum + '%</h4><p class="ht-tip">앨범에서 노래를 깬 최고 등급마다 명상점수를 더 받아요<br />S +5% · A +3% · B +2% · C +1% (곡마다 더해요 · D 는 없음)<br />1점이 안 되는 몫은 모아 두었다가 1점이 되면 드려요 (지금 ' + Math.floor((s.more || 0) + 1e-6) + '% 모음)</p>' +
+    return h + '<p class="ht-tip">큰 숫자는 장비와 강화까지 합친 값이에요 · 치명타 확률은 합쳐서 100%까지<br />처음 깬 단 +5점 (10단마다 +10점 더) · 이미 깬 단을 다시 깨도 +3점 · 져도 1분 넘게 버티면 +1점<br />같은 점수로 무기와 방어구도 강화할 수 있어요 (장비 → 강화)</p><h4>앨범 보너스 · 명상점수 +' + al.sum + '%</h4><p class="ht-tip">앨범에서 노래를 깬 최고 등급마다 명상점수를 더 받아요<br />S +5% · A +3% · B +2% · C +1% (곡마다 더해요 · D 는 없음)<br />1점이 안 되는 몫은 모아 두었다가 1점이 되면 드려요 (지금 ' + Math.floor((s.more || 0) + 1e-6) + '% 모음)</p>' +
       al.list.map(function (x) { return '<div class="ht-song' + (x.add ? " on" : "") + '"><span>♪ ' + (x.open ? x.title : "아직 못 얻은 앨범") + "</span><b>" + (x.rank || "-") + "</b><i>+" + x.add + "%</i></div>"; }).join("");
   }
   var gearTop = 0;
@@ -87,6 +87,11 @@
     var fg = e.target.closest("[data-forge]");
     if (fg) { if (fg.disabled) return; if (H.gear.forge(fg.dataset.forge, +fg.dataset.n)) { L.audio.unlock(); H.sfx.level(); } this.innerHTML = H.gear.info(fg.dataset.forge.split(":")[0]); this.scrollTop = top; data = V.load(); points(); return; }
     if (f) { if (f.disabled) return; var note = H.gear.press(f.dataset.fuse); if (note) { L.audio.unlock(); H.sfx[note.big ? "win" : note.up ? "level" : "pick"](); } this.innerHTML = H.gear.sheet(note && note.text); this.scrollTop = f.dataset.fuse === "all" ? 0 : top; points(); return; }
+    var rs = e.target.closest("[data-reset]");
+    if (rs) {
+      if (!rs.classList.contains("on")) { rs.classList.add("on"); rs.innerHTML = "정말요? 능력치와 강화가 모두 0이 돼요<br />한 번 더 누르면 " + rs.dataset.reset + "점을 돌려받아요"; return; }
+      V.reset(); L.audio.unlock(); H.sfx.pick(); data = V.load(); this.innerHTML = stats(); this.scrollTop = 0; points(); return;
+    }
     var b = e.target.closest("[data-up]"); if (!b || b.disabled) return;
     if (V.raise(b.dataset.up, +b.dataset.n)) { L.audio.unlock(); H.sfx.pick(); data = V.load(); }
     var y = this.scrollTop; this.innerHTML = stats(); this.scrollTop = y; points();
@@ -134,6 +139,7 @@
     if (busy) return; busy = true;
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
     var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), team: H.minion.team(foeAt(lv)), me: V.body(V.load().up, H.gear.bonus(V.load())) };
+    cfg.me.atk *= H.gear.gap(lv); // 강화 커트라인에 못 미친 만큼
     if (TEST && lv > data.best + 1) cfg.me = V.ready(lv); // 시험으로 건너뛴 단은 필요한 장비와 점수를 다 갖춘 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
     (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
@@ -163,7 +169,7 @@
   function finish() {
     H.world.sweep(); var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS, f = W.cfg.foe;
     H.state = "result"; H.input.clear();
-    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, gifts = win ? V.clear(lv) : [], got = {};
+    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, gifts = win ? V.clear(lv) : V.lose(W.t), got = {};
     W.got.forEach(function (it) { got[it.g] = (got[it.g] || 0) + 1; }); for (var gr in got) gifts.push(["", '<u style="color:rgb(' + H.gear.GRADES[gr].c + ')">' + H.gear.GRADES[gr].name + "</u> 장비 +" + got[gr]]);
     data = V.load(); back = win && lv < V.MAX ? "next" : "again";
     $("result-title").textContent = lv + "단 " + (win ? "다스림 완료!" : "실패…");

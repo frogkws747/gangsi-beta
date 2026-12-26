@@ -52,9 +52,9 @@
     { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습 · 손맛 연습실"; }, body: goBody },
     { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
   ];
-  // 명상수련: 누르면 바로 감 (지금은 테스트 서버에서만 보임)
+  // 명상수련: 누르면 바로 감 (정화한 원귀가 없으면 안내만 나옴)
   function meditSub() { var b = 0; try { b = (JSON.parse(window.localStorage.getItem("gangsi_medit_v1") || "null") || {}).best || 0; } catch (e) {} return Math.min(2000, b + 1) + "단부터 바로 시작 · 정화한 원귀 다스리기"; }
-  if (window.GANGSI_TEST) SECTIONS.unshift({ id: "medit", icon: "", name: "명상수련", sub: meditSub, href: "./hunt.html" });
+  SECTIONS.unshift({ id: "medit", icon: "", name: "명상수련", sub: meditSub, href: "./hunt.html" });
   var openId = null;
 
   function render() {

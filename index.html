@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26zk";
+      var BUILD = "2026-12-26zl";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -93,7 +93,7 @@
         <div class="action-stack">
           <a id="btn-lab" href="./lab.html" class="btn-village btn-lab">손맛 연습실 (튜토리얼 · 지연 보정)</a>
           <button id="btn-village" type="button" class="btn-village">모산리 마을 탐험</button>
-          <a id="btn-medit" href="./hunt.html" class="btn-village btn-battle test-only">명상수련 (정화한 원귀 다스리기)</a>
+          <a id="btn-medit" href="./hunt.html" class="btn-village btn-battle">명상수련 (정화한 원귀 다스리기)</a>
           <a id="btn-battle" href="./battle.html" class="btn-village btn-battle">부적 대전 (배틀 시험판 · 강시 크루)</a>
           <div class="toggle-row">
             <button id="btn-mute" type="button" class="btn-ghost">소리 켜짐</button>
@@ -271,7 +271,7 @@
   <script src="./js/stage/disc_strings.js?v=1" defer></script>
   <script src="./js/stage/pet_bonus.js?v=10" defer></script>
   <script src="./js/engine/pet_info.js?v=5" defer></script>
-  <script src="./js/engine/village_menu.js?v=15" defer></script>
+  <script src="./js/engine/village_menu.js?v=16" defer></script>
   <script src="./js/engine/village_pad.js?v=1" defer></script>
 </body>
 </html>
