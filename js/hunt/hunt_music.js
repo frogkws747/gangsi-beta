@@ -1,0 +1,47 @@
+/**
+ * 원귀 사냥 음악 (hunt_music) — 곡 하나를 끊김 없이 돌리면서 "지금 몇 박인지"를 알려 준다
+ * - 되돌이는 마디에 맞춰서: 몇 번을 돌아도 박자가 어긋나지 않음
+ * - 멈춤(카드 고르기 · 일시정지)은 자리를 기억했다가 그 자리에서 이어서
+ * - 너무 빠른 곡(한 박 0.4초 미만)은 두 박에 한 번, 너무 느린 곡(0.8초 초과)은 반 박마다 = 누르는 간격이 알맞게
+ * 쓰기: H.music.load() → 약속 · start() · pause() · resume() · stop() · beat() = 지금 박(소수) · bl = 한 박 길이(초)
+ */
+(function () {
+  var H = (window.GangsiHunt = window.GangsiHunt || {}), L = window.GangsiLab, S = L.stage;
+  var song = null, buf = null, src = null, gain = null, t0 = 0, pos = 0, on = false, loopA = 0, loopB = 0;
+  function ctx() { return L.audio.getContext(); }
+  function seat(p) { return p < loopB ? p : loopA + ((p - loopA) % (loopB - loopA)); }
+  function play() {
+    var c = ctx();
+    src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = loopA; src.loopEnd = loopB;
+    src.connect(gain); src.start(0, seat(pos)); t0 = c.currentTime - pos; on = true;
+  }
+  function halt() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } on = false; }
+  H.music = {
+    bl: 0.5,
+    set: function (id) {
+      song = S.SONGS[id] || S.SONG;
+      var b = 60 / song.bpm;
+      this.bl = b < 0.4 ? b * 2 : b > 0.8 ? b / 2 : b; this.title = song.title;
+    },
+    load: function () {
+      var c = ctx(), me = this, want = song;
+      if (!gain) { gain = c.createGain(); gain.gain.value = 0.8; gain.connect(c.destination); }
+      return fetch(song.url).then(function (r) { if (!r.ok) throw new Error("곡 " + r.status); return r.arrayBuffer(); })
+        .then(function (a) { return new Promise(function (ok, no) { c.decodeAudioData(a, ok, no); }); })
+        .then(function (b) {
+          if (want !== song) return; // 그 사이 다른 곡을 골랐음
+          buf = b;
+          var bar = 60 / song.bpm * (song.beatsPerBar || 4), end = Math.min(b.duration, song.endSec || b.duration);
+          loopA = song.firstBeatSec; loopB = loopA + Math.floor((end - 2 - loopA) / (bar * 2)) * bar * 2; // 짝수 마디에서 되돌이
+          me.ready = true;
+        });
+    },
+    start: function () { halt(); pos = 0; gain.gain.cancelScheduledValues(0); gain.gain.value = 0.8; play(); },
+    pause: function () { if (on) { pos = ctx().currentTime - t0; halt(); } },
+    resume: function () { if (!on && buf) play(); },
+    stop: function () { if (on) { var c = ctx(); gain.gain.setValueAtTime(gain.gain.value, c.currentTime); gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(function () { H.music.pause(); }, 850); } },
+    time: function () { return on ? ctx().currentTime - t0 : pos; },
+    // 0, 1, 2… = 누르는 박. 지연 보정(설정)을 같이 뺀다
+    beat: function () { return (this.time() - song.firstBeatSec - ((L.settings && L.settings.offsetMs) || 0) / 1000) / this.bl; }
+  };
+})();

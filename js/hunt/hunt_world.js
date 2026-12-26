@@ -1,0 +1,261 @@
+/**
+ * 원귀 사냥 세상 (hunt_world) — 움직임 · 공격 · 적 · 혼 조각. 그림은 hunt_draw.js
+ * 자리는 모두 "세상 칸"(화면 짧은 쪽이 400칸쯤). 이단이 늘 화면 가운데
+ */
+(function () {
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  function lvOf(id) { return (W.up[id] || 0); }
+
+  // cfg = { kind: "low" | "boss", foe: {id, name, color, skills}, party: [{ id, atk, icon, spr }], first, expert }
+  function start(cfg) {
+    var st = X.stage(cfg.kind, cfg.first, cfg.expert);
+    W = H.W = {
+      cfg: cfg, st: st, t: 0, x: 0, y: 0, hp: X.HP, face: "down", moving: false, walk: 0, safe: 0, hit: 0, cast: 0,
+      foes: [], shots: [], bad: [], gems: [], fx: [], pets: [], trail: [], up: {},
+      lv: 1, xp: 0, kills: 0, combo: 0, best: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, dmg: 0,
+      orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, boss: null, phase: 1, left: st.kill[0], shake: 0, over: "", endT: 0, judge: null
+    };
+    cfg.party.forEach(function (p, i) { W.pets.push({ p: p, x: -20 - i * 16, y: 12, face: "right", hop: 0 }); });
+    nextOrb();
+  }
+
+  // ---------- 혼구슬 ----------
+  function nextOrb() {
+    var kinds = ["blue", "green", "purple"], id, r = Math.random() * 100;
+    W.since++;
+    if (W.combo >= 5 && (Math.random() < X.chance(W.combo) || W.since >= X.PITY)) { id = Math.random() < X.GOLD ? "gold" : "red"; W.since = 0; }
+    else for (var i = 0; i < 3; i++) { id = kinds[i]; r -= X.ORBS[id].w; if (r < 0) break; }
+    W.who = W.pets.length ? (W.who + 1) % W.pets.length : 0;
+    W.orb = { id: id, pet: W.pets[W.who] || null, born: 0 };
+  }
+  function power(pet) { return X.SHOT * (pet ? pet.p.atk : 4) * (1 + 0.25 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
+  function nearest(from, max, skip) {
+    var b = null, bd = max;
+    W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
+    return b;
+  }
+  function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, c: "255,255,255" }, more)); }
+
+  // 누름: 박에 맞으면 공격, 아니면 MISS. 같은 박을 두 번 누른 건 그냥 넘어감
+  H.press = function () {
+    if (!W || W.over || H.state !== "play" || W.chain) return;
+    var b = H.music.beat(), n = Math.round(b), err = Math.abs(b - n) * H.music.bl, g = null;
+    if (n === W.pressed) return;
+    for (var i = 0; i < 3 && !g; i++) if (err <= Math.min(X.GRADES[i].win, 0.4 * H.music.bl)) g = X.GRADES[i];
+    W.pressed = n;
+    if (!g) { W.combo = 0; W.n.MISS++; W.judge = { name: "MISS", c: "190,170,180", t: 0 }; H.sfx.miss(); return; }
+    W.n[g.name]++; W.combo++; W.best = Math.max(W.best, W.combo); W.judge = { name: g.name, c: g.c, t: 0 };
+    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul, more = lvOf("shot");
+    W.cast = 0.28;
+    if (o.pet) { o.pet.hop = 1; }
+    H.sfx.hit(g.name, ["blue", "green", "purple", "red", "gold"].indexOf(o.id));
+    if (H.onOrb) H.onOrb(k.c);
+    if (k.hold) { // 특수: 누르고 있는 동안 튕겨 다님
+      W.chain = { id: o.id, c: k.c, x: from.x, y: from.y - 18, px: from.x, py: from.y - 18, tx: from.x, ty: from.y - 18, k: 1, dmg: d * k.dmg, end: b + k.hold + 2 * lvOf("chain"), half: Math.floor(b * 2), seen: [], path: [[from.x, from.y - 18, 0]], n: 0 };
+      if (navigator.vibrate) try { navigator.vibrate([15, 30, 15]); } catch (e) {}
+      return;
+    }
+    var t = nearest(from, 420), a = t ? Math.atan2(t.y - (t.h || 30) * 0.4 - from.y + 18, t.x - from.x) : W.face === "left" ? Math.PI : W.face === "right" ? 0 : W.face === "up" ? -Math.PI / 2 : Math.PI / 2, j;
+    if (o.id === "blue") for (j = 0; j <= more; j++) shoot(from, a + (j - more / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 });
+    else if (o.id === "green") for (j = 0; j < 3 + more; j++) shoot(from, a + (j - (2 + more) / 2) * 0.27, d * 0.7, { pierce: 0, c: k.c });
+    else for (j = 0; j < 2 + more; j++) shoot(from, a + (j - (1 + more) / 2) * 0.8, d * 0.85, { home: 1, max: 1.5, c: k.c });
+    nextOrb();
+  };
+  H.release = function () { if (W && W.chain) endChain(); };
+  function endChain() {
+    var c = W.chain; W.chain = null;
+    W.fx.push({ k: "path", pts: c.path, c: c.c, t: 0, max: 0.6, w: 4 });
+    if (c.n) { W.fx.push({ k: "text", x: W.x, y: W.y - 92, text: c.n + "번 튕김!", c: c.c, t: 0, max: 1, big: 1 }); H.sfx.finish(); }
+    nextOrb();
+  }
+  // 반 박마다 다음 적에게로: 방금 맞은 적은 빼고 가장 가까운 적. 하나뿐이면 이단에게 돌아왔다 다시
+  function stepChain(b, dt) {
+    var c = W.chain, h = Math.floor(b * 2);
+    if (b >= c.end) return endChain();
+    if (h !== c.half) {
+      c.half = h;
+      var t = nearest(c, 300, c.seen.slice(-3)) || nearest(c, 300, c.seen.slice(-1)), home = !t || Math.hypot(t.x - W.x, t.y - W.y) > 460;
+      c.px = c.x; c.py = c.y; c.k = 0; c.to = home ? null : t;
+      if (home) { c.tx = W.x; c.ty = W.y - 30; c.seen = []; } else c.seen.push(t);
+    }
+    if (c.k < 1) {
+      if (c.to) { c.tx = c.to.x; c.ty = c.to.y - c.to.h * 0.45; }
+      c.k = Math.min(1, c.k + dt / Math.min(0.13, H.music.bl * 0.3));
+      var e = 1 - Math.pow(1 - c.k, 3); c.x = c.px + (c.tx - c.px) * e; c.y = c.py + (c.ty - c.py) * e;
+      c.path.push([c.x, c.y, W.t]);
+      if (c.k >= 1 && c.to) {
+        c.n++; W.combo++; W.best = Math.max(W.best, W.combo);
+        hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c);
+        W.fx.push({ k: "ring", x: c.x, y: c.y, r: 40, c: c.c, t: 0, max: 0.35 }); W.shake = Math.max(W.shake, 5);
+        if (c.id === "gold") H.sfx.zap(h % 2 === 0); else H.sfx.step(c.n % 9, h % 2 === 0);
+      }
+    }
+    while (c.path.length && W.t - c.path[0][2] > 1.1) c.path.shift();
+  }
+
+  // ---------- 피해 ----------
+  function hurt(f, d, c, kx, ky) {
+    if (f.dead) return;
+    f.hp -= d; f.flash = 0.12; W.dmg += d;
+    var m = Math.hypot(kx, ky) || 1, kb = f.boss ? 1 : f.kind === "big" ? 5 : 11;
+    f.x += kx / m * kb; f.y += ky / m * kb;
+    if (W.fx.length < 160) { W.fx.push({ k: "text", x: f.x + rnd(-8, 8), y: f.y - f.h - 4, text: String(Math.max(1, Math.round(d))), c: c, t: 0, max: 0.55 }); spray(f.x, f.y - f.h * 0.45, c, 4); }
+    if (f.hp <= 0) die(f, c);
+  }
+  function splash(x, y, d, not, c) {
+    var n = lvOf("burst"); if (!n) return;
+    var R = 34 + n * 14;
+    W.fx.push({ k: "ring", x: x, y: y, r: R, c: c, t: 0, max: 0.25 });
+    W.foes.slice().forEach(function (f) { if (f !== not && !f.dead && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < R + f.r) hurt(f, d * 0.4, c, f.x - x, f.y - y); });
+  }
+  function spray(x, y, c, n) { while (n-- > 0) { var a = Math.random() * TAU, s = rnd(30, 150); W.fx.push({ k: "dot", x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: c, t: 0, max: rnd(0.25, 0.5), r: rnd(1.5, 3.2) }); } }
+  function die(f, c) {
+    f.dead = true; W.kills++;
+    W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.7 }); // 빛이 되어 올라감 (정화)
+    spray(f.x, f.y - f.h * 0.4, "255,236,176", f.boss ? 40 : 6);
+    if (f.boss) { W.over = "win"; W.endT = 0; W.shake = 14; W.bad = []; W.foes.forEach(function (o) { if (!o.dead) { o.dead = true; W.fx.push({ k: "soul", x: o.x, y: o.y - o.h * 0.4, r: o.r, t: 0, max: 0.9 }); } }); H.sfx.finish(); return; }
+    W.gems.push({ x: f.x, y: f.y - 6, v: f.xp, t: 0, go: 0 });
+    if (W.phase < 3 && --W.left <= 0) nextPhase(); // 정해진 수를 잡으면 다음 페이즈
+  }
+  function ouch(d) {
+    if (W.safe > 0 || W.over) return;
+    W.hp -= d * W.st.hurt; W.safe = X.SAFE; W.hit = 1; W.shake = Math.max(W.shake, 7);
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+    H.sfx.miss();
+    if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; if (W.chain) W.chain = null; }
+  }
+
+  // ---------- 적: 1페이즈 작은 사념체 → 2페이즈 큰 사념체 → 3페이즈 본체 ----------
+  function put(kind) {
+    var k = X.FOES[kind], v = H.view, side = Math.random() * 2 * (v.w + v.h), x, y;
+    // 화면 바로 밖 네모 둘레에서
+    if (side < 2 * v.w) { x = side % v.w - v.w / 2; y = side < v.w ? -v.h / 2 - 10 : v.h / 2 + k.h + 10; }
+    else { side -= 2 * v.w; y = side % v.h - v.h / 2; x = (side < v.h ? -1 : 1) * (v.w / 2 + k.r + 10); }
+    var f = { kind: kind, boss: kind === "boss", x: W.x + x, y: W.y + y, hp: k.hp || W.st.boss, sp: k.sp * rnd(0.88, 1.12), r: k.r, hurt: k.hurt, xp: k.xp, h: k.h * (kind === "boss" ? 1 : rnd(0.92, 1.08)), ph: Math.random() * TAU, flash: 0, born: 0 };
+    f.max = f.hp; W.foes.push(f); return f;
+  }
+  function spawn(dt) {
+    var st = W.st, n = W.foes.length, cap = W.phase === 1 ? st.max : W.phase === 2 ? st.max * 0.75 : st.max * 0.3;
+    W.spawnT -= dt;
+    if (W.spawnT > 0 || n >= cap) return;
+    var slow = W.phase === 3 ? 2.4 : 1, few = W.t < 6 ? 1.5 : 1;
+    W.spawnT = rnd(0.6, 1) / st.rate * slow * few * (n < 4 && W.phase < 3 ? 0.5 : 1); // 텅 비면 빨리
+    put(W.phase === 2 && Math.random() < 0.6 ? "big" : "small");
+  }
+  function nextPhase() {
+    var foe = W.cfg.foe;
+    W.phase++; W.left = W.st.kill[W.phase - 1] || 0; W.shake = 8; W.spawnT = 0.4;
+    H.sfx.finish();
+    if (W.phase === 2) { if (H.banner) H.banner("2페이즈 · 큰 사념체", foe.color); return; }
+    var b = W.boss = put("boss");
+    b.x = W.x; b.y = W.y - H.view.h * 0.4; b.cd = 2.2; b.act = ""; b.actT = 0;
+    if (H.banner) H.banner("3페이즈 · " + foe.name + " 본체!", foe.color);
+  }
+  // 우두머리 기술 둘: 0 = 사방으로 퍼지는 원혼탄 · 1 = 붉은 길을 보여 준 뒤 돌진
+  function bossAct(f, dt) {
+    f.cd -= dt;
+    if (!f.act && f.cd <= 0) {
+      f.skill = f.skill ? 0 : 1; f.act = "ready"; f.actT = f.skill ? 0.85 : 0.65; f.ang = Math.atan2(W.y - f.y, W.x - f.x);
+      if (H.banner) H.banner(W.cfg.foe.skills[f.skill] + "!", W.cfg.foe.color, true);
+    }
+    if (!f.act) return false;
+    f.actT -= dt;
+    if (f.act === "ready" && f.actT <= 0) {
+      if (f.skill) { f.act = "dash"; f.actT = 0.5; }
+      else {
+        var n = W.cfg.first ? 8 : W.cfg.expert ? 18 : 12, off = Math.random();
+        for (var i = 0; i < n; i++) { var a = (i + off) / n * TAU; W.bad.push({ x: f.x, y: f.y - 40, vx: Math.cos(a) * 112, vy: Math.sin(a) * 112, t: 0, max: 4.2, r: 9 }); }
+        f.act = ""; f.cd = W.cfg.expert ? 1.6 : 2.6; H.sfx.zap(true);
+      }
+    } else if (f.act === "dash") {
+      f.x += Math.cos(f.ang) * 520 * dt; f.y += Math.sin(f.ang) * 520 * dt; W.shake = Math.max(W.shake, 3);
+      if (f.actT <= 0) { f.act = ""; f.cd = W.cfg.expert ? 1.6 : 2.6; }
+    }
+    return true;
+  }
+
+  function step(dt) {
+    var i, b = H.music.beat(), bn = Math.floor(b), ph = b - bn;
+    W.t += dt;
+    W.phaseBeat = ph; W.pulse = Math.max(0, 1 - ph * 2.2);
+    W.safe -= dt; W.cast -= dt; W.hit *= Math.exp(-dt * 6); W.shake *= Math.exp(-dt * 9); W.orb.born += dt;
+    if (W.judge) W.judge.t += dt;
+    if (W.over) { W.endT += dt; ease(dt); return; }
+    // 이단
+    var d = H.input.dir(), sp = X.SPEED * (1 + 0.12 * lvOf("speed"));
+    W.moving = Math.hypot(d[0], d[1]) > 0.05;
+    if (W.moving) {
+      W.x += d[0] * sp * dt; W.y += d[1] * sp * dt; W.walk += dt * Math.hypot(d[0], d[1]);
+      W.face = Math.abs(d[1]) > Math.abs(d[0]) * 1.3 ? (d[1] < 0 ? "up" : "down") : d[0] < 0 ? "left" : "right";
+    }
+    // 동료: 발자국을 따라 줄지어
+    var tr = W.trail; if (!tr.length || Math.hypot(tr[0][0] - W.x, tr[0][1] - W.y) > 6) { tr.unshift([W.x, W.y]); if (tr.length > 60) tr.pop(); }
+    W.pets.forEach(function (p, k) {
+      var q = tr[Math.min(tr.length - 1, 6 + k * 6)] || [W.x, W.y], tx = q[0], ty = q[1], dx = tx - p.x, dy = ty - p.y, m = Math.hypot(dx, dy);
+      if (tr.length < 8 + k * 6) { tx = W.x - 26 - k * 20; ty = W.y + 8; dx = tx - p.x; dy = ty - p.y; m = Math.hypot(dx, dy); }
+      if (m > 3) { var s = Math.min(m, Math.max(90, m * 6) * dt); p.x += dx / m * s; p.y += dy / m * s; if (Math.abs(dx) > 2) p.face = dx < 0 ? "left" : "right"; p.run = 1; } else p.run = 0;
+      p.hop = Math.max(0, p.hop - dt * 3.5);
+    });
+    spawn(dt);
+    // 적: 박자에 맞춰 콩콩 다가옴 (박 바로 뒤에 빠르고, 다음 박 앞에서 느려짐)
+    var hopSp = 0.45 + 1.3 * Math.pow(1 - ph, 2), F = W.foes, cell = {}, key;
+    for (i = 0; i < F.length; i++) {
+      var f = F[i]; f.flash -= dt; f.born += dt;
+      if (f.boss && bossAct(f, dt)) { /* 기술 쓰는 중엔 스스로 움직이지 않음 */ }
+      else {
+        var ax = W.x - f.x, ay = W.y - f.y, am = Math.hypot(ax, ay) || 1, v = f.sp * hopSp;
+        if (am > 900) { f.x = W.x - ax * 0.6; f.y = W.y - ay * 0.6; } // 너무 멀어진 적은 가까이 다시
+        var sw = f.boss ? 0 : Math.sin(W.t * 1.7 + f.ph) * 0.35; // 저마다 조금씩 비틀거리며
+        f.x += (ax / am - ay / am * sw) * v * dt; f.y += (ay / am + ax / am * sw) * v * dt;
+        f.face = Math.abs(ay) > Math.abs(ax) * 1.2 ? (ay < 0 ? "back" : "front") : ax < 0 ? "left" : "right";
+      }
+      // 서로 겹치지 않게 살짝 밀기 (가까운 칸끼리만)
+      key = Math.round(f.x / 40) + "," + Math.round(f.y / 40);
+      var o = cell[key];
+      if (o && !f.boss) { var ox = f.x - o.x, oy = f.y - o.y, om = Math.hypot(ox, oy) || 1; if (om < f.r + o.r) { f.x += ox / om * 40 * dt; f.y += oy / om * 40 * dt; } } else cell[key] = f;
+      if (Math.hypot(f.x - W.x, (f.y - W.y) * 1.25) < f.r * 0.8 + 9) ouch(f.hurt);
+    }
+    // 우리 부적
+    W.shots = W.shots.filter(function (s) {
+      s.t += dt;
+      if (s.home) { var t = nearest(s, 260, s.hits); if (t) { var ta = Math.atan2(t.y - t.h * 0.45 - s.y, t.x - s.x), ca = Math.atan2(s.vy, s.vx), da = Math.atan2(Math.sin(ta - ca), Math.cos(ta - ca)); ca += Math.max(-8 * dt, Math.min(8 * dt, da)); s.vx = Math.cos(ca) * 380; s.vy = Math.sin(ca) * 380; } }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      for (var j = 0; j < F.length; j++) {
+        var f = F[j]; if (f.dead || s.hits.indexOf(f) >= 0) continue;
+        if (Math.hypot(f.x - s.x, f.y - f.h * 0.42 - s.y) < Math.max(f.r, f.h * 0.42) + s.r) {
+          s.hits.push(f); hurt(f, s.dmg, s.c, s.vx, s.vy); splash(s.x, s.y, s.dmg, f, s.c);
+          if (s.pierce-- <= 0) return false;
+          if (W.over) return false;
+        }
+      }
+      return s.t < s.max;
+    });
+    if (W.chain) stepChain(b, dt);
+    W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(8); return false; } return s.t < s.max; });
+    W.foes = W.foes.filter(function (f) { return !f.dead; });
+    // 혼 조각
+    var mag = 62 + 55 * lvOf("magnet");
+    W.gems = W.gems.filter(function (g) {
+      g.t += dt; var m = Math.hypot(g.x - W.x, g.y - W.y + 16);
+      if (g.go || m < mag) { g.go += dt; var s = Math.min(m, (160 + g.go * 700) * dt); g.x += (W.x - g.x) / (m || 1) * s; g.y += (W.y - 16 - g.y) / (m || 1) * s; }
+      if (m < 14) { W.xp += g.v; return false; }
+      return true;
+    });
+    if (W.gems.length > 120) W.gems[1].v += W.gems.shift().v; // 너무 많으면 오래된 것끼리 합침
+    ease(dt);
+    if (!W.over && W.xp >= X.need(W.lv)) { W.xp -= X.need(W.lv); W.lv++; if (H.onLevel) H.onLevel(cards()); }
+  }
+  function ease(dt) { W.fx = W.fx.filter(function (p) { p.t += dt; if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } return p.t < p.max; }); }
+  function cards() {
+    var a = X.CARDS.filter(function (c) { return lvOf(c.id) < c.max && (c.id !== "heal" || W.hp < X.HP * 0.8); }), out = [];
+    while (out.length < 3 && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+    return out;
+  }
+  function pick(id) {
+    W.up[id] = lvOf(id) + 1; W.safe = Math.max(W.safe, 1);
+    if (id === "heal") W.hp = Math.min(X.HP, W.hp + 30);
+  }
+  H.world = { start: start, step: step, pick: pick, level: lvOf };
+})();

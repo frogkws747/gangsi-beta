@@ -1,0 +1,39 @@
+/* 원귀 사냥 (hunt.html) — 시작 · 카드 고르기 · 멈춤 */
+body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
+#hunt-canvas { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hidden { display: none !important; }
+.hunt-pause { position: fixed; right: 10px; top: calc(12px + env(safe-area-inset-top)); z-index: 5; width: 42px; height: 42px; border-radius: 12px; border: 1px solid rgba(246, 226, 176, 0.4); background: rgba(20, 14, 34, 0.7); color: #f6e2b0; font-size: 18px; touch-action: manipulation; }
+
+.screen.ht { display: flex; background: #0f1520 url(../assets/ui/bl_bg.webp?v=1) center / cover no-repeat; padding: calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom)); }
+.ht-wrap { margin: auto; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 11px; }
+.ht-foe { display: flex; align-items: center; gap: 12px; text-align: left; }
+.ht-foe img { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 3px solid #ff5a5a; background: #1b1426; flex: none; }
+.ht-foe h1 { margin: 0; font-size: 25px; color: #f6e2b0; }
+.ht-foe p { margin: 3px 0 0; font-size: 13px; color: #cabfa4; }
+.ht-how { list-style: none; margin: 0; padding: 10px 13px; border-radius: 14px; background: rgba(10, 8, 20, 0.62); text-align: left; font-size: 14px; line-height: 1.75; color: #eadfc6; }
+.ht-how b { color: #9fe4ff; } .ht-how b.r { color: #ff7a6a; } .ht-how b.y { color: #ffd457; } .ht-how small { color: #a99fb8; }
+.ht-row { text-align: left; } .ht-row > b { display: block; font-size: 13px; margin-bottom: 5px; color: #f6e2b0; } .ht-row small { color: #a99fb8; }
+.ht-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.ht-pick button { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(246, 226, 176, 0.25); background: rgba(10, 8, 20, 0.6); color: #d8cdb4; font-size: 13px; font-weight: 700; }
+.ht-pick button.on { border-color: #ffd457; background: rgba(255, 212, 87, 0.2); color: #ffd457; }
+.ht-pets { display: flex; gap: 7px; overflow-x: auto; padding: 3px 2px 6px; }
+.ht-pets button { flex: 0 0 62px; padding: 4px 2px; border-radius: 12px; border: 2px solid transparent; background: rgba(10, 8, 20, 0.55); color: #d8cdb4; font-size: 11px; opacity: 0.6; overflow: hidden; white-space: nowrap; }
+.ht-pets button.on { border-color: #ffd457; opacity: 1; }
+.ht-pets img { display: block; width: 46px; height: 46px; margin: 0 auto 2px; object-fit: contain; border-radius: 50%; }
+.ht-pets p { margin: 0; font-size: 13px; color: #a99fb8; }
+.ht .status { margin: 0; } .ht .links { margin: 0; }
+
+.screen.ht-cards { display: flex; background: rgba(8, 5, 18, 0.78); z-index: 9; }
+.ht-cards h1 { margin: 0 0 6px; font-size: 25px; color: #ffd457; }
+#card-list { display: flex; flex-direction: column; gap: 10px; }
+.ht-card { display: block; width: 100%; padding: 15px 16px; text-align: left; border-radius: 14px; border: 2px solid rgba(255, 212, 87, 0.55); background: linear-gradient(100deg, #3a2416, #1f1630); color: #f6e2b0; }
+.ht-card b { display: block; font-size: 19px; margin-bottom: 3px; } .ht-card span { font-size: 14px; color: #cfc3dc; } .ht-card i { float: right; font-style: normal; font-size: 13px; color: #9fe4ff; }
+.ht-card:active { transform: scale(0.97); }
+.big-btn.sub { background: rgba(255, 255, 255, 0.12); color: #f6e2b0; }
+
+/* 낮고 넓은 화면 (폰 가로) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .ht .ht-wrap { max-width: 820px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; }
+  .ht .status { min-height: 0; }
+  .ht-cards #card-list { flex-direction: row; } .ht-cards .ht-wrap { max-width: 760px; }
+}
