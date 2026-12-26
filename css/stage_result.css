@@ -1,4 +1,4 @@
-/* 플레이 결과 화면 (play.html) — 네온 · 먹 · 그라피티. 세로 · 가로 모두 한 화면에 다 들어오게 (js/stage/stage_result.js 가 --u 를 정함)
+/* 플레이 시작 · 결과 화면의 같은 틀 (play.html · 시작 화면만의 모양은 stage_start.css) — 네온 · 먹 · 그라피티. 세로 · 가로 모두 한 화면에 다 들어오게 (js/stage/stage_result.js 가 --u 를 정함)
    모든 크기 = 눈금(--u) x 숫자. 세로는 너비 400눈금, 가로는 892눈금 기준. 그림: assets/ui/res_*.webp */
 @font-face { font-family: "EastSeaDokdo"; src: url(../assets/fonts/east_sea_dokdo.woff2) format("woff2"); font-display: swap; }
 .screen.rz { zoom: 1; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); overflow: hidden auto; background: #111 url(../assets/ui/res_bg.webp?v=1) center / cover no-repeat; display: flex; }
@@ -15,7 +15,7 @@
 .rz-acc { margin-top: calc(var(--p) * 2); font-size: calc(var(--p) * 22); font-weight: 800; line-height: 1.2; color: #fff; background: linear-gradient(90deg, #6fe9fa, #d9d2ff 55%, #ff8fae); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
 /* 기록 판: 줄 자리는 그림(1188x632)에 그어진 칸에 맞춤 */
-.screen.rz #result-body { flex: none; max-width: none; margin: calc(var(--p) * -10) calc(var(--p) * -40); width: calc(var(--p) * 460); aspect-ratio: 1188 / 632; position: relative; background: url(../assets/ui/res_panel.webp?v=1) center / 100% 100% no-repeat; pointer-events: none; }
+#rz-fit .rz-panel, #st-fit .rz-panel { flex: none; max-width: none; margin: calc(var(--p) * -10) calc(var(--p) * -40); width: calc(var(--p) * 460); aspect-ratio: 1188 / 632; position: relative; background: url(../assets/ui/res_panel.webp?v=1) center / 100% 100% no-repeat; pointer-events: none; }
 .rz-row { position: absolute; left: 17%; right: 19.4%; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; font-size: calc(var(--p) * 14); line-height: 1; color: #f2f0fa; white-space: nowrap; }
 .rz-row b { font-size: calc(var(--p) * 17); font-weight: 800; }
 .rz-row.score b { position: absolute; left: 71.8%; right: -5.2%; text-align: center; transform: translateX(-5%); color: #ffe3a0; font-size: calc(var(--p) * 21); text-shadow: 0 0 calc(var(--p) * 6) rgba(255, 180, 60, 0.55); }
@@ -29,7 +29,7 @@
 
 .rz-extra { width: 100%; display: flex; flex-direction: column; gap: calc(var(--p) * 9); }
 .rz-extra:empty { display: none; }
-.screen.rz .rz-extra .how { display: block; box-sizing: border-box; max-width: none; width: 100%; margin: 0; border: calc(var(--p) * 10) solid transparent; border-image: url(../assets/ui/res_note.webp?v=1) 28 fill / calc(var(--p) * 15) / calc(var(--p) * 5) stretch; padding: 0 calc(var(--p) * 4); font-size: calc(var(--p) * 12.5); line-height: 1.4; color: #f2f0fa; word-break: keep-all; text-align: center; text-wrap: balance; }
+.screen.rz .rz-extra .how, .screen.rz .rz-extra .st-note { display: block; box-sizing: border-box; max-width: none; width: 100%; margin: 0; border: calc(var(--p) * 10) solid transparent; border-image: url(../assets/ui/res_note.webp?v=1) 28 fill / calc(var(--p) * 15) / calc(var(--p) * 5) stretch; padding: 0 calc(var(--p) * 4); font-size: calc(var(--p) * 12.5); line-height: 1.4; color: #f2f0fa; word-break: keep-all; text-align: center; text-wrap: balance; }
 .rz-extra .reward-pop { box-sizing: border-box; margin: 0; padding: 0 calc(var(--p) * 2); gap: calc(var(--p) * 10); border-radius: 0; background: none; border: calc(var(--p) * 11) solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / calc(var(--p) * 22) / calc(var(--p) * 5) stretch; }
 .rz-extra .reward-pop img { flex: none; width: calc(var(--p) * 52); height: calc(var(--p) * 52); border-radius: calc(var(--p) * 9); box-shadow: 0 0 0 calc(var(--p) * 1.5) #7fe6f2, 0 0 calc(var(--p) * 8) rgba(255, 90, 160, 0.7); }
 .rz-extra .reward-pop p { font-size: calc(var(--p) * 11.5); line-height: 1.4; color: #dcd8ea; word-break: keep-all; }
@@ -57,6 +57,6 @@
 .land .rz-head { width: calc(var(--p) * 240); }
 .land .rz-side { width: calc(var(--p) * 246); padding-top: var(--pad, 0px); }
 .screen.rz .land h1 { width: 100%; }
-.screen.rz .land #result-body { margin: 0 calc(var(--p) * -50); width: calc(var(--p) * 458); }
+#rz-fit.land .rz-panel, #st-fit.land .rz-panel { margin: 0 calc(var(--p) * -50); width: calc(var(--p) * 458); }
 .land .rz-btns .big-btn { min-height: calc(var(--p) * 44); }
 .land .rz-btns .village-btn { flex: 1.35 1 0; white-space: normal; word-break: keep-all; text-wrap: balance; font-size: calc(var(--p) * 13.5); line-height: 1.25; }

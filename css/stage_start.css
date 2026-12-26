@@ -1,0 +1,33 @@
+/* 연주 시작 화면 (play.html) — 틀 · 판 · 단추는 css/stage_result.css 와 같음. 여기는 시작 화면에만 있는 것 */
+.rz .eyebrow { margin: 0 0 calc(var(--p) * -4); font-size: calc(var(--p) * 13); line-height: 1.2; letter-spacing: 0.18em; }
+.tight .eyebrow { font-size: calc(var(--p) * 11); }
+
+/* 태극 안의 둥근 노래 그림 + 지금까지의 최고 등급 */
+.st-cover i { position: absolute; left: 50.3%; top: 49.6%; width: 47%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: #17121f center 22% / cover no-repeat; box-shadow: 0 0 0 calc(var(--p) * 2.5) #0c0a12, 0 0 0 calc(var(--p) * 4) #8fe8f6, 0 0 calc(var(--p) * 16) calc(var(--p) * 3) rgba(255, 80, 155, 0.65); }
+.rz .st-cover img { left: 80%; top: 76%; height: 46%; }
+.rz .st-cover img.hidden { display: none; }
+.rz #st-diff { letter-spacing: 0.08em; }
+
+.rz-row.txt b { font-size: calc(var(--p) * 14); font-weight: 700; }
+.rz-row.score.first b { font-size: calc(var(--p) * 16); }
+
+.screen.rz .rz-extra .st-note { font-weight: 800; color: #ffe3a0; }
+.screen.rz .rz-extra .st-note.hidden { display: none; }
+.rz-extra .rotate-tip { margin: calc(var(--p) * -3) 0 0; font-size: calc(var(--p) * 11.5); line-height: 1.3; color: #d9d2e6; text-align: center; white-space: nowrap; }
+.rz-extra .how b { color: #8fe8f6; }
+
+/* 손 바꾸기 + 싱크 보정 */
+#start-screen #st-tools { display: flex; flex-direction: column; align-items: center; gap: calc(var(--p) * 6); }
+#start-screen #st-tools .hand-btn { display: block; width: 100%; margin: 0; min-height: calc(var(--p) * 32); padding: 0 calc(var(--p) * 8); border-radius: calc(var(--p) * 9); border: calc(var(--p) * 1) solid rgba(143, 232, 246, 0.6); background: rgba(20, 16, 40, 0.65); color: #e9f8ff; font-size: calc(var(--p) * 13); white-space: nowrap; }
+#st-tools .sync-row { margin: 0; gap: calc(var(--p) * 6); font-size: calc(var(--p) * 13); color: #f2f0fa; flex-wrap: nowrap; white-space: nowrap; }
+#st-tools .sync-row button { min-width: calc(var(--p) * 44); min-height: calc(var(--p) * 32); padding: 0; border-radius: calc(var(--p) * 9); border: calc(var(--p) * 1) solid rgba(255, 130, 180, 0.65); background: rgba(20, 16, 40, 0.65); color: #ffe6f0; font-size: calc(var(--p) * 13); }
+#st-tools .sync-row #sync-val { min-width: calc(var(--p) * 46); color: #ffe3a0; }
+#st-tools .sync-row small { font-size: calc(var(--p) * 11); opacity: 0.85; }
+.land #st-tools .sync-row small { display: none; }
+
+/* 리듬 연습 안내(stage_disc.js 가 끼워 넣음) · 시작 · 상태 */
+#start-screen .rz-btns > a { flex: 1 0 100%; box-sizing: border-box; max-width: none !important; margin: 0 !important; padding: calc(var(--p) * 9) 0 !important; border: calc(var(--p) * 1.5) solid rgba(255, 210, 63, 0.85) !important; border-radius: calc(var(--p) * 11) !important; background: rgba(60, 40, 14, 0.7) !important; font-size: calc(var(--p) * 13.5) !important; line-height: 1.2; }
+#start-screen.rz .rz-btns .big-btn { display: block; flex: 1 0 100%; min-width: 0; margin: 0; min-height: calc(var(--p) * 52); font-size: calc(var(--p) * 21); white-space: nowrap; }
+#start-screen.rz .tight .rz-btns .big-btn { min-height: calc(var(--p) * 46); }
+#start-screen .rz-btns .status { flex: 1 0 100%; margin: 0; min-height: 0; font-size: calc(var(--p) * 12.5); line-height: 1.3; color: #d9d2e6; }
+#start-screen .rz-btns .links { gap: calc(var(--p) * 14); white-space: nowrap; }

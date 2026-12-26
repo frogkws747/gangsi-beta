@@ -1,7 +1,7 @@
 /**
  * 플레이 결과 화면 (stage_result) — play.html
  * - stage_main.js 의 finish() 가 S.showResult(기록) 을 부르면 등급 · 기록 판 · 페이즈 막대를 채움
- * - S.fitResult(): 세로든 가로든 스크롤 없이 한 화면에 다 들어오도록 눈금 크기(--u)를 정함
+ * - S.fitBox(화면, 틀): 시작 화면(stage_start.js)도 같이 씀. S.fitResult() = 결과 화면에. 세로든 가로든 스크롤 없이 한 화면에 다 들어오도록 눈금 크기(--u)를 정함
  *   (너비에 맞춰 본 다음, 높이가 넘치면 넘친 만큼 통째로 줄임. 보상이 더 붙어도 같은 방식)
  * - 모양은 css/stage_result.css, 그림은 assets/ui/res_*.webp. stage_main.js 다음에 불러온다
  */
@@ -15,10 +15,10 @@
   var ROW_Y = [106, 180, 247, 314, 381, 462, 552];
   var COLOR = { PERFECT: "#8ff5f0", GREAT: "#6db8ff", GOOD: "#ffb14a", MISS: "#ff6672" };
 
-  function row(i, name, val, cls) {
+  var row = S.panelRow = function (i, name, val, cls) {
     var c = COLOR[name] ? ' style="color:' + COLOR[name] + '"' : "";
     return '<div class="rz-row ' + (cls || "") + '" style="top:' + (ROW_Y[i] / 6.32).toFixed(2) + '%"><span' + c + ">" + name + "</span><b" + c + ">" + val + "</b></div>";
-  }
+  };
 
   // r = { rank, acc, counts, combo, avg(평균 박자 차이 ms), stats(페이즈마다 { sum, total }) }
   S.showResult = function (r) {
@@ -38,22 +38,23 @@
   S.resultTitle = function (t) { var s = document.createElement("span"); s.textContent = t; s.className = t.length > 7 ? "long" : ""; $("result-title").textContent = ""; $("result-title").appendChild(s); };
 
   // 한 배치를 재어 봄 → 다 들어가는 눈금 크기
-  function measure(land, tight, pad, w, h) {
+  function measure(fit, land, tight, pad, w, h) {
     fit.classList.toggle("land", land); fit.classList.toggle("tight", tight); fit.style.setProperty("--pad", pad + "px");
     var u = w / (land ? 892 : 400); fit.style.setProperty("--u", u + "px");
     for (var i = 0; i < 4 && fit.offsetHeight > h; i++) { u *= Math.max(0.5, h / fit.offsetHeight) * 0.998; fit.style.setProperty("--u", u + "px"); }
     return u;
   }
-  S.fitResult = function () {
+  S.fitBox = function (box, fit) {
     if (box.classList.contains("hidden")) return;
     var cs = getComputedStyle(box), w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
     // 세로 · 가로 배치 가운데 글씨가 더 크게 나오는 쪽. 세로에서 높이가 모자라면 태극을 조금 줄여(tight) 글씨를 키움
-    var a = measure(false, false, 0, w, h), t = a < w / 400 * 0.96 ? measure(false, true, 0, w, h) : 0, b = measure(true, false, 0, w, h);
+    var a = measure(fit, false, false, 0, w, h), t = a < w / 400 * 0.96 ? measure(fit, false, true, 0, w, h) : 0, b = measure(fit, true, false, 0, w, h);
     if (b >= Math.max(a, t)) {
       var fs = document.querySelector(".fs-float"), top = fs && fs.offsetWidth ? fs.getBoundingClientRect().bottom + 6 : 0; // 전체화면 단추에 가리지 않게
-      if (fit.querySelector(".rz-side").getBoundingClientRect().top < top) measure(true, false, top - parseFloat(cs.paddingTop), w, h);
-    } else if (t > a) measure(false, true, 0, w, h); else measure(false, false, 0, w, h);
+      if (fit.querySelector(".rz-side").getBoundingClientRect().top < top) measure(fit, true, false, top - parseFloat(cs.paddingTop), w, h);
+    } else if (t > a) measure(fit, false, true, 0, w, h); else measure(fit, false, false, 0, w, h);
   };
+  S.fitResult = function () { S.fitBox(box, fit); };
   window.addEventListener("resize", S.fitResult);
   if (document.fonts && document.fonts.ready) document.fonts.addEventListener("loadingdone", S.fitResult);
 
