@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
   <link rel="stylesheet" href="./css/battle_lobby.css?v=4" />
   <link rel="stylesheet" href="./css/pet_info.css?v=1" />
+  <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=2" />
   <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26zw";
+      var BUILD = "2026-12-26zx";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -79,7 +80,7 @@
 
   <div id="party-sheet" class="bl-sheet hidden">
     <div class="bl-sheet-box">
-      <b>👥 동료 고르기 <small>누르면 1번 자리에 들어가요 (4명까지) · ⚔️ 공격형 ✨ 마법형</small></b>
+      <b>동료 고르기</b><p class="bl-note">누르면 1번 자리에 들어가요 (4명까지) · ⚔️ 공격형 ✨ 마법형</p>
       <div id="party-all" class="party-all"></div>
       <button id="btn-party-done" class="big-btn">완료</button>
     </div>
@@ -174,7 +175,7 @@
   <script src="./js/stage/pet_bonus.js?v=10"></script>
   <script src="./js/engine/pet_info.js?v=5"></script>
   <script src="./js/stage/stage_disc.js?v=16"></script>
-  <script src="./js/stage/stage_pause.js?v=1"></script>
+  <script src="./js/stage/stage_pause.js?v=2"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>
   <script src="./js/stage/stage_haptic.js?v=2"></script>

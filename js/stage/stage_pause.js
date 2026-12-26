@@ -18,12 +18,7 @@
     "#pause-ov{position:fixed;inset:0;z-index:8000;display:flex;align-items:center;justify-content:center;background:rgba(8,6,12,.72);" +
     "backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}" +
     "#pause-ov.hidden{display:none}" +
-    "#pause-ov .pz{display:flex;flex-direction:column;gap:12px;min-width:220px;padding:22px 22px 18px;border-radius:14px;" +
-    "background:#1b1520;border:2px solid #8c7444;box-shadow:0 10px 40px rgba(0,0,0,.6);text-align:center}" +
-    "#pause-ov h2{margin:0 0 4px;color:#f6e2b0;font-size:22px;letter-spacing:2px}" +
-    "#pause-ov button{font:700 17px sans-serif;padding:12px 14px;border-radius:10px;border:0;color:#fff;background:#3a3142}" +
-    "#pause-ov button.go{background:#c62b22}" +
-    "#pause-ov small{color:#a99c86;font-size:12px}";
+    "#pause-ov button{font-family:sans-serif}"; // 틀 · 제목 · 단추 모양은 css/neon_menu.css
   document.head.appendChild(css);
 
   function build() {
@@ -31,7 +26,7 @@
     ov = document.createElement("div");
     ov.id = "pause-ov";
     ov.className = "hidden";
-    ov.innerHTML = '<div class="pz"><h2>⏸ 일시정지</h2>' +
+    ov.innerHTML = '<div class="pz"><h2>일시정지</h2>' +
       '<button type="button" class="go" data-a="resume">▶ 계속하기</button>' +
       '<button type="button" data-a="restart">↺ 처음부터</button>' +
       '<button type="button" data-a="quit">✕ 나가기</button>' +

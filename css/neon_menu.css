@@ -1,0 +1,63 @@
+/* 공통 메뉴 틀 — 결과 화면(성적판)과 같은 네온 · 먹 · 그라피티 그림으로 (index · play · battle · hunt)
+   ui_frame.webp = 성적판 그림에서 안쪽 줄만 지운 것(1188x632). 모서리 · 옆 장식은 그대로 두고 가운데만 늘려서 어떤 크기에도 안 찌그러짐 */
+/* 붓글씨. 숫자는 뺌: 이 글꼴의 2 가 ㄹ 처럼 보여서 보통 글씨로 나오게 */
+@font-face { font-family: "MenuBrush"; src: url(../assets/fonts/east_sea_dokdo.woff2) format("woff2"); font-display: swap; unicode-range: U+20-2F, U+3A-7E, U+B7, U+AC00-D7A3; }
+:root { --nm-line: linear-gradient(90deg, rgba(79, 224, 230, 0.55), rgba(150, 130, 230, 0.45) 55%, rgba(255, 110, 160, 0.5)); --nm-bg: #111 url(../assets/ui/res_bg.webp?v=1) center / cover no-repeat;
+  --nm-main: linear-gradient(180deg, #ffe6a0, #f0b23c); --nm-sub: linear-gradient(100deg, #1f9fb4, #6a5fc4 52%, #d8447f); }
+
+/* 틀을 두를 칸. --k = 그림 크기 */
+.pz, .bl-sheet-box, .pi:not(.inline) .pi-box, #sheet-body, .nm-frame { --k: 0.36px; background: rgba(15, 12, 26, 0.94);
+  border: 10px solid transparent; border-image: url(../assets/ui/ui_frame.webp?v=1) 345 358 262 340 fill / calc(var(--k) * 345) calc(var(--k) * 358) calc(var(--k) * 262) calc(var(--k) * 340) / calc(var(--k) * 52) calc(var(--k) * 173) calc(var(--k) * 27) calc(var(--k) * 137) stretch; }
+
+/* 제목: 붓글씨 + 네온 모서리 */
+.nm-title, .pz h2, .bl-sheet-box > b:first-child, .ht-cards h1 { display: grid; place-items: center; flex: none; margin: 0 auto; width: 250px; max-width: 100%; height: 66px; font: 400 42px/1 "MenuBrush", sans-serif; letter-spacing: 0; white-space: nowrap; text-align: center;
+  color: #fff; -webkit-text-fill-color: transparent; text-shadow: none; background: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/ui/res_title.webp?v=1) center / auto 118% no-repeat; -webkit-background-clip: text, border-box; background-clip: text, border-box; }
+
+/* 단추: 금색 = 가장 중요한 것, 청록~분홍 = 나머지 */
+.pz button, .bl-sheet .big-btn, .pi:not(.inline) .pi-up, .ss-play { border: 1.5px solid #fff1c4 !important; border-radius: 12px !important; background: var(--nm-main) !important; color: #2a1a06 !important; font-weight: 800 !important; box-shadow: 0 0 12px rgba(255, 190, 80, 0.45) !important; }
+.pz button:not(.go) { border-color: rgba(190, 220, 255, 0.75) !important; background: var(--nm-sub) !important; color: #fff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); box-shadow: 0 0 10px rgba(130, 110, 230, 0.4) !important; }
+
+/* 밀어 보는 칸의 손잡이도 네온 */
+#sheet-body, .bl-sheet ul, .party-all, .pi-in, .ss-info { scrollbar-width: thin; scrollbar-color: #8f7fe0 transparent; }
+
+/* ---------- 일시정지 (play · battle) ---------- */
+#pause-ov { background: rgba(8, 6, 14, 0.8) !important; }
+#pause-ov .pz { min-width: 250px; display: flex; flex-direction: column; gap: 12px; padding: 10px 20px 14px; text-align: center; }
+#pause-ov .pz h2 { margin: 0 auto 2px; font-size: 40px; }
+#pause-ov button { padding: 12px 14px; font-size: 17px; }
+#pause-ov .pz small { color: #cfcae2; }
+
+/* ---------- 배틀: 전투 방법 · 동료 고르기 ---------- */
+.bl-sheet { align-items: center; padding: 14px 20px; box-sizing: border-box; background: rgba(8, 6, 14, 0.82); }
+.bl-sheet-box { box-sizing: border-box; max-height: 100%; padding: 8px 12px 12px; border-radius: 0; background: rgba(15, 12, 26, 0.94); border-top: 10px solid transparent; }
+.bl-sheet-box > b:first-child { font-size: 38px; height: 60px; }
+.bl-sheet .bl-note { margin: -4px 0 0; font-size: 12px; line-height: 1.4; color: #cfcae2; text-align: center; }
+body:has(.bl-sheet:not(.hidden), .pi:not(.inline):not(.hidden)) .fs-float { display: none !important; } /* 틀 모서리와 겹치지 않게 */
+.how-box li { border-bottom: 1px solid; border-image: var(--nm-line) 1; }
+.how-box li:last-child { border: 0; }
+.how-box li > b { color: #ffe3a0; } .how-box i { color: #8fe8f6; }
+
+/* ---------- 동료 정보창 ---------- */
+.pi:not(.inline) { align-items: center; padding: 14px 20px; background: rgba(8, 6, 14, 0.82); }
+.pi:not(.inline) .pi-box { max-height: 100%; border-radius: 0; background: rgba(15, 12, 26, 0.94); box-shadow: none; border-top: 10px solid transparent; }
+.pi:not(.inline) .pi-in { padding: 8px 10px; }
+.pi:not(.inline) .pi-x { right: 4px; top: 4px; }
+.pi .pi-sec { background: rgba(16, 13, 32, 0.62); border: 1px solid rgba(140, 130, 220, 0.4); }
+.pi-x, .pi .pi-follow { border-color: rgba(143, 232, 246, 0.7); background: rgba(20, 16, 40, 0.85); color: #e9f8ff; }
+.pi .pi-follow.on { border-color: #ff9cc0; background: linear-gradient(100deg, #a02a6a, #d8447f); color: #fff; }
+.pi-top img { border-color: #8fe8f6; box-shadow: 0 0 12px rgba(255, 80, 150, 0.55); }
+.pi h5 { color: #8fe8f6; } .pi-lv { color: #ffe3a0; }
+.pi .pi-up:disabled { border: 1px solid rgba(140, 130, 220, 0.5) !important; background: rgba(40, 34, 66, 0.9) !important; color: #a39dbd !important; box-shadow: none !important; }
+.pi.inline .pi-box { border-color: #6fa9c9; background: #14121f; }
+
+/* ---------- 곡 고르기 ---------- */
+.ss-title { font: 400 clamp(34px, min(11vw, 5.6vh), 50px)/1 "MenuBrush", sans-serif; padding: 0 0.15em; background: linear-gradient(100deg, #7ff2ff 8%, #fff 42%, #fff 58%, #ff8fc0 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 2px 3px #000); }
+.ss-stats { box-sizing: border-box; gap: 0; border: 7px solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 20px / 4px stretch; }
+.ss-stats span { padding: 0 2px; border: 0; border-radius: 0; background: none; backdrop-filter: none; }
+.ss-stats span + span { border-left: 1px solid rgba(150, 140, 230, 0.45); }
+.ss-stats small { font-size: 11px; color: #cfcae2; }
+.ss-phases span { border: 1px solid rgba(140, 130, 220, 0.4); background: rgba(16, 13, 32, 0.6); color: #e6e2f4; }
+.ss-close, .ss-diff { border-color: rgba(143, 232, 246, 0.5); background: rgba(16, 13, 32, 0.75); }
+@media (max-height: 760px) and (orientation: portrait) { .ss-card { gap: 4px; } .ss-title { font-size: 30px; } .ss-stats { border-width: 4px; } .ss-phases span { padding: 2px 7px; } .ss-diff { padding: 7px 2px; } .ss-play { margin-top: 2px; padding: 11px; } .ss-hint { display: none; } .ss-info { padding-bottom: 14px; } }
+.song-select.land .ss-title { font-size: 38px; }
+.song-select.land .ss-stats { border-width: 8px; }

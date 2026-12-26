@@ -1,0 +1,86 @@
+/* 명상수련 화면들을 성적판 모양으로 (hunt.css 다음, neon_menu.css 다음에 불러옴) */
+.screen.ht { background: var(--nm-bg); }
+#sheet { background: var(--nm-bg); }
+.screen.ht-cards { background: rgba(8, 6, 14, 0.9); }
+#sheet.ht-cards { background: var(--nm-bg); padding-left: 17px; padding-right: 17px; }
+.ht-wrap .big-btn { border: 1.5px solid #fff1c4; border-radius: 12px; background: var(--nm-main); color: #2a1a06; font-weight: 800; box-shadow: 0 0 12px rgba(255, 190, 80, 0.45); }
+.ht-wrap .big-btn.sub { border-color: rgba(190, 220, 255, 0.75); background: var(--nm-sub); color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); box-shadow: 0 0 10px rgba(130, 110, 230, 0.4); }
+
+.ht-wrap > .big-btn, .hl .big-btn { width: 100%; max-width: none; margin: 0; }
+
+/* ---------- 준비 화면 ---------- */
+#lobby { gap: 9px; }
+.hl { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.nm-box { box-sizing: border-box; border: 12px solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 22px / 5px stretch; }
+.ht-lv b { font: 900 40px/1.1 sans-serif; background: linear-gradient(100deg, #7ff2ff 8%, #fff 42%, #fff 58%, #ff8fc0 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ht-lv small, .ht-lv div[data-open] small { font-size: 13px; color: #8fe8f6; }
+.ht-lv button, .ht-songs button, .ht-pets button { border-color: rgba(143, 232, 246, 0.55); background: rgba(20, 16, 40, 0.7); color: #f2f0fa; }
+.ht-pets button { border-color: rgba(140, 130, 220, 0.35); } .ht-pets button.on { border-color: #ffd98a; box-shadow: 0 0 8px rgba(255, 190, 80, 0.35); }
+.ht-foe img { box-shadow: 0 0 14px rgba(255, 80, 150, 0.5); }
+.ht-foe h1 { font: 400 34px/1 "MenuBrush", sans-serif; color: #fff; }
+.ht-foe p { color: #dcd8ea; }
+.ht-row > b { color: #8fe8f6; } .ht-row small, .ht-songs small { color: #cfcae2; }
+.ht-kin { color: #ffe3a0; }
+.ht .ht-stat, #sheet .ht-stat { border: 1.5px solid rgba(143, 232, 246, 0.65); background: linear-gradient(100deg, rgba(20, 70, 86, 0.75), rgba(52, 36, 86, 0.75) 55%, rgba(100, 28, 66, 0.75)); color: #fff; }
+.ht .ht-stat.on { border-color: #ffd98a; box-shadow: 0 0 10px rgba(255, 190, 80, 0.45); }
+.ht .links a, .ht-link { color: #8fe8f6; }
+
+/* ---------- 창 (조합표 · 하는 법 · 단 고르기 · 능력치 · 장비 · 정보) ---------- */
+#sheet .ht-wrap { gap: 12px; width: 100%; }
+#sheet-body { box-sizing: border-box; padding: 2px 6px 6px; background: rgba(15, 12, 26, 0.5); }
+#sheet .ht-link { justify-self: start; }
+#sheet-body h4 { margin: 12px 0 4px; font-size: 15px; color: #8fe8f6; }
+.ht-rec, .ht-up, .ht-gear, .ht-item, .ht-pick, .ht-song { margin: 0; padding: 9px 2px; border: 0; border-bottom: 1px solid; border-image: var(--nm-line) 1; border-radius: 0; background: none; color: #f2f0fa; }
+.ht-song { padding: 7px 4px; color: #b5aecb; }
+.ht-rec b, .ht-pick b { color: #ffe3a0; } .ht-rec small, .ht-pick div small, .ht-up small, .ht-item small { color: #cfcae2; }
+.ht-up button, .ht-gear button:not(.ht-open), .ht-pick button, .ht-item button { border: 1px solid #fff1c4; background: var(--nm-main); color: #2a1a06; }
+.ht-item button { border-color: #ffd0b0; background: linear-gradient(180deg, #ffb27a, #f0743c); }
+.ht-up button:disabled, .ht-gear button:not(.ht-open):disabled, .ht-item button:disabled { border-color: rgba(140, 130, 220, 0.4); background: rgba(40, 34, 66, 0.9); color: #a39dbd; }
+.ht-pick button.on { outline: 0; border-color: #aef4ff; background: var(--nm-sub); color: #fff; box-shadow: 0 0 10px rgba(127, 242, 255, 0.55); }
+.ht-now { border: 12px solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 22px / 4px stretch; padding: 0; background: none; margin: 4px 0 8px; }
+.ht-tabs button { border-color: rgba(143, 232, 246, 0.5); background: rgba(20, 16, 40, 0.7); color: #f2f0fa; } .ht-tabs button.on { border-color: #fff1c4; background: var(--nm-main); color: #2a1a06; }
+.ht-auto { border: 1.5px solid #fff1c4; background: var(--nm-main); } .ht-note { background: rgba(38, 26, 62, 0.97); }
+.ht-tip { color: #d9d2e6; } .ht-pt b, .ht-tip b { color: #ffe3a0; }
+
+/* ---------- 멈춤 · 카드 ---------- */
+#pause-screen .ht-wrap { box-sizing: border-box; max-width: 370px; padding: 6px 16px 14px; gap: 10px; }
+#pause-screen .big-btn { width: 100%; max-width: none; margin: 0; }
+.ht-build span { border: 1px solid rgba(255, 130, 180, 0.6); background: rgba(80, 24, 54, 0.8); color: #fff; }
+.ht-cards #card-title { width: 340px; font-size: 36px; background-size: auto, 320px auto; }
+#card-list { gap: 12px; }
+.ht-card { border-color: rgba(143, 232, 246, 0.8); background: linear-gradient(100deg, rgba(18, 58, 72, 0.96), rgba(34, 26, 58, 0.96) 50%, rgba(74, 22, 52, 0.96)); color: #fff; }
+.ht-card.evo { border-color: #ffe9b0; background: linear-gradient(100deg, #b8791c, #7a2458); }
+.ht-card.g { box-shadow: inset 5px 0 0 rgb(var(--g)), 0 0 12px rgba(var(--g), 0.5); border-color: rgb(var(--g)); }
+
+/* 가로로 넓은 화면: 준비 화면은 좌우 두 칸, 창은 목록을 두 줄로 */
+@media (orientation: landscape) and (min-width: 600px) {
+  .ht #lobby { max-width: 860px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px 26px; }
+  #sheet .ht-wrap { max-width: 860px; gap: 10px; } #sheet .big-btn { max-width: 360px; align-self: center; }
+  .rs-wrap { flex-direction: row; align-items: center; max-width: 800px; gap: 22px; } .rs-head { flex: 0 0 42%; } .rs-side { flex: 1; min-width: 0; } /* 결과: 왼쪽 제목 · 오른쪽 기록 (한 화면에) */
+  #sheet-body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-content: start; }
+  #sheet-body > :not(.ht-rec, .ht-up, .ht-gear, .ht-item, .ht-pick, .ht-song) { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #sheet { padding-top: 6px; padding-bottom: 8px; } #sheet .ht-wrap { gap: 6px; } #sheet-body { --k: 0.26px; }
+  .ht-cards h1 { height: 46px; font-size: 32px; } #sheet .big-btn { padding-top: 8px; padding-bottom: 8px; }
+  .hl { gap: 6px; } .ht-lv b { font-size: 30px; } .ht-foe img { width: 58px; height: 58px; } .ht-foe h1 { font-size: 28px; }
+  .ht-cards #card-title { font-size: 30px; background-size: auto, 230px auto; }
+  .rs-btns, .ht-farm { margin-top: 6px; } .rs-gifts { margin-bottom: 6px; } .rs-chip { padding: 4px 9px; font-size: 12px; } .rs-tile { padding: 4px; } #result-screen .ht-stat { margin: 4px 0; padding: 7px; }
+  #pause-screen .ht-wrap { max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #pause-screen h1, #build { grid-column: 1 / -1; }
+}
+/* 작은 폰 세로: 수련 시작 단추까지 한 화면에 */
+@media (orientation: portrait) and (max-height: 760px), (orientation: portrait) and (min-aspect-ratio: 3/4) {
+  .screen.ht { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  #lobby, .hl { gap: 5px; } #lobby .nm-box { border-width: 7px; } .ht-foe { gap: 9px; } .ht-foe img { width: 54px; height: 54px; } .ht-foe h1 { font-size: 26px; } .ht-foe p { margin-top: 1px; font-size: 12px; }
+  .ht-lv b { font-size: 30px; } .ht-lv i { display: block; font-size: 12px; line-height: 1.2; } .ht-lv button { min-width: 42px; height: 42px; } .ht-row > b { margin-bottom: 2px; } .ht-songs button { padding: 6px; }
+  .ht .ht-stat { margin: 0; padding: 7px; } .hl .big-btn { padding-top: 11px; padding-bottom: 11px; } .ht .status { min-height: 0; } .ht-pets { padding: 2px 2px 3px; } .ht .links a, .ht-link { padding: 5px 4px; }
+}
+@media (orientation: landscape) and (max-height: 390px) {
+  .screen.ht { padding-top: 4px; padding-bottom: 4px; } .hl { gap: 3px; } .ht-row > b { margin-bottom: 1px; } .ht-songs button { padding: 4px; } .ht-pets { padding: 1px 2px; } .ht-pets img { width: 34px; height: 34px; }
+  .ht .ht-stat { margin: 0; padding: 5px; font-size: 13px; } .hl .big-btn { padding-top: 7px; padding-bottom: 7px; } .ht .status { min-height: 0; } .ht .links a, .ht-link { padding: 3px 4px; }
+  .ht-foe p { font-size: 12px; } #lobby .nm-box { border-width: 7px; } #lobby { column-gap: 14px; }
+}
+/* 결과 화면도 한 화면에: 접는 폰 펼침 · 아주 낮은 가로 */
+@media (orientation: portrait) and (min-aspect-ratio: 3/4) { .rs-wrap { gap: 6px; } .rs-gifts { margin-bottom: 5px; } #result-screen .ht-stat { margin: 3px 0; padding: 8px; } .rs-btns { margin-top: 6px; } }
+@media (orientation: landscape) and (max-height: 390px) { #result-screen.rs { padding-top: 4px; padding-bottom: 4px; } .rs-tile { padding: 1px 4px; } .rs-chip { padding: 2px 8px; } #result-screen .ht-stat { padding: 4px; margin: 2px 0; font-size: 13px; } .rs-gifts { gap: 4px; margin-bottom: 4px; } .rs-btns { margin-top: 3px; } .rs-btns .big-btn { min-height: 0; height: 46px; padding: 4px 8px; font-size: 15px; } }
+#locked h1 { font: 400 52px/1.1 "MenuBrush", sans-serif; color: #fff; }

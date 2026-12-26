@@ -8,13 +8,15 @@
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
   <link rel="stylesheet" href="./css/hunt.css?v=13" />
+  <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
+  <link rel="stylesheet" href="./css/hunt_neon.css?v=1" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=2" />
   <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zw";
+      var BUILD = "2026-12-26zx";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -35,18 +37,18 @@
   <section id="start-screen" class="screen ht">
     <div id="locked" class="ht-wrap hidden"><h1>명상수련</h1><p class="ht-lock">아직 다스릴 원귀가 없어요.<br />마을에서 원귀를 만나 한 마리라도 <b>정화</b>하면 열려요.</p><a class="big-btn" href="./index.html?village=1">마을로 가기</a></div>
     <div id="lobby" class="ht-wrap">
-      <div class="ht-lv">
+      <div class="hl"><div class="ht-lv">
         <button type="button" data-go="-10">−10</button><button type="button" data-go="-1">◀</button>
         <div data-open="pick" role="button" tabindex="0"><small>단 고르기 ▾</small><b id="lv-num"></b><i id="lv-tier"></i></div>
         <button type="button" data-go="1">▶</button><button type="button" data-go="10">+10</button>
       </div>
-      <div class="ht-foe"><img id="foe-face" alt="" /><div><h1 id="foe-name"></h1><p id="foe-sub"></p><p id="foe-need"></p></div></div>
-      <div class="ht-row"><b>두 곡 <small>누르면 다른 곡으로</small></b><div id="song-pick" class="ht-songs"></div></div>
+      <div class="ht-foe nm-box"><img id="foe-face" alt="" /><div><h1 id="foe-name"></h1><p id="foe-sub"></p><p id="foe-need"></p></div></div></div>
+      <div class="hl"><div class="ht-row"><b>두 곡 <small>누르면 다른 곡으로</small></b><div id="song-pick" class="ht-songs"></div></div>
       <div class="ht-row"><b>동료 <small id="pet-count"></small></b><div id="pet-pick" class="ht-pets"></div><p id="kin" class="ht-kin"></p></div>
       <div class="ht-two"><button type="button" class="ht-stat ht-sbtn" data-open="stat"></button><button type="button" class="ht-stat ht-gbtn" data-open="gear"></button></div>
       <button id="btn-start" class="big-btn">▶ 수련 시작</button>
       <p id="load-status" class="status"></p>
-      <div class="links"><button type="button" class="ht-link" data-open="how">하는 법</button><button type="button" class="ht-link" data-open="book">조합표</button><a href="./index.html?village=1">← 마을</a></div>
+      <div class="links"><button type="button" class="ht-link" data-open="how">하는 법</button><button type="button" class="ht-link" data-open="book">조합표</button><a href="./index.html?village=1">← 마을</a></div></div>
     </div>
   </section>
 
@@ -54,7 +56,7 @@
 
   <section id="card-screen" class="screen ht-cards hidden"><div class="ht-wrap"><h1 id="card-title"></h1><p id="card-slots"></p><div id="card-list"></div></div></section>
 
-  <section id="pause-screen" class="screen ht-cards hidden"><div class="ht-wrap">
+  <section id="pause-screen" class="screen ht-cards hidden"><div class="ht-wrap nm-frame">
     <h1>잠깐 멈춤</h1>
     <div id="build" class="ht-build"></div>
     <button id="btn-resume" class="big-btn">▶ 계속</button>
