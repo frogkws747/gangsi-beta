@@ -58,7 +58,7 @@
   }
   // 강화: 무기 · 투구 · 가슴 · 신발을 30가지씩 저마다 +20강까지. 얻어 본 것이면 끼지 않아도 힘이 됨 (합성으로 없어져도 그대로)
   //   강화 하나 = 명상점수 1점 = +(등급 번호): 노말 1 · 레어 2 · 에픽 3 · 유니크 4 · 전설 5 · 신화 6. 무기 = 공격(%) · 투구와 신발 = 체력 · 가슴 = 방어력 (받는 피해 ÷ (1 + 방어력/100))
-  //   커트라인: 등급이 끝나는 단에서 그 등급 1~5단계 네 부위(20가지)가 모두 CUT 강 (노말 · 레어 10 · 에픽 15 · 유니크부터 20). 못 미친 만큼 내 공격이 줄어듦 (0강이면 절반)
+  //   커트라인: 등급이 끝나는 단에서 그 등급 1~5단계 네 부위(20가지)가 모두 CUT 강 (노말 · 레어 10 · 에픽 15 · 유니크부터 20)
   //   저장은 forge = { "부위:등급:단계": 강 }, seen = { "부위:등급:단계": 1 }
   var TOP = 20, CUT = [10, 10, 15, 20, 20, 20], FORGE = { weapon: "atk", helm: "hp", chest: "def", shoes: "hp" }, FN = { atk: ["공격", "%"], hp: ["체력", ""], def: ["방어력", ""] };
   function plus(s, k, g, t) { return (s.forge && s.forge[k + ":" + g + ":" + t]) || 0; }
@@ -88,11 +88,6 @@
     forge: function (id, n) { var s = V.load(), p = id.split(":"), v = plus(s, p[0], p[1], p[2]); if (!seen(s, p[0], p[1], p[2])) return 0; n = Math.max(0, Math.min(n, TOP - v, s.pt)); if (n) { (s.forge || (s.forge = {}))[id] = v + n; s.pt -= n; V.save(s); } return n; },
     // n단의 커트라인만큼 강화한 사람 (m = 그 몇 배) → { cost: 점수, forge: 힘 }
     forgeAuto: function (n, m) { var o = { cost: 0, forge: { atk: 0, hp: 0, def: 0 } }; for (var g = 0; g < GRADES.length; g++) for (var k in FORGE) { var c = 5 * cut(g, n) * (m === undefined ? 1 : m); o.cost += c; o.forge[FORGE[k]] += c * (g + 1); } return o; },
-    // 커트라인에 못 미친 만큼 줄어드는 내 공격 (1 = 다 채움 · 0.5 = 0강). s 를 안 주면 저장에서
-    gap: function (n, s) {
-      s = s || V.load(); var a = 0, b = 0; for (var g = 0; g < GRADES.length; g++) { var c = Math.round(cut(g, n) * 10) / 10, h = 0; if (c < 0.5) continue;
-        for (var k in FORGE) for (var t = 1; t < 6; t++) h += Math.min(CUT[g], plus(s, k, g, t)) / 20; a += Math.min(h, c); b += c; } return b ? 0.5 + 0.5 * a / b : 1;
-    },
     // 시작 화면에 보여 줄 강화 커트라인: 모자란 첫 등급 (다 되었으면 마지막 등급) → { g, have, need }. 필요 없으면 null
     forgeCheck: function (n) {
       var s = V.load(), r = null; for (var g = 0; g < GRADES.length; g++) { var c = Math.round(cut(g, n) * 10) / 10, h = 0; if (c < 0.5) continue;
@@ -129,7 +124,7 @@
         it = { k: k, g: x[0], s: x[1] }; var r = rank(x[0], x[1]);
         return '<div class="ht-now"><span class="ht-ic">' + H.gear.icon(k, x[0]) + "</span><div><small>지금 낀 " + K.name + "</small><b>" + tint(x[0], title(it)) + "</b><small>" + level(it) + " · " + power(k, r) + "</small><small>" + (r < GRADES.length * 5 ? "한 단 오르면 " + title(item(k, r + 1)) + " · " + power(k, r + 1) : "가장 높은 단계예요") + "</small></div></div>";
       }).join("") : '<p class="ht-pt">아직 낀 ' + K.name + " 없음</p>");
-      if (W) h += '<p class="ht-tip">하나하나 +20강까지 · 강화 1번에 명상점수 1점 (남은 점수 <b>' + s.pt + "점</b>)<br />한 번 얻은 것은 끼지 않아도, 합성으로 없어져도 강화한 힘이 그대로예요<br /><b>커트라인</b> 등급이 끝나는 단에서 그 등급 1~5단계 무기 · 투구 · 가슴 · 신발이 모두 노말 · 레어 10강, 에픽 15강, 유니크부터 20강<br />모자라면 그만큼 내 공격이 줄어요 (0강이면 절반)<br />지금 강화로 <b>" + power2(forged(s)) + "</b></p>";
+      if (W) h += '<p class="ht-tip">하나하나 +20강까지 · 강화 1번에 명상점수 1점 (남은 점수 <b>' + s.pt + "점</b>)<br />한 번 얻은 것은 끼지 않아도, 합성으로 없어져도 강화한 힘이 그대로예요<br /><b>커트라인</b> 등급이 끝나는 단에서 그 등급 1~5단계 무기 · 투구 · 가슴 · 신발이 모두 노말 · 레어 10강, 에픽 15강, 유니크부터 20강<br />지금 강화로 <b>" + power2(forged(s)) + "</b></p>";
       for (g = 0; g < GRADES.length; g++) {
         h += "<h4>" + tint(g, GRADES[g].name) + " · " + GRADES[g].at + "~" + (GRADES[g + 1] ? GRADES[g + 1].at - 1 : V.MAX) + "단에서 떨어짐" + (W ? " · 강화마다 " + U[0] + " +" + (g + 1) + U[1] : "") + "</h4>";
         for (t = 1; t < 6; t++) {

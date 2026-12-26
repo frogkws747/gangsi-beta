@@ -32,6 +32,9 @@
     cd: { name: "치명타 피해", desc: "", per: 1, max: 200, sign: "+", u: "%" }
   }, CAP = 760, CD = 50, AGAIN = 3; // AGAIN = 다시 깬 단의 점수 · CAP = 공격 말고 나머지를 다 올리는 데 드는 점수 · CD = 치명타의 기본 추가 피해(%)
   function hard(n) { return n < 2 ? 1.7 : n <= 20 ? 3.1 + (n - 2) * 0.06 : n < 400 ? Math.max(2, 3.3 - (n - 20) * 0.015) : Math.max(1.5, 2 - (n - 400) * 0.0008); } // 난이도: 원귀의 체력과 공격에 곱함. 2단부터 바로 어렵고 20단 커트라인에서 가장 조여짐 · 400단부터는 원귀의 버릇이 많아져서 조금씩 낮춤
+  // 원귀 체력만 더 올리는 배수 [단, 배]: 커트라인만큼 강화한 사람이 겨우 이기도록 모의로 맞춘 값. 사이는 고르게 이어짐
+  var TOUGH = [[1, 1], [2, 1.2], [10, 1.15], [20, 1.25], [60, 1.1], [150, 1.25], [400, 1.6], [1000, 1.7], [2000, 1.5]];
+  function tough(n) { for (var i = 1; i < TOUGH.length - 1 && TOUGH[i][0] < n; i++); var a = TOUGH[i - 1], b = TOUGH[i]; return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); }
   function total(n) { return n * 5 + Math.floor(n / 10) * 10; } // n단까지 처음 깨며 받는 점수
   function half(p) { return Math.min(p * 0.5, CAP); }          // 고루 쓴 사람이 공격 말고 나머지에 쓴 점수
   // 필요한 장비를 모으느라 다시 깬 판 수 (모의로 잰 값) [단, 판]
@@ -84,7 +87,7 @@
     },
     stage: function (n) {
       // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · syn = 동료 시너지를 갖춘 만큼 · m = 그 단의 장비를 다 모은 사람 → hp 는 그 사람의 공격과 치명타를, hurt 는 체력과 방어를 따라감
-      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), hp = hd * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
+      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), hp = hd * tough(n) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
       for (i = tier(n); i > 0; i--) if (TIERS[i].key) tr[TIERS[i].key] = true;
       return {
         n: n, tier: tier(n), tr: tr, c: TIERS[tier(n)].c,
