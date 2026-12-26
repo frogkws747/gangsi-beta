@@ -149,12 +149,12 @@
   }
   // 장비 드롭: 바닥에 떨어지고, 다가가면 끌려옴. 이기면 남은 것도 모두 들어옴 (그 판에 주운 것은 다음 판부터 힘이 됨)
   function drop(f) {
-    var n = f.boss ? (W.bosses.some(function (o) { return !o.dead; }) ? 1 : 2) : Math.random() < H.gear.chance(f) ? 1 : 0;
+    var n = f.boss ? (W.bosses.some(function (o) { return !o.dead; }) ? 1 : 2) : Math.random() < H.gear.chance(f, W.st.n) ? 1 : 0;
     while (n--) { var a = Math.random() * TAU; W.loot.push({ x: f.x, y: f.y - 4, vx: Math.cos(a) * 90, vy: Math.sin(a) * 60, it: H.gear.roll(W.st.n), t: 0, go: 0 }); }
   }
   function take(q) {
     var up = H.gear.take(q.it), gr = H.gear.GRADES[q.it.g]; W.got.push(q.it); H.sfx.pick();
-    W.fx.push({ k: "text", x: W.x, y: W.y - 78 - (W.got.length % 3) * 28, text: H.gear.title(q.it) + (up ? " 착용!" : ""), c: gr.c, t: 0, max: 1.3 });
+    W.fx.push({ k: "text", x: W.x, y: W.y - 78 - (W.got.length % 3) * 28, text: H.gear.title(q.it) + (up ? " ▲" : ""), c: gr.c, t: 0, max: 1.3 });
   }
   function stepLoot(dt) {
     W.loot = W.loot.filter(function (q) {
