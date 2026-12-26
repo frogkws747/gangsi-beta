@@ -29,6 +29,7 @@
     { id: "riri_picture", title: "가질 수 없는 그림", genre: "그래피티 록 · 리리", song: "riri_picture", locked: true, needReward: "pet_riri" },
     { id: "yuna_top", title: "꼭대기까지", genre: "아이돌 · 유나", song: "yuna_top", locked: true, needReward: "yuna" }, // 유나를 얻으면 열림 (battle_main.js)
     { id: "sora_rail", title: "레일 위 올라타", genre: "스케이트 힙합 · 소라", song: "sora_rail", locked: true, needReward: "pet_sora" },
+    { id: "gaksital_smile", title: "웃지 않아도 돼", genre: "다크 왈츠 · 각시탈 하나", song: "gaksital_smile", locked: true, needReward: "pet_gaksital" }, // 각시탈 기억 찾기를 끝내면 열림
     { id: "mimi_song", title: "엄마의 노래", genre: "자장가 · 5년 전 미미", song: "mimi_mom", locked: true, needReward: "mimi" }, // 첫 퀘스트를 끝내면 열림
     { id: "wisp_song", title: "도깨비불 메탈", genre: "헤비메탈", locked: true },
     { id: "water_song", title: "물귀신의 노래", genre: "락발라드", locked: true }

@@ -7,6 +7,7 @@
  * pet_growth.js · disc_bonus.js · pet_bonus.js · spirits.js 뒤에 불러온다.
  */
 (function () {
+  var DS = window.GangsiDiscStrings;
   var GR = window.GangsiGrowth, PB = window.GangsiPetBonus, DB = window.GangsiDiscBonus, SP = window.GangsiSpirits;
   if (!GR || !PB || !DB) return;
   // 퀘스트 펫 소개. atk · role 은 battle_rules.js · battle_impact.js 와 같은 값
@@ -24,8 +25,9 @@
     if (!SP) return null;
     var low = id.indexOf("lw_") === 0, raw = id.replace(/^(lw|ev)_/, ""), d = low ? SP.lowById(raw) : SP.byId(raw);
     if (!d) return null;
+    var LR = window.GangsiLab && window.GangsiLab.rewards;
     return { id: low ? id : "ev_" + raw, name: d.name, tag: low ? "하급 원귀" : "대장 원귀", atk: 5, role: ATK.indexOf(" " + raw + " ") >= 0 ? "공격형" : "마법형",
-      battle: true, song: "Gravity Anchor", img: low ? SP.lowImg(raw, "portrait") : SP.img(raw, "portrait"), pet: SP.isPet(low ? id : "ev_" + raw) };
+      battle: true, song: raw === "gaksital" && !low && LR && LR.has("pet_gaksital") ? "웃지 않아도 돼" : "Gravity Anchor", img: low ? SP.lowImg(raw, "portrait") : SP.img(raw, "portrait"), pet: SP.isPet(low ? id : "ev_" + raw) };
   }
 
   var el = null, cur = null, onChange = null, raf = 0;
@@ -74,7 +76,7 @@
     else {
       var next = lv < 9 ? lv + (lv % 2 ? 2 : 1) : 0, sum = GR.orbs(PB.following());
       h += "<ul>" + row("그림 그릴 때 더 뜨는 구슬", "+" + GR.orbAt(lv) + "개", "+" + GR.orbAt(n) + "개") +
-        (t ? row("이 친구 그림 점수", "+" + pct(GR.drawAt(lv) - 1), "+" + pct(GR.drawAt(n) - 1)) : "") + "</ul>";
+        (t ? row([].concat(t.gold).indexOf("strings") >= 0 ? "이 친구 스킬 점수" : "이 친구 그림 점수", "+" + pct(GR.drawAt(lv) - 1), "+" + pct(GR.drawAt(n) - 1)) : "") + "</ul>";
       h += "<p>그림을 그리는 동안 박자마다 일반 구슬이 더 떠서 같이 터져요. 터질 때마다 <b>점수와 콤보</b>가 올라가요. <b>2업마다 1개씩</b> 늘어요" + (next ? " (다음은 Lv." + next + ")" : "") + "</p>" +
         (sum ? "<p>따라오는 동료를 모두 더해 지금은 <b>박자마다 +" + sum + "개</b>, 그림 하나를 다 그리면 <b>콤보 +" + sum * 4 + "</b>가 더 붙어요" + (sum >= 8 ? " (최대)" : "") + "</p>" :
           "<p>따라오는 동료 가운데 Lv.3 이상이 있으면 뜨기 시작해요</p>");
@@ -90,9 +92,13 @@
         [["red", "빨강 원반"], ["gold", "금색 원반"]].forEach(function (k) {
           var list = shapes(t[k[0]]);
           h += '<figure class="' + k[0] + '"><canvas width="200" height="200" data-k="' + k[0] + '" data-s="' + list.join(",") + '"></canvas><figcaption>' + k[1] + "<b>" +
-            list.map(function (s) { return DB.names[s]; }).join(" 또는 ") + "</b></figcaption></figure>";
+            list.map(function (s) { return s === "strings" ? "인형 줄" : DB.names[s]; }).join(" 또는 ") + "</b></figcaption></figure>";
         });
-        h += "</div><p>빨강 · 금색 원반을 박자에 누른 채 <b>4박자 동안 떼지 마세요.</b> 일찍 떼면 그린 만큼만 점수가 돼요. 5콤보부터 나오고, 콤보가 높을수록 자주 나와요</p><p>그리는 도중에 빨강 · 금색이 또 나오면, 그 자리에 <b>작은 그림</b>을 저절로 그려서 큰 그림과 <b>같은 순간에 완성</b>돼요</p>";
+        var tie = [].concat(t.gold).indexOf("strings") >= 0; // 금색이 그림이 아닌 동료 (각시탈)
+        if (tie) h += "</div><p><b>빨강 원반</b>은 박자에 누른 채 <b>4박자 동안 떼지 마세요.</b> 웃는 얼굴이 그려져요. 일찍 떼면 그린 만큼만 점수가 돼요</p>" +
+          "<p><b>금색 원반</b>은 꾹 누르지 않고 탭만 하면 돼요. 붉은 실이 묶인 <b>5박자 동안</b>, 구슬 하나를 탭할 때마다 나머지 혼구슬이 <b>그 판정 그대로</b> 한꺼번에 다 터져요. 그동안 박자마다 구슬이 더 떠요</p>" +
+          "<p>5콤보부터 나오고, 콤보가 높을수록 자주 나와요</p>";
+        else h += "</div><p>빨강 · 금색 원반을 박자에 누른 채 <b>4박자 동안 떼지 마세요.</b> 일찍 떼면 그린 만큼만 점수가 돼요. 5콤보부터 나오고, 콤보가 높을수록 자주 나와요</p><p>그리는 도중에 빨강 · 금색이 또 나오면, 그 자리에 <b>작은 그림</b>을 저절로 그려서 큰 그림과 <b>같은 순간에 완성</b>돼요</p>";
         if ([].concat(t.gold).indexOf("zap") >= 0) h += "<p>금색은 <b>번개</b>예요. 반 박자마다 판의 벽에 쾅! 부딪히며 8번 튕겨요</p>";
       } else h += "<p>전용 그림은 아직 없어요. 함께 다니는 다른 동료의 그림이나 별 · 달 · 보름 · 무한이 나와요</p>";
       h += "</div>";
@@ -113,10 +119,11 @@
     raf = window.requestAnimationFrame(paint);
     el.querySelectorAll("canvas").forEach(function (cv) {
       var list = cv.dataset.s.split(","), T = 3.4, i = Math.floor(now / 1000 / T) % list.length, u = now / 1000 % T;
+      if (list[i] === "strings") return DS && DS.preview(cv.getContext("2d"), now / 1000);
       var pts = DB.shapes[list[i]], f = Math.min(1, u / 2), stepF = Math.min(8, Math.floor(f * 8) + Math.min(1, (f * 8 % 1) * 2.5)) / 8, n = Math.max(1, Math.floor(stepF * (pts.length - 1)));
       var c = cv.getContext("2d"), rgb = cv.dataset.k === "red" ? "255,75,60" : "255,205,70", a = u > 2.8 ? Math.max(0, 1 - (u - 2.8) / 0.6) : 1, k;
       c.clearRect(0, 0, 200, 200); c.lineCap = c.lineJoin = "round";
-      function line(m, w, col) { c.beginPath(); for (k = 0; k <= m; k++) c.lineTo(100 + pts[k][0] * 74, 100 + pts[k][1] * 74); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+      function line(m, w, col) { c.beginPath(); for (k = 0; k <= m; k++) c[pts[k][2] ? "moveTo" : "lineTo"](100 + pts[k][0] * 74, 100 + pts[k][1] * 74); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
       if (list[i] === "zap") { c.lineWidth = 3; c.strokeStyle = "rgba(255,255,255,0.45)"; c.strokeRect(100 - 0.8 * 74 - 5, 100 - 74 - 5, 1.6 * 74 + 10, 148 + 10); } // 부딪히는 벽
       line(pts.length - 1, 3, "rgba(" + rgb + ",0.22)");
       line(n, 14, "rgba(" + rgb + "," + 0.25 * a + ")"); line(n, 7, "rgba(" + rgb + "," + a + ")"); line(n, 2.5, "rgba(255,255,255," + a + ")");

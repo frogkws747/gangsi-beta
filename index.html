@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26z";
+      var BUILD = "2026-12-26za";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -215,17 +215,18 @@
   <script src="./js/engine/map_path.js?v=1" defer></script>
   <script src="./js/engine/map_loading.js?v=1" defer></script>
   <script src="./js/engine/map_renderer.js?v=27" defer></script>
-  <script src="./js/data/spirits.js?v=5" defer></script>
-  <script src="./js/engine/mimi_pet.js?v=11" defer></script>
+  <script src="./js/data/spirits.js?v=13" defer></script>
+  <script src="./js/engine/mimi_pet.js?v=12" defer></script>
   <script src="./js/engine/map_depth.js?v=3" defer></script>
   <script src="./js/engine/map_fx.js?v=6" defer></script>
   <script src="./js/engine/map_mist.js?v=1" defer></script>
   <script src="./js/engine/map_travel.js?v=2" defer></script>
   <script src="./js/engine/map_time.js?v=3" defer></script>
-  <script src="./js/engine/next_goal.js?v=7" defer></script>
+  <script src="./js/engine/next_goal.js?v=8" defer></script>
   <script src="./js/engine/save_backup.js?v=1" defer></script>
   <script src="./js/engine/cut_fx.js?v=2" defer></script>
-  <script src="./js/engine/pet_quest.js?v=25" defer></script>
+  <script src="./js/data/quest_gaksital.js?v=1" defer></script>
+  <script src="./js/engine/pet_quest.js?v=26" defer></script>
   <script src="./js/engine/minimap.js?v=6" defer></script>
   <script src="./js/engine/village_tutorial.js?v=6" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>
@@ -255,18 +256,20 @@
   <script src="./js/stage/stage_song_yuna.js?v=7" defer></script>
   <script src="./js/stage/stage_song_riri.js?v=5" defer></script>
   <script src="./js/stage/stage_song_sora.js?v=1" defer></script>
-  <script src="./js/stage/stage_beats.js?v=10" defer></script>
+  <script src="./js/stage/stage_song_gaksital.js?v=1" defer></script>
+  <script src="./js/stage/stage_beats.js?v=11" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
-  <script src="./js/stage/stage_records.js?v=14" defer></script>
+  <script src="./js/stage/stage_records.js?v=15" defer></script>
   <script src="./js/engine/song_select.js?v=11" defer></script>
   <script src="./js/engine/menu_bridge.js?v=12" defer></script>
   <script src="./js/engine/cover_screen.js?v=3" defer></script>
   <script src="./js/data/hero.js?v=1" defer></script>
   <script src="./js/engine/village_land.js?v=4" defer></script>
   <script src="./js/data/pet_growth.js?v=1" defer></script>
-  <script src="./js/stage/disc_bonus.js?v=15" defer></script>
-  <script src="./js/stage/pet_bonus.js?v=9" defer></script>
-  <script src="./js/engine/pet_info.js?v=4" defer></script>
+  <script src="./js/stage/disc_bonus.js?v=16" defer></script>
+  <script src="./js/stage/disc_strings.js?v=1" defer></script>
+  <script src="./js/stage/pet_bonus.js?v=10" defer></script>
+  <script src="./js/engine/pet_info.js?v=5" defer></script>
   <script src="./js/engine/village_menu.js?v=14" defer></script>
   <script src="./js/engine/village_pad.js?v=1" defer></script>
 </body>

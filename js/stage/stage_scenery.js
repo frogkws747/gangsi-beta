@@ -37,6 +37,7 @@
       from: s.from, fx: s.fx || "dust", focus: s.focus == null ? 0.4 : s.focus, focusY: s.focusY == null ? 0.5 : s.focusY,
       pan: s.pan, panY: s.panY, siren: !!s.siren, beat: s.beat || "", step: s.step || barSec * 2, panDur: s.panDur || barSec * 4
     };
+    o.threads = s.threads || 0; // 위에서 드리운 붉은 실 (0~1)
     if (s.poster) o.poster = s.poster; // 포스터 펼침 (stage_poster.js)
     else if (s.comic) o.comic = s.comic.map(function (c) { var p = pic(c.src); p.pan = c.pan || [0.3, 0.7]; return p; });
     else o.pic = pic(s.src);
@@ -179,6 +180,22 @@
       parts.push(p);
     }
   }
+  // 붉은 실: 위에서 드리워 살랑이다가, 실이 없는 장면으로 넘어가면 금빛으로 끊어져 말려 올라감
+  var thr = 0, cutK = 0;
+  function drawThreads(ctx, t, x0, w, h) {
+    if (thr < 0.02 && cutK <= 0) return;
+    ctx.save(); ctx.lineCap = "round"; ctx.globalCompositeOperation = "lighter";
+    for (var i = 0; i < 9; i++) {
+      var x = x0 + w * (0.06 + i * 0.11), len = h * (0.22 + ((i * 37) % 10) / 22) * (cutK > 0 ? cutK * cutK : Math.min(1, thr * 1.4)), sw = Math.sin(t * 0.9 + i * 1.7) * w * 0.02 + Math.sin(beatKick * 3 + i) * beatKick * w * 0.006;
+      ctx.beginPath(); ctx.moveTo(x, -4);
+      if (cutK > 0) ctx.quadraticCurveTo(x + Math.sin(cutK * 14 + i) * w * 0.05, len * 0.6, x + sw * 2, len);
+      else ctx.quadraticCurveTo(x - sw, len * 0.55, x + sw, len);
+      var c = cutK > 0 ? "255,214,120" : "255,64,56", a = cutK > 0 ? cutK : 0.4 + 0.45 * thr;
+      ctx.strokeStyle = "rgba(" + c + "," + (a * 0.2).toFixed(3) + ")"; ctx.lineWidth = 7; ctx.stroke();
+      ctx.strokeStyle = "rgba(" + c + "," + a.toFixed(3) + ")"; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    ctx.restore();
+  }
   function starPath(ctx, r) {
     ctx.beginPath();
     for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.42 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -262,7 +279,7 @@
     build: function (chart) { chartRef = chart; parts = []; splats = []; },
     prewarm: function () { imp.flash = imp.red = 0; },
     pauseAll: function () {},
-    reset: function () { if (hearts) hearts.clear(); parts = []; splats = []; pops = []; lastScene = -1; lastBeat = -1; },
+    reset: function () { if (hearts) hearts.clear(); parts = []; splats = []; pops = []; thr = cutK = 0; lastScene = -1; lastBeat = -1; },
     kick: function (power) {
       var kind = scenes[sceneIndexAt(lastT)].fx;
       if (INK) {
@@ -296,6 +313,9 @@
       imp.shake *= Math.exp(-dt * 6);
       gust *= Math.exp(-dt * 1.6);
       var si = sceneIndexAt(t), sc = scenes[si];
+      if (sc.threads) { thr += (sc.threads - thr) * Math.min(1, dt * 1.5); cutK = 0; }
+      else if (thr > 0.05) { thr = 0; cutK = 1; imp.flash = 1; }
+      cutK = Math.max(0, cutK - dt * 0.8);
       if (si !== lastScene) { if (lastScene >= 0 && FADE === 0) imp.cut = 1; lastScene = si; }
       // 만화 컷 확대가 다음 컷으로 넘어갈 때도 번쩍
       if (sc.comic) {
@@ -462,6 +482,7 @@
       });
       ctx.globalAlpha = 1;
 
+      drawThreads(ctx, t, x0, w, h);
       // 날리는 것들
       parts.forEach(function (p) { drawPart(ctx, p, t, x0, w, h); });
       ctx.globalAlpha = 1;

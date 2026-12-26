@@ -74,7 +74,7 @@
     return c;
   }
   // 혼구슬 얼굴 [얼굴 가운데 · 그림 비율, 그림 버전] — 누구 구슬이 나올지는 host.faces() 가 정함 (pet_bonus.js: 정화 중인 강시 · 데리고 다니는 강시). 없으면 미미
-  var FACE_AT = { mimi: [0.45, 0.54, 1], nabi: [0.5, 0.5, 1], yuna: [0.5, 0.52, 1], riri: [0.52, 0.52, 2], sora: [0.44, 0.56, 2] };
+  var FACE_AT = { mimi: [0.45, 0.54, 1], nabi: [0.5, 0.5, 1], yuna: [0.5, 0.52, 1], riri: [0.52, 0.52, 2], sora: [0.44, 0.56, 2], ev_gaksital: [0.5, 0.5, 1] };
   var who = ((host.faces && host.faces()) || []).filter(function (id) { return FACE_AT[id]; });
   var FACES = (who.length ? who : ["mimi"]).map(function (id) {
     var r = FACE_AT[id];
@@ -147,21 +147,38 @@
     shake = Math.max(shake, 8 + n * 1.5); sfx.hit(g.name, Math.min(4, n)); rp.beat((1.4 + n * 0.12) * power);
     if (navigator.vibrate) try { navigator.vibrate(16 + n * 4); } catch (er) {}
   }
-  function hitExtra(rc, g) {
-    var pts = Math.round(rc.col.pts * g.mul / 10) * 10;
+  function hitExtra(rc, g, mul) {
+    var pts = Math.round(rc.col.pts * g.mul * (mul || 1) / 10) * 10;
     combo++; score += pts; rc.st = "hit"; rc.t = 0; rc.spin = 30;
     if (host.onExtra) host.onExtra();
     fx.hit(rc.x, rc.y, rc.r * 0.6, rc.col.c); pop(rc.x, rc.y + rc.r * 0.2, "+" + pts, rc.col.c);
-    if (rc.col.bonus) startMini(rc, g);
+    if (rc.col.bonus && mainDraw()) startMini(rc, g);
   }
   // 그림 그리는 도중에 나온 빨강 · 금색: 그 자리에서 제 그림을 작게 저절로 그림
   // 큰 그림에 남은 칸 수만큼 나눠 그려서 큰 그림과 똑같은 박자 · 똑같은 순간에 완성됨
   function startMini(rc, g) {
-    var big = mainDraw(), left = bn.STEPS - big.bn.step, want = host.bonusShape && host.bonusShape(rc.col.id) || {};
+    var big = mainDraw(), left = bn.STEPS - big.bn.step, want = wantOf(rc);
+    if (want.shape === "strings") { startStrings(want); rc.st = "hit"; rc.t = 0; rc.spin = 30; return; } // 인형 줄은 그림이 아니라 바로 시작
     want.steps = Math.max(1, left);
     rc.mini = 1; rc.grade = g; rc.from = big.bn.step;
     bn.start(rc, board.x + rc.u * board.w, board.y + rc.v * board.h, board.w * 0.1, want);
     if (left < 1) bn.step(rc, true, 1); // 마지막 칸에 터졌으면 큰 그림과 함께 바로 완성
+  }
+  // 인형 줄 (각시탈의 금색 · disc_strings.js): 5박자 동안 탭할 때마다 나머지 구슬이 그 판정 그대로 다 터짐
+  var str = window.GangsiDiscStrings ? window.GangsiDiscStrings.create() : null;
+  var wasTied = false;
+  function beatNow() { return host.beatTime() / (60 / curBpm); }
+  function tied() { return !!str && str.on(beatNow()); }
+  function startStrings(want) {
+    if (!str) return;
+    str.start(beatNow(), want.mul);
+    pop(board.x + board.w * 0.5, board.y + board.h * 0.83, (want.who ? want.who + "의 " : "") + "인형 줄!", "255,205,70", true);
+    if (navigator.vibrate) try { navigator.vibrate([15, 40, 15]); } catch (er) {}
+  }
+  function pullAll(rc, g) {
+    var rest = RECS.filter(function (r) { return r !== rc && (r.st === "in" || r.st === "idle"); });
+    str.snap(); slam(rest.length, g);
+    rest.forEach(function (r) { if (r.extra) hitExtra(r, g, str.mul()); else { r.pm = str.mul(); hitRec(r, g); } });
   }
   function minis() { return RECS.filter(function (r) { return r.mini && r.st === "draw"; }); }
   function spawn() {
@@ -182,8 +199,14 @@
   // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
   function drawingGrade() { var d = mainDraw(); return d ? d.grade : null; }
   function hitRec(rc, forced) {
-    if (rc.extra) { if (forced) hitExtra(rc, forced); return; }
+    var pull = !forced && tied(); // 인형 줄이 묶인 동안 손으로 친 것
+    if (rc.extra && !forced && !pull) return;
     var g = forced || grade();
+    if (rc.extra && g) {
+      hitExtra(rc, g);
+      if (pull) { judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c); if (g.name === "PERFECT") host.burst(); else host.kick(0.6); sfx.hit(g.name, 4); pullAll(rc, g); }
+      return;
+    }
     if (!g) { // 박자 밖: 원반이 금 가며 흐려짐 · 0점
       rc.st = "out"; rc.t = 0; rc.missed = 1;
       fx.vanish(rc.x, rc.y, rc.r * 0.5, "150,140,150");
@@ -200,16 +223,22 @@
     if (rc.col.bonus && mainDraw()) { fx.hit(rc.x, rc.y, rc.r * 0.6, rc.col.c); startMini(rc, g); return; }
     if (rc.col.bonus && !forced) { // 보너스: 판 가운데 큰 그림을 그리러 날아감
       fx.hit(rc.x, rc.y, rc.r, rc.col.c);
-      var want = host.bonusShape && host.bonusShape(rc.col.id) || {};
+      var want = wantOf(rc);
+      if (want.shape === "strings") { startStrings(want); popRec(rc, g); pullAll(rc, g); return; }
       want.box = [0.35 / 0.3, (board.h * 0.42 - board.w * 0.06) / (board.w * 0.3)]; // 튕기는 번개가 부딪힐 판 벽
       bn.start(rc, board.x + board.w * 0.5, board.y + board.h * 0.5, board.w * 0.3, want);
       holdRec = rc;
       if (navigator.vibrate) try { navigator.vibrate([15, 40, 15]); } catch (er) {}
+      if (pull) pullAll(rc, g);
       return;
     }
+    popRec(rc, g);
+    if (pull) pullAll(rc, g);
+  }
+  function popRec(rc, g) { // 원반이 돌며 터지고 점수
     rc.st = "hit"; rc.t = 0; rc.spin = 30;
     fx.hit(rc.x, rc.y, rc.r, rc.col.c);
-    var pts = Math.round(rc.col.pts * g.mul / 10) * 10;
+    var pts = Math.round(rc.col.pts * g.mul * (rc.pm || 1) / 10) * 10;
     score += pts; pop(rc.x, rc.y + rc.r * 0.2, "+" + pts, rc.col.c);
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (er) {}
   }
@@ -418,14 +447,16 @@
     ctx.restore();
   }
   // 보너스 원반 위 "꾹!" (누르고 있어야 그림을 그림)
+  function wantOf(rc) { return rc.want || (rc.want = host.bonusShape && host.bonusShape(rc.col.id) || {}); } // 이 보너스 원반이 누구의 무엇인지 (한 번 정하면 그대로)
   function drawHold(rc) {
+    var word = wantOf(rc).shape === "strings" ? "톡!" : "꾹!"; // 인형 줄은 누르고 있지 않아도 됨
     var fs = Math.max(11, rc.r * 0.42), y = rc.y - rc.r * 1.12 - Math.abs(Math.sin(lastMs / 180)) * 4;
     ctx.save();
     ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
     ctx.font = "900 " + fs.toFixed(0) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.lineWidth = fs * 0.22; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.strokeText("꾹!", rc.x, y);
+    ctx.lineWidth = fs * 0.22; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.strokeText(word, rc.x, y);
     ctx.shadowColor = "rgba(" + rc.col.c + ",1)"; ctx.shadowBlur = fs * 0.6;
-    ctx.fillStyle = "rgb(" + rc.col.c + ")"; ctx.fillText("꾹!", rc.x, y);
+    ctx.fillStyle = "rgb(" + rc.col.c + ")"; ctx.fillText(word, rc.x, y);
     ctx.restore();
   }
   function drawMiss(dt) {
@@ -510,7 +541,12 @@
       var down = b % (host.barBeats() || 4) === 0;
       rp.beat((down ? 1.6 : 1) * power);
       if (host.canSpawn(b) && b % host.every() === 0) spawn();
+      if (str && str.on(b) && str.left(b) > 0) spawnExtra(str.fill(host.orbs ? host.orbs() : 0) - RECS.filter(function (r) { return r.extra && (r.st === "in" || r.st === "idle"); }).length);
     }
+    // 인형 줄이 끝나면 남은 덤 구슬은 바로 사라짐 (칠 수 없는 구슬이 남아 있지 않게)
+    var tn = tied();
+    if (wasTied && !tn && !mainDraw()) RECS.forEach(function (r) { if (r.extra && (r.st === "in" || r.st === "idle")) { r.st = "out"; r.t = 0; } });
+    wasTied = tn;
     // 반 박자마다: 누르고 있는 보너스 원반이 한 칸씩 그림
     var hb = Math.floor(t / (30 / curBpm));
     if (hb !== lastHalf && hb >= 0) {
@@ -561,6 +597,8 @@
     ctx.fillStyle = "rgba(20,14,24,0.92)"; ctx.fillRect(bx + bw * 0.04, by + bh * 0.03, bw * 0.92, bh * 0.94);
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
     bn.draw(ctx, dt, RECS); // 보너스 그림(네온 먹물 자국)
+    var knot = tied(); // 인형 줄이 묶인 동안엔 덤으로 뜬 구슬도 칠 수 있음
+    if (str) str.draw(ctx, board, RECS, beatNow(), dt);
     // 얼굴 태극 원반: 생김 → 기다림 → (누름: 돌며 불꽃 · 사라짐) / (안 누름: 오므라듦)
     for (var ri = RECS.length - 1; ri >= 0; ri--) {
       var rc = RECS[ri];
@@ -577,7 +615,7 @@
         if (rc.t > LIFE) {
           var dg = drawingGrade();
           if (dg) hitRec(rc, dg); // 보너스 그림 그리는 동안 사라지는 원반: MISS 대신 그 판정 그대로 점수
-          else { rc.st = "out"; rc.t = 0; missAt(rc.x, rc.y - rc.r); } // 놓침
+          else { rc.st = "out"; rc.t = 0; if (!rc.extra) missAt(rc.x, rc.y - rc.r); } // 놓침 (덤으로 뜬 구슬은 MISS 없이 사라짐)
         }
       } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
         rc.s = rc.mini ? 0.42 : 1.05;
@@ -614,8 +652,8 @@
       }
       rc.r = bw * RR * Math.max(0.01, rc.s);
       drawRecord(rc);
-      if (!rc.extra && (rc.st === "in" || rc.st === "idle")) drawCue(rc);
-      if (!rc.extra && (showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
+      if ((!rc.extra || knot) && (rc.st === "in" || rc.st === "idle")) drawCue(rc);
+      if ((!rc.extra || knot) && (showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
       if (rc.col.bonus && !rc.extra && !mainDraw() && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
     }
     drawMiss(dt);
@@ -628,7 +666,7 @@
 
   function reset() {
     RECS.length = 0; pops = []; judges = []; results = []; score = 0; combo = 0; holdRec = null; holdKey = holdPtr = -1;
-    lastBeat = lastHalf = -1; shake = 0;
+    lastBeat = lastHalf = -1; shake = 0; if (str) str.reset();
   }
   return {
     setBoard: function (r) { board = r; }, update: update, draw: draw, down: down, reset: reset,

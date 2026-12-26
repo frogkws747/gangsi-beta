@@ -18,8 +18,14 @@
     beatTime: function () { return P.t() - song.firstBeatSec - (L.settings.offsetMs || 0) / 1000; },
     bpm: function () { return song.bpm; },
     barBeats: function () { return song.beatsPerBar || 4; },
-    canSpawn: function (b) { var s = P.section(); return !!s && s.type === "play" && (!S.arena || !!noteBeats[b]); },
-    every: function () { var s = P.section(); return S.arena || (s && s.phase >= 2) ? 1 : 2; },
+    canSpawn: function (b) {
+      var s = P.section();
+      if (!s || s.type !== "play") return false;
+      if (S.arena) return !!noteBeats[b];
+      var m = song.discBeats && song.discBeats[s.phase]; // 왈츠처럼 원반이 나오는 박을 곡이 정한 경우
+      return !m || m.charAt(b % m.length) === "1";
+    },
+    every: function () { var s = P.section(); return S.arena || song.discBeats || (s && s.phase >= 2) ? 1 : 2; },
     onHit: function (g, errMs) { P.discHit(g, errMs); },
     onStep: function () { P.discCombo(); }, // 그림 한 칸마다 콤보 +1 (판 위 콤보와 위쪽 콤보 숫자를 같게)
     onMiss: function () { P.discMiss(); },
@@ -63,7 +69,9 @@
   var how = document.querySelector(".how");
   // 시작 화면의 진행 순서 · 화면 안내도 원반 방식으로 (예전 획 긋기 설명이 남아 있었음)
   var flow = document.querySelector(".flow");
-  if (flow) flow.innerHTML = "<li><b>1페이즈</b> 2박마다 원반 하나</li>" +
+  if (flow && song.discHow && !S.arena) flow.innerHTML = song.discHow.map(function (t, i) { return "<li><b>" + (i + 1) + "페이즈</b> " + t + "</li>"; }).join("") +
+    '<li class="dance">5콤보 이상이면 빨강·금색 보너스 원반</li>';
+  else if (flow) flow.innerHTML = "<li><b>1페이즈</b> 2박마다 원반 하나</li>" +
     "<li><b>2페이즈부터</b> 박자마다 원반</li>" +
     '<li class="dance">5콤보 이상이면 빨강·금색 보너스 원반</li>';
   var rot = document.querySelector(".rotate-tip");

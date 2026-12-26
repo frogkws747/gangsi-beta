@@ -10,7 +10,7 @@
  */
 (function () {
   var LIST = [
-    { id: "gaksital", name: "각시탈 인형귀", color: "#ff5a5a", feel: "burn", skills: ["실 묶기", "인형 저주"] },
+    { id: "gaksital", name: "각시탈 인형귀", color: "#ff5a5a", feel: "burn", skills: ["실 묶기", "인형 저주"], song: "gaksital_smile" },
     { id: "dalgyal", name: "달걀귀신", color: "#b48cff", feel: "sleep", skills: ["거울 저주", "공허 파동"] },
     { id: "mukkae", name: "배달 먹깨비", color: "#ff8a2a", feel: "fire", skills: ["몽둥이 내리치기", "불꽃 한입"] },
     { id: "yageun", name: "야근 처녀귀신", color: "#6fe6ff", feel: "ice", skills: ["원혼의 비명", "머리채 휘두르기"] },

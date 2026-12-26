@@ -16,8 +16,8 @@
 
   // 정화한 원귀 = 그림 동료
   G.won().forEach(function (id) {
-    var sp = G.byId(id);
-    B.UNITS[id] = { name: sp.name, tag: "정화한 원귀", atk: 5, theme: "ga", kind: "sprite", spr: "ev_" + id, icon: G.img(id, "portrait") };
+    var sp = G.byId(id), own = sp.song && L.rewards && L.rewards.has("pet_" + id); // 기억을 되찾아 주면 자기 곡이 시너지 곡
+    B.UNITS[id] = { name: sp.name, tag: "정화한 원귀", atk: 5, theme: own ? sp.song : "ga", kind: "sprite", spr: "ev_" + id, icon: G.img(id, "portrait") };
   });
 
   // 하급 원귀 = 그림 동료 (상대 부하로도 나오고, 정화하면 내 파티에도 넣을 수 있음)
@@ -32,7 +32,13 @@
   var sp = low ? { id: low.id, name: low.name, color: low.color, feel: "burn", skills: low.skills, low: true }
     : G.byId(params.get("spirit")) || G.next();
   sp.img = function (pose) { return sp.low ? G.lowImg(sp.id, pose) : G.img(sp.id, pose); };
-  var expert = !low && G.expert(sp) && S.SONG && S.SONG.id === sp.song;
+  // 익스퍼트: 이미 정화해서 곡까지 얻은 대장과, 그 대장의 곡으로 다시 싸울 때만 (첫 만남은 늘 쉬움)
+  function songNow() { // battle_main.js 와 같은 순서: 주소 ?song= → 고른 메인 음악
+    if (params.get("song")) return S.SONG && S.SONG.id;
+    try { var sv = JSON.parse(window.localStorage.getItem("gangsi_battle_setup_v2") || "null"), tr = sv && sv.main && B.track(sv.main); if (tr && tr.song) return tr.song; } catch (e) {}
+    return S.SONG && S.SONG.id;
+  }
+  var expert = !low && G.expert(sp) && G.isWon(sp.id) && !!(L.rewards && L.rewards.has("pet_" + sp.id)) && songNow() === sp.song;
   B.spirit = sp;
   if (low) B.spiritLow = "lw_" + low.id; // 내 파티에 있으면 빼고 다른 동료로
   // 하급 원귀전 = 1대1 (그림 없는 떠돌이 원귀 부하는 안 나옴). 대장 본인만 공격

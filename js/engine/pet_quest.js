@@ -15,6 +15,8 @@
  *           완주 못 하고 돌아오면 다시 말 걸 때 retry 대사 → 다시 도전. (play.html ?from=pet 이 완주를 기록)
  *   album : 동료가 되면 함께 얻는 앨범 { title, song } — rewards.give("pet_" + id) 로 그 곡이 열린다(stage_records.js)
  *   reward: 있으면 "pet_"+id 대신 이 보상을 준다(유나 = "yuna": 배틀 동료 · 마을 펫 · 앨범). 이미 그 보상이 있으면 동료로 친다
+ *   story : 배틀로 이미 동료가 된 원귀의 기억 찾기. 그 원귀(story = 원귀 id)를 정화한 뒤에만 열린다. pet = 마을에서 따라올 때 이름
+ *           (window.GangsiStories 에 담아 둠 — js/data/quest_gaksital.js 처럼 이야기마다 파일 하나)
  * 진행 상황은 localStorage "gangsi.petQuest" 에 저장. 주소 ?petreset=1 은 처음부터, ?pet=nabi · ?pet=all 은 바로 얻기(테스트 서버에서만).
  * 미미: 첫 퀘스트(당산나무). 보상 "mimi" 라 동료가 되면 mimi_pet.js 가 owned() 목록 앞에 붙여 따라오게 한다.
  *   대사 한 줄에 cut: "그림 주소" 를 붙이면 대화 도중 컷신 그림이 뜬다(cut: false 면 내림).
@@ -336,6 +338,8 @@
     }
   ];
 
+  PETS = PETS.concat(window.GangsiStories || []); // 원귀의 기억 찾기
+
   // ---------- 저장 ----------
   var KEY = "gangsi.petQuest";
   var st = {};
@@ -368,7 +372,10 @@
     return !!(p.reward && Rw && Rw.has(p.reward)); // 예전에 곡 보상으로 이미 얻은 동료(유나)
   }
   function isNight() { var T = M.engine.mapTime; return T ? T.isNight() : true; }
-  function here(p, info) { return !owned(p) && info.mapId === p.npc.map && (!p.night || isNight()); } // 지금 지도에 서 있나
+  // 열렸나: 원귀 이야기는 그 원귀를 이긴 다음부터
+  function open(p) { return !owned(p) && (!p.story || !!(window.GangsiSpirits && window.GangsiSpirits.isWon(p.story))); }
+  function follows(p) { var MP = M.engine.mapPet; return !!(p.story && MP && MP.following && MP.following().indexOf(p.pet) >= 0); }
+  function here(p, info) { return open(p) && info.mapId === p.npc.map && (!p.night || isNight()); } // 지금 지도에 서 있나
 
   // ---------- 화면(대화창 · 퀘스트 안내 · 동료 축하) ----------
   var ui = document.getElementById("village-ui");
@@ -407,7 +414,7 @@
     else if (ln && typeof ln === "object") { who = ln.who; text = ln.text; }
     var sp = who && SPEAKERS[who];
     face.src = sp ? sp.face : p.face;
-    nameEl.textContent = sp ? sp.name : owned(p) ? p.name + " · 동료" : (p.unknown || p.name) + " · 동료 퀘스트"; // 이름을 되찾기 전엔 '이름 모를' 이름으로
+    nameEl.textContent = sp ? sp.name : owned(p) ? p.name + " · 동료" : (p.unknown || p.name) + (p.story ? " · 기억 찾기" : " · 동료 퀘스트"); // 이름을 되찾기 전엔 '이름 모를' 이름으로
     textEl.innerHTML = text;
     // 컷신: 대사에 cut 이 있으면 그 그림을 띄우고, 다음 cut 이 나오거나 cut: false 이거나 대화가 끝날 때까지 둔다
     if (ln && typeof ln === "object" && "cut" in ln) {
@@ -453,7 +460,7 @@
     buildUi();
     if (!joinEl) return;
     var song = p.album && window.GangsiLab && window.GangsiLab.stage && window.GangsiLab.stage.SONGS[p.album.song];
-    joinEl.innerHTML = '<img src="' + p.face + '" alt="" /><b>새 동료!</b><span>' + p.name + josa(p.name, "이", "가") + " 일행이 되었다</span>" +
+    joinEl.innerHTML = '<img src="' + p.face + '" alt="" /><b>' + (p.joined ? '<i style="font-style:normal;white-space:nowrap">' + p.joined.title + "</i>" : "새 동료!") + "</b><span>" + (p.joined ? p.joined.text : p.name + josa(p.name, "이", "가") + " 일행이 되었다") + "</span>" +
       (p.album ? '<em class="pq-album">앨범 획득 · ' + p.album.title + (song ? "<small>" + (p.album.got || "「" + song.title + "」 곡이 열렸어요") + "</small>" : "") + "</em>" : "");
     joinEl.classList.remove("hidden");
     joinTimer = p.album ? 4.6 : 3.2;
@@ -513,7 +520,7 @@
     lastKey = key;
     for (var i = 0; i < PETS.length; i++) {
       var p = PETS[i], s = stepOf(p);
-      if (owned(p)) continue;
+      if (!open(p)) continue;
       var at = p.steps[s].at;
       var atNpc = here(p, info) && near(info, p.npc.map, p.npc.col, p.npc.row);
       if (at === "npc" && atNpc) { advance(p); return; }
@@ -527,6 +534,7 @@
   function npcOf(p) {
     if (!npcObj[p.id]) {
       if (p.id === "yuna" && M.engine.addSpriteSet) M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);
+      if (p.story && M.engine.addSpriteSet) M.engine.addSpriteSet(p.sprite, p.sprite + "_", ["front", "back", "left", "right", "action"]);
       npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.npcSprite || p.sprite, col: p.npc.col, row: p.npc.row,
         px: p.npc.col * TILE + TILE / 2 + (p.npc.dx || 0), py: p.npc.row * TILE + TILE * 0.62 + (p.npc.dy || 0), facing: p.npc.facing || "down", near: false, h: p.h };
     }
@@ -540,6 +548,7 @@
       for (var i = 0; i < PETS.length; i++) {
         var p = PETS[i];
         if (!here(p, info)) continue;
+        if (stepOf(p) === 0 && follows(p)) continue; // 아직 시작 전이고 따라다니는 중이면 옆에 있으니 따로 세우지 않음
         var o = npcOf(p);
         o.near = Math.abs(info.col - o.col) <= 1 && Math.abs(info.row - o.row) <= 1;
         items.push({ kind: "npc", y: o.py, obj: o });
@@ -593,7 +602,7 @@
       check(info);
       for (var i = 0; i < PETS.length; i++) {
         var p = PETS[i], s = stepOf(p);
-        if (owned(p)) continue;
+        if (!open(p)) continue;
         var at = p.steps[s].at;
         if (here(p, info)) {
           var o = npcOf(p);
@@ -610,13 +619,20 @@
     owned: function () { return PETS.filter(function (p) { return owned(p) && !p.reward; }).map(function (p) { return { id: p.id, sprite: p.sprite, name: p.name, h: p.h }; }); },
     stepOf: function (id) { for (var i = 0; i < PETS.length; i++) if (PETS[i].id === id) return stepOf(PETS[i]); return -1; },
     talking: function () { return !!talk; },
+    // 이야기 도중(1단계를 들은 뒤)엔 그 자리에서 기다리므로 따라오는 줄에서 잠깐 빠진다 (mimi_pet.js)
+    waiting: function (petId) { return PETS.some(function (p) { return p.story && p.pet === petId && open(p) && stepOf(p) > 0; }); },
+    // 이제 시작할 수 있는 원귀 이야기의 안내 한 줄 (next_goal.js)
+    storyGoal: function () { for (var i = 0; i < PETS.length; i++) if (PETS[i].story && open(PETS[i]) && stepOf(PETS[i]) === 0) return PETS[i].goal; return ""; },
     // 미니맵(minimap.js)에 찍을 퀘스트 목표: 진행 중인 펫 전부 + 아직 시작 안 한 펫 중 맨 앞 하나
     targets: function () {
-      var out = [], fresh = false;
-      PETS.forEach(function (p) {
-        if (owned(p)) return;
+      var out = [], fresh = false, Rw = window.GangsiLab && window.GangsiLab.rewards;
+      // 원귀 이야기는 안내 글(next_goal.js)과 같은 차례로: 미미를 만난 뒤면 맨 앞
+      var list = PETS.slice();
+      if (Rw && Rw.has("mimi")) list.sort(function (a, b) { return (b.story ? 1 : 0) - (a.story ? 1 : 0); });
+      list.forEach(function (p) {
+        if (!open(p)) return;
         var s = stepOf(p), at = p.steps[s].at;
-        if (s === 0) { if (fresh) return; fresh = true; }
+        if (s === 0 && !p.story) { if (fresh) return; fresh = true; }
         if (at === "npc") out.push({ map: p.npc.map, col: p.npc.col, row: p.npc.row, mark: s === 0 ? "!" : "?", name: p.unknown || p.name, night: !!p.night });
         else out.push({ map: at.map, col: at.col, row: at.row, mark: "✦", name: p.steps[s].item || "단서", night: false });
       });

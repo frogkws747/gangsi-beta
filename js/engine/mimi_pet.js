@@ -55,7 +55,7 @@
     return list;
   }
   function sync(lead) {
-    var want = wanted();
+    var Q = M.engine.petQuest, want = wanted().filter(function (w) { return !(Q && Q.waiting && Q.waiting(w.id)); }); // 이야기 도중 그 자리에서 기다리는 동료는 잠깐 빠짐
     for (var i = 0; i < want.length; i++) {
       var w = want[i], p = pets[i];
       if (p && p.id === w.id) { p.obj.sprite = w.sprite; continue; } // 황금 옷 갈아입기 등
