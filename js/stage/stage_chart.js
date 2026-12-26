@@ -11,9 +11,10 @@
   S.SONG = {
     id: "gravity_anchor",
     title: "Gravity Anchor",
-    artist: "이단 강시 사무소 OST",
-    owner: "mimi", // 음악 저장고 LP 라벨 얼굴 (첫 곡 = 미미의 곡)
-    ownerName: "미미",
+    artist: "5년 후, 삼촌이라 부르며 툴툴대는 미미 · 이단 강시 사무소 OST",
+    owner: "mimi", // 음악 저장고 LP 라벨 얼굴 (지금 = 5년 후 미미의 곡)
+    ownerName: "5년 후 미미",
+    needReward: "mimi", // 첫 퀘스트를 끝내면 「엄마의 노래」(stage_song_mimi.js)와 같이 열림
     cover: "./assets/stage/neon_bagua.jpg", // 곡 고르기 카드 배경
     preview: 62, // 곡 고르기 미리듣기 시작(초)
     lpColor: "#4a6cf0", // 음악 저장고 LP판 라벨 색

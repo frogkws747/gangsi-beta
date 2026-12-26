@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26w";
+      var BUILD = "2026-12-26x";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -130,21 +130,22 @@
   <script src="./js/lab/lab_fx.js?v=7"></script>
   <script src="./js/lab/lab_fx2.js?v=6"></script>
   <script src="./js/lab/lab_fire.js?v=11"></script>
-  <script src="./js/stage/stage_chart.js?v=13"></script>
+  <script src="./js/stage/stage_chart.js?v=14"></script>
+  <script src="./js/stage/stage_song_mimi.js?v=1"></script>
   <script src="./js/stage/stage_song_nabi.js?v=11"></script>
   <script src="./js/stage/stage_song_hwarang.js?v=12"></script>
   <script src="./js/stage/stage_song_yuna.js?v=7"></script>
   <script src="./js/stage/stage_song_riri.js?v=5"></script>
   <script src="./js/stage/stage_song_sora.js?v=1"></script>
-  <script src="./js/stage/stage_beats.js?v=9"></script>
+  <script src="./js/stage/stage_beats.js?v=10"></script>
   <script src="./js/stage/stage_tap.js?v=3"></script>
   <script src="./js/stage/stage_hangul.js?v=2"></script>
-  <script src="./js/stage/stage_records.js?v=13"></script>
+  <script src="./js/stage/stage_records.js?v=14"></script>
   <script src="./js/stage/stage_clips.js?v=8"></script>
   <script src="./js/stage/stage_stems.js?v=1"></script>
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_layout.js?v=11"></script>
-  <script src="./js/battle/battle_rules.js?v=15"></script>
+  <script src="./js/battle/battle_rules.js?v=16"></script>
   <script src="./js/data/spirits.js?v=5"></script>
   <script src="./js/battle/battle_spirits.js?v=8"></script>
   <script src="./js/battle/battle_scene.js?v=2"></script>
@@ -154,7 +155,7 @@
   <script src="./js/battle/battle_field.js?v=21"></script>
   <script src="./js/battle/battle_power_fx.js?v=1"></script>
   <script src="./js/battle/battle_feel.js?v=5"></script>
-  <script src="./js/battle/battle_main.js?v=36"></script>
+  <script src="./js/battle/battle_main.js?v=37"></script>
   <script src="./js/data/pet_growth.js?v=1"></script>
   <script src="./js/battle/battle_growth.js?v=3"></script>
   <script src="./js/data/hero.js?v=1"></script>
@@ -169,7 +170,7 @@
   <script src="./js/stage/disc_game.js?v=12"></script>
   <script src="./js/stage/stage_main.js?v=30"></script>
   <script src="./js/stage/pet_bonus.js?v=8"></script>
-  <script src="./js/engine/pet_info.js?v=3"></script>
+  <script src="./js/engine/pet_info.js?v=4"></script>
   <script src="./js/stage/stage_disc.js?v=14"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>

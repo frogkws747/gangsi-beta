@@ -5,7 +5,7 @@
  * - L.records.has(songId)
  * - L.albums: 앨범 목록. 앨범의 곡을 모두 C 등급 이상으로 깨면 보상(펫 등)을 준다.
  * - L.rewards.has("mimi") / L.rewards.check(): 새로 얻은 보상 id 목록 (주소에 ?mimi=1 이면 시험용으로 바로 받음)
- * - 미미 황금 옷: 첫 앨범을 S 랭크로 깨면 (시험: ?mimigold=1). L.rewards.mimiSkin() = 지금 입은 옷 그림 이름
+ * - 미미 황금 옷: Gravity Anchor 를 S 랭크로 깨면 (시험: ?mimigold=1). L.rewards.mimiSkin() = 지금 입은 옷 그림 이름
  */
 (function () {
   var L = (window.GangsiLab = window.GangsiLab || {});
@@ -61,7 +61,9 @@
   // ---------- 앨범 · 보상 ----------
   // 곡을 더 만들면 songs 에 곡 id 를 넣는다. 다 깨면 reward 를 받는다.
   L.albums = [
-    { id: "album1", title: "첫 앨범", songs: ["gravity_anchor"], reward: "mimi", goldReward: "mimi_gold" },
+    // 첫 퀘스트(당산나무)를 끝내면 미미 + 앨범 2장(5년 전 · 5년 후)을 같이 얻음
+    { id: "album_mom", title: "미미의 앨범 · 5년 전", songs: ["mimi_mom"], reward: "mimi" },
+    { id: "album1", title: "미미의 앨범 · 5년 후", songs: ["gravity_anchor"], needReward: "mimi", goldReward: "mimi_gold" },
     // 펫 퀘스트로 동료가 생기면 그 동료의 앨범이 열린다 (pet_quest.js 가 rewards.give("pet_나비") 를 부름)
     { id: "album_nabi", title: "나비의 앨범", songs: ["nabi_sunday"], needReward: "pet_nabi" },
     { id: "album_riri", title: "리리의 앨범", songs: ["riri_picture"], needReward: "pet_riri" }, // 리리 퀘스트(pet_quest.js)
@@ -70,7 +72,7 @@
     { id: "album_sora", title: "소라의 앨범", songs: ["sora_rail"], needReward: "pet_sora" } // 소라 퀘스트(pet_quest.js · 중앙역 도심)
   ];
   L.REWARD_INFO = {
-    mimi: { title: "첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 졸졸 따라다니고 배틀에도 함께 나가요", img: "./assets/chars/mimi_portrait.webp?v=1" },
+    mimi: { title: "앨범 2장 획득!", name: "아기 강시 미미", desc: "「엄마의 노래」(5년 전) · 「Gravity Anchor」(5년 후)를 얻었어요. 미미는 마을에서 졸졸 따라다니고 배틀에도 함께 나가요", img: "./assets/chars/mimi_portrait.webp?v=1" },
     yuna: { title: "유나가 함께해요!", name: "아이돌 강시 유나", desc: "부적 대전 동료 + 마을에서 졸졸 따라다녀요", img: "./assets/chars/yuna_portrait.webp?v=1" },
     pet_riri: { title: "새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
     pet_sora: { title: "새 앨범 획득!", name: "소라의 앨범", desc: "소라의 마음에서 읽어 낸 곡 「레일 위 올라타」가 곡 고르기에 열렸어요", img: "./assets/chars/sora_portrait.webp?v=2" },
@@ -123,7 +125,7 @@
       var testGold = /[?&]mimigold=1\b/.test(window.location.search);
       for (var i = 0; i < L.albums.length; i++) {
         var al = L.albums[i];
-        if (!got[al.reward] && (albumCleared(al) || ((test || testGold) && al.reward === "mimi"))) {
+        if (al.reward && !got[al.reward] && (albumCleared(al) || ((test || testGold) && al.reward === "mimi"))) {
           got[al.reward] = { at: Date.now(), album: al.id };
           fresh.push(al.reward);
         }

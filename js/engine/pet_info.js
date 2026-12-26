@@ -11,7 +11,7 @@
   if (!GR || !PB || !DB) return;
   // 퀘스트 펫 소개. atk · role 은 battle_rules.js · battle_impact.js 와 같은 값
   var WHO = {
-    mimi: { name: "미미", tag: "아기 강시", atk: 3, role: "마법형", battle: true, more: "릴 3칸이 모두 미미면 체력 +10" },
+    mimi: { name: "미미", tag: "아기 강시", atk: 3, role: "마법형", battle: true, song: "엄마의 노래", more: "릴 3칸이 모두 미미면 체력 +10" },
     yuna: { name: "유나", tag: "아이돌 강시", atk: 4, role: "마법형", battle: true, song: "꼭대기까지" },
     riri: { name: "리리", tag: "그래피티 강시", atk: 4, role: "공격형", battle: true, song: "가질 수 없는 그림", v: 2 },
     sora: { name: "소라", tag: "스케이터 강시", atk: 4, role: "공격형", battle: true, song: "레일 위 올라타", v: 2 },

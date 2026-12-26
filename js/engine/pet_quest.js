@@ -18,7 +18,7 @@
  * 진행 상황은 localStorage "gangsi.petQuest" 에 저장. 주소 ?petreset=1 은 처음부터, ?pet=nabi · ?pet=all 은 바로 얻기(테스트 서버에서만).
  * 미미: 첫 퀘스트(당산나무). 보상 "mimi" 라 동료가 되면 mimi_pet.js 가 owned() 목록 앞에 붙여 따라오게 한다.
  *   대사 한 줄에 cut: "그림 주소" 를 붙이면 대화 도중 컷신 그림이 뜬다(cut: false 면 내림).
- * map_travel.js 뒤에 불러온다.
+ * map_travel.js 뒤에 불러온다. (컷신 효과·노래는 cut_fx.js)
  */
 (function () {
   var M = window.Moshan;
@@ -31,25 +31,28 @@
   var I = "\u0001"; // 줄 앞에 붙이면 이단이 말함(물건을 주웠을 때 같은 혼잣말)
   var PETS = [
     {
-      // 「이단의 첫 가락」 — 첫 동료. 당산나무 아래 울던 아기 강시. 이단이 처음으로 영혼의 기억(환영)을 보고 마음속 가락을 듣는다.
-      //   = 이단이 자기 능력을 처음 깨닫는 이야기. 대사 중 cut 은 컷신 그림(assets/stage/mimi_cut1~8.webp).
-      // 동료가 되면 보상 "mimi"(첫 앨범 · 마을 펫) — 예전에 첫 곡으로 미미를 얻은 저장은 이미 동료로 친다.
-      id: "mimi", name: "미미", unknown: "당산나무 아래 아기 강시", sprite: "mimi", h: 70, reward: "mimi",
-      album: { title: "첫 앨범", song: "gravity_anchor" },
+      // 「엄마의 노래」 — 첫 동료. 5년 전 당산나무 아래 울던, 500년도 더 전에 기억을 잃은 아기 강시. 이단이 처음으로 영혼의 기억(환영)을 보고 마음속 가락을 듣는다.
+      //   = 이단이 자기 능력을 처음 깨닫는 이야기. "5년 전이었다" 로 시작해 끝에 지금(5년 후, 삼촌이라 부르며 툴툴대는 미미)으로 돌아온다.
+      //   대사 중 cut 은 컷신 그림, song 은 그때부터 깔리는 노래 시각(초) · vol 은 크기 (cut_fx.js: 선율에 맞춰 하트 · 별가루)
+      // 동료가 되면 보상 "mimi"(앨범 2장 · 동료) — 예전에 첫 곡으로 미미를 얻은 저장은 이미 동료로 친다.
+      id: "mimi", name: "미미", unknown: "당산나무 아래 아기 강시", sprite: "mimi", h: 70, reward: "mimi", tune: "mimi_mom",
+      album: { title: "미미의 앨범 2장", song: "mimi_mom", got: "5년 전 「엄마의 노래」 · 5년 후 「Gravity Anchor」 두 곡이 열렸어요" },
       face: "./assets/chars/mimi_portrait.webp?v=1",
       npc: { map: "mosanVillage", col: 2, row: 6, facing: "right" }, // 마을 왼쪽 위 당산나무 아래
       steps: [
         {
           at: "npc",
           say: [
-            { who: "idan", cut: "./assets/stage/mimi_cut1.webp?v=2", text: "(당산나무 아래… 아주 작은 강시가 무릎을 끌어안고 떨고 있다. 한쪽 발엔 신발이 없다.)" },
+            { who: "idan", cut: "./assets/stage/mimi_cut1.webp?v=2", song: 0.6, vol: 0.18, text: "<b>미미와의 만남은, 5년 전이었다.</b>" },
+            { who: "idan", text: "(당산나무 아래… 아주 작은 강시가 무릎을 끌어안고 떨고 있다. 한쪽 발엔 신발이 없다.)" },
             { who: "idan", text: "\"…아기 강시? 괜찮아, 무서워하지 마. 나 나쁜 도사 아니야.\"" },
             { who: "idan", text: "\"…아니, 모산파에서 쫓겨났으니 도사도 아니지만.\"" },
             "…흐, 흐윽… 미… 미…",
             { who: "idan", cut: "./assets/stage/mimi_cut2.webp?v=1", text: "(손을 내밀자, 작은 손이 소매 끝을 꼭 붙잡는다.)" },
-            { who: "idan", cut: "./assets/stage/mimi_cut3.webp?v=1", text: "(그 순간 — 눈앞이 따뜻하게 번진다. 등불 켜진 방, 흥얼거리는 자장가, 작은 발에 <b>꽃신</b>을 신겨 주는 손…)" },
-            { who: "idan", text: "\"…방금 그건 뭐지? 이 아이의… 기억?\"" },
-            { who: "idan", cut: "./assets/stage/mimi_cut4.webp?v=1", text: "\"그리고 이 노래… 귀가 아니라 가슴으로 들려. 이 아이 마음속에서 울리고 있어.\"" },
+            { who: "idan", cut: "./assets/stage/mimi_cut3.webp?v=1", vol: 0.45, text: "(그 순간 — 눈앞이 따뜻하게 번진다. 등불 켜진 방, 흥얼거리는 노랫소리, 작은 발에 <b>꽃신</b>을 신겨 주는 손…)" },
+            { who: "idan", text: "\"…방금 그건 뭐지? 이 아이의… 기억? 저 집도, 옷도… <b>500년</b>도 더 된 옛날이잖아.\"" },
+            { who: "idan", text: "\"그럼 넌… 500년이 넘도록, 네 이름도 잊은 채 혼자 있었던 거야?\"" },
+            { who: "idan", cut: "./assets/stage/mimi_cut4.webp?v=1", vol: 0.6, text: "\"그리고 이 노래… 귀가 아니라 가슴으로 들려. 이 아이 마음속에서 울리고 있어.\"" },
             { who: "idan", text: "\"모산파에선 부적으로 영혼을 묶으라고만 가르쳤는데… 나는 <b>영혼의 마음이 들리는 거</b>였구나.\"" },
             { who: "idan", text: "\"환영 속 그 꽃신… 검은 비단에 빨간 꽃. 네가 잃어버린 건 그거지? 찾아 줄게. 여기서 기다려.\"" },
             "…미… (고개를 끄덕이며 소매를 놓는다)"
@@ -60,18 +63,19 @@
           at: { map: "mosanVillage", col: 1, row: 7 },
           item: "아기 꽃신",
           say: [
-            { who: "idan", cut: "./assets/stage/mimi_cut5.webp?v=1", text: "(당산나무 뿌리 틈, 이끼 사이에서 무언가 희미하게 빛난다 — 검은 비단에 빨간 꽃 자수. 환영에서 본 그 꽃신이다.)" },
+            { who: "idan", cut: "./assets/stage/mimi_cut5.webp?v=1", song: 27.4, vol: 0.35, text: "(당산나무 뿌리 틈, 이끼 사이에서 무언가 희미하게 빛난다 — 검은 비단에 빨간 꽃 자수. 환영에서 본 그 꽃신이다.)" },
             { who: "idan", text: "\"…이렇게 가까이 있었는데. 혼자서는 못 찾았구나.\"" }
           ],
           tracker: "꽃신을 아기 강시에게 · 모산리 당산나무 아래"
         },
         {
           at: "npc",
-          purify: { song: "gravity_anchor", button: "정화의 부적 그리기" },
+          purify: { song: "mimi_mom", button: "정화의 부적 그리기" },
           say: [
             "…! (꽃신을 보자 눈이 동그래진다)",
-            { who: "idan", text: "(꽃신을 신겨 주자, 가슴속 가락이 또렷하게 울린다.)" },
-            { who: "idan", cut: "./assets/stage/mimi_cut6.webp?v=1", text: "\"붓 끝이 안 떨려… 이 가락에 맞추면 부적을 그을 수 있을 것 같아!\"" },
+            { who: "idan", cut: "./assets/stage/mimi_mom_walk.webp?v=1", song: 40.7, vol: 0.45, text: "(꽃신을 신겨 주자, 환영이 또 번진다. 꽃잎 날리는 봄길, 엄마 손을 꼭 잡고 노란 나비를 쫓는 아이.)" },
+            { who: "idan", text: "\"엄마가 불러 주던 노래였구나. <b>「엄마의 노래」</b>… 이제 또렷하게 들려.\"" },
+            { who: "idan", cut: "./assets/stage/mimi_cut6.webp?v=1", vol: 0.6, text: "\"붓 끝이 안 떨려… 이 가락에 맞추면 부적을 그을 수 있을 것 같아!\"" },
             { who: "idan", text: "\"박자에 맞춰 <b>정화의 부적</b>을 끝까지 그릴게. 조금만 참아.\"" }
           ],
           retry: [
@@ -79,12 +83,19 @@
             { who: "idan", text: "\"괜찮아. 다시 한 번, 그 가락 그대로.\"" }
           ],
           after: [
-            { cut: "./assets/stage/mimi_cut7.webp?v=1", text: "…미미! (처음으로 또박또박) 엄마가… 미미라고 불렀어!" },
-            "꽃신 신고 아장아장 걸으면, 엄마가 노래 불러 줬어. 이제 다 기억나!",
+            { cut: "./assets/stage/mimi_cut7.webp?v=1", song: 134.4, vol: 0.5, text: "…미미! (처음으로 또박또박) 엄마가… 미미라고 불렀어!" },
+            { cut: "./assets/stage/mimi_mom_step.webp?v=1", text: "꽃신 신고 아장아장 걸으면, 엄마가 두 팔 벌려 기다려 줬어." },
+            { cut: "./assets/stage/mimi_mom_braid.webp?v=1", text: "머리도 땋아 줬어. 빨간 댕기로, 이렇게 양쪽으로!" },
+            { cut: "./assets/stage/mimi_mom_snow.webp?v=1", text: "눈 오는 날엔 죽도 떠먹여 주고… 잠들 때까지 노래 불러 줬어. 이제 다 기억나!" },
+            { cut: "./assets/stage/mimi_mom_hug.webp?v=1", text: "엄마는 멀리 있어도 괜찮아. 엄마 노래가 미미 안에 있으니까!" },
             { who: "idan", text: "\"미미. 예쁜 이름이다.\"" },
             { who: "idan", text: "\"…너처럼 길을 잃은 영혼이 또 있겠지? 이제 알 것 같아. 내가 할 일이 뭔지.\"" },
             { cut: "./assets/stage/mimi_cut8.webp?v=1", text: "미미도 같이 갈래! 도사님 따라갈래! 콩콩!" },
-            { who: "idan", text: "\"좋아. 오늘부터 이단 강시 사무소, 첫 번째 식구다.\"" }
+            { who: "idan", text: "\"좋아. 오늘부터 이단 강시 사무소, 첫 번째 식구다.\"" },
+            { who: "idan", cut: false, vol: 0, text: "<b>그리고… 5년이 흘렀다.</b>" },
+            "삼촌! 또 멍하니 서 있어? 사무소 문 열 시간 지났거든?",
+            { who: "idan", text: "\"…도사님, 도사님 하면서 따라오던 애가 언제 이렇게 됐지.\"" },
+            "흥! 삼촌이 자꾸 길 잃으니까 미미가 같이 가 주는 거야. 빨리 와, 콩콩!"
           ]
         }
       ],
@@ -403,6 +414,9 @@
       if (ln.cut) { cutImg.src = ln.cut; cutEl.classList.remove("hidden"); cutEl.classList.remove("pq-cut-in"); void cutEl.offsetWidth; cutEl.classList.add("pq-cut-in"); }
       else cutEl.classList.add("hidden");
     }
+    // 이야기의 노래: song 이 있으면 그 시각부터, vol 만 있으면 크기만
+    var CF = M.engine.cutFx;
+    if (CF && p.tune && ln && typeof ln === "object" && (ln.song != null || ln.vol != null)) { if (ln.vol === 0) CF.stop(); else CF.play(p.tune, ln.song, ln.vol); }
     nextBtn.textContent = talk.i < talk.lines.length - 1 ? "다음 ▶" : (talk.last || "알겠어!");
   }
   function nextLine() {
@@ -410,6 +424,7 @@
     if (talk.i < talk.lines.length - 1) { talk.i++; showLine(); return; }
     var done = talk.done;
     talk = null;
+    if (M.engine.cutFx) M.engine.cutFx.stop();
     box.classList.add("hidden");
     if (cutEl) cutEl.classList.add("hidden");
     document.body.classList.remove("pq-open");
@@ -439,7 +454,7 @@
     if (!joinEl) return;
     var song = p.album && window.GangsiLab && window.GangsiLab.stage && window.GangsiLab.stage.SONGS[p.album.song];
     joinEl.innerHTML = '<img src="' + p.face + '" alt="" /><b>새 동료!</b><span>' + p.name + josa(p.name, "이", "가") + " 일행이 되었다</span>" +
-      (p.album ? '<em class="pq-album">앨범 획득 · ' + p.album.title + (song ? "<small>「" + song.title + "」 곡이 열렸어요</small>" : "") + "</em>" : "");
+      (p.album ? '<em class="pq-album">앨범 획득 · ' + p.album.title + (song ? "<small>" + (p.album.got || "「" + song.title + "」 곡이 열렸어요") + "</small>" : "") + "</em>" : "");
     joinEl.classList.remove("hidden");
     joinTimer = p.album ? 4.6 : 3.2;
     var sfx = window.GangsiLab && window.GangsiLab.sfx;
@@ -568,6 +583,7 @@
   R.render = function (ctx, dt) {
     baseRender(ctx, dt);
     time += dt || 0.016;
+    if (cutEl && talk && M.engine.cutFx) M.engine.cutFx.frame(cutEl, cutImg, dt || 0.016);
     if (!tracked) { tracked = true; setTracker(); PETS.forEach(function (p) { if (owned(p)) giveAlbum(p); }); finishPurify(); }
     if (joinTimer > 0 && (joinTimer -= dt) <= 0 && joinEl) joinEl.classList.add("hidden");
     var TR = M.engine.mapTravel;

@@ -123,8 +123,8 @@
     var img = wearing === "mimi_gold" ? L.REWARD_INFO.mimi_gold.img : info.img;
     card.className = "pet-card" + (got ? " got" : " locked") + (wearing === "mimi_gold" ? " gold" : "");
     card.innerHTML = '<img src="' + esc(img) + '" alt="">' +
-      "<span><b>" + (got ? "" + esc(info.name) + " 함께하는 중" : "첫 앨범 보상 · ???") + "</b>" +
-      "<small>" + (got ? (gold ? "황금 옷 획득!" : "마을에서 졸졸 따라다녀요 · S랭크면 황금 옷!") : "첫 앨범 곡을 모두 C 이상으로 깨면 아기 강시가 따라와요") + "</small></span>" +
+      "<span><b>" + (got ? "" + esc(info.name) + " 함께하는 중" : "첫 퀘스트 · ???") + "</b>" +
+      "<small>" + (got ? (gold ? "황금 옷 획득!" : "마을에서 졸졸 따라다녀요 · Gravity Anchor S랭크면 황금 옷!") : "마을 왼쪽 위 당산나무 아래에서 만나요") + "</small></span>" +
       (gold ? '<button class="pet-skin" type="button">' + (wearing === "mimi_gold" ? "기본 옷" : "황금 옷") + "</button>" : "");
     var sb = card.querySelector(".pet-skin");
     if (sb) sb.addEventListener("click", function () { L.rewards.toggleMimiSkin(); renderPet(); });

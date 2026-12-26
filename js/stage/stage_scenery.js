@@ -24,6 +24,7 @@
   var FADE = SC.fade == null ? 2.5 : SC.fade; // 그림이 바뀌는 데 걸리는 초 (0 = 컷 전환)
   var INK = SC.hit === "ink";
   var beatSec = 60 / song.bpm;
+  var hearts = SC.hearts && window.GangsiHearts ? window.GangsiHearts(SC.hearts) : null; // 선율마다 분홍 하트 · 별가루 (heart_fx.js)
   var barSec = beatSec * song.beatsPerBar;
 
   function pic(src) {
@@ -261,7 +262,7 @@
     build: function (chart) { chartRef = chart; parts = []; splats = []; },
     prewarm: function () { imp.flash = imp.red = 0; },
     pauseAll: function () {},
-    reset: function () { parts = []; splats = []; pops = []; lastScene = -1; lastBeat = -1; },
+    reset: function () { if (hearts) hearts.clear(); parts = []; splats = []; pops = []; lastScene = -1; lastBeat = -1; },
     kick: function (power) {
       var kind = scenes[sceneIndexAt(lastT)].fx;
       if (INK) {
@@ -288,6 +289,7 @@
     update: function (t) {
       var dt = Math.max(0, Math.min(0.1, t - lastT));
       lastT = t;
+      if (hearts) hearts.update(t, dt);
       imp.flash *= Math.exp(-dt * 5);
       imp.red *= Math.exp(-dt * 4);
       imp.cut *= Math.exp(-dt * 7);
@@ -375,6 +377,8 @@
       if (prev && mix < 1) drawScene(ctx, prev, t, x0, w, h, zoom, 1, bounce, false);
       drawScene(ctx, cur, t, x0, w, h, zoom, prev ? mix : 1, bounce, false);
       ctx.globalAlpha = 1;
+
+      if (hearts) hearts.draw(ctx, x0, 0, w, h);
 
       // 경광등: 박자마다 빨강 ↔ 파랑
       if (cur.siren) {
