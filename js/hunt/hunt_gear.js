@@ -56,20 +56,27 @@
     a = item(k, r); b = item(k, Math.min(GRADES.length * 5, r + up));
     add(s, k, a.g, a.s, -NEED); add(s, k, b.g, b.s, 1); b.up = up; b.grade = b.g > a.g; return b;
   }
-  // 강화: 무기 · 투구 · 가슴 · 신발을 30가지씩 저마다 +20강까지. 얻어 본 것이면 끼지 않아도 힘이 됨 (합성으로 없어져도 그대로)
+  // 강화: 무기 · 투구 · 가슴 · 신발을 30가지씩 저마다 +20강까지 (신화는 끝없이). 얻어 본 것이면 끼지 않아도 힘이 됨 (합성으로 없어져도 그대로)
   //   강화 하나 = 명성 (등급 번호) = +(등급 번호): 노말 1 · 레어 2 · 에픽 3 · 유니크 4 · 전설 5 · 신화 6. 무기 = 공격(%) · 투구와 신발 = 체력 · 가슴 = 방어력 (받는 피해 ÷ (1 + 방어력/100))
   //   커트라인: 등급이 끝나는 단에서 그 등급 1~5단계 네 부위(20가지)가 모두 CUT 강 (노말 · 레어 10 · 에픽 15 · 유니크부터 20)
   //   저장은 forge = { "부위:등급:단계": 강 }, seen = { "부위:등급:단계": 1 }
   var TOP = 20, CUT = [10, 10, 15, 20, 20, 20], FORGE = { weapon: "atk", helm: "hp", chest: "def", shoes: "hp" }, FN = { atk: ["공격", "%"], hp: ["체력", ""], def: ["방어력", ""] };
-  function price(g) { return g + 1; } // 강화 한 번에 드는 명성: 노말 1 … 신화 6
+  // 신화만 끝없이: 21강부터는 확률이고 명성도 많이 듦. 실패하면 명성만 사라지고 강은 그대로
+  //   21~30강 30% 명성 12 · 31~40강 25% 18 · 41~50강 20% 24 … 71강부터 5%, 명성은 10강마다 6씩 계속 비싸짐
+  var MYTH = 5;
+  function top(g) { return g === MYTH ? Infinity : TOP; }
+  function step10(v) { return Math.floor((v - TOP) / 10); }
+  function odds(v, g) { return (g === undefined || g === MYTH) && v >= TOP ? Math.max(5, 30 - step10(v) * 5) : 100; }
+  function price(g, v) { return g === MYTH && v >= TOP ? 6 * (2 + step10(v)) : g + 1; } // 강화 한 번에 드는 명성: 노말 1 … 신화 6
   function plus(s, k, g, t) { return (s.forge && s.forge[k + ":" + g + ":" + t]) || 0; }
   function seen(s, k, g, t) { var i = k + ":" + g + ":" + t; return !!((s.seen && s.seen[i]) || plus(s, k, g, t) || (s.bag && s.bag[i])); }
   function forged(s) { var o = { atk: 0, hp: 0, def: 0 }, i, p; for (i in s.forge || {}) { p = i.split(":"); o[FORGE[p[0]]] += s.forge[i] * (+p[1] + 1); } return o; }
   // n단에 필요한 강 (등급 g 의 20가지 평균)
   function cut(g, n) { var a = Math.max(1, GRADES[g].at), b = GRADES[g + 1] ? GRADES[g + 1].at : V.MAX; return CUT[g] * Math.pow(Math.max(0, Math.min(1, (n - a) / (b - a))), 1.3); }
   function forgeBtns(s, k, g, t) {
-    var n = plus(s, k, g, t), off = !seen(s, k, g, t) || n >= TOP || s.pt < price(g), to = n < CUT[g] ? CUT[g] : TOP, id = ' data-forge="' + k + ":" + g + ":" + t + '" data-n="';
-    return '<button type="button"' + id + '1"' + (off ? " disabled" : "") + '>강화<small>명성 ' + price(g) + '</small></button><button type="button"' + id + (to - n) + '"' + (off ? " disabled" : "") + ">" + (n >= TOP ? "끝" : to + "강") + "<small>" + (off ? "-" : "명성 " + Math.min(to - n, Math.floor(s.pt / price(g))) * price(g)) + "</small></button>";
+    var n = plus(s, k, g, t), c = price(g, n), off = !seen(s, k, g, t) || n >= top(g) || s.pt < c, to = n < CUT[g] ? CUT[g] : TOP, id = ' data-forge="' + k + ":" + g + ":" + t + '" data-n="', dis = off ? " disabled" : "";
+    if (g === MYTH && n >= TOP) return '<button type="button"' + id + '1"' + dis + ">" + odds(n) + "%<small>명성 " + c + '</small></button><button type="button"' + id + '10"' + dis + ">10번<small>연속</small></button>";
+    return '<button type="button"' + id + '1"' + dis + '>강화<small>명성 ' + c + '</small></button><button type="button"' + id + (to - n) + '"' + dis + ">" + (n >= TOP ? "끝" : to + "강") + "<small>" + (off ? "-" : "명성 " + Math.min(to - n, Math.floor(s.pt / c)) * c) + "</small></button>";
   }
   function sum(list) { var o = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cd: 0, forge: { atk: 0, hp: 0, def: 0 } }; list.forEach(function (x) { o[KINDS[x[0]].stat] += KINDS[x[0]].val(x[1]); }); return o; }
   function title(it) { return AURA[it.s - 1] + " " + KINDS[it.k].of[it.g]; }
@@ -85,10 +92,16 @@
     // 주움 → 바로 저장. 지금 낀 것보다 좋으면 true
     take: function (it) { var s = V.load(), w = worn(s, it.k), b = w.length < (KINDS[it.k].n || 1) || rank(it.g, it.s) > rank(w[w.length - 1][0], w[w.length - 1][1]); add(s, it.k, it.g, it.s, 1); V.save(s); return b; },
     forged: forged,
-    // n번 강화 (점수와 +20강까지). 돌려주는 값 = 올린 수
-    forge: function (id, n) { var s = V.load(), p = id.split(":"), v = plus(s, p[0], p[1], p[2]); if (!seen(s, p[0], p[1], p[2])) return 0; n = Math.max(0, Math.min(n, TOP - v, Math.floor(s.pt / price(+p[1])))); if (n) { (s.forge || (s.forge = {}))[id] = v + n; s.pt -= n * price(+p[1]); V.save(s); } return n; },
+    // n번 강화 (명성이 되는 만큼. 신화 21강부터는 확률). 돌려주는 값 = { up: 오른 강, fail: 실패, paid: 쓴 명성 }
+    forge: function (id, n) {
+      var s = V.load(), p = id.split(":"), g = +p[1], v = plus(s, p[0], g, p[2]), o = { up: 0, fail: 0, paid: 0 }, c; if (!seen(s, p[0], g, p[2])) return o;
+      while (n-- > 0 && v < top(g) && s.pt >= (c = price(g, v))) { s.pt -= c; o.paid += c; if (Math.random() * 100 < odds(v, g)) { v++; o.up++; } else o.fail++; }
+      if (o.paid) { if (v) (s.forge || (s.forge = {}))[id] = v; V.save(s); } return o;
+    },
+    // v강까지 올리는 데 든 명성 (실패한 몫은 빼고)
+    paid: function (g, v) { var o = 0; for (var i = 0; i < v; i++) o += price(g, i); return o; },
     price: price,
-    // 지금 명성으로 강화할 수 있는 것이 있나
+    // 지금 명성으로 꼭 성공하는 강화(20강까지)를 할 것이 있나
     canForge: function (s) { for (var k in FORGE) for (var g = 0; g < GRADES.length && price(g) <= s.pt; g++) for (var t = 1; t < 6; t++) if (plus(s, k, g, t) < TOP && seen(s, k, g, t)) return true; return false; },
     // n단의 커트라인만큼 강화한 사람 (m = 그 몇 배) → { cost: 명성, forge: 힘 }
     forgeAuto: function (n, m) { var o = { cost: 0, forge: { atk: 0, hp: 0, def: 0 } }; for (var g = 0; g < GRADES.length; g++) for (var k in FORGE) { var c = 5 * cut(g, n) * (m === undefined ? 1 : m); o.cost += c * price(g); o.forge[FORGE[k]] += c * (g + 1); } return o; },
@@ -122,13 +135,13 @@
         GRADES.map(function (x, i) { return '<u style="color:rgb(' + x.c + ')">' + x.name + "</u> " + x.at + (GRADES[i + 1] ? "~" + (GRADES[i + 1].at - 1) : "~" + V.MAX) + "단"; }).join(" · ") + "</p>";
     },
     // 정보창: 지금 낀 것 + 그 부위의 1단계부터 끝까지
-    info: function (k) {
+    info: function (k, note) {
       var s = V.load(), K = KINDS[k], w = worn(s, k), b = s.bag || {}, W = FORGE[k], U = W && FN[W], fv, h = "", g, t, it, n, on;
-      h = '<button type="button" class="ht-link" data-back="1">← 장비로</button>' + (W ? '<p class="ht-tabs">' + Object.keys(FORGE).map(function (x) { return '<button type="button" data-info="' + x + '"' + (x === k ? ' class="on"' : "") + ">" + KINDS[x].name + "</button>"; }).join("") + "</p>" : "") + (w.length ? w.map(function (x) {
+      h = '<button type="button" class="ht-link" data-back="1">← 장비로</button>' + (note ? '<p class="ht-pt ht-note">' + note + "</p>" : "") + (W ? '<p class="ht-tabs">' + Object.keys(FORGE).map(function (x) { return '<button type="button" data-info="' + x + '"' + (x === k ? ' class="on"' : "") + ">" + KINDS[x].name + "</button>"; }).join("") + "</p>" : "") + (w.length ? w.map(function (x) {
         it = { k: k, g: x[0], s: x[1] }; var r = rank(x[0], x[1]);
         return '<div class="ht-now"><span class="ht-ic">' + H.gear.icon(k, x[0]) + "</span><div><small>지금 낀 " + K.name + "</small><b>" + tint(x[0], title(it)) + "</b><small>" + level(it) + " · " + power(k, r) + "</small><small>" + (r < GRADES.length * 5 ? "한 단 오르면 " + title(item(k, r + 1)) + " · " + power(k, r + 1) : "가장 높은 단계예요") + "</small></div></div>";
       }).join("") : '<p class="ht-pt">아직 낀 ' + K.name + " 없음</p>");
-      if (W) h += '<p class="ht-tip">하나하나 +20강까지 · 강화 1번에 드는 명성: 노말 1 · 레어 2 · 에픽 3 · 유니크 4 · 전설 5 · 신화 6<br />남은 명성 <b>' + s.pt + "</b><br />한 번 얻은 것은 끼지 않아도, 합성으로 없어져도 강화한 힘이 그대로예요<br /><b>커트라인</b> 등급이 끝나는 단에서 그 등급 1~5단계 무기 · 투구 · 가슴 · 신발이 모두 노말 · 레어 10강, 에픽 15강, 유니크부터 20강<br />지금 강화로 <b>" + power2(forged(s)) + "</b></p>";
+      if (W) h += '<p class="ht-tip">하나하나 +20강까지 · <b>신화는 끝없이</b><br />강화 1번에 드는 명성: 노말 1 · 레어 2 · 에픽 3 · 유니크 4 · 전설 5 · 신화 6<br />신화 21강부터는 확률 (30%에서 점점 낮아져 5%) · 명성도 12부터 점점 비싸져요. 실패하면 명성만 사라지고 강은 그대로예요<br />남은 명성 <b>' + s.pt + "</b><br />한 번 얻은 것은 끼지 않아도, 합성으로 없어져도 강화한 힘이 그대로예요<br /><b>커트라인</b> 등급이 끝나는 단에서 그 등급 1~5단계 무기 · 투구 · 가슴 · 신발이 모두 노말 · 레어 10강, 에픽 15강, 유니크부터 20강<br />지금 강화로 <b>" + power2(forged(s)) + "</b></p>";
       for (g = 0; g < GRADES.length; g++) {
         h += "<h4>" + tint(g, GRADES[g].name) + " · " + GRADES[g].at + "~" + (GRADES[g + 1] ? GRADES[g + 1].at - 1 : V.MAX) + "단에서 떨어짐" + (W ? " · 강화마다 " + U[0] + " +" + (g + 1) + U[1] + " · 명성 " + price(g) : "") + "</h4>";
         for (t = 1; t < 6; t++) {

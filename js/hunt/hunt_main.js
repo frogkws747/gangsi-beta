@@ -88,7 +88,7 @@
     var inf = e.target.closest("[data-info]"), bk = e.target.closest("[data-back]");
     if (inf || bk) { if (inf) gearTop = top; this.innerHTML = inf ? H.gear.info(inf.dataset.info) : H.gear.sheet(); this.scrollTop = inf ? 0 : gearTop; $("sheet-title").textContent = inf ? H.gear.KINDS[inf.dataset.info].name + " 정보" : "장비"; return; }
     var fg = e.target.closest("[data-forge]");
-    if (fg) { if (fg.disabled) return; if (H.gear.forge(fg.dataset.forge, +fg.dataset.n)) { L.audio.unlock(); H.sfx.level(); } this.innerHTML = H.gear.info(fg.dataset.forge.split(":")[0]); this.scrollTop = top; data = V.load(); points(); return; }
+    if (fg) { if (fg.disabled) return; var fr = H.gear.forge(fg.dataset.forge, +fg.dataset.n), dice = fr.fail || /%|10번/.test(fg.textContent); if (fr.paid) { L.audio.unlock(); H.sfx[fr.up ? "level" : "miss"](); } this.innerHTML = H.gear.info(fg.dataset.forge.split(":")[0], dice ? (fr.up ? "✨ 성공 " + fr.up + "번" : "실패…") + (fr.up && fr.fail ? " · 실패 " + fr.fail + "번" : !fr.up && fr.fail > 1 ? " " + fr.fail + "번" : "") + " <small>명성 -" + fr.paid + "</small>" : ""); this.scrollTop = top; data = V.load(); points(); return; }
     if (f) { if (f.disabled) return; var note = H.gear.press(f.dataset.fuse); if (note) { L.audio.unlock(); H.sfx[note.big ? "win" : note.up ? "level" : "pick"](); } this.innerHTML = H.gear.sheet(note && note.text); this.scrollTop = f.dataset.fuse === "all" ? 0 : top; points(); return; }
     var rs = e.target.closest("[data-reset]");
     if (rs) {

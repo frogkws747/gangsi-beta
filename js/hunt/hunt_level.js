@@ -123,7 +123,7 @@
     // 졌을 때: 1분 이상 버텼으면 명성 1 (일부러 바로 지는 것이 이득이 되지 않게)
     lose: function (sec) { if (sec < 60) return []; var s = load(); s.pt++; save(s); return [["gold", "명성 +1"], ["", "져도 1분 넘게 버티면 +1"]]; },
     // 쓴 재화 { nd: 능력치에 쓴 환영내단, pt: 강화에 쓴 명성 } · 모두 돌려받기 (what = "nd" 능력치 | "pt" 강화)
-    spent: function (s) { var o = { nd: 0, pt: 0 }, k; for (k in s.up) o.nd += s.up[k]; for (k in s.forge || {}) o.pt += s.forge[k] * H.gear.price(+k.split(":")[1]); return o; },
+    spent: function (s) { var o = { nd: 0, pt: 0 }, k; for (k in s.up) o.nd += s.up[k]; for (k in s.forge || {}) o.pt += H.gear.paid(+k.split(":")[1], s.forge[k]); return o; },
     reset: function (what) { var s = load(), n = H.level.spent(s)[what], k; if (what === "nd") s.up = {}; else { s.seen = s.seen || {}; for (k in s.forge || {}) s.seen[k] = 1; s.forge = {}; } s[what] += n; save(s); return n; },
     // 그 단에 필요한 동료 [마리, 평균 레벨]
     pets: function (n) { return n < 2 ? [0, 1] : n < 5 ? [2, 1] : n < 20 ? [3, 1] : n < 60 ? [4, 3] : n < 200 ? [4, 6] : [4, 10]; }
