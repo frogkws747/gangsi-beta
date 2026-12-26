@@ -117,7 +117,9 @@
 
   function drawBig() {
     var info = R.getInfo();
-    var bw = big.clientWidth, bh = big.clientHeight - 96;
+    // 제목 · 설명 줄 · 테두리를 뺀 나머지에 맞춤 (설명 줄이 두 줄이 되어도 화면 밖으로 안 나가게)
+    var cs = getComputedStyle(big), bw = big.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 16;
+    var bh = big.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - big.firstChild.offsetHeight - legend.offsetHeight - 16 - 2 * (parseFloat(cs.rowGap) || 0);
     // 가로 화면은 높이가 모자라서 달빛동을 도심 아래 대신 옆 칸에 (5×3)
     var wide = bw > bh * 1.3, COLS = wide ? 5 : 4, ROWS = wide ? 3 : 4, gap = 12;
     // 칸 크기: 9:16 지도가 모두 들어가게
@@ -149,13 +151,13 @@
       ctx.save();
       ctx.fillStyle = "#14101a"; ctx.fillRect(c.x, c.y, cw, ch);
       if (ok(im)) ctx.drawImage(im, c.x, c.y, cw, ch);
-      ctx.strokeStyle = here ? "#ff6b55" : "#b0955a"; ctx.lineWidth = here ? 3 : 1.5; ctx.strokeRect(c.x, c.y, cw, ch);
+      ctx.strokeStyle = here ? "#ff5a96" : "rgba(143,232,246,0.75)"; ctx.lineWidth = here ? 3 : 1.5; ctx.strokeRect(c.x, c.y, cw, ch);
       // 지도 이름
       var nm = m ? (wide && m.short) || m.name.replace(/\s*\(.*\)/, "") : id;
       ctx.font = "900 " + (fs + 2) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
       var tw = ctx.measureText(nm).width + 12;
-      ctx.fillStyle = here ? "rgba(140,30,20,0.92)" : "rgba(14,18,26,0.88)"; ctx.fillRect(c.x + cw / 2 - tw / 2, c.y + 4, tw, fs + 8);
-      ctx.fillStyle = "#ffe9a8"; ctx.fillText(nm, c.x + cw / 2, c.y + 8);
+      ctx.fillStyle = here ? "rgba(160,32,90,0.94)" : "rgba(15,12,26,0.9)"; var nx = Math.max(tw / 2 + 1, Math.min(W - tw / 2 - 1, c.x + cw / 2)); ctx.fillRect(nx - tw / 2, c.y + 4, tw, fs + 8);
+      ctx.fillStyle = here ? "#fff" : "#bff3fb"; ctx.fillText(nm, nx, c.y + 8);
       // 장소 이름
       ctx.font = "800 " + fs + "px sans-serif"; ctx.textBaseline = "middle";
       if (cw >= 110) WORLD[id].places.forEach(function (pl) { // 칸이 작으면(가로 화면) 장소 이름은 생략
@@ -176,8 +178,8 @@
       mark(ctx, a[0], a[1], q.mark, 8, time);
       var lbl = q.name + (q.night ? " (밤)" : "");
       ctx.save(); ctx.font = "900 " + fs + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
-      var w = ctx.measureText(lbl).width + 8; ctx.fillStyle = "rgba(60,20,60,0.9)"; ctx.fillRect(a[0] - w / 2, a[1] + 11, w, fs + 6);
-      ctx.fillStyle = "#ffd9f2"; ctx.fillText(lbl, a[0], a[1] + 14); ctx.restore();
+      var w = ctx.measureText(lbl).width + 8, lx = Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, a[0])); ctx.fillStyle = "rgba(60,20,60,0.9)"; ctx.fillRect(lx - w / 2, a[1] + 11, w, fs + 6); // 글씨가 지도 밖으로 잘리지 않게
+      ctx.fillStyle = "#ffd9f2"; ctx.fillText(lbl, lx, a[1] + 14); ctx.restore();
     });
     if (WORLD[info.mapId]) { var p = pt(info.mapId, info.px, info.py); me(ctx, p[0], p[1], 6, time); }
   }

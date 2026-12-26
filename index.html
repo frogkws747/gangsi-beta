@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./css/menu_land.css?v=1" />
   <link rel="stylesheet" href="./css/menu_ink.css?v=2" />
   <link rel="stylesheet" href="./css/village_ink.css?v=8" />
-  <link rel="stylesheet" href="./css/minimap.css?v=2" />
+  <link rel="stylesheet" href="./css/minimap.css?v=3" />
   <link rel="stylesheet" href="./css/village_menu.css?v=11" />
   <link rel="stylesheet" href="./css/pet_info.css?v=1" />
   <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
@@ -20,7 +20,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26zx";
+      var BUILD = "2026-12-26zy";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -92,7 +92,6 @@
         </div>
 
         <div class="action-stack">
-          <a id="btn-lab" href="./lab.html" class="btn-village btn-lab">손맛 연습실 (튜토리얼 · 지연 보정)</a>
           <button id="btn-village" type="button" class="btn-village">모산리 마을 탐험</button>
           <a id="btn-medit" href="./hunt.html" class="btn-village btn-battle">명상수련 (정화한 원귀 다스리기)</a>
           <a id="btn-battle" href="./battle.html" class="btn-village btn-battle">부적 대전 (배틀 시험판 · 강시 크루)</a>
@@ -229,7 +228,7 @@
   <script src="./js/engine/cut_fx.js?v=2" defer></script>
   <script src="./js/data/quest_gaksital.js?v=1" defer></script>
   <script src="./js/engine/pet_quest.js?v=26" defer></script>
-  <script src="./js/engine/minimap.js?v=6" defer></script>
+  <script src="./js/engine/minimap.js?v=7" defer></script>
   <script src="./js/engine/village_tutorial.js?v=6" defer></script>
   <script src="./js/engine/map_hikers.js?v=5" defer></script>
   <script src="./js/engine/map_spirits.js?v=14" defer></script>
@@ -272,7 +271,7 @@
   <script src="./js/stage/disc_strings.js?v=1" defer></script>
   <script src="./js/stage/pet_bonus.js?v=10" defer></script>
   <script src="./js/engine/pet_info.js?v=5" defer></script>
-  <script src="./js/engine/village_menu.js?v=16" defer></script>
+  <script src="./js/engine/village_menu.js?v=17" defer></script>
   <script src="./js/engine/village_pad.js?v=1" defer></script>
 </body>
 </html>

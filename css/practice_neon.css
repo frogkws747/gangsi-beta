@@ -1,0 +1,11 @@
+/* 리듬 연습(tutorial.html)을 성적판 모양으로 (neon_menu.css 다음에 불러옴) */
+body { background: var(--nm-bg); }
+
+.tu-coach { padding: 1px 3px; border: 12px solid transparent; border-radius: 0; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 22px / 5px stretch; background: rgba(15, 12, 26, 0.9); box-shadow: none; }
+.tu-face { box-shadow: 0 0 0 1.5px #8fe8f6, 0 0 10px rgba(255, 80, 150, 0.55); }
+.tu-step { font: 400 25px/1 "MenuBrush", sans-serif; letter-spacing: 0; color: #8fe8f6; }
+.tu-text { color: #fff; } .tu-text b { color: #ffe3a0; } .tu-text small, .tu-tip { color: #cfcae2; } .tu-prog { color: #8ff5f0; }
+.tu-btn { border: 1.5px solid #fff1c4; border-radius: 12px; background: var(--nm-main); color: #2a1a06; box-shadow: 0 0 12px rgba(255, 190, 80, 0.45); }
+.tu-btn.sub { border-color: rgba(190, 220, 255, 0.75); background: var(--nm-sub); color: #fff; }
+.tu-skip { border-color: rgba(143, 232, 246, 0.6); background: rgba(20, 16, 40, 0.9); color: #e9f8ff; }
+@media (min-aspect-ratio: 11/10) { .tu-skip { right: auto; left: 10px; } .tu-coach { top: calc(max(10px, env(safe-area-inset-top)) + 40px); } } /* 가로: 건너뛰기가 판을 가리지 않게 왼쪽 위로 */

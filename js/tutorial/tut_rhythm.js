@@ -135,7 +135,7 @@
     }
     var k = cv.width / innerWidth;
     c2d.setTransform(1, 0, 0, 1, 0, 0);
-    c2d.fillStyle = "#120d16"; c2d.fillRect(0, 0, cv.width, cv.height);
+    c2d.clearRect(0, 0, cv.width, cv.height); // 뒤 그림은 css/practice_neon.css
     c2d.setTransform(k, 0, 0, k, 0, 0);
     game.setBoard(boardRect());
     game.update(dt);

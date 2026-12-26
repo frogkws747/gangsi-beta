@@ -49,7 +49,7 @@
     { id: "album", icon: "", name: "앨범 모음", sub: albumSub, body: albumBody },
     { id: "dex", icon: "", name: "원귀 도감", sub: dexSub, body: dexBody },
     { id: "pet", icon: "", name: "동료", sub: petSub, body: petBody },
-    { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습 · 손맛 연습실"; }, body: goBody },
+    { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습"; }, body: goBody },
     { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
   ];
   // 명상수련: 누르면 바로 감 (정화한 원귀가 없으면 안내만 나옴)
@@ -295,8 +295,7 @@
   // ── 🧭 바로가기 · ⚙️ 설정 ──
   function goBody() {
     return '<a class="vm-act" href="./battle.html">부적 대전 <small>강시 크루 배틀</small></a>' +
-      '<a class="vm-act" href="./tutorial.html">리듬 연습 <small>튜토리얼 · 원반 누르는 법</small></a>' +
-      '<a class="vm-act" href="./lab.html">손맛 연습실 <small>지연 보정</small></a>';
+      '<a class="vm-act" href="./tutorial.html">리듬 연습 <small>튜토리얼 · 원반 누르는 법</small></a>';
   }
   function setBody() {
     var m = $("btn-mute");
