@@ -39,7 +39,9 @@
     start: function () { halt(); pos = 0; gain.gain.cancelScheduledValues(0); gain.gain.value = 0.8; play(); },
     pause: function () { if (on) { pos = ctx().currentTime - t0; halt(); } },
     resume: function () { if (!on && buf) play(); },
-    stop: function () { if (on) { var c = ctx(); gain.gain.setValueAtTime(gain.gain.value, c.currentTime); gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(function () { H.music.pause(); }, 850); } },
+    stop: function () { if (on) { var c = ctx(); gain.gain.cancelScheduledValues(c.currentTime); gain.gain.setValueAtTime(gain.gain.value, c.currentTime); gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(function () { H.music.pause(); }, 850); } },
+    // 큰 한 방이 날 때 음악을 잠깐 줄였다 되돌림 (k = 몇 배로, s = 되돌아오는 시간)
+    duck: function (k, s) { if (!on) return; var g = gain.gain, n = ctx().currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(0.8 * k, n, 0.006); g.setTargetAtTime(0.8, n + 0.03 + s * 0.4, s * 0.7); },
     time: function () { return on ? ctx().currentTime - t0 : pos; },
     // 0, 1, 2… = 누르는 박. 지연 보정(설정)을 같이 뺀다
     beat: function () { return (this.time() - song.firstBeatSec - ((L.settings && L.settings.offsetMs) || 0) / 1000) / this.bl; }

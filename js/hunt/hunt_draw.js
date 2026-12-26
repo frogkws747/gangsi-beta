@@ -3,7 +3,7 @@
  * 세상 칸 → 화면: 짧은 쪽이 400칸(가로 화면은 540칸)이 되게 늘림. 이단이 가운데
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, GLOW = {};
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, orbSp = [], fine = 2, GLOW = {};
   function pic(src) { var i = IMG[src]; if (!i) { i = IMG[src] = new Image(); i.src = src; } return i.complete && i.naturalWidth ? i : null; }
   function chr(n) { return "./assets/chars/" + n + ".webp?v=1"; }
   function glow(c) { // 둥근 빛 한 장을 색마다 만들어 돌려씀
@@ -48,7 +48,7 @@
   }
 
   function size() {
-    dpr = Math.min(2, window.devicePixelRatio || 1); w = window.innerWidth; h = window.innerHeight;
+    dpr = Math.min(fine, window.devicePixelRatio || 1); w = window.innerWidth; h = window.innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
     K = window.GangsiFit ? window.GangsiFit.k : 1;
     S = w > h ? h / 540 : w / 400; if (h / S > 900) S = h / 900; // 아주 길쭉한 화면은 조금 키움
@@ -57,6 +57,12 @@
   function orbSeat() { var r = 52 * K; return { x: w - r - 26 * K, y: h - r - (w > h ? 26 : 74) * K, r: r }; }
   H.orbSeat = orbSeat;
 
+  function white(im, c) { // 맞은 순간의 새하얀 그림자 (그림마다 한 번만 만듦)
+    if (im._w) return im._w;
+    var k = document.createElement("canvas"), q = k.getContext("2d"); k.width = im.naturalWidth; k.height = im.naturalHeight;
+    q.drawImage(im, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = "#fff"; q.fillRect(0, 0, k.width, k.height);
+    k.naturalWidth = k.width; k.naturalHeight = k.height; return (im._w = k);
+  }
   function shadow(x, y, r) { g.fillStyle = "rgba(0,0,0,0.38)"; g.beginPath(); g.ellipse(x, y, r, r * 0.36, 0, 0, TAU); g.fill(); }
   function stand(im, x, y, hh, flip, tilt, sx, sy) { // 발밑이 (x, y)
     var ww = hh * im.naturalWidth / im.naturalHeight;
@@ -74,7 +80,7 @@
     if (own) { im = pic(thought(foe.id, f.kind === "big" && f.hp < f.max * 0.5 ? "rage" : f.near ? "attack" : W.phaseBeat < 0.45 ? "move" : "float")); flip = f.right; }
     else im = pic(foe.img(f.boss && f.act ? (f.skill ? "action2" : "action") : f.face || "front"));
     var hh = f.h * (f.boss && f.act ? 1.1 : 1), lift = own ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14;
-    var c = own ? th : rgb(foe.color), pop = Math.min(1, f.born * 3), sq = 1 + beat * 0.07;
+    var c = own ? th : rgb(foe.color), pop = Math.min(1, f.born * 3), sq = 1 + beat * 0.07, hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), hx = 1 + hu, hy = 1 - hu * 0.7; // hu = 맞으면 납작하게 찌그러짐
     shadow(f.x, f.y, f.r * 0.85);
     g.globalAlpha = f.boss ? 0.55 : 0.35; var gr = f.h * (f.boss ? 0.85 : 0.62); g.drawImage(glow(c), f.x - gr, f.y - f.h * 0.5 - gr, gr * 2, gr * 2); g.globalAlpha = 1;
     if (f.boss && f.act === "ready" && f.skill) { // 돌진 길 미리 보여 주기
@@ -83,9 +89,10 @@
     }
     if (im) {
       g.globalAlpha = (f.boss ? 1 : own ? 0.95 : 0.72) * pop;
-      if (own) drift(im, f.x, f.y - lift, hh, flip, 2 - sq, sq);
+      if (f.flash > 0) { if (own) drift(im, f.x, f.y - lift, hh, flip, hx, hy); else stand(im, f.x, f.y - lift, hh, flip, 0, hx, hy); }
+      else if (own) drift(im, f.x, f.y - lift, hh, flip, 2 - sq, sq);
       else stand(im, f.x, f.y - lift, hh, flip, f.boss ? 0 : Math.sin(W.t * 4 + f.ph) * 0.07, 2 - sq, sq);
-      if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.85; if (own) drift(im, f.x, f.y - lift, hh, flip); else stand(im, f.x, f.y - lift, hh, flip, 0, 1.03, 1.03); g.globalCompositeOperation = "source-over"; }
+      if (f.flash > 0) { g.globalAlpha = Math.min(1, f.flash * 14); if (own) drift(white(im), f.x, f.y - lift, hh, flip, hx, hy); else stand(white(im), f.x, f.y - lift, hh, flip, 0, hx, hy); }
       g.globalAlpha = 1;
     }
     if (f.kind === "big" && f.hp < f.max) { g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(f.x - 22, f.y + 6, 44, 5); g.fillStyle = foe.color; g.fillRect(f.x - 21, f.y + 7, 42 * Math.max(0, f.hp / f.max), 3); }
@@ -115,8 +122,8 @@
   function trail(pts, c, a, t) { g.globalCompositeOperation = "lighter"; for (var i = 1; i < pts.length; i++) { g.globalAlpha = a * i / pts.length; bolt(pts[i - 1], pts[i], c, 3, Math.floor(t * 18) + i); } g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
 
   function world(W) {
-    var sh = W.shake, ox = W.x + (Math.random() - 0.5) * sh, oy = W.y - 22 + (Math.random() - 0.5) * sh, v = H.view, N = 480;
-    g.save(); g.scale(S, S); g.translate(v.w / 2 - ox, v.h / 2 - oy);
+    var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, v = H.view, N = 480;
+    g.save(); g.scale(S, S); g.translate(v.w / 2, v.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy);
     var x0 = Math.floor((ox - v.w / 2) / N) * N, y0 = Math.floor((oy - v.h / 2) / N) * N, x, y;
     for (y = y0; y < oy + v.h / 2; y += N) for (x = x0; x < ox + v.w / 2; x += N) g.drawImage(floor, x, y, N + 0.5, N + 0.5);
     var pr = 120 + W.pulse * 22; g.globalAlpha = 0.16 + W.pulse * 0.1; g.drawImage(glow("255,220,150"), W.x - pr, W.y - 10 - pr * 0.7, pr * 2, pr * 1.4); g.globalAlpha = 1; // 이단 둘레 등불: 박자에 맞춰 밝아짐
@@ -132,18 +139,19 @@
     });
     W.bad.forEach(function (s) { var r = 17 + Math.sin(W.t * 14) * 2; g.drawImage(glow("255,60,90"), s.x - r, s.y - r, r * 2, r * 2); });
     if (W.chain) { var c = W.chain; trail(c.path, c.c, 1, W.t); g.globalCompositeOperation = "lighter"; g.drawImage(glow(c.c), c.x - 34, c.y - 34, 68, 68); g.globalCompositeOperation = "source-over"; }
+    H.fx.world(g);
     W.fx.forEach(function (p) {
       var a = 1 - p.t / p.max;
       if (p.k === "dot") { g.fillStyle = "rgba(" + p.c + "," + a + ")"; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
       else if (p.k === "ring") { g.strokeStyle = "rgba(" + p.c + "," + a + ")"; g.lineWidth = 4 * a + 1; g.beginPath(); g.arc(p.x, p.y, p.r * (1.1 - a * a), 0, TAU); g.stroke(); }
-      else if (p.k === "soul") { var r = p.r * (1 + p.t); g.globalAlpha = a; g.drawImage(glow("255,240,190"), p.x - r, p.y - p.t * 70 - r, r * 2, r * 2); var gone = p.h && X.THOUGHT[W.cfg.foe.id] && pic(thought(W.cfg.foe.id, "fade")); if (gone) drift(gone, p.x, p.y + p.h * 0.4 - p.t * 46, p.h, p.right); g.globalAlpha = 1; }
+      else if (p.k === "soul") { var r = p.r * (1 + p.t); g.globalAlpha = a; g.drawImage(glow("255,240,190"), p.x - r, p.y - p.t * 70 - r, r * 2, r * 2); var gone = p.h && !p.boss && X.THOUGHT[W.cfg.foe.id] && pic(thought(W.cfg.foe.id, "fade")); if (gone) drift(gone, p.x, p.y + p.h * 0.4 - p.t * 46, p.h, p.right); g.globalAlpha = 1; }
       else if (p.k === "path") trail(p.pts, p.c, a, W.t);
-      else if (p.k === "text") { g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, p.big ? 22 : 14, "rgb(" + p.c + ")"); g.globalAlpha = 1; }
+      else if (p.k === "text") { g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, (p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22), p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")"); g.globalAlpha = 1; }
     });
     g.restore();
     var vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.66);
     vg.addColorStop(0, "rgba(8,4,18,0)"); vg.addColorStop(1, "rgba(8,4,18,0.62)"); g.fillStyle = vg; g.fillRect(0, 0, w, h);
-    if (W.hit > 0.03) { g.fillStyle = "rgba(255,30,40," + W.hit * 0.24 + ")"; g.fillRect(0, 0, w, h); }
+    H.fx.screen(g, w, h);
   }
 
   function bar(x, y, ww, hh, p, c, back) { g.fillStyle = back || "rgba(10,6,20,0.7)"; g.fillRect(x, y, ww, hh); g.fillStyle = c; g.fillRect(x + 1.5, y + 1.5, Math.max(0, (ww - 3) * Math.min(1, p)), hh - 3); }
@@ -174,7 +182,7 @@
     g.globalAlpha = 1;
   }
   function orb(W) {
-    var o = orbSeat(), id = W.chain ? W.chain.id : W.orb.id, k = X.ORBS[id], hot = !!k.hold, b = H.music.beat(), ph = b - Math.floor(b), r = o.r * (1 + W.pulse * 0.06 - (W.chain ? 0.05 : 0)) * Math.min(1, 0.7 + W.orb.born * 3), c = k.c, a;
+    var o = orbSeat(), id = W.chain ? W.chain.id : W.orb.id, k = X.ORBS[id], hot = !!k.hold, b = H.music.beat(), ph = b - Math.floor(b), r = o.r * (1 + W.pulse * 0.06 - (W.chain ? 0.05 : 0)) * Math.min(1, 0.7 + W.orb.born * 3) * (1 - orbPop * orbPop * 0.16), c = k.c, a;
     // 조여드는 고리: 버튼 테두리에 닿는 순간 = 누르는 박
     g.globalCompositeOperation = "lighter"; a = r * (hot ? 2.2 : 1.7); g.globalAlpha = hot ? 0.75 : 0.45; g.drawImage(glow(c), o.x - a, o.y - a, a * 2, a * 2); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
     if (!W.chain) { g.strokeStyle = "rgba(" + c + "," + (0.25 + ph * 0.75) + ")"; g.lineWidth = (2 + ph * 3) * K; g.beginPath(); g.arc(o.x, o.y, o.r * (1 + (1 - ph) * 0.95), 0, TAU); g.stroke(); }
@@ -187,12 +195,14 @@
     g.strokeStyle = "rgb(" + c + ")"; g.lineWidth = 4 * K; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.stroke();
     if (W.chain) { var left = Math.max(0, (W.chain.end - b) / (k.hold + 2 * H.world.level("chain"))); g.strokeStyle = "#fff"; g.lineWidth = 7 * K; g.beginPath(); g.arc(o.x, o.y, r + 7 * K, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke(); }
     if (hot) text(W.chain ? "꾹~ " + W.chain.n : "꾹 눌러!", o.x, o.y - o.r * 1.42, 19 * K, "rgb(" + c + ")");
+    g.lineCap = "round"; orbSp.forEach(function (p) { var q = 1 - p.t / p.max, d = o.r * (0.9 + (1 - q * q) * p.d), e = d + o.r * 0.34 * q; g.strokeStyle = "rgba(" + p.c + "," + q + ")"; g.lineWidth = p.w * K * q + 0.5; g.beginPath(); g.moveTo(o.x + Math.cos(p.a) * d, o.y + Math.sin(p.a) * d); g.lineTo(o.x + Math.cos(p.a) * e, o.y + Math.sin(p.a) * e); g.stroke(); });
+    if (orbPop > 0.75) { g.globalAlpha = (orbPop - 0.75) * 3; g.fillStyle = "#fff"; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.fill(); g.globalAlpha = 1; }
     if (orbPop > 0) { g.globalAlpha = orbPop; g.strokeStyle = "#fff"; g.lineWidth = 5 * K * orbPop; g.beginPath(); g.arc(o.x, o.y, o.r * (1.9 - orbPop * 0.8), 0, TAU); g.stroke(); g.globalAlpha = 1; }
-    var j = W.judge; if (j && j.t < 0.55 && !W.chain) { g.globalAlpha = Math.min(1, (0.55 - j.t) * 4); text(j.name, o.x, o.y - o.r * (hot ? 1.85 : 1.45) - j.t * 24 * K, 20 * K, "rgb(" + j.c + ")"); g.globalAlpha = 1; }
+    var j = W.judge; if (j && j.t < 0.55 && !W.chain) { g.globalAlpha = Math.min(1, (0.55 - j.t) * 4); text(j.name, o.x, o.y - o.r * (hot ? 1.85 : 1.45) - j.t * 24 * K, (j.name === "PERFECT" ? 23 : 20) * K * (1 + Math.max(0, 0.1 - j.t) * 7), "rgb(" + j.c + ")"); g.globalAlpha = 1; }
   }
 
   H.banner = function (t, c, small) { note = { text: t, c: c || "#ffd457", t: 0, max: small ? 1.1 : 2, small: small }; };
-  H.onOrb = function () { orbPop = 1; };
+  H.onOrb = function (c, p) { orbPop = 1; for (var i = 0, n = p > 1.1 ? 16 : 9; i < n; i++) orbSp.push({ a: (i + Math.random() * 0.7) / n * TAU, d: 0.5 + Math.random() * 0.7 * p, w: 3 + Math.random() * 4, c: i % 3 ? c : "255,255,255", t: 0, max: 0.2 + Math.random() * 0.14 }); };
   H.draw = {
     init: function (canvas) { cv = canvas; g = cv.getContext("2d"); size(); window.addEventListener("resize", size); },
     // 싸우기 전에 필요한 그림을 미리 부름
@@ -205,10 +215,11 @@
       return Promise.all(a.map(function (s) { var m = IMG[s]; return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); }));
     },
     frame: function (W, dt) {
-      if (note) note.t += dt; orbPop = Math.max(0, orbPop - dt * 4);
+      if (note) note.t += dt; orbPop = Math.max(0, orbPop - dt * 5); orbSp = orbSp.filter(function (p) { return (p.t += dt) < p.max; });
       g.setTransform(dpr, 0, 0, dpr, 0, 0); world(W); hud(W);
       if (!W.over) { pad(); orb(W); }
     },
+    quality: function (q) { fine = q; size(); },
     rest: function () { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#0f1520"; g.fillRect(0, 0, cv.width, cv.height); }
   };
 })();

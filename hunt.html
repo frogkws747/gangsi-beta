@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f1520" />
-  <title>이단 퇴마사 — 원귀 사냥 (시험판)</title>
+  <title>이단 퇴마사 — 원귀 사냥</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
   <link rel="stylesheet" href="./css/hunt.css?v=1" />
@@ -14,7 +14,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zc";
+      var BUILD = "2026-12-26zd";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -45,7 +45,7 @@
       <div class="ht-row"><b>함께 싸울 동료 <small id="pet-count"></small></b><div id="pet-pick" class="ht-pets"></div></div>
       <button id="btn-start" class="big-btn">▶ 시작</button>
       <p id="load-status" class="status"></p>
-      <div class="links"><a id="link-old" href="./battle.html">예전 배틀로</a><a href="./index.html?village=1">← 마을</a></div>
+      <div class="links"><a href="./index.html?village=1">← 마을</a></div>
     </div>
   </section>
 
@@ -83,13 +83,14 @@
   <script src="./js/data/spirits.js?v=13"></script>
   <script src="./js/data/pet_growth.js?v=1"></script>
   <script src="./js/data/hero.js?v=1"></script>
-  <script src="./js/stage/disc_sfx.js?v=2"></script>
-  <script src="./js/hunt/hunt_music.js?v=1"></script>
+  <script src="./js/hunt/hunt_music.js?v=2"></script>
   <script src="./js/hunt/hunt_input.js?v=1"></script>
   <script src="./js/hunt/hunt_rules.js?v=2"></script>
-  <script src="./js/hunt/hunt_world.js?v=2"></script>
-  <script src="./js/hunt/hunt_draw.js?v=2"></script>
+  <script src="./js/hunt/hunt_fx.js?v=1"></script>
+  <script src="./js/hunt/hunt_sfx.js?v=1"></script>
+  <script src="./js/hunt/hunt_world.js?v=3"></script>
+  <script src="./js/hunt/hunt_draw.js?v=3"></script>
   <script src="./js/hunt/hunt_reward.js?v=1"></script>
-  <script src="./js/hunt/hunt_main.js?v=1"></script>
+  <script src="./js/hunt/hunt_main.js?v=2"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   try { R.check(); } catch (e) {}
 
   // 상대
-  var low = G.lowById(q.get("low")), sp = low || G.byId(q.get("spirit")) || G.byId("gaksital");
+  var low = G.lowById(q.get("low")), sp = low || G.byId(q.get("spirit")) || G.next();
   var foe = { id: sp.id, low: !!low, name: sp.name, color: sp.color, skills: sp.skills, song: sp.song, img: function (p) { return low ? G.lowImg(sp.id, p) : G.img(sp.id, p); } };
   var setup = {};
   try { setup = JSON.parse(window.localStorage.getItem(KEY) || "null") || {}; } catch (e) {}
@@ -24,9 +24,9 @@
     .concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; })).filter(function (id) { return id !== foe.id && id !== "lw_" + foe.id; });
   function unit(id) {
     var u = B.UNITS[id], lo = id.indexOf("lw_") === 0 && G.lowById(id.slice(3)), bo = !u && !lo && G.byId(id), GR = window.GangsiGrowth;
-    var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5;
+    var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5, theme = u ? u.theme : bo && bo.song && R.has("pet_" + id) ? bo.song : "ga"; // 시너지 곡 (정보창과 같은 규칙)
     if (id === "mimi" && R.mimiSkin) spr = R.mimiSkin();
-    return { id: id, name: (u || lo || bo).name, atk: atk * GR.atkAt(GR.lv(id)), icon: "./assets/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
+    return { id: id, name: (u || lo || bo).name, syn: theme === track.id, heal: id === "mimi" ? 2 : id === "nabi" ? 1 : 0, atk: atk * GR.atkAt(GR.lv(id)) * (theme === track.id ? 1.2 : 1), icon: "./assets/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
   }
   var party = (Array.isArray(setup.party) ? setup.party : []).filter(function (id, i, a) { return ROSTER.indexOf(id) >= 0 && a.indexOf(id) === i; }).slice(0, MAX);
   ROSTER.forEach(function (id) { if (party.length < MAX && party.indexOf(id) < 0) party.push(id); });
@@ -44,12 +44,12 @@
       b.onclick = function () { track = t; save(); lobby(); music(); }; $("song-pick").appendChild(b);
     });
     ROSTER.forEach(function (id) {
-      var u = unit(id), b = document.createElement("button"); b.innerHTML = '<img src="' + u.icon + '" alt="">' + u.name; b.className = party.indexOf(id) >= 0 ? "on" : "";
+      var u = unit(id), b = document.createElement("button"); b.innerHTML = '<img src="' + u.icon + '" alt="">' + (u.syn ? "♪ " : "") + u.name; b.className = party.indexOf(id) >= 0 ? "on" : "";
       b.onclick = function () { var i = party.indexOf(id); if (i >= 0) party.splice(i, 1); else { if (party.length >= MAX) party.shift(); party.push(id); } save(); b.parentNode && lobby(); };
       $("pet-pick").appendChild(b);
     });
     if (!ROSTER.length) $("pet-pick").innerHTML = "<p>아직 동료가 없어요. 이단 혼자 싸워요.</p>";
-    $("pet-count").textContent = ROSTER.length ? party.length + "/" + MAX : "";
+    $("pet-count").textContent = ROSTER.length ? party.length + "/" + MAX + " · ♪ = 이 음악이면 공격 +20%" : "";
   }
   var loading = null;
   function music() {
@@ -60,9 +60,18 @@
   }
 
   // ---------- 싸움 ----------
-  var busy = false, last = 0;
+  // 느린 폰: 1초쯤 재어 보고 버벅이면 그림을 조금 성기게. 그래도 안 빨라지면(절전 모드처럼 원래 30장인 화면) 되돌림
+  var ft = [], step = 0, before = 0;
+  function pace(ms) {
+    if (step > 2 || ms > 200) return;
+    ft.push(ms); if (ft.length < 60) return;
+    var a = ft.sort(function (x, y) { return x - y; })[30]; ft = [];
+    if (step === 0) { if (a > 23) { before = a; step = 1; H.draw.quality(1.35); } }
+    else if (step === 1) { if (a > before * 0.85) { step = 3; H.draw.quality(2); } else if (a > 23) { step = 2; H.draw.quality(1); } else step = 3; }
+    else step = 3;
+  }
+  var busy = false, last = 0, mute = 0;
   H.state = "lobby";
-  H.sfx = window.GangsiDiscSfx.create(function () { return L.audio.getContext(); });
   function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); }
   function begin() {
     if (busy) return; busy = true;
@@ -84,7 +93,7 @@
     cards.forEach(function (c) {
       var b = document.createElement("button"), n = H.world.level(c.id); b.className = "ht-card";
       b.innerHTML = "<i>" + (c.id === "heal" ? "" : "Lv." + (n + 1)) + "</i><b>" + c.name + "</b><span>" + c.desc + "</span>";
-      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.world.pick(c.id); go(); }; // 박자 누르던 손에 잘못 눌리지 않게
+      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.world.pick(c.id); H.sfx.pick(); go(); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
     });
   };
@@ -105,15 +114,16 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (H.state !== "play") { last = 0; return; }
-    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now;
-    try { H.world.step(dt); H.draw.frame(H.W, dt); } catch (e) { $("load-status").textContent = "오류: " + e.message; throw e; }
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; if (last) pace(now - last); last = now;
+    // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로
+    if (L.audio.getContext().state !== "running") { mute += dt; L.audio.getContext().resume(); if (mute > 1.2) { mute = 0; pause(); return; } } else mute = 0;
+    try { H.world.step(H.fx.time(dt)); H.draw.frame(H.W, dt); } catch (e) { $("load-status").textContent = "오류: " + e.message; throw e; }
     if (H.W.over && H.W.endT > 2 && H.state === "play") finish();
   }
   function leave() { window.location.href = "./index.html?village=1"; }
 
   $("btn-start").onclick = begin; $("btn-retry").onclick = function () { screen("start-screen"); H.state = "lobby"; lobby(); }; $("btn-again").onclick = begin;
   $("btn-resume").onclick = go; $("btn-pause").onclick = pause; $("btn-leave").onclick = $("btn-village-back").onclick = leave;
-  $("link-old").href = "./battle.html" + window.location.search;
   document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
   window.addEventListener("keydown", function (e) { if (e.code === "Escape") { if (H.state === "play") pause(); else if (H.state === "pause") go(); } });
   H.draw.init($("hunt-canvas")); H.input.attach($("hunt-canvas")); H.draw.rest();
