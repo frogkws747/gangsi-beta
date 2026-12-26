@@ -26,8 +26,10 @@
       big: { h: 84, r: 24, hp: 46, sp: 34, hurt: 9, xp: 3 },
       boss: { h: 150, r: 38, sp: 46, hurt: 12, xp: 0 }
     },
-    // 사념체 전용 그림이 오면 여기 적는다: 원귀 id → 그림 주소들 (없으면 그 원귀 그림을 반투명하게 씀)
-    THOUGHT: {},
+    // 사념체 전용 그림이 있는 원귀 (없으면 그 원귀 그림을 반투명하게 씀)
+    //   assets/chars/sn_<id>_{float,move,attack,rage,fade}.webp — 모두 왼쪽을 보고, 같은 크기 한 칸(207×286)에 발 자리도 같게
+    THOUGHT: { gaksital: "85,235,205" }, // 값 = 둘레 빛 색
+    POSES: ["float", "move", "attack", "rage", "fade"],
     // kill = 1 · 2페이즈에서 잡아야 하는 수 · boss = 본체 체력 · rate = 나오는 빠르기 · max = 한꺼번에 있는 수. first = 아직 한 번도 못 이겼으면 쉽게
     stage: function (kind, first, expert) {
       if (first) return { kill: [24, 14], boss: 420, rate: 1.7, hurt: 0.5, max: 22 };

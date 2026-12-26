@@ -113,9 +113,9 @@
   function spray(x, y, c, n) { while (n-- > 0) { var a = Math.random() * TAU, s = rnd(30, 150); W.fx.push({ k: "dot", x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: c, t: 0, max: rnd(0.25, 0.5), r: rnd(1.5, 3.2) }); } }
   function die(f, c) {
     f.dead = true; W.kills++;
-    W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.7 }); // 빛이 되어 올라감 (정화)
+    W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.7, h: f.boss ? 0 : f.h, right: f.right }); // 빛이 되어 올라감 (정화)
     spray(f.x, f.y - f.h * 0.4, "255,236,176", f.boss ? 40 : 6);
-    if (f.boss) { W.over = "win"; W.endT = 0; W.shake = 14; W.bad = []; W.foes.forEach(function (o) { if (!o.dead) { o.dead = true; W.fx.push({ k: "soul", x: o.x, y: o.y - o.h * 0.4, r: o.r, t: 0, max: 0.9 }); } }); H.sfx.finish(); return; }
+    if (f.boss) { W.over = "win"; W.endT = 0; W.shake = 14; W.bad = []; W.foes.forEach(function (o) { if (!o.dead) { o.dead = true; W.fx.push({ k: "soul", x: o.x, y: o.y - o.h * 0.4, r: o.r, t: 0, max: 0.9, h: o.h, right: o.right }); } }); H.sfx.finish(); return; }
     W.gems.push({ x: f.x, y: f.y - 6, v: f.xp, t: 0, go: 0 });
     if (W.phase < 3 && --W.left <= 0) nextPhase(); // 정해진 수를 잡으면 다음 페이즈
   }
@@ -209,6 +209,7 @@
         if (am > 900) { f.x = W.x - ax * 0.6; f.y = W.y - ay * 0.6; } // 너무 멀어진 적은 가까이 다시
         var sw = f.boss ? 0 : Math.sin(W.t * 1.7 + f.ph) * 0.35; // 저마다 조금씩 비틀거리며
         f.x += (ax / am - ay / am * sw) * v * dt; f.y += (ay / am + ax / am * sw) * v * dt;
+        f.near = am < 60 + f.r; if (Math.abs(ax) > 6) f.right = ax > 0;
         f.face = Math.abs(ay) > Math.abs(ax) * 1.2 ? (ay < 0 ? "back" : "front") : ax < 0 ? "left" : "right";
       }
       // 서로 겹치지 않게 살짝 밀기 (가까운 칸끼리만)

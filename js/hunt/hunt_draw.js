@@ -64,12 +64,17 @@
   }
   function text(t, x, y, px, c, al, lw) { g.font = "900 " + px + "px sans-serif"; g.textAlign = al || "center"; g.lineWidth = lw || px / 5; g.lineJoin = "round"; g.strokeStyle = "rgba(12,6,20,0.85)"; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
 
+  function thought(id, p) { return "./assets/chars/sn_" + id + "_" + p + ".webp?v=1"; }
+  function drift(im, x, y, hh, flip, sx, sy) { // 사념체 한 칸: 몸 키 240, 발이 위에서 276, 몸 가운데가 왼쪽에서 107
+    var k = hh / 240; g.save(); g.translate(x, y); g.scale((flip ? -1 : 1) * (sx || 1), sy || 1); g.drawImage(im, -107 * k, -276 * k, im.naturalWidth * k, im.naturalHeight * k); g.restore();
+  }
   function drawFoe(W, f) {
     var foe = W.cfg.foe, th = X.THOUGHT[foe.id], im, flip = false, beat = W.pulse, own = !f.boss && th;
-    if (own) { im = pic(th[Math.floor(f.ph * 10) % th.length]); flip = f.face === "left"; }
+    // 사념체 그림: 큰 것이 반쯤 다치면 분노 · 가까이 오면 인형 던지기 · 박자마다 휙(이동) ↔ 둥실(떠 있기)
+    if (own) { im = pic(thought(foe.id, f.kind === "big" && f.hp < f.max * 0.5 ? "rage" : f.near ? "attack" : W.phaseBeat < 0.45 ? "move" : "float")); flip = f.right; }
     else im = pic(foe.img(f.boss && f.act ? (f.skill ? "action2" : "action") : f.face || "front"));
-    var hh = f.h * (f.boss && f.act ? 1.1 : 1), lift = f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14;
-    var c = rgb(foe.color), pop = Math.min(1, f.born * 3), sq = 1 + beat * 0.07;
+    var hh = f.h * (f.boss && f.act ? 1.1 : 1), lift = own ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14;
+    var c = own ? th : rgb(foe.color), pop = Math.min(1, f.born * 3), sq = 1 + beat * 0.07;
     shadow(f.x, f.y, f.r * 0.85);
     g.globalAlpha = f.boss ? 0.55 : 0.35; var gr = f.h * (f.boss ? 0.85 : 0.62); g.drawImage(glow(c), f.x - gr, f.y - f.h * 0.5 - gr, gr * 2, gr * 2); g.globalAlpha = 1;
     if (f.boss && f.act === "ready" && f.skill) { // 돌진 길 미리 보여 주기
@@ -78,8 +83,9 @@
     }
     if (im) {
       g.globalAlpha = (f.boss ? 1 : own ? 0.95 : 0.72) * pop;
-      stand(im, f.x, f.y - lift, hh, flip, f.boss ? 0 : Math.sin(W.t * 4 + f.ph) * 0.07, 2 - sq, sq);
-      if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.85; stand(im, f.x, f.y - lift, hh, flip, 0, 1.03, 1.03); g.globalCompositeOperation = "source-over"; }
+      if (own) drift(im, f.x, f.y - lift, hh, flip, 2 - sq, sq);
+      else stand(im, f.x, f.y - lift, hh, flip, f.boss ? 0 : Math.sin(W.t * 4 + f.ph) * 0.07, 2 - sq, sq);
+      if (f.flash > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.85; if (own) drift(im, f.x, f.y - lift, hh, flip); else stand(im, f.x, f.y - lift, hh, flip, 0, 1.03, 1.03); g.globalCompositeOperation = "source-over"; }
       g.globalAlpha = 1;
     }
     if (f.kind === "big" && f.hp < f.max) { g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(f.x - 22, f.y + 6, 44, 5); g.fillStyle = foe.color; g.fillRect(f.x - 21, f.y + 7, 42 * Math.max(0, f.hp / f.max), 3); }
@@ -130,7 +136,7 @@
       var a = 1 - p.t / p.max;
       if (p.k === "dot") { g.fillStyle = "rgba(" + p.c + "," + a + ")"; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }
       else if (p.k === "ring") { g.strokeStyle = "rgba(" + p.c + "," + a + ")"; g.lineWidth = 4 * a + 1; g.beginPath(); g.arc(p.x, p.y, p.r * (1.1 - a * a), 0, TAU); g.stroke(); }
-      else if (p.k === "soul") { var r = p.r * (1 + p.t); g.globalAlpha = a; g.drawImage(glow("255,240,190"), p.x - r, p.y - p.t * 70 - r, r * 2, r * 2); g.globalAlpha = 1; }
+      else if (p.k === "soul") { var r = p.r * (1 + p.t); g.globalAlpha = a; g.drawImage(glow("255,240,190"), p.x - r, p.y - p.t * 70 - r, r * 2, r * 2); var gone = p.h && X.THOUGHT[W.cfg.foe.id] && pic(thought(W.cfg.foe.id, "fade")); if (gone) drift(gone, p.x, p.y + p.h * 0.4 - p.t * 46, p.h, p.right); g.globalAlpha = 1; }
       else if (p.k === "path") trail(p.pts, p.c, a, W.t);
       else if (p.k === "text") { g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, p.big ? 22 : 14, "rgb(" + p.c + ")"); g.globalAlpha = 1; }
     });
@@ -192,7 +198,7 @@
     // 싸우기 전에 필요한 그림을 미리 부름
     ready: function (cfg) {
       floor = makeFloor(rgb(cfg.foe.color)); note = null;
-      var a = ["front", "back", "left", "right", "action", "action2"].map(cfg.foe.img).concat(X.THOUGHT[cfg.foe.id] || [], ["front", "back", "left", "right", "cast", "portrait"].map(function (p) { return chr("kim_idan_" + p); }), "./assets/ui/disc_taeguk.webp?v=1");
+      var a = ["front", "back", "left", "right", "action", "action2"].map(cfg.foe.img).concat(X.THOUGHT[cfg.foe.id] ? X.POSES.map(function (p) { return thought(cfg.foe.id, p); }) : [], ["front", "back", "left", "right", "cast", "portrait"].map(function (p) { return chr("kim_idan_" + p); }), "./assets/ui/disc_taeguk.webp?v=1");
       for (var i = 0; i < 17; i++) a.push(chr("kim_idan_walk_right_" + i));
       cfg.party.forEach(function (p) { a.push(p.icon, p.pose("left"), p.pose("right")); });
       a.forEach(pic);

@@ -14,7 +14,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zb";
+      var BUILD = "2026-12-26zc";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -86,9 +86,9 @@
   <script src="./js/stage/disc_sfx.js?v=2"></script>
   <script src="./js/hunt/hunt_music.js?v=1"></script>
   <script src="./js/hunt/hunt_input.js?v=1"></script>
-  <script src="./js/hunt/hunt_rules.js?v=1"></script>
-  <script src="./js/hunt/hunt_world.js?v=1"></script>
-  <script src="./js/hunt/hunt_draw.js?v=1"></script>
+  <script src="./js/hunt/hunt_rules.js?v=2"></script>
+  <script src="./js/hunt/hunt_world.js?v=2"></script>
+  <script src="./js/hunt/hunt_draw.js?v=2"></script>
   <script src="./js/hunt/hunt_reward.js?v=1"></script>
   <script src="./js/hunt/hunt_main.js?v=1"></script>
 </body>
