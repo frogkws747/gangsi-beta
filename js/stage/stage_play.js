@@ -37,7 +37,8 @@
 
   S.onFinish = function (res) {
     var r = L.records ? L.records.add(song, res) : null;
-    var body = $("result-body");
+    var body = $("rz-extra") || $("result-body");
+    var title = S.resultTitle || function (t) { $("result-title").textContent = t; };
     if (r && body) {
       var note = document.createElement("p");
       note.className = "how";
@@ -71,11 +72,11 @@
     if (fromPet && $("btn-village-back")) {
       $("btn-village-back").classList.remove("hidden");
       $("btn-village-back").textContent = "정화 완료 — 마을로 돌아가기";
-      if ($("result-title")) $("result-title").textContent = "정화 완료!";
+      if ($("result-title")) title("정화 완료!");
     }
     if (fromVillage && $("btn-village-back")) {
       $("btn-village-back").classList.remove("hidden");
-      $("result-title").textContent = lastWin ? "라이벌 격파!" : "라이벌에게 졌다…";
+      title(lastWin ? "라이벌 격파!" : "라이벌에게 졌다…");
     }
   };
 

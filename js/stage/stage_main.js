@@ -265,11 +265,11 @@
     rows.forEach(function (r) {
       html += '<div class="res-row"><span>' + r[0] + "</span><b>" + String(r[1]) + "</b></div>";
     });
-    $("result-body").innerHTML = html;
+    if (S.showResult) S.showResult({ rank: rank, acc: acc, counts: counts, combo: maxCombo, avg: avg, stats: phaseStats }); else $("result-body").innerHTML = html;
     $("result-screen").classList.remove("hidden");
     if (window.GangsiTalisman) window.GangsiTalisman.play(rank); // 결과 전 등급 부적 (stage_talisman.js)
     S.last = { acc: acc, rank: rank, fullCombo: counts.MISS === 0 };
-    if (S.onFinish) S.onFinish(S.last);
+    if (S.onFinish) S.onFinish(S.last); if (S.fitResult) S.fitResult(); // stage_result.js
   }
 
   // ---------- 타임라인 ----------
