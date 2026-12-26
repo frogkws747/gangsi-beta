@@ -396,7 +396,7 @@
     else if (ln && typeof ln === "object") { who = ln.who; text = ln.text; }
     var sp = who && SPEAKERS[who];
     face.src = sp ? sp.face : p.face;
-    nameEl.textContent = sp ? sp.name : owned(p) ? p.name + " · 동료" : (p.unknown || p.name) + " · 펫 퀘스트"; // 이름을 되찾기 전엔 '이름 모를' 이름으로
+    nameEl.textContent = sp ? sp.name : owned(p) ? p.name + " · 동료" : (p.unknown || p.name) + " · 동료 퀘스트"; // 이름을 되찾기 전엔 '이름 모를' 이름으로
     textEl.innerHTML = text;
     // 컷신: 대사에 cut 이 있으면 그 그림을 띄우고, 다음 cut 이 나오거나 cut: false 이거나 대화가 끝날 때까지 둔다
     if (ln && typeof ln === "object" && "cut" in ln) {

@@ -70,7 +70,7 @@
     { id: "album_sora", title: "소라의 앨범", songs: ["sora_rail"], needReward: "pet_sora" } // 소라 퀘스트(pet_quest.js · 중앙역 도심)
   ];
   L.REWARD_INFO = {
-    mimi: { title: "첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 펫처럼 졸졸 따라다녀요", img: "./assets/chars/mimi_portrait.webp?v=1" },
+    mimi: { title: "첫 앨범 클리어!", name: "아기 강시 미미", desc: "마을에서 졸졸 따라다니고 배틀에도 함께 나가요", img: "./assets/chars/mimi_portrait.webp?v=1" },
     yuna: { title: "유나가 함께해요!", name: "아이돌 강시 유나", desc: "부적 대전 동료 + 마을에서 졸졸 따라다녀요", img: "./assets/chars/yuna_portrait.webp?v=1" },
     pet_riri: { title: "새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
     pet_sora: { title: "새 앨범 획득!", name: "소라의 앨범", desc: "소라의 마음에서 읽어 낸 곡 「레일 위 올라타」가 곡 고르기에 열렸어요", img: "./assets/chars/sora_portrait.webp?v=2" },

@@ -2,7 +2,7 @@
  * 마을 메뉴 (☰) — 게임은 마을에서 시작하고, 모든 목록은 이 메뉴에서 본다
  * - ☰ 메뉴를 누르면 왼쪽에서 판이 미끄러져 나온다 (바깥을 누르거나 ✕ 로 닫기)
  * - 목록 제목을 누르면 그 아래로 내용이 쭉 펼쳐진다 (한 번에 하나만)
- *   🧙 이단 · 💿 앨범 모음 · 👻 원귀 도감 · 🐾 펫 · 🧭 바로가기 · ⚙️ 설정
+ *   🧙 이단 · 💿 앨범 모음 · 👻 원귀 도감 · 🐾 동료 · 🧭 바로가기 · ⚙️ 설정
  * - 첫 화면(표지)을 누르면 메뉴 대신 마을로 바로 들어간다 (?menu=1 로 돌아와도 마을)
  * 원귀 도감: 대장 = GangsiSpirits.won() (이기면 정화) · 하급 = localStorage "gangsi_low_dex" (battle_main.js 가 적음)
  */
@@ -48,7 +48,7 @@
     { id: "hero", icon: "", name: "김이단", sub: heroSub, body: heroBody },
     { id: "album", icon: "", name: "앨범 모음", sub: albumSub, body: albumBody },
     { id: "dex", icon: "", name: "원귀 도감", sub: dexSub, body: dexBody },
-    { id: "pet", icon: "", name: "펫", sub: petSub, body: petBody },
+    { id: "pet", icon: "", name: "동료", sub: petSub, body: petBody },
     { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습 · 손맛 연습실"; }, body: goBody },
     { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
   ];
@@ -215,7 +215,7 @@
     return "대장 " + w + "/" + G.LIST.length + " · 하급 " + lo + "/" + G.LOWER.length;
   }
   function tile(key, d, img, state) {
-    var label = { pet: "펫", won: "정화", beat: "이김", none: "" }[state];
+    var label = { pet: "동료", won: "정화", beat: "이김", none: "" }[state];
     return '<button type="button" class="vm-ghost ' + state + '" data-act="ghost" data-id="' + key + '" style="--c:' + esc(d.color) + '">' +
       '<span class="vm-gimg"><img src="' + esc(img) + '" alt="" loading="lazy"></span><b>' + (state === "none" ? "???" : esc(d.name)) + "</b>" +
       (label ? "<small>" + label + "</small>" : "") + "</button>";
@@ -255,18 +255,18 @@
     if (PQ) PQ.pets.forEach(function (p) {
       var have = p.reward ? !!(R && R.has(p.reward)) : PQ.owned().some(function (o) { return o.id === p.id; });
       a.push({ id: p.id, name: have ? p.name : "???", img: "./assets/chars/" + p.sprite + "_portrait.webp?v=2", on: have,
-        note: have ? "마을에서 함께해요" : (p.unknown || "어딘가의 강시") + (p.night ? " · 밤에 만나요" : "") });
+        note: have ? "마을 · 배틀에서 함께해요" : (p.unknown || "어딘가의 강시") + (p.night ? " · 밤에 만나요" : "") });
     });
     if (G) G.pets().forEach(function (p) {
       var low = p.key.indexOf("lw_") === 0, id = p.key.slice(3);
-      a.push({ id: p.key, name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을에서 함께해요" });
+      a.push({ id: p.key, name: p.name, img: low ? G.lowImg(id, "portrait") : G.img(id, "portrait"), on: true, note: "마을 · 배틀에서 함께해요" });
     });
     return a;
   }
   function petSub() { var n = petList().filter(function (p) { return p.on; }).length; return n ? n + "마리 함께하는 중" : "아직 없어요"; }
   function petBody() {
     var a = petList(), MP = M.engine.mapPet, can = MP && MP.all ? MP.all().map(function (x) { return x.id; }) : [], fol = MP && MP.following ? MP.following() : [];
-    var html = can.length ? '<p class="vm-empty vm-follow-tip">마을에서 따라다니는 펫 <b>' + fol.length + "/" + (MP.max || 3) + "</b> · 「따라오기」를 눌러 골라요</p>" : "";
+    var html = can.length ? '<p class="vm-empty vm-follow-tip">마을에서 따라오는 동료 <b>' + fol.length + "/" + (MP.max || 3) + "</b> · 「따라오기」를 눌러 골라요</p>" : "";
     html += a.map(function (p) {
       var f = p.on && can.indexOf(p.id) >= 0 ? '<button type="button" class="vm-follow' + (fol.indexOf(p.id) >= 0 ? " on" : "") + '" data-act="follow" data-id="' + esc(p.id) + '">' +
         (fol.indexOf(p.id) >= 0 ? "따라오는 중" : "따라오기") + "</button>" : "";
@@ -276,7 +276,7 @@
     }).join("");
     var gold = L && L.rewards && L.rewards.has("mimi_gold");
     if (gold) html += '<button type="button" class="vm-act" data-act="skin">미미 옷 바꾸기</button>';
-    return html + '<p class="vm-empty">원귀를 이기면 낮은 확률(5% 미만)로 펫이 돼요</p>';
+    return html + '<p class="vm-empty">동료는 마을에서 따라오고 배틀에도 나가요. 대장 원귀는 이기면 바로, 하급 원귀는 이길 때마다 4% 확률로 동료가 돼요</p>';
   }
 
   // 펫 목록 다시 그리기 — 펼쳐 둔 정보(pet_info.js)와 스크롤 자리는 그대로

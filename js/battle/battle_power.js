@@ -33,9 +33,10 @@
   B.ULT = ULT;
 
   // ---------- 파티 조합 ----------
-  var FAMILY = { mimi: 1, yuna: 1, riri: 1, sora: 1 };
+  var FAMILY = { mimi: 1, yuna: 1, riri: 1, sora: 1, nabi: 1 };
   B.teamCombo = function (ids) {
     var atk = 0, fam = 0, boss = 0, out = [];
+    ids = ids.filter(function (id) { return B.UNITS[id] && !B.UNITS[id].solo; }); // 빈자리(이단의 부적)는 빼고
     ids.forEach(function (id) {
       if (B.role && B.role(id) === "atk") atk++;
       if (FAMILY[id]) fam++;
@@ -43,7 +44,7 @@
     });
     if (atk >= 3) out.push({ id: "rush", name: "돌격대", desc: "공격 +12%" });
     else if (ids.length - atk >= 3) out.push({ id: "mage", name: "주술단", desc: "필살 게이지 +25%" });
-    else out.push({ id: "yinyang", name: "음양 조화", desc: "강공격 피해 -30%" });
+    else if (atk >= 2 && ids.length - atk >= 2) out.push({ id: "yinyang", name: "음양 조화", desc: "강공격 피해 -30%" });
     if (fam >= 2) out.push({ id: "family", name: "사무소 식구", desc: "필살 쓰면 체력 +15" });
     if (boss >= 2) out.push({ id: "boss", name: "대장 연합", desc: "필살 피해 +20%" });
     return out;

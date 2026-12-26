@@ -15,7 +15,7 @@
     yuna: { name: "유나", tag: "아이돌 강시", atk: 4, role: "마법형", battle: true, song: "꼭대기까지" },
     riri: { name: "리리", tag: "그래피티 강시", atk: 4, role: "공격형", battle: true, song: "가질 수 없는 그림", v: 2 },
     sora: { name: "소라", tag: "스케이터 강시", atk: 4, role: "공격형", battle: true, song: "레일 위 올라타", v: 2 },
-    nabi: { name: "나비", tag: "고양이 집사 강시", battle: false }
+    nabi: { name: "나비", tag: "고양이 집사 강시", atk: 3, role: "마법형", battle: true, song: "Sunday Morning Light", more: "릴 3칸이 모두 나비면 체력 +5" }
   };
   var ATK = " heukgwi deombul geomi japangi agwi sigye mukkae jangsan dueoksini bulgasal heuksaja geuseun ";
   function owns(id) { var MP = window.Moshan && window.Moshan.engine.mapPet; return PB.owns(id) || !!(MP && MP.all().some(function (w) { return w.id === id; })); }
@@ -25,21 +25,21 @@
     var low = id.indexOf("lw_") === 0, raw = id.replace(/^(lw|ev)_/, ""), d = low ? SP.lowById(raw) : SP.byId(raw);
     if (!d) return null;
     return { id: low ? id : "ev_" + raw, name: d.name, tag: low ? "하급 원귀" : "대장 원귀", atk: 5, role: ATK.indexOf(" " + raw + " ") >= 0 ? "공격형" : "마법형",
-      battle: low || SP.isWon(raw), song: "Gravity Anchor", img: low ? SP.lowImg(raw, "portrait") : SP.img(raw, "portrait"), pet: SP.isPet(low ? id : "ev_" + raw) };
+      battle: true, song: "Gravity Anchor", img: low ? SP.lowImg(raw, "portrait") : SP.img(raw, "portrait"), pet: SP.isPet(low ? id : "ev_" + raw) };
   }
 
   var el = null, cur = null, onChange = null, raf = 0;
   function build() {
     el = document.createElement("div");
     el.className = "pi hidden";
-    el.innerHTML = '<div class="pi-box" role="dialog" aria-label="펫 정보"><button type="button" class="pi-x" aria-label="닫기">✕</button><div class="pi-in"></div></div>';
+    el.innerHTML = '<div class="pi-box" role="dialog" aria-label="동료 정보"><button type="button" class="pi-x" aria-label="닫기">✕</button><div class="pi-in"></div></div>';
     document.body.appendChild(el);
     el.addEventListener("click", function (e) {
       if (e.target === el || e.target.closest(".pi-x")) return close();
       if (e.target.closest(".pi-up")) levelUp();
       if (e.target.closest(".pi-follow")) {
         var MP = window.Moshan && window.Moshan.engine.mapPet, r = MP && MP.toggle(cur);
-        render(r === "full" ? "3마리까지만 따라올 수 있어요. 먼저 다른 펫을 빼 주세요" : "");
+        render(r === "full" ? "3마리까지만 따라올 수 있어요. 먼저 다른 동료를 빼 주세요" : "");
         if (onChange) onChange();
       }
     });
@@ -70,14 +70,14 @@
     // 리듬
     h += '<div class="pi-sec"><h5>리듬 효과' + (p.pet ? '<em class="' + (fol ? "on" : "") + '">' + (fol ? "발동 중" : "따라오면 발동") + "</em>" : "") + "</h5>";
     var next = lv < 9 ? lv + (lv % 2 ? 2 : 1) : 0, sum = GR.orbs(PB.following());
-    if (!p.pet) h += "<p>아직 배틀에서만 함께해요. 펫이 되어 마을에서 따라오면 리듬 효과가 생겨요</p>";
+    if (!p.pet) h += "<p>아직 동료가 아니에요</p>";
     else {
       var next = lv < 9 ? lv + (lv % 2 ? 2 : 1) : 0, sum = GR.orbs(PB.following());
       h += "<ul>" + row("그림 그릴 때 더 뜨는 구슬", "+" + GR.orbAt(lv) + "개", "+" + GR.orbAt(n) + "개") +
         (t ? row("이 친구 그림 점수", "+" + pct(GR.drawAt(lv) - 1), "+" + pct(GR.drawAt(n) - 1)) : "") + "</ul>";
       h += "<p>그림을 그리는 동안 박자마다 일반 구슬이 더 떠서 같이 터져요. 터질 때마다 <b>점수와 콤보</b>가 올라가요. <b>2업마다 1개씩</b> 늘어요" + (next ? " (다음은 Lv." + next + ")" : "") + "</p>" +
-        (sum ? "<p>따라오는 펫을 모두 더해 지금은 <b>박자마다 +" + sum + "개</b>, 그림 하나를 다 그리면 <b>콤보 +" + sum * 4 + "</b>가 더 붙어요" + (sum >= 8 ? " (최대)" : "") + "</p>" :
-          "<p>따라오는 펫 가운데 Lv.3 이상이 있으면 뜨기 시작해요</p>");
+        (sum ? "<p>따라오는 동료를 모두 더해 지금은 <b>박자마다 +" + sum + "개</b>, 그림 하나를 다 그리면 <b>콤보 +" + sum * 4 + "</b>가 더 붙어요" + (sum >= 8 ? " (최대)" : "") + "</p>" :
+          "<p>따라오는 동료 가운데 Lv.3 이상이 있으면 뜨기 시작해요</p>");
       if (MP) h += '<button type="button" class="pi-follow' + (fol ? " on" : "") + '">' + (fol ? "따라오는 중" : "따라오기") + "</button>";
       if (msg) h += '<p class="pi-msg">' + msg + "</p>";
     }
@@ -94,7 +94,7 @@
         });
         h += "</div><p>빨강 · 금색 원반을 박자에 누른 채 <b>4박자 동안 떼지 마세요.</b> 일찍 떼면 그린 만큼만 점수가 돼요. 5콤보부터 나오고, 콤보가 높을수록 자주 나와요</p><p>그리는 도중에 빨강 · 금색이 또 나오면, 그 자리에 <b>작은 그림</b>을 저절로 그려서 큰 그림과 <b>같은 순간에 완성</b>돼요</p>";
         if ([].concat(t.gold).indexOf("zap") >= 0) h += "<p>금색은 <b>번개</b>예요. 반 박자마다 판의 벽에 쾅! 부딪히며 8번 튕겨요</p>";
-      } else h += "<p>전용 그림은 아직 없어요. 함께 다니는 다른 펫의 그림이나 별 · 달 · 보름 · 무한이 나와요</p>";
+      } else h += "<p>전용 그림은 아직 없어요. 함께 다니는 다른 동료의 그림이나 별 · 달 · 보름 · 무한이 나와요</p>";
       h += "</div>";
     }
     // 배틀

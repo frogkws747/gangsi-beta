@@ -30,14 +30,13 @@
   var params = new URLSearchParams(window.location.search);
   var fromVillage = params.get("from") === "village";
   var fromField = params.get("from") === "field"; // 밤에 마을·산에서 원귀를 만나 시작한 배틀
-  // 고를 수 있는 동료: 일단 미미 + 하급 원귀 12명 + 정화한 대장 원귀. 파티는 4명
+  // 고를 수 있는 동료 = 얻은 동료만 (마을에서 따라오는 동료와 똑같음). 파티는 4명까지, 빈자리는 이단의 부적이 채움
   //   (예전 동료 고달배·원귀 둘·강시 크루 12명은 나중에 다시 넣을 수 있게 UNITS 에 남겨 둠)
   var G = window.GangsiSpirits;
-  var ROSTER = ["mimi"];
-  if (G) ROSTER = ROSTER.concat(G.LOWER.map(function (l) { return "lw_" + l.id; }), G.won());
-  if (L.rewards && L.rewards.has("yuna")) ROSTER.splice(1, 0, "yuna"); // 「꼭대기까지」 클리어 보상
-  if (L.rewards && L.rewards.has("pet_riri")) ROSTER.splice(1, 0, "riri"); // 리리 퀘스트(정화의 부적) 보상
-  if (L.rewards && L.rewards.has("pet_sora")) ROSTER.splice(1, 0, "sora"); // 소라 퀘스트(정화의 부적) 보상
+  if (L.rewards) try { L.rewards.check(); } catch (e) {}
+  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"]] // 퀘스트 동료 [이름, 보상]
+    .filter(function (q) { return L.rewards && L.rewards.has(q[1]); }).map(function (q) { return q[0]; });
+  if (G) ROSTER = ROSTER.concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; }));
   B.TRACKS.forEach(function (tr) {
     if (tr.needReward && L.rewards && L.rewards.has(tr.needReward)) tr.locked = false;
     if (tr.song && S.SONGS[tr.song] && L.rewards && L.rewards.allSongs && L.rewards.allSongs()) tr.locked = false; // 테스트 서버 전곡
@@ -45,7 +44,7 @@
   ROSTER = ROSTER.filter(function (id) { return B.UNITS[id]; });
   var SP = B.spirit; // 이번 상대 원귀 (마을 라이벌전이면 없음)
   var PARTY_SIZE = 4;
-  var MY_POOL = ROSTER.length >= 4 ? ROSTER.slice(0, 4) : ["mimi", "go", "wisp", "water"];
+  var MY_POOL = [];
   var AI_POOL = B.spiritMinions || ["e_wander", "e_red", "e_shadow"]; // 원귀전이면 하급 원귀 3명이 부하
   var AI_PLAN = { 1: "ice", 2: "burn", 3: "fire" }; // 상대가 페이즈 시작에 고르는 느낌
   if (B.spirit) AI_PLAN[1] = B.spirit.feel;
@@ -55,14 +54,17 @@
     var saved = JSON.parse(window.localStorage.getItem(KEY) || "null");
     if (saved && saved.main) setup = saved;
   } catch (e) {}
-  if (setup.party && setup.party.length === PARTY_SIZE &&
-      setup.party.every(function (u) { return ROSTER.indexOf(u) >= 0; })) MY_POOL = setup.party.slice();
+  // 저장된 파티에서 얻은 동료만 남기고, 자리가 비면 다른 동료로 채움
+  function fillParty() { ROSTER.forEach(function (u) { if (MY_POOL.length < PARTY_SIZE && MY_POOL.indexOf(u) < 0 && u !== B.spiritLow) MY_POOL.push(u); }); }
+  (Array.isArray(setup.party) ? setup.party : []).forEach(function (u) { if (ROSTER.indexOf(u) >= 0 && MY_POOL.indexOf(u) < 0 && MY_POOL.length < PARTY_SIZE) MY_POOL.push(u); });
+  fillParty();
+  function battlePool() { var p = MY_POOL.slice(); while (p.length < PARTY_SIZE) p.push("idan_paper"); return p; }
   setup.party = MY_POOL;
   // 만난 하급 원귀가 내 파티에 있으면 다른 동료로 바꿔 끼움 (상대 쪽에 서야 하니까)
   function freeLow() {
     if (!B.spiritLow || MY_POOL.indexOf(B.spiritLow) < 0) return;
-    var sub = ROSTER.filter(function (u) { return MY_POOL.indexOf(u) < 0 && u !== B.spiritLow; })[0];
-    if (sub) MY_POOL[MY_POOL.indexOf(B.spiritLow)] = sub;
+    MY_POOL.splice(MY_POOL.indexOf(B.spiritLow), 1);
+    fillParty();
   }
   freeLow();
 
@@ -93,9 +95,11 @@
   function render() {
     var main = B.track(setup.main);
     $("party-list").innerHTML = MY_POOL.map(function (u) { return card(u, true); }).join("") +
+      new Array(PARTY_SIZE - MY_POOL.length + 1).join('<div class="party-card fc empty"><span class="face"></span><b>빈자리</b><small>이단의 부적</small></div>') +
       '<button class="party-edit" id="btn-party-edit">교체</button>';
     $("party-all").innerHTML = MY_POOL.concat(ROSTER.filter(function (u) { return MY_POOL.indexOf(u) < 0 && u !== B.spiritLow; }))
-      .map(function (u) { return card(u, false); }).join("");
+      .map(function (u) { return card(u, false); }).join("") +
+      '<p class="party-tip">' + (ROSTER.length ? "" : "아직 동료가 없어요. ") + "동료는 마을 퀘스트를 깨거나, 대장 원귀를 이기거나, 하급 원귀를 이길 때 4% 확률로 얻어요</p>";
     var g = B.growth ? B.growth.get() : null;
     var hr = window.GangsiHero ? window.GangsiHero.get() : null;
     $("ess-count").textContent = (hr ? "Lv." + hr.lv + "  " : "") + (g ? "하급 " + g.low + "  대장 " + g.boss : "");
@@ -116,7 +120,7 @@
     $("synergy-note").textContent = fans.length
       ? "음악 시너지 " + fans.length + "명 · 공격 +" + Math.min(2, fans.length) * 20 + "%"
       : "음악이 파티 동료의 마음에서 나온 곡이면 시너지가 생겨요";
-    $("team-note").innerHTML = B.teamCombo(MY_POOL).map(function (c) { return "<b>" + c.name + "</b> " + c.desc; }).join(" · ");
+    $("team-note").innerHTML = B.teamCombo(MY_POOL).map(function (c) { return "<b>" + c.name + "</b> " + c.desc; }).join(" · ") || "아직 없음 (전투 방법에서 볼 수 있어요)";
   }
   B.lobbyRender = render;
   $("main-pick").addEventListener("click", function (e) {
@@ -143,7 +147,7 @@
     if (!b) return;
     var id = b.dataset.id, at = MY_POOL.indexOf(id);
     if (at >= 0) MY_POOL.splice(at, 1);
-    else MY_POOL.pop();
+    else if (MY_POOL.length >= PARTY_SIZE) MY_POOL.pop();
     MY_POOL.unshift(id);
     setup.party = MY_POOL;
     save();
@@ -206,7 +210,7 @@
       if (fromVillage) rule = { myHp: 250, aiHp: 45, heavy: 8 }; // 마을 백도사 = 1대1 튜토리얼: 늘 쉽게
       B.setup({
         myHp: rule.myHp, aiHp: rule.aiHp,
-        myPool: MY_POOL, myMain: setup.main, myFeel: setup.feel,
+        myPool: battlePool(), myMain: setup.main, myFeel: setup.feel,
         aiPool: fromVillage ? ["baek_solo"] : minions(), aiMain: "ga", aiFeel: AI_PLAN[1],
         aiName: fromVillage ? "백도사" : SP ? SP.name : "원귀 대장",
         aiOdds: fromVillage ? [["PERFECT", 0.18], ["GREAT", 0.34], ["GOOD", 0.26], ["MISS", 0.22]] : rule.odds || null,
@@ -215,7 +219,7 @@
       if (B.growth) B.me.boost = B.growth.boost(MY_POOL); // 정수로 키운 레벨만큼 공격력 ↑
       B.pw.reset({ beat: 60 / S.SONG.bpm, first: S.SONG.firstBeatSec, notes: chart.notes.map(function (n) { return n.t1; }), heavy: rule.heavy || 14 }); // 리듬 전투 (battle_power.js)
       B.fxReset();
-      if (B.banner) B.banner("조합 · " + B.pw.team.map(function (c) { return c.name; }).join(" + "), "#9fe6ff");
+      if (B.banner && B.pw.team.length) B.banner("조합 · " + B.pw.team.map(function (c) { return c.name; }).join(" + "), "#9fe6ff");
       // 상대도 같은 채보 박자에 공격 (조금씩 어긋나게)
       aiTimes = chart.notes.map(function (n, i) { return n.t1 + 0.12 + ((i * 37) % 10) / 50; });
       aiIdx = 0;
@@ -273,11 +277,11 @@
     var GS = window.GangsiSpirits;
     var freed = win && SP && !SP.low && !GS.isWon(SP.id);
     if (win && SP && !SP.low) GS.purify(SP.id);
-    // 펫: 이긴 판마다 낮은 확률(5% 미만)로 그 원귀가 펫이 된다
+    // 하급 원귀: 이긴 판마다 낮은 확률(5% 미만)로 동료가 된다 (대장은 이기면 바로)
     var petKey = SP ? (SP.low ? "lw_" : "ev_") + SP.id : "", petGot = false;
-    if (win && SP && !GS.isPet(petKey) && Math.random() < GS.PET_CHANCE) {
+    if (win && SP && SP.low && !GS.isPet(petKey) && Math.random() < GS.PET_CHANCE) {
       petGot = true;
-      if (SP.low) GS.purifyLow(SP.id); else GS.petBoss(SP.id);
+      GS.purifyLow(SP.id);
     }
     $("result-title").textContent = win ? (fromVillage ? "라이벌 격파!" : "승리!") : res === "draw" ? "무승부" : "패배…";
     var how = B.byHp ? "3페이즈 종료 · 남은 체력 판정" : win ? B.ai.commander + " 격파!" : "이단이 쓰러짐";
@@ -287,8 +291,8 @@
     if (win && SP && B.growth) {
       var gl = SP.low ? 2 : B.ai.pool.length, gb = SP.low ? 0 : 1;  // 대장전: 하급(부하 수)+대장1, 하급전: 하급2
       B.growth.give(gl, gb);
-      if (petGot) gifts.push(["gold", "펫 획득! " + SP.name]);
-      else if (!GS.isPet(petKey)) gifts.push(["dim", "펫 실패 (4%)"]);
+      if (petGot) gifts.push(["gold", "새 동료! " + SP.name]);
+      else if (SP.low && !GS.isPet(petKey)) gifts.push(["dim", "동료 실패 (4%)"]);
       gifts.push(["", "하급 +" + gl + (gb ? " · 대장 +" + gb : "")]);
       var HR = window.GangsiHero, xp = SP.low ? 50 : 150 + (freed ? 100 : 0), hg = HR ? HR.gain(xp) : null; // 이단 경험치
       if (hg) gifts.push([hg.up ? "gold" : "", "이단 " + (hg.up ? "레벨업! " : "") + "Lv." + hg.lv + " (+" + xp + ")"]);
@@ -302,7 +306,7 @@
       ["필살 · 반격", B.pw.stats.ult + " · " + B.pw.stats.counter],
       ["속성 반응", B.pw.stats.react + "번"]
     ];
-    // 위: (정화·펫이면 전신 그림) + 금테 현판(동그라미 안 얼굴 · WIN · 한 줄)
+    // 위: (정화·새 동료면 전신 그림) + 금테 현판(동그라미 안 얼굴 · WIN · 한 줄)
     var big = SP && (freed || petGot) ? '<img class="rs-face big" src="' + SP.img("full") + '" alt="">' : "";
     $("result-hero").innerHTML = big + '<div class="rs-plaque ' + res + '">' +
       (SP ? '<img class="rs-pface" src="' + SP.img("portrait") + '" alt="">' : "") +

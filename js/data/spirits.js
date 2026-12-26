@@ -44,7 +44,10 @@
   function load() {
     try {
       var s = JSON.parse(window.localStorage.getItem(KEY) || "null");
-      if (s && s.won && s.won.length != null) { s.low = s.low || []; s.order = s.order || s.won.map(function (id) { return "ev_" + id; }); return s; }
+      if (s && s.won && s.won.length != null) { s.low = s.low || []; s.order = s.order || [];
+        s.won.forEach(function (id) { if (s.order.indexOf("ev_" + id) < 0) s.order.push("ev_" + id); }); // 정화한 대장 원귀 = 모두 동료
+        return s;
+      }
     } catch (e) {}
     return { won: [], low: [], order: [] };
   }
@@ -64,29 +67,23 @@
     img: function (id, pose) { return "./assets/chars/ev_" + id + "_" + pose + ".webp" + V; },
     won: function () { return load().won.filter(byId); },
     isWon: function (id) { return load().won.indexOf(id) >= 0; },
-    // 정화(이김) 기록 → 동료 + 펫
+    // 정화(이김) = 바로 동료 (마을에서 따라오고 배틀에도 나감)
     purify: function (id) {
       if (!byId(id)) return;
       var s = load();
       if (s.won.indexOf(id) < 0) s.won.push(id);
-      save(s);
-    },
-    // 펫 얻기 확률 (이긴 판마다 한 번 굴림). 5% 미만
-    PET_CHANCE: 0.04,
-    // 대장 원귀를 펫으로 (마을에서 따라다님)
-    petBoss: function (id) {
-      if (!byId(id)) return;
-      var s = load();
       if (s.order.indexOf("ev_" + id) < 0) s.order.push("ev_" + id);
       save(s);
     },
+    // 하급 원귀가 동료가 될 확률 (이긴 판마다 한 번 굴림). 5% 미만
+    PET_CHANCE: 0.04,
     isPet: function (key) { return load().order.indexOf(key) >= 0; },
     LOWER: LOWER,
     lowById: lowById,
     lowImg: function (id, pose) { return "./assets/chars/lw_" + id + "_" + pose + ".webp" + V; },
-    // 펫이 된 하급 원귀 (펫이 되면 밤 출몰에서 빠짐)
+    // 동료가 된 하급 원귀 (동료가 되면 밤 출몰에서 빠짐)
     lowWon: function () { return load().low.filter(lowById); },
-    purifyLow: function (id) { // = 하급 원귀를 펫으로
+    purifyLow: function (id) { // = 하급 원귀를 동료로
       if (!lowById(id)) return;
       var s = load();
       if (s.low.indexOf(id) < 0) { s.low.push(id); s.order.push("lw_" + id); }

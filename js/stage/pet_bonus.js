@@ -17,8 +17,10 @@
     sora: { name: "소라", red: "board", gold: "zap" } // 금색 = 판의 벽에 부딪히며 튕기는 번개
   };
   var REWARD = { mimi: "mimi", yuna: "yuna", nabi: "pet_nabi", riri: "pet_riri", sora: "pet_sora" };
-  function ghosts() { try { return (JSON.parse(localStorage.getItem("gangsi_spirits_v1") || "null") || {}).order || []; } catch (e) { return []; } }
-  function owns(id) { // 펫으로 얻었나
+  function ghosts() { // 동료가 된 원귀 (정화한 대장 + 얻은 하급)
+    try { var s = JSON.parse(localStorage.getItem("gangsi_spirits_v1") || "null") || {}, o = (s.order || []).slice(); (s.won || []).forEach(function (id) { if (o.indexOf("ev_" + id) < 0) o.push("ev_" + id); }); return o; } catch (e) { return []; }
+  }
+  function owns(id) { // 동료로 얻었나
     var R = window.GangsiLab && window.GangsiLab.rewards;
     return REWARD[id] ? !!(R && R.has(REWARD[id])) : ghosts().indexOf(id) >= 0;
   }

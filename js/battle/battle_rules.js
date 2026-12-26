@@ -53,12 +53,14 @@
     pangpang: { name: "팡팡", tag: "비보이", atk: 4, theme: "ga", kind: "sprite", spr: "pangpang", icon: "./assets/chars/pangpang_portrait.webp?v=1" },
     dudu: { name: "두두", tag: "졸린 먹보", atk: 3, theme: "nabi_sunday", kind: "sprite", spr: "dudu", icon: "./assets/chars/dudu_portrait.webp?v=1", heal: 1 },
     kiki: { name: "키키", tag: "DJ", atk: 4, theme: "ga", kind: "sprite", spr: "kiki", icon: "./assets/chars/kiki_portrait.webp?v=1" },
+    idan_paper: { name: "이단의 부적", atk: 0, theme: "", kind: "solo", icon: "./assets/ui/tal_b.webp", solo: true }, // 파티 빈자리: 동료 대신 이단이 직접 (공격력은 PAPER)
     baek_solo: { name: "백도사", atk: 0, theme: "ga", kind: "solo", icon: "./assets/chars/baek_portrait.webp?v=1", solo: true }, // 마을 1대1: 부하 없음
     e_wander: { name: "떠돌이 원귀", atk: 5, theme: "ga", kind: "ghost", color: "#e6dcff" },
     e_red: { name: "붉은 원귀", atk: 5, theme: "wisp_song", kind: "ghost", color: "#ff6a6a" },
     e_shadow: { name: "그림자 원귀", atk: 5, theme: "mimi_song", kind: "ghost", color: "#9a7ac8" }
   };
   var GRADE = { PERFECT: 1.3, GREAT: 1.0, GOOD: 0.7, MISS: 0 };
+  var PAPER = [0, 14, 30, 42, 32]; // 파티 빈자리 수(0~4)마다 이단이 대신 내는 힘 — 동료가 적은 초반에도 이길 수 있게, 그래도 동료를 얻을수록 빨리 이기게
   var MAX_UNITS = 6, MAX_LVL = 5, HP = 300, K_DMG = 0.036;
   var AI_ODDS_NORMAL = [["PERFECT", 0.3], ["GREAT", 0.4], ["GOOD", 0.18], ["MISS", 0.12]];
   var AI_ODDS = [["PERFECT", 0.3], ["GREAT", 0.4], ["GOOD", 0.18], ["MISS", 0.12]];
@@ -105,7 +107,7 @@
     hp = hp || HP;
     return {
       name: name, commander: commander, hp: hp, max: hp, pool: pool, main: main, feel: feel, usage: {}, switches: 0,
-      units: [], reels: [pool[0], pool[1], pool[2 % pool.length]],
+      units: [], reels: [pool[0], pool[1 % pool.length], pool[2 % pool.length]],
       slowUntil: 0, burnUntil: 0, sleep: 0, spin: 0, act: 0, hurt: 0, stats: { dmg: 0, hits: 0, triples: 0, cc: 0 }
     };
   }
@@ -151,7 +153,7 @@
   }
 
   function power(s) {
-    var p = 6;
+    var p = 6 + (PAPER[s.pool.filter(function (u) { return u === "idan_paper"; }).length] || 0);
     // boost = 정수로 키운 동료 레벨 배율 (battle_growth.js, 내 쪽만)
     s.units.forEach(function (u) { p += UNITS[u.id].atk * u.lvl * ((s.boost && s.boost[u.id]) || 1); });
     return p;
@@ -209,7 +211,7 @@
     var synergy = 1 + (cc ? 0 : 0.2 * fans); // 공격 속성 + 메인곡 = 공격력 +20%/명
     var dmg = Math.round(power(s) * GRADE[grade] * el.mult * synergy * slowK * (triple ? 1.3 : 1) * (B.modify ? B.modify(s, grade) : 1) * K_DMG); // modify = 기세 · 조합 · 속성 반응 (battle_power.js)
     // 최전선이 상대 진영 깊숙하면 공성 보너스
-    if (dmg < 2 && UNITS[s.pool[0]].solo) dmg = 2; // 1대1 백도사: 부하가 없어도 조금은 아프게
+    if (dmg < 2 && UNITS[s.pool[0]].solo && s !== B.me) dmg = 2; // 1대1 백도사: 부하가 없어도 조금은 아프게
     var depth = s === B.me ? B.front : 1 - B.front;
     if (depth > 0.75) dmg = Math.round(dmg * 1.3);
     s.act = 0.3;

@@ -3,7 +3,7 @@
  * - 배틀마다 원귀·악귀 1마리가 상대 대장으로 나온다 (js/data/spirits.js 순서대로, 주소 ?spirit=id 로 고르기)
  * - 난이도: 그 원귀의 음원이 아직 없으면 쉬움, 음원이 나와서 그 곡으로 싸우면 익스퍼트
  * - 부하: 하급 원귀 3명이 상대 부대로 나온다 (이기면 그중 1명도 정화돼서 동료)
- * - 이기면 정화 → 내 파티에 넣을 수 있는 동료가 되고, 마을에서는 펫으로 따라다닌다
+ * - 동료 = 마을에서 따라오고 배틀에도 나감 (하나로 합침). 대장은 이기면 바로, 하급은 이길 때마다 4%
  * - 상대 대장 그림: 평소엔 좌/우 그림, 공격할 때마다 기술 그림 2개를 번갈아 + 기술 이름
  * battle_rules.js 뒤, battle_field.js 앞에 불러온다 (field 가 동료 그림을 미리 불러오므로)
  */
@@ -67,8 +67,8 @@
   if ($("battle-title")) {
     $("battle-title").innerHTML = '<img src="' + sp.img("portrait") + '" alt="" style="width:64px;height:64px;vertical-align:middle;' +
       'border-radius:50%;border:2px solid ' + sp.color + ';background:#1b1426;margin-right:8px">' + sp.name;
-    $("battle-sub").textContent = (expert ? "익스퍼트 · " : "쉬움 · ") + (low ? "하급 원귀 · 이기면 정수, 낮은 확률로 펫" :
-      "대장 원귀 · 이기면 정화돼서 동료 + 정수, 낮은 확률로 펫 (" + G.won().length + "/" + G.LIST.length + " 정화)");
+    $("battle-sub").textContent = (expert ? "익스퍼트 · " : "쉬움 · ") + (low ? "하급 원귀 · 이기면 정수, 낮은 확률로 동료" :
+      "대장 원귀 · 이기면 정화돼서 동료 + 정수 (" + G.won().length + "/" + G.LIST.length + " 정화)");
   }
 
   var lastCmd = 0, count = 0, pose = "action";

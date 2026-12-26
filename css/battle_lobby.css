@@ -118,3 +118,6 @@ body.land .bl .bl-go .big-btn#btn-start { font-size: clamp(18px, 2.8vw, 30px); }
 /* 바꾸기 창도 같은 결 */
 .bl-sheet-box { background: #121722 url(../assets/ui/bl_bg.webp?v=1) center / cover; border-top: 2px solid #8c7444; }
 body.land .bl .ess { margin-right: 54px; }
+.party-card.fc.empty { opacity: 0.6; } .party-card.fc.empty .face { background: #1a2029 url(../assets/ui/tal_b.webp) center / auto 86% no-repeat; }
+.party-card.fc.empty small { right: 20%; font-size: 8px; letter-spacing: -0.5px; }
+.party-tip { grid-column: 1 / -1; margin: 6px 2px 0; font-size: 12px; line-height: 1.5; color: #cfc8b8; word-break: keep-all; }

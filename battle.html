@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle.css?v=7" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
-  <link rel="stylesheet" href="./css/battle_lobby.css?v=3" />
+  <link rel="stylesheet" href="./css/battle_lobby.css?v=4" />
   <link rel="stylesheet" href="./css/pet_info.css?v=1" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=2" />
   <script src="./js/ui_fit.js?v=1"></script>
@@ -16,7 +16,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26v";
+      var BUILD = "2026-12-26w";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -79,7 +79,7 @@
 
   <div id="party-sheet" class="bl-sheet hidden">
     <div class="bl-sheet-box">
-      <b>👥 동료 고르기 <small>누르면 1번 자리에 들어가요 (4명) · ⚔️ 공격형 ✨ 마법형</small></b>
+      <b>👥 동료 고르기 <small>누르면 1번 자리에 들어가요 (4명까지) · ⚔️ 공격형 ✨ 마법형</small></b>
       <div id="party-all" class="party-all"></div>
       <button id="btn-party-done" class="big-btn">완료</button>
     </div>
@@ -94,7 +94,7 @@
         <li><b>속성 반응</b> 느낌판을 이 순서로 바꾸면 터져요 (빛나는 판이 다음 차례)
           <span class="how-ring">❄️ 차갑게 → 🔥 강렬하게 : <i>피해 +60%</i><br />🔥 강렬하게 → 💤 느긋하게 : <i>상대가 1번 잠듦</i><br />💤 느긋하게 → ♨️ 애절하게 : <i>피해 +30% · 화상 3초 더</i><br />♨️ 애절하게 → ❄️ 차갑게 : <i>피해 +20% · 크게 밀기</i></span></li>
         <li><b>기세</b> 10 · 20 · 40콤보 이상이면 공격 +5 · 10 · 15%</li>
-        <li><b>파티 조합</b> 공격형 3명 이상 <i>돌격대</i> · 마법형 3명 이상 <i>주술단</i> · 2명씩 <i>음양 조화</i> · 미미·유나·리리·소라 중 2명 이상 <i>사무소 식구</i> · 정화한 대장 원귀 2명 이상 <i>대장 연합</i></li>
+        <li><b>파티 조합</b> 공격형 3명 이상 <i>돌격대</i> · 마법형 3명 이상 <i>주술단</i> · 2명씩 <i>음양 조화</i> · 미미·유나·나비·리리·소라 중 2명 이상 <i>사무소 식구</i> · 정화한 대장 원귀 2명 이상 <i>대장 연합</i></li>
       </ul>
       <button id="btn-how-done" class="big-btn">알겠어</button>
     </div>
@@ -139,22 +139,22 @@
   <script src="./js/stage/stage_beats.js?v=9"></script>
   <script src="./js/stage/stage_tap.js?v=3"></script>
   <script src="./js/stage/stage_hangul.js?v=2"></script>
-  <script src="./js/stage/stage_records.js?v=12"></script>
+  <script src="./js/stage/stage_records.js?v=13"></script>
   <script src="./js/stage/stage_clips.js?v=8"></script>
   <script src="./js/stage/stage_stems.js?v=1"></script>
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_layout.js?v=11"></script>
-  <script src="./js/battle/battle_rules.js?v=14"></script>
-  <script src="./js/data/spirits.js?v=4"></script>
-  <script src="./js/battle/battle_spirits.js?v=7"></script>
+  <script src="./js/battle/battle_rules.js?v=15"></script>
+  <script src="./js/data/spirits.js?v=5"></script>
+  <script src="./js/battle/battle_spirits.js?v=8"></script>
   <script src="./js/battle/battle_scene.js?v=2"></script>
   <script src="./js/battle/battle_backdrop.js?v=5"></script>
   <script src="./js/battle/battle_impact.js?v=1"></script>
-  <script src="./js/battle/battle_power.js?v=1"></script>
+  <script src="./js/battle/battle_power.js?v=2"></script>
   <script src="./js/battle/battle_field.js?v=21"></script>
   <script src="./js/battle/battle_power_fx.js?v=1"></script>
   <script src="./js/battle/battle_feel.js?v=5"></script>
-  <script src="./js/battle/battle_main.js?v=35"></script>
+  <script src="./js/battle/battle_main.js?v=36"></script>
   <script src="./js/data/pet_growth.js?v=1"></script>
   <script src="./js/battle/battle_growth.js?v=3"></script>
   <script src="./js/data/hero.js?v=1"></script>
@@ -168,8 +168,8 @@
   <script src="./js/stage/disc_sfx.js?v=2"></script>
   <script src="./js/stage/disc_game.js?v=12"></script>
   <script src="./js/stage/stage_main.js?v=30"></script>
-  <script src="./js/stage/pet_bonus.js?v=7"></script>
-  <script src="./js/engine/pet_info.js?v=2"></script>
+  <script src="./js/stage/pet_bonus.js?v=8"></script>
+  <script src="./js/engine/pet_info.js?v=3"></script>
   <script src="./js/stage/stage_disc.js?v=14"></script>
   <script src="./js/stage/stage_pause.js?v=1"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
