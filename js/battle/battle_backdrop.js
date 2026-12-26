@@ -25,7 +25,7 @@
     park: [["bp_far", 670, 1010], ["bp_ground", 1020, 1512], ["bp_park", 400, 1220]] // 먼 빌딩 → 보도블록 → 공원 나무 · 가로등 · 벤치
   };
   var Q = new URLSearchParams(window.location.search), MAPID = Q.get("map") || (Q.get("from") === "village" ? "mosanVillage" : "");
-  var THEME = Q.get("bg") || ({ mosanTown: "city", mosanCity: "city" }[MAPID]) || "reeds";
+  var THEME = Q.get("bg") || ({ mosanTown: "city", mosanCity: "city", mosanMoon: "city" }[MAPID]) || "reeds";
   if (THEME !== "reeds" && !WIDE[THEME]) THEME = "reeds";
   var CITY = THEME !== "reeds", LAYERS = WIDE[THEME] || [];
   var IM = CITY ? { sky: load("bc_sky") }

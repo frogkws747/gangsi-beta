@@ -1,7 +1,7 @@
 /**
  * 미니맵 — 마을 화면 오른쪽 아래 작은 지도 + 누르면 모산 전체 지도
  * - 작은 지도: 지금 있는 지도 전체(작게) · 보이는 화면 테두리 · 내 위치(깜빡이는 점) · 퀘스트 목표(! ? ✦) · 다른 지도로 가는 길(화살표)
- * - 전체 지도: 지도 5장을 실제 이어진 모양대로(정상 ↑ 중턱 ↑ 모산리 → 어귀 → 시내) · 장소 이름 · 길 · 내 위치 · 퀘스트 목표
+ * - 전체 지도: 지도 7장을 실제 이어진 모양대로(정상 ↑ 중턱 ↑ 모산리 → 어귀 → 시내 → 도심 ↓ 달빛동) · 장소 이름 · 길 · 내 위치 · 퀘스트 목표
  * 그림: assets/maps/mini_*.webp (지도를 270×480 으로 줄인 것). 대화 중엔 숨김.
  * pet_quest.js 뒤에 불러온다 (petQuest.targets() 를 씀).
  */
@@ -18,7 +18,8 @@
     mosanVillage: { img: "mosan_village", gx: 0, gy: 2, places: [["서낭당", 220, 470], ["밤산 가는 길", 760, 330], ["출장소", 380, 1000], ["편의점", 1000, 980], ["철물점", 1340, 1080], ["정류장", 1030, 1400], ["모산리 비석", 610, 2440]] },
     mosanEdge: { img: "mosan_edge", gx: 1, gy: 2, places: [["논밭", 300, 600], ["24시", 1060, 760], ["백반 식당", 1360, 760], ["약국", 1080, 1120], ["개울 다리", 760, 1480], ["정육점", 1360, 1620], ["슈퍼마트", 1000, 2020], ["노래방", 1360, 1760]] },
     mosanTown: { img: "mosan_town", gx: 2, gy: 2, places: [["모산 아파트", 1060, 300], ["옥탑방 골목", 470, 620], ["빵집", 330, 1140], ["동네 마트", 540, 1140], ["상가 골목", 1200, 1140], ["정류장", 1200, 1400], ["기찻길 굴다리", 300, 2100]] },
-    mosanCity: { img: "mosan_city", gx: 3, gy: 2, places: [["고층 빌딩가", 300, 500], ["중앙역", 1200, 560], ["개천", 1440, 1500], ["한옥 공원", 360, 1700], ["분수 광장", 1280, 1700], ["학교", 160, 2560]] }
+    mosanCity: { img: "mosan_city", gx: 3, gy: 2, places: [["고층 빌딩가", 300, 500], ["중앙역", 1200, 560], ["개천", 1440, 1500], ["한옥 공원", 360, 1700], ["분수 광장", 1280, 1700], ["학교", 160, 2560]] },
+    mosanMoon: { img: "mosan_moon", gx: 3, gy: 3, places: [["인형극장", 360, 180], ["주물공장", 1090, 330], ["고철장", 1420, 560], ["빌라 골목", 330, 860], ["굴다리", 1190, 1080], ["가시덤불 공터", 330, 1640], ["멈춘 공사장", 1190, 1560], ["놀이공원", 330, 2300], ["빈 상가", 1220, 2440]] }
   };
   var imgs = {};
   function img(id) {
@@ -95,7 +96,7 @@
     targets().forEach(function (q) { if (q.map === info.mapId) mark(ctx, (q.col + 0.5) * TILE * sx, (q.row + 0.5) * TILE * sy, q.mark, 4.5, time); });
     me(ctx, info.px * sx, info.py * sy, 3, time);
     var m = maps()[info.mapId];
-    nameEl.textContent = m ? m.name.replace(/\s*\(.*\)/, "") : "";
+    nameEl.textContent = m ? m.short || m.name.replace(/\s*\(.*\)/, "") : "";
   }
 
   // ---------- 전체 지도 ----------
@@ -117,8 +118,9 @@
   function drawBig() {
     var info = R.getInfo();
     var bw = big.clientWidth, bh = big.clientHeight - 96;
-    var COLS = 4, ROWS = 3, gap = 12;
-    // 칸 크기: 9:16 지도 4×3 이 들어가게
+    // 가로 화면은 높이가 모자라서 달빛동을 도심 아래 대신 옆 칸에 (5×3)
+    var wide = bw > bh * 1.3, COLS = wide ? 5 : 4, ROWS = wide ? 3 : 4, gap = 12;
+    // 칸 크기: 9:16 지도가 모두 들어가게
     var cw = Math.min((bw - gap * (COLS + 1)) / COLS, ((bh - gap * (ROWS + 1)) / ROWS) * 9 / 16), ch = cw * 16 / 9;
     var W = cw * COLS + gap * (COLS + 1), H = ch * ROWS + gap * (ROWS + 1);
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -126,7 +128,7 @@
     var ctx = bcx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    function cell(id) { var w = WORLD[id]; return { x: gap + w.gx * (cw + gap), y: gap + w.gy * (ch + gap) }; }
+    function cell(id) { var w = WORLD[id], side = wide && w.gy > 2; return { x: gap + (side ? 4 : w.gx) * (cw + gap), y: gap + (side ? 2 : w.gy) * (ch + gap) }; }
     function pt(id, mx, my) { var c = cell(id); return [c.x + mx / MW * cw, c.y + my / MH * ch]; }
     // 길(지도 사이 이어짐)
     ctx.save(); ctx.strokeStyle = "rgba(255,224,138,0.9)"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.lineCap = "round";
@@ -149,7 +151,7 @@
       if (ok(im)) ctx.drawImage(im, c.x, c.y, cw, ch);
       ctx.strokeStyle = here ? "#ff6b55" : "#b0955a"; ctx.lineWidth = here ? 3 : 1.5; ctx.strokeRect(c.x, c.y, cw, ch);
       // 지도 이름
-      var nm = m ? m.name.replace(/\s*\(.*\)/, "") : id;
+      var nm = m ? (wide && m.short) || m.name.replace(/\s*\(.*\)/, "") : id;
       ctx.font = "900 " + (fs + 2) + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "top";
       var tw = ctx.measureText(nm).width + 12;
       ctx.fillStyle = here ? "rgba(140,30,20,0.92)" : "rgba(14,18,26,0.88)"; ctx.fillRect(c.x + cw / 2 - tw / 2, c.y + 4, tw, fs + 8);

@@ -80,9 +80,11 @@
     SETS[id] = key;
   });
   // 중앙역 도심 주민 21명(mosan_city_map.js npcs): 정면 그림 한 장씩, 모두 같은 키(h 92)로 그린다
-  // 자리가 없어 뺀 9명(npc_waiting.js)을 새 마을에 쓸 때 여기에 다시 적는다: chef florist rider fire sanit fitness mechanic police2 emt
+  // sanit · fire 는 달빛동 재개발구역(mosan_moon_map.js)에 섬
+  // 자리가 없어 뺀 7명(npc_waiting.js)을 새 마을에 쓸 때 여기에 다시 적는다: chef florist rider fitness mechanic police2 emt
   ["baker", "barista", "guide", "police", "mail", "books", "musician", "store", "barber", "pharma", "yoga",
-   "tkd", "groomer", "dev", "office", "cleaner", "busker", "skater", "influencer", "dogwalker", "tourist"].forEach(function (id) {
+   "tkd", "groomer", "dev", "office", "cleaner", "busker", "skater", "influencer", "dogwalker", "tourist",
+   "sanit", "fire"].forEach(function (id) {
     var key = "city_" + id;
     M.engine[key] = makeSet(key + "_", ["front"]);
     SETS[key] = key;
@@ -99,8 +101,10 @@
     var t = performance.now() / 1000;
     var name = npc.pose && set.has(npc.pose) ? npc.pose : npc.near && set.has("snap") ? "snap" : npc.near && set.has("action") ? "action" : set.byFacing(npc.facing);
     var bob = npc.lift != null ? npc.lift : npc.near ? Math.abs(Math.sin(t * 9)) * 2 : Math.sin(t * 2.1 + npc.col) * 0.8;
+    if (npc.fade != null) { ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, npc.fade)); } // 스르르 나타나기·사라지기 (map_haunt.js)
     var ok = set.draw(ctx, name, sx, sy + 4 - bob, npc.h || (npc.near ? 100 : 98),
       { squash: npc.squash || 1 + Math.sin(t * 2.1) * 0.006, tilt: npc.tilt || 0 });
+    if (npc.fade != null) ctx.restore();
     if (ok && npc.near && npc.sprite === "go") { // 찰칵 플래시
       var f = (t * 1.3) % 1;
       if (f < 0.12) {

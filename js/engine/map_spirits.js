@@ -3,6 +3,7 @@
  *   마을: 오른쪽 아래 논 근처 → 하급 원귀 3명
  *   밤산 중턱: 하급 원귀 2명 + 대장 원귀 1명
  *   밤산 정상: 대장 원귀 2명
+ *   달빛동 재개발구역: 대장 1 · 하급 2명이 번갈아 (map_haunt.js)
  * 가까이 가면(1칸 안) "⚔️ 싸우기" 창이 뜨고 → 부적 대전(battle.html)으로.
  *   대장: battle.html?spirit=<id>   하급: battle.html?low=<id> (그 하급 원귀가 부하로 나오는 판)
  * 배틀이 끝나고 "마을로 돌아가기"를 누르면 원래 지도·자리·밤 시각으로 돌아온다 (localStorage "gangsi_spirit_return").
@@ -41,6 +42,12 @@
   function gone(key) { return beaten.indexOf(key) >= 0; }
 
   var cast = {}; // mapId → [obj]
+  function make(kind, d, at) { // 지도에 설 원귀 하나 (map_haunt.js 도 씀)
+    var key = (kind === "boss" ? "ev_" : "lw_") + d.id;
+    if (M.engine.addSpriteSet) M.engine.addSpriteSet(key, key + "_", ["front", "left", "right", "action"]);
+    return { id: "spirit_" + key, kind: kind, sid: d.id, name: d.name, color: d.color, sprite: key, col: at[0], row: at[1],
+      px: at[0] * TILE + TILE / 2, py: at[1] * TILE + TILE * 0.62, facing: "down", near: false, h: kind === "boss" ? 104 : 90, pose: null };
+  }
   function build() {
     // 오늘 이긴 원귀는 목록에 남겨 두되(자리 유지) 세우지는 않음 → 다른 원귀가 대신 튀어나오지 않게
     var lows = mix(G.LOWER.filter(function (l) { return G.lowWon().indexOf(l.id) < 0 || gone("lw_" + l.id); }));
@@ -52,9 +59,7 @@
         if (!d || !at) return;
         var key = (kind === "boss" ? "ev_" : "lw_") + d.id;
         if (gone(key)) return;
-        if (M.engine.addSpriteSet) M.engine.addSpriteSet(key, key + "_", ["front", "left", "right", "action"]);
-        list.push({ id: "spirit_" + key, kind: kind, sid: d.id, name: d.name, color: d.color, sprite: key, col: at[0], row: at[1],
-          px: at[0] * TILE + TILE / 2, py: at[1] * TILE + TILE * 0.62, facing: "down", near: false, h: kind === "boss" ? 104 : 90, pose: null });
+        list.push(make(kind, d, at));
       }
       for (var i = 0; i < sp.low; i++) put("low", lows.shift());
       for (var j = 0; j < sp.boss; j++) put("boss", bosses.shift());
@@ -182,7 +187,7 @@
     if (TR && TR.busy()) { show(null); return; }
     var info = R.getInfo(), t = performance.now() / 1000, near = null;
     here(info).forEach(function (o) {
-      bubble(ctx, o.px - info.camX, o.py - info.camY - o.h - 6, o.color, t);
+      if (o.fade == null || o.fade > 0.6) bubble(ctx, o.px - info.camX, o.py - info.camY - o.h - 6, o.color, t);
       if (o.near && !o.skip) near = o;
       if (!o.near) o.skip = false;
     });
@@ -191,5 +196,5 @@
     if (near !== current) show(near);
   };
 
-  M.engine.mapSpirits = { cast: cast, here: here };
+  M.engine.mapSpirits = { cast: cast, here: here, make: make, gone: gone };
 })();
