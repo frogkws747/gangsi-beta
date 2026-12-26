@@ -17,6 +17,8 @@
     },
     // 특수 구슬: 콤보가 높을수록 자주. 운이 나빠도 PITY 번 안에는 꼭 나옴 (5콤보부터)
     chance: function (c) { return c >= 50 ? 0.16 : c >= 20 ? 0.1 : c >= 10 ? 0.06 : c >= 5 ? 0.03 : 0; },
+    // 무아지경: PERFECT 를 이어 가면 FLOW 번에 걸쳐 공격 +40% · 받는 피해 -25% 까지. GREAT 는 반으로, 그 밖에는 0 으로
+    FLOW: 20, FLOW_ATK: 0.4, FLOW_DEF: 0.25,
     PITY: 14, GOLD: 0.3,
     HP: 100, SPEED: 118, SHOT: 3.1, // SHOT × 동료 공격력(3~5) × 레벨 = 한 발 피해
     SAFE: 0.55,                    // 맞은 뒤 안 맞는 시간(초)
@@ -24,6 +26,7 @@
     FOES: {
       small: { h: 46, r: 14, hp: 11, sp: 44, hurt: 5, xp: 1 },
       big: { h: 84, r: 24, hp: 46, sp: 34, hurt: 9, xp: 3 },
+      mini: { h: 62, r: 17, hp: 15, sp: 42, hurt: 6, xp: 2 }, // 부하 하급 원귀 (hunt_minion.js 의 ROLE 이 곱해짐)
       boss: { h: 150, r: 38, sp: 46, hurt: 12, xp: 0 }
     },
     // 사념체 전용 그림이 있는 원귀 (없으면 그 원귀 그림을 반투명하게 씀). 값 = 둘레 빛 색
@@ -69,6 +72,12 @@
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },
       "bolt+ice": { name: "산산조각", desc: "그 적에게 3배 피해", c: "150,235,255" },
       "bolt+fire": { name: "연쇄 폭발", desc: "가까운 적 4명에게 번짐", c: "255,170,70" }
+    },
+    // 동료 시너지: 데려간 동료의 술법들로. all = 모든 피해 · react = 속성 반응 피해
+    syn: function (arts) {
+      var n = {}, o = { all: 1, react: 1, pair: "", trio: false }; arts.forEach(function (a) { n[a] = (n[a] || 0) + 1; if (n[a] > 1) o.pair = a; });
+      if (o.pair) o.all += 0.15; if (n.fire && n.ice && n.bolt) { o.trio = true; o.all += 0.15; o.react = 1.5; }
+      return o;
     },
     // 동료마다 타고난 술법: 맨 앞(선봉) 동료의 술법을 가지고 시작 · 같은 술법 동료가 둘 이상이면 그 술법 피해 +40%
     PET_ART: { mimi: "bead", yuna: "bolt", nabi: "ice", riri: "fire", sora: "bolt",

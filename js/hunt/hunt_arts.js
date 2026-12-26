@@ -23,7 +23,7 @@
     else if (!f.boss) f.stun = Math.max(f.stun || 0, 0.3);
   }
   function react(f, key, d) {
-    var R = X.REACT[key], x = f.x, y = f.y - f.h * 0.45; if (!R) return;
+    d *= W.syn.react; var R = X.REACT[key], x = f.x, y = f.y - f.h * 0.45; if (!R) return;
     W.reacts++;
     W.fx.push({ k: "text", x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 });
     H.fx.burst(x, y, R.c, 1.6); H.fx.stop(0.045); H.fx.shake(6); H.sfx.react(key);
@@ -132,7 +132,7 @@
       g.drawImage(glow(L > 3 ? "255,215,110" : "255,170,90"), x - z * 1.9, y - z * 1.9, z * 3.8, z * 3.8); g.fillStyle = L > 3 ? "#ffd98a" : "#8a4a22"; g.strokeStyle = "#2a1208"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, z * 0.8, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x - z * 0.25, y - z * 0.3, z * 0.2, 0, TAU); g.fill(); }
   }
   H.arts = {
-    reset: function (w) { W = w; A = []; ang = beadHit = 0; W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.beats = W.reacts = W.evos = 0;
+    reset: function (w) { W = w; A = []; ang = beadHit = 0; W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
       w.cfg.party.forEach(function (p, i) { if (!p.art) return; W.kin[p.art] = (W.kin[p.art] || 0) + 1; if (!i) W.art[p.art] = 1; }); },
     lv: lv, beat: beat, step: step, mark: mark, cards: cards, pick: pick, list: list, under: under, over: over
   };

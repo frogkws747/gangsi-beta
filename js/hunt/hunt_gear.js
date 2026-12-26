@@ -20,22 +20,23 @@
   var AURA = ["잠든", "눈뜬", "기운 도는", "빛나는", "깨달은"];
   // 값: r = 등급 × 5 + 단계 (1~30)
   var KINDS = {
-    weapon: { name: "무기", of: ["종이 환영부적", "은박 환영부적", "옥빛 환영부적", "금박 환영부적", "벼락 환영부적", "태극 환영부적"], stat: "atk", desc: "모든 피해", sign: "+", u: "%", val: function (r) { return Math.round(r * (2 + r * 0.1)); }, d: "M6 2h12v20H6zM8 4v16h8V4zM9.500 5.500h5v1.600h-5zM11.200 8h1.600v2h2.200v1.500h-2.200v1.300l2.300 2-1 1.200-1.300-1.200V18.500h-1.600v-3.700l-1.300 1.200-1-1.200 2.300-2v-1.300H9V10h2.200z" },
-    helm: { name: "투구", of: ["삼베 두건", "은실 두건", "옥빛 갓", "금테 갓", "벼락 투구", "태극 보관"], stat: "hp", desc: "가장 많은 체력", sign: "+", u: "", val: function (r) { return Math.round(r * (2 + r * 0.05)); }, d: "M11 2h2v4a8 8 0 0 1 7 8v6h-5v-5H9v5H4v-6a8 8 0 0 1 7-8z" },
-    chest: { name: "가슴", of: ["삼베 도포", "은실 도포", "옥빛 도포", "금실 도포", "벼락 갑옷", "태극 도포"], stat: "def", desc: "받는 피해", sign: "-", u: "%", val: function (r) { return r; }, d: "M7 3l3 2h4l3-2 5 4-3 4v10H5V11L2 7z" },
+    weapon: { name: "무기", of: ["종이 환영부적", "은박 환영부적", "옥빛 환영부적", "금박 환영부적", "벼락 환영부적", "태극 환영부적"], stat: "atk", desc: "모든 피해", sign: "+", u: "%", val: function (r) { return r ? Math.round((3 * Math.pow(1.13, r) - 1) * 100) : 0; }, d: "M6 2h12v20H6zM8 4v16h8V4zM9.500 5.500h5v1.600h-5zM11.200 8h1.600v2h2.200v1.500h-2.200v1.300l2.300 2-1 1.200-1.300-1.200V18.500h-1.600v-3.700l-1.300 1.200-1-1.200 2.300-2v-1.300H9V10h2.200z" },
+    helm: { name: "투구", of: ["삼베 두건", "은실 두건", "옥빛 갓", "금테 갓", "벼락 투구", "태극 보관"], stat: "hp", desc: "가장 많은 체력", sign: "+", u: "", val: function (r) { return r ? Math.round((1.8 * Math.pow(1.05, r) - 1) * 100) : 0; }, d: "M11 2h2v4a8 8 0 0 1 7 8v6h-5v-5H9v5H4v-6a8 8 0 0 1 7-8z" },
+    chest: { name: "가슴", of: ["삼베 도포", "은실 도포", "옥빛 도포", "금실 도포", "벼락 갑옷", "태극 도포"], stat: "def", desc: "받는 피해", sign: "-", u: "%", val: function (r) { return r ? Math.round((24 + r) * 10) / 10 : 0; }, d: "M7 3l3 2h4l3-2 5 4-3 4v10H5V11L2 7z" },
     shoes: { name: "신발", of: ["짚신", "은실 가죽신", "옥빛 꽃신", "금실 꽃신", "벼락 장화", "태극 운혜"], stat: "spd", desc: "걷는 빠르기", sign: "+", u: "%", val: function (r) { return r * 0.5; }, d: "M7 3h7v10l7 3v5H6z" },
     ring: { name: "반지", of: ["나무 반지", "은 반지", "옥 반지", "금 반지", "벼락 반지", "태극 반지"], stat: "crit", desc: "치명타 확률", sign: "+", u: "%", n: 2, val: function (r) { return r * 0.5; }, d: "M9 2h6l2 3-3 3a7 7 0 1 1-4 0L7 5zM12 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" },
     neck: { name: "목걸이", of: ["나무구슬 목걸이", "은방울 목걸이", "옥구슬 목걸이", "금방울 목걸이", "벼락 목걸이", "태극 목걸이"], stat: "cd", desc: "치명타 피해", sign: "+", u: "%", val: function (r) { return r * 3; }, d: "M3 3h3c0 6 2 9 6 9s6-3 6-9h3c0 7-2.500 11-6.500 12L16 18l-4 4-4-4 1.500-3C5.500 14 3 10 3 3z" }
   };
-  var STEP = [40, 28, 17, 10, 5], NEED = 5, LUCK = [[3, 1], [2, 5], [1, 30]], RATE = { small: 0.025, big: 0.1 };
-  var USUAL = [[1, 0], [5, 3.2], [10, 3.8], [20, 4.3], [30, 8.6], [60, 9.6], [100, 14.2], [150, 15], [250, 20], [400, 21], [600, 25.5], [1000, 26.5], [1400, 29]]; // [단, 보통 이만큼(r)] 한 단에 한 번씩 깨며 모이는 대로 조합했을 때를 재어 조금 낮춘 값
+  var STEP = [60, 27, 10, 2.7, 0.3], NEED = 5, LUCK = [[3, 1], [2, 5], [1, 30]], RATE = { small: 0.025, big: 0.1 };
+  // 그 단을 깨는 데 필요한 장비 [단, r]. 새 등급이 처음 떨어지는 단(1 · 20 · 60…)에서 여덟 판쯤 모아야 다음 단이 됨. 사이는 고르게 이어짐
+  var NEEDS = [[1, 0], [2, 3], [3, 3.4], [5, 3.8], [10, 4.3], [20, 4.8], [21, 8], [25, 9], [30, 9.3], [60, 10.2], [61, 13.2], [70, 14.4], [100, 15.1], [150, 15.6], [151, 18.2], [165, 19.6], [200, 20.2], [400, 21.4], [401, 23.4], [430, 24.8], [600, 26.4], [1000, 27.2], [1001, 28.4], [1100, 30]];
   function bag(s) { return s.bag || (s.bag = {}); }
   function rank(g, st) { return g * 5 + st; }
   function zone(n) { var i = GRADES.length - 1; while (GRADES[i].at > n) i--; return i; }
   // 한 부위의 물건들 [등급, 단계] — 좋은 것부터
   function all(s, k) { var b = bag(s), o = [], g, t, i; for (g = GRADES.length - 1; g >= 0; g--) for (t = 5; t > 0; t--) for (i = b[k + ":" + g + ":" + t] || 0; i > 0; i--) o.push([g, t]); return o; }
   function worn(s, k) { return all(s, k).slice(0, KINDS[k].n || 1); }
-  function add(s, k, g, t, n) { var b = bag(s), id = k + ":" + g + ":" + t; b[id] = (b[id] || 0) + n; if (b[id] <= 0) delete b[id]; }
+  function add(s, k, g, t, n) { var b = bag(s), id = k + ":" + g + ":" + t; b[id] = (b[id] || 0) + n; if (k === "weapon") (s.seen || (s.seen = {}))[g + ":" + t] = 1; if (b[id] <= 0) delete b[id]; }
   function roll(n) {
     var ks = ["weapon", "helm", "chest", "shoes", "ring", "ring", "neck"], r = Math.random() * 100, t = 0; // 반지는 두 칸이라 두 배로
     while (t < 4 && (r -= STEP[t]) >= 0) t++;
@@ -55,7 +56,17 @@
     a = item(k, r); b = item(k, Math.min(GRADES.length * 5, r + up));
     add(s, k, a.g, a.s, -NEED); add(s, k, b.g, b.s, 1); b.up = up; b.grade = b.g > a.g; return b;
   }
-  function sum(list) { var o = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cd: 0 }; list.forEach(function (x) { o[KINDS[x[0]].stat] += KINDS[x[0]].val(x[1]); }); return o; }
+  // 무기 강화: 무기 30가지를 저마다 +20강까지. 얻어 본 무기면 끼지 않아도 힘이 됨 (합성으로 없어져도 그대로)
+  //   강화 하나 = 명상점수 1점 = 공격 +(등급 번호)% : 노말 1 · 레어 2 · 에픽 3 · 유니크 4 · 전설 5 · 신화 6. 저장은 forge = { "등급:단계": 강 }, seen = { "등급:단계": 1 }
+  var TOP = 20;
+  function plus(s, g, t) { return (s.forge && s.forge[g + ":" + t]) || 0; }
+  function seen(s, g, t) { var i = g + ":" + t; return !!((s.seen && s.seen[i]) || plus(s, g, t) || (s.bag && s.bag["weapon:" + i])); }
+  function forged(s) { var o = 0, i; for (i in s.forge || {}) o += s.forge[i] * (+i.split(":")[0] + 1); return o; }
+  function forgeBtns(s, g, t) {
+    var n = plus(s, g, t), off = !seen(s, g, t) || n >= TOP || s.pt < 1;
+    return '<button type="button" data-forge="' + g + ":" + t + '" data-n="1"' + (off ? " disabled" : "") + '>강화<small>1점</small></button><button type="button" data-forge="' + g + ":" + t + '" data-n="20"' + (off ? " disabled" : "") + ">쭉<small>" + (off ? "-" : Math.min(TOP - n, s.pt) + "점") + "</small></button>";
+  }
+  function sum(list) { var o = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, cd: 0, forge: 0 }; list.forEach(function (x) { o[KINDS[x[0]].stat] += KINDS[x[0]].val(x[1]); }); return o; }
   function title(it) { return AURA[it.s - 1] + " " + KINDS[it.k].of[it.g]; }
   function level(it) { return GRADES[it.g].name + " " + it.s + "단계"; }
   function name(it) { return title(it) + " (" + level(it) + ")"; }
@@ -67,10 +78,19 @@
     chance: function (f) { return f.kind === "boss" ? 1 : RATE[f.kind]; },
     // 주움 → 바로 저장. 지금 낀 것보다 좋으면 true
     take: function (it) { var s = V.load(), w = worn(s, it.k), b = w.length < (KINDS[it.k].n || 1) || rank(it.g, it.s) > rank(w[w.length - 1][0], w[w.length - 1][1]); add(s, it.k, it.g, it.s, 1); V.save(s); return b; },
-    bonus: function (s) { var l = []; for (var k in KINDS) worn(s, k).forEach(function (x) { l.push([k, rank(x[0], x[1])]); }); return sum(l); },
-    // n단까지 온 사람이 보통 끼고 있을 장비 (원귀의 세기를 맞추는 데 씀)
-    auto: function (n) { var r = H.gear.usual(n), l = []; for (var k in KINDS) for (var i = 0; i < (KINDS[k].n || 1); i++) l.push([k, r]); return sum(l); },
-    usual: function (n) { for (var i = 1; i < USUAL.length && USUAL[i][0] < n; i++); var a = USUAL[i - 1], b = USUAL[Math.min(i, USUAL.length - 1)]; return b === a ? a[1] : a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); },
+    forged: forged,
+    // n번 강화 (점수와 +20강까지). 돌려주는 값 = 올린 수
+    forge: function (id, n) { var s = V.load(), p = id.split(":"), v = plus(s, p[0], p[1]); if (!seen(s, p[0], p[1])) return 0; n = Math.max(0, Math.min(n, TOP - v, s.pt)); if (n) { (s.forge || (s.forge = {}))[id] = v + n; s.pt -= n; V.save(s); } return n; },
+    // 점수 q 로 r 까지의 무기를 좋은 것부터 강화하면 [공격, 쓴 점수]
+    forgeAuto: function (r, q) { var o = 0, u = 0; for (r = Math.round(r); r > 0 && u < q; r--) { var n = Math.min(TOP, q - u); u += n; o += n * Math.ceil(r / 5); } return [o, u]; },
+    bonus: function (s) { var l = []; for (var k in KINDS) worn(s, k).forEach(function (x) { l.push([k, rank(x[0], x[1])]); }); l = sum(l); l.forge = forged(s); return l; },
+    // n단에 필요한 장비를 낀 사람 (원귀의 세기를 맞추는 데 씀)
+    auto: function (n) { return H.gear.flat(H.gear.need(n)); },
+    flat: function (r) { var l = []; for (var k in KINDS) for (var i = 0; i < (KINDS[k].n || 1); i++) l.push([k, r]); return sum(l); },
+    need: function (n) { if (n <= 1) return 0; for (var i = 1; i < NEEDS.length && NEEDS[i][0] < n; i++); var a = NEEDS[i - 1], b = NEEDS[Math.min(i, NEEDS.length - 1)]; return b === a ? a[1] : a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); },
+    // 일곱 칸의 평균 (빈 칸은 0)
+    mean: function (s) { var t = 0, k; for (k in KINDS) worn(s, k).forEach(function (x) { t += rank(x[0], x[1]); }); return t / 7; },
+    label: function (r) { r = Math.min(GRADES.length * 5, Math.max(0, Math.round(r))); var it = item("weapon", r); return r ? tint(it.g, level(it)) : "없음"; },
     icon: function (k, g) { return '<svg viewBox="0 0 24 24" style="color:rgb(' + (g < 0 ? "90,84,110" : GRADES[g].c) + ')"><path fill="currentColor" fill-rule="evenodd" d="' + KINDS[k].d + '"/></svg>'; },
     // 장비 화면 (note = 방금 합성한 결과)
     sheet: function (note) {
@@ -81,24 +101,25 @@
         Object.keys(cnt).map(Number).sort(function (a, b) { return b - a; }).slice(0, 4).forEach(function (i) { var g = Math.ceil(i / 5) - 1; left.push('<u style="color:rgb(' + GRADES[g].c + ')">' + GRADES[g].name + " " + (i - g * 5) + "단 " + cnt[i] + "개</u>"); }); // 좋은 것부터 네 가지까지만
         w.forEach(function (x) { v += K.val(rank(x[0], x[1])); }); if (p) any = true;
         h += '<div class="ht-gear"><button type="button" class="ht-open" data-info="' + k + '"><span class="ht-ic">' + (w.length ? w : [[-1]]).map(function (x) { return H.gear.icon(k, x[0]); }).join("") + "</span><span><b>" + K.name + "</b> " +
-          (w.length ? w.map(function (x) { return tint(x[0], title({ k: k, g: x[0], s: x[1] })); }).join(" · ") : "없음") + "<small>" + (w.length ? w.map(function (x) { return level({ g: x[0], s: x[1] }); }).join(" · ") + " · " : "") + K.desc + " " + (v ? K.sign : "") + v + K.u + "</small>" + (left.length ? "<small>" + left.join(" · ") + (Object.keys(cnt).length > 4 ? " …" : "") + "</small>" : "") + "<em>정보 보기 ›</em></span></button>" +
+          (w.length ? w.map(function (x) { return tint(x[0], (k === "weapon" && plus(s, x[0], x[1]) ? "+" + plus(s, x[0], x[1]) + " " : "") + title({ k: k, g: x[0], s: x[1] })); }).join(" · ") : "없음") + "<small>" + (w.length ? w.map(function (x) { return level({ g: x[0], s: x[1] }); }).join(" · ") + " · " : "") + K.desc + " " + (v ? K.sign : "") + v + K.u + "</small>" + (left.length ? "<small>" + left.join(" · ") + (Object.keys(cnt).length > 4 ? " …" : "") + "</small>" : "") + "<em>정보 보기 ›</em></span></button>" +
           '<button type="button" data-fuse="' + k + '"' + (p ? "" : " disabled") + ">합성<small>" + (p ? item(k, p).s + "단 5개" : most + "/5개") + "</small></button></div>";
       }
-      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에 모두 합성해요" : "똑같은 것이 5개 모이면 할 수 있어요") + "</small></button>" + h + '<p class="ht-tip">똑같은 것 5개로 합성 · 5단계 다음은 <b>다음 등급</b><br />성공 30% 1단 승격 · <b>대성공</b> 5% 2단 승격 · 1% 3단 승격<br />실패하면 재료 4개만 사라지고 본템 1개는 그대로 남아요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
+      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에 모두 합성해요" : "똑같은 것이 5개 모이면 할 수 있어요") + "</small></button>" + '<button type="button" class="ht-stat ht-fbtn' + (s.pt ? " on" : "") + '" data-info="weapon">🔥 무기 강화 · 지금 공격 <b>+' + forged(s) + "%</b></button>" + h + '<p class="ht-tip">똑같은 것 5개로 합성 · 5단계 다음은 <b>다음 등급</b><br />성공 30% 1단 승격 · <b>대성공</b> 5% 2단 승격 · 1% 3단 승격<br />실패하면 재료 4개만 사라지고 본템 1개는 그대로 남아요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
         GRADES.map(function (x, i) { return '<u style="color:rgb(' + x.c + ')">' + x.name + "</u> " + x.at + (GRADES[i + 1] ? "~" + (GRADES[i + 1].at - 1) : "~" + V.MAX) + "단"; }).join(" · ") + "</p>";
     },
     // 정보창: 지금 낀 것 + 그 부위의 1단계부터 끝까지
     info: function (k) {
-      var s = V.load(), K = KINDS[k], w = worn(s, k), b = s.bag || {}, h = "", g, t, it, n, on;
+      var s = V.load(), K = KINDS[k], w = worn(s, k), b = s.bag || {}, W = k === "weapon", h = "", g, t, it, n, on;
       h = '<button type="button" class="ht-link" data-back="1">← 장비로</button>' + (w.length ? w.map(function (x) {
         it = { k: k, g: x[0], s: x[1] }; var r = rank(x[0], x[1]);
         return '<div class="ht-now"><span class="ht-ic">' + H.gear.icon(k, x[0]) + "</span><div><small>지금 낀 " + K.name + "</small><b>" + tint(x[0], title(it)) + "</b><small>" + level(it) + " · " + power(k, r) + "</small><small>" + (r < GRADES.length * 5 ? "한 단 오르면 " + title(item(k, r + 1)) + " · " + power(k, r + 1) : "가장 높은 단계예요") + "</small></div></div>";
       }).join("") : '<p class="ht-pt">아직 낀 ' + K.name + " 없음</p>");
+      if (W) h += '<p class="ht-tip">무기마다 +20강까지 · 강화 1번에 명상점수 1점 (남은 점수 <b>' + s.pt + "점</b>)<br />한 번 얻은 무기는 끼지 않아도, 합성으로 없어져도 강화한 힘이 그대로예요<br />지금 무기 강화로 공격 <b>+" + forged(s) + "%</b></p>";
       for (g = 0; g < GRADES.length; g++) {
-        h += "<h4>" + tint(g, GRADES[g].name) + " · " + GRADES[g].at + "~" + (GRADES[g + 1] ? GRADES[g + 1].at - 1 : V.MAX) + "단에서 떨어짐</h4>";
+        h += "<h4>" + tint(g, GRADES[g].name) + " · " + GRADES[g].at + "~" + (GRADES[g + 1] ? GRADES[g + 1].at - 1 : V.MAX) + "단에서 떨어짐" + (W ? " · 강화마다 공격 +" + (g + 1) + "%" : "") + "</h4>";
         for (t = 1; t < 6; t++) {
           n = b[k + ":" + g + ":" + t] || 0; on = w.some(function (x) { return x[0] === g && x[1] === t; });
-          h += '<div class="ht-item' + (on ? " on" : n ? "" : " no") + '">' + H.gear.icon(k, g) + "<div>" + t + "단계 " + tint(g, title({ k: k, g: g, s: t })) + "<small>" + power(k, rank(g, t)) + "</small></div><i>" + (on ? "착용 중" : "") + (n ? (on ? " · " : "") + n + "개" : "없음") + "</i></div>";
+          h += '<div class="ht-item' + (on ? " on" : n || (W && seen(s, g, t)) ? "" : " no") + '">' + H.gear.icon(k, g) + "<div>" + t + "단계 " + tint(g, (W && plus(s, g, t) ? "+" + plus(s, g, t) + " " : "") + title({ k: k, g: g, s: t })) + "<small>" + power(k, rank(g, t)) + (W && plus(s, g, t) ? " · 강화로 공격 +" + plus(s, g, t) * (g + 1) + "%" : "") + (W ? " · " + (on ? "착용 중 " : "") + n + "개" : "") + "</small></div>" + (W ? forgeBtns(s, g, t) : "<i>" + (on ? "착용 중" : "") + (n ? (on ? " · " : "") + n + "개" : "없음") + "</i>") + "</div>";
         }
       }
       return h;

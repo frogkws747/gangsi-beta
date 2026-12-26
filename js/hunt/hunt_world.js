@@ -18,7 +18,7 @@
       lv: 1, xp: 0, kills: 0, combo: 0, best: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, dmg: 0,
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null
     };
-    H.fx.reset(); H.arts.reset(W);
+    H.fx.reset(); H.arts.reset(W); H.minion.reset(W);
     W.atk = cfg.party.length ? cfg.party.reduce(function (s, p) { return s + p.atk; }, 0) / cfg.party.length : 4; // 술법의 세기 = 동료 평균
     cfg.party.forEach(function (p, i) { W.pets.push({ p: p, x: -20 - i * 16, y: 12, face: "right", hop: 0 }); });
     nextOrb();
@@ -33,7 +33,8 @@
     W.who = W.pets.length ? (W.who + 1) % W.pets.length : 0;
     W.orb = { id: id, pet: W.pets[W.who] || null, born: 0 };
   }
-  function power(pet) { return X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
+  function flow() { return Math.min(1, W.flow / X.FLOW); }
+  function power(pet) { return (H.minion.has("weak") ? 0.7 : 1) * (1 + X.FLOW_ATK * flow()) * W.syn.all * X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
   function nearest(from, max, skip) {
     var b = null, bd = max;
     W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
@@ -48,6 +49,7 @@
     if (n === W.pressed) return;
     for (var i = 0; i < 3 && !g; i++) if (err <= Math.min(X.GRADES[i].win, 0.4 * H.music.bl)) g = X.GRADES[i];
     W.pressed = n;
+    W.flow = !g || g.name === "GOOD" ? 0 : g.name === "GREAT" ? Math.floor(W.flow / 2) : W.flow + 1;
     if (!g) { W.combo = 0; W.n.MISS++; W.judge = { name: "MISS", c: "190,170,180", t: 0 }; H.sfx.miss(); return; }
     W.n[g.name]++; W.combo++; W.best = Math.max(W.best, W.combo); W.judge = { name: g.name, c: g.c, t: 0 };
     var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.lv(o.id);
@@ -162,20 +164,20 @@
       return true;
     });
   }
-  function ouch(d) {
+  function ouch(d, soft) { // soft = 작은 탄 · 뿌리: 화면 전체를 붉게 덮지 않음
     if (W.safe > 0 || W.over) return;
-    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - 0.15 * lvOf("guard")); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.fx.frame("red"); H.fx.stop(0.08); H.fx.shake(13); H.fx.punch(0.04); H.buzz([40, 20, 40]);
+    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
     if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; if (W.chain) W.chain = null; }
   }
 
   // ---------- 적: 1페이즈 작은 사념체 → 2페이즈 큰 사념체 → 3페이즈 본체 ----------
-  function put(kind) {
+  function put(kind, mini) {
     var k = X.FOES[kind], st = W.st, quick = kind === "small" && st.tr.fast && Math.random() < 0.22, v = H.view, side = Math.random() * 2 * (v.w + v.h), x, y;
     // 화면 바로 밖 네모 둘레에서
     if (side < 2 * v.w) { x = side % v.w - v.w / 2; y = side < v.w ? -v.h / 2 - 10 : v.h / 2 + k.h + 10; }
     else { side -= 2 * v.w; y = side % v.h - v.h / 2; x = (side < v.h ? -1 : 1) * (v.w / 2 + k.r + 10); }
     var f = { kind: kind, boss: kind === "boss", x: W.x + x, y: W.y + y, hp: kind === "boss" ? st.boss * (st.tr.twin ? 0.6 : 1) : k.hp * st.hp * (quick ? 0.7 : 1), sp: k.sp * rnd(0.88, 1.12) * st.fast * (quick ? 1.75 : 1), quick: quick, foe: W.cfg.foe, shot: rnd(1.5, 4), r: k.r, hurt: k.hurt, xp: k.xp, h: k.h * (kind === "boss" ? 1 : rnd(0.92, 1.08)) * (1 + st.tier * 0.015), ph: Math.random() * TAU, flash: 0, born: 0 };
-    f.max = f.hp; W.foes.push(f); return f;
+    f.max = f.hp; W.foes.push(f); if (mini) H.minion.make(f, mini); return f;
   }
   function spawn(dt) {
     var st = W.st, n = W.foes.length, cap = W.phase === 1 ? st.max : W.phase === 2 ? st.max * 0.75 : st.max * 0.3;
@@ -183,7 +185,7 @@
     if (W.spawnT > 0 || n >= cap) return;
     var slow = W.phase === 3 ? 2.4 : 1, few = W.t < 6 ? 1.5 : 1;
     W.spawnT = rnd(0.6, 1) / st.rate * slow * few * (n < 4 && W.phase < 3 ? 0.5 : 1); // 텅 비면 빨리
-    put(W.phase === 2 && Math.random() < 0.6 ? "big" : "small");
+    var mini = H.minion.pick(); if (mini) put("mini", mini); else put(W.phase === 2 && Math.random() < 0.75 ? "big" : "small");
   }
   function nextPhase() {
     var foe = W.cfg.foe;
@@ -231,7 +233,7 @@
     if (W.judge) W.judge.t += dt;
     if (W.over) { W.endT += dt; if (W.over === "win") stepLoot(dt); ease(dt); return; }
     // 이단
-    var d = H.input.dir(), sp = X.SPEED * W.cfg.me.spd * (1 + 0.12 * lvOf("speed"));
+    var d = H.input.dir(), sp = (H.minion.has("root") ? 0 : H.minion.has("slow") ? 0.55 : 1) * X.SPEED * W.cfg.me.spd * (1 + 0.12 * lvOf("speed"));
     W.moving = Math.hypot(d[0], d[1]) > 0.05;
     if (W.moving) {
       W.x += d[0] * sp * dt; W.y += d[1] * sp * dt; W.walk += dt * Math.hypot(d[0], d[1]);
@@ -253,9 +255,10 @@
       if (f.vx || f.vy) { f.x += f.vx * dt; f.y += f.vy * dt; var fr = Math.exp(-dt * 9); f.vx *= fr; f.vy *= fr; if (Math.abs(f.vx) + Math.abs(f.vy) < 3) f.vx = f.vy = 0; }
       if (f.stun > 0) { f.stun -= dt; continue; }
       if (f.kind === "big" && W.st.tr.shoot && (f.shot -= dt) < 0) { f.shot = rnd(3, 5); var qx = W.x - f.x, qy = W.y - f.y, qm = Math.hypot(qx, qy); if (qm < 320) W.bad.push({ x: f.x, y: f.y - 36, vx: qx / qm * 125, vy: qy / qm * 125, t: 0, max: 4, r: 8 }); }
-      if (f.boss && bossAct(f, dt)) { /* 기술 쓰는 중엔 스스로 움직이지 않음 */ }
+      if (f.mini && H.minion.step(f, dt)) { /* 부하는 저마다의 버릇대로 */ }
+      else if (f.boss && bossAct(f, dt)) { /* 기술 쓰는 중엔 스스로 움직이지 않음 */ }
       else {
-        var ax = W.x - f.x, ay = W.y - f.y, am = Math.hypot(ax, ay) || 1, v = f.sp * hopSp * (f.slow > W.t ? 0.45 : 1);
+        var ax = W.x - f.x, ay = W.y - f.y, am = Math.hypot(ax, ay) || 1, v = f.sp * hopSp * (f.slow > W.t ? 0.45 : f.haste > W.t ? 1.4 : 1);
         if (am > 900) { f.x = W.x - ax * 0.6; f.y = W.y - ay * 0.6; } // 너무 멀어진 적은 가까이 다시
         var sw = f.boss ? 0 : Math.sin(W.t * 1.7 + f.ph) * 0.35; // 저마다 조금씩 비틀거리며
         f.x += (ax / am - ay / am * sw) * v * dt; f.y += (ay / am + ax / am * sw) * v * dt;
@@ -283,9 +286,10 @@
       }
       return s.t < s.max;
     });
-    H.arts.step(dt);
+    H.arts.step(dt); H.minion.zones(dt);
+    if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
     if (W.chain) stepChain(b, dt);
-    W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(8); return false; } return s.t < s.max; });
+    W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8, !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });
     W.foes = W.foes.filter(function (f) { return !f.dead; });
     stepLoot(dt);
     // 혼 조각
@@ -301,8 +305,8 @@
     if (!W.over && W.xp >= X.need(W.lv)) { W.xp -= X.need(W.lv); W.lv++; H.sfx.level(); if (H.onLevel) H.onLevel(H.arts.cards()); }
   }
   function ease(dt) { W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } return p.t < p.max; }); }
-  H.onSong = function () { if (!W) return; W.pressed = -9; if (W.chain) endChain(); }; // 곡이 바뀌면 박자를 새로 셈
+  H.onSong = function () { if (!W) return; W.pressed = 0; if (W.chain) endChain(); }; // 곡이 바뀌면 박자를 새로 셈
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
-  H.world = { sweep: sweep, start: start, step: step, level: lvOf, power: power, hurt: hurt };
+  H.world = { sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt };
 })();
