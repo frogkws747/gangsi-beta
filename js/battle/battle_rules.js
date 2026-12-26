@@ -25,7 +25,7 @@
   var TRACKS = [
     { id: "ga", title: "Gravity Anchor", genre: "락", song: "gravity_anchor" },
     { id: "nabi_sunday", title: "Sunday Morning Light", genre: "잔잔한 곡 · 나비", song: "nabi_sunday" },
-    { id: "hwarang_siren", title: "도심의 사이렌", genre: "액션 힙합 · 화랑", song: "hwarang_siren" },
+    // 잠깐 뺀 곡 (stage_song_hwarang.js 참고): { id: "hwarang_siren", title: "도심의 사이렌", genre: "액션 힙합 · 화랑", song: "hwarang_siren" },
     { id: "riri_picture", title: "가질 수 없는 그림", genre: "그래피티 록 · 리리", song: "riri_picture", locked: true, needReward: "pet_riri" },
     { id: "yuna_top", title: "꼭대기까지", genre: "아이돌 · 유나", song: "yuna_top", locked: true, needReward: "yuna" }, // 유나를 얻으면 열림 (battle_main.js)
     { id: "sora_rail", title: "레일 위 올라타", genre: "스케이트 힙합 · 소라", song: "sora_rail", locked: true, needReward: "pet_sora" },

@@ -39,7 +39,7 @@
   var wrap = document.createElement("div");
   wrap.className = "vm";
   wrap.innerHTML = '<div class="vm-dim"></div><aside class="vm-panel" aria-label="마을 메뉴">' +
-    '<header class="vm-top"><b>이단 강시 사무소</b><button type="button" class="vm-x" aria-label="닫기">✕</button></header>' +
+    '<header class="vm-top"><b>이단 퇴마사</b><button type="button" class="vm-x" aria-label="닫기">✕</button></header>' +
     '<div class="vm-list"></div></aside>';
   document.body.appendChild(wrap);
   var list = wrap.querySelector(".vm-list");

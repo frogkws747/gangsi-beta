@@ -26,7 +26,7 @@
       (rec ? " · 최고 " + rec.bestRank + " (" + rec.bestAcc + "%) · " + rec.plays + "회" : " · 첫 플레이!");
   }
   if ($("hud-song")) $("hud-song").textContent = "♪ " + song.title + (S.DIFF_NAME ? " · " + S.DIFF_NAME[S.DIFF] : "");
-  document.title = song.title + " — 이단 강시 사무소";
+  document.title = song.title + " — 이단 퇴마사";
 
   if (fromVillage && $("song-meta")) {
     $("song-meta").textContent += " · 백도사와 한 판!";

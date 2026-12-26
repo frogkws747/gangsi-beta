@@ -54,6 +54,7 @@
     var saved = JSON.parse(window.localStorage.getItem(KEY) || "null");
     if (saved && saved.main) setup = saved;
   } catch (e) {}
+  setup.main = B.track(setup.main).id; // 목록에서 빠진 곡이 저장돼 있으면 첫 곡으로
   // 저장된 파티에서 얻은 동료만 남기고, 자리가 비면 다른 동료로 채움
   function fillParty() { ROSTER.forEach(function (u) { if (MY_POOL.length < PARTY_SIZE && MY_POOL.indexOf(u) < 0 && u !== B.spiritLow) MY_POOL.push(u); }); }
   (Array.isArray(setup.party) ? setup.party : []).forEach(function (u) { if (ROSTER.indexOf(u) >= 0 && MY_POOL.indexOf(u) < 0 && MY_POOL.length < PARTY_SIZE) MY_POOL.push(u); });

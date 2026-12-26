@@ -76,7 +76,8 @@
   S.PATTERNS.h2b = [["curve", 2, 2]].concat(S.RUSH(8), [["vshape", 1, 1], ["vline", 1, 1], ["circle", 3, 1]]);
   S.PATTERNS.h3 = S.RUSH(8, 2).concat(S.RUSH(8, 0, "ring"), [["vshape", 1, 1], ["hline", 1, 1], ["digeut", 2, 2]], S.RUSH(6, 2, "plus", "triple"), [["giyeok", 1, 1], ["vline", 1, 1]]);
 
-  S.SONG_ORDER.push("hwarang_siren");
+  // 잠깐 뺀 곡 (사용자 요청): 곡 목록에 안 넣음 → 곡 고르기 · 앨범 · 저장고에 안 보임. 다시 넣을 땐 아래 줄과 battle_rules.js TRACKS 의 줄을 되살리기
+  // S.SONG_ORDER.push("hwarang_siren");
 
   try {
     var q = new URLSearchParams(window.location.search).get("song");

@@ -23,6 +23,7 @@
     onHit: function (g, errMs) { P.discHit(g, errMs); },
     onStep: function () { P.discCombo(); }, // 그림 한 칸마다 콤보 +1 (판 위 콤보와 위쪽 콤보 숫자를 같게)
     onMiss: function () { P.discMiss(); },
+    faces: function () { return window.GangsiPetBonus ? window.GangsiPetBonus.team() : null; }, // 구슬에 나올 강시: 정화 중인 강시 · 데리고 다니는 강시
     bonusShape: function (colId) { return window.GangsiPetBonus ? window.GangsiPetBonus.pick(colId) : null; }, // 데리고 다니는 펫의 보너스 그림 (pet_bonus.js)
     orbs: function () { return window.GangsiPetBonus ? window.GangsiPetBonus.orbs() : 0; }, // 그림 그리는 동안 박자마다 더 뜨는 일반 구슬 수 (펫 레벨)
     onExtra: function () { P.discCombo(); }, // 더 뜬 구슬이 터짐: 콤보만 +1 (정확도 · 배틀 공격 횟수는 그대로)

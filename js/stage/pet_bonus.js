@@ -6,6 +6,8 @@
  * - 데리고 다니는 펫 = 마을 메뉴 🐾 펫에서 고른 것 (mimi_pet.js 와 같은 저장 gangsi_pet_follow_v1, 안 골랐으면 앞에서 3마리)
  * 그림 이름: star 별 · moon 달 · circle 보름 · inf 무한 · heart 하트 · sun 해 · bolt 번개 · cat 고양이 · fish 생선 · bell 방울 · mic 마이크 · wand 별 요술봉 · spray 락카 · riri 리리 글씨 · saturn 토성 · board 스케이트보드 · zap 튕기는 번개 (disc_bonus.js)
  * - 레벨 효과: 그 펫 그림 점수 ↑ · 따라오는 펫이 2업 할 때마다 그림 그리는 동안 뜨는 일반 구슬 +1개 (js/data/pet_growth.js)
+ * - 구슬 얼굴 · 그림의 주인 = team(): 정화의 부적(퀘스트)이면 그 강시 + 데리고 다니는 강시, 평소엔 데리고 다니는 강시만
+ *   미미 퀘스트는 5년 전 이야기라 다른 동료가 있어도 미미만 나옴
  * stage_disc.js 보다 먼저 불러온다.
  */
 (function () {
@@ -31,14 +33,22 @@
     // 안 골랐으면 마을과 같은 순서로 앞에서 3마리: 미미 → 퀘스트 펫(나비 · 리리 · 소라) → 유나 → 원귀 펫
     return ["mimi", "nabi", "riri", "sora", "yuna"].filter(owns).concat(ghosts()).slice(0, 3);
   }
+  // 이번 판에 구슬 · 그림으로 나올 강시
+  function team() {
+    var q = new URLSearchParams(window.location.search), pet = q.get("from") === "pet" ? q.get("pet") : "";
+    if (pet === "mimi") return ["mimi"];
+    var f = following();
+    return PET_BONUS[pet] && f.indexOf(pet) < 0 ? [pet].concat(f) : f;
+  }
   window.GangsiPetBonus = {
+    team: team,
     table: PET_BONUS,
     following: following,
     owns: owns,
-    orbs: function () { return window.GangsiGrowth ? window.GangsiGrowth.orbs(following()) : 0; },
+    orbs: function () { return window.GangsiGrowth ? window.GangsiGrowth.orbs(team()) : 0; },
     // colId = "red" | "gold" → { shape, who } 또는 null
     pick: function (colId) {
-      var list = following().filter(function (id) { return PET_BONUS[id] && PET_BONUS[id][colId]; });
+      var list = team().filter(function (id) { return PET_BONUS[id] && PET_BONUS[id][colId]; });
       if (!list.length) return null;
       var id = list[Math.floor(Math.random() * list.length)], p = PET_BONUS[id], GR = window.GangsiGrowth; // 데리고 다니는 펫 중 아무나
       var sh = p[colId]; if (Array.isArray(sh)) sh = sh[Math.floor(Math.random() * sh.length)];

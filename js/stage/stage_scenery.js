@@ -24,7 +24,7 @@
   var FADE = SC.fade == null ? 2.5 : SC.fade; // 그림이 바뀌는 데 걸리는 초 (0 = 컷 전환)
   var INK = SC.hit === "ink";
   var beatSec = 60 / song.bpm;
-  var hearts = SC.hearts && window.GangsiHearts ? window.GangsiHearts(SC.hearts) : null; // 선율마다 분홍 하트 · 별가루 (heart_fx.js)
+  var hearts = SC.hearts && window.GangsiHearts ? window.GangsiHearts(SC.hearts) : null; // 선율에 맞춘 햇살 빛가루 (heart_fx.js)
   var barSec = beatSec * song.beatsPerBar;
 
   function pic(src) {

@@ -38,7 +38,13 @@
     var n = nextSong();
     var btn = $("btn-play");
     var desc = $("play-desc");
-    if (!btn || !n.song) return;
+    if (!btn) return;
+    if (!n.song) { // 아직 열린 곡이 없음 (미미를 만나기 전) → 마을로
+      btn.textContent = "▶ 마을에서 첫 노래 찾기";
+      if (desc) desc.textContent = "당산나무 아래 아기 강시를 만나면 첫 앨범이 열려요";
+      btn.onclick = function () { $("btn-village").click(); };
+      return;
+    }
     btn.textContent = n.fresh ? "▶ 플레이 — 새 곡 「" + n.song.title + "」" : "▶ 플레이 — 「" + n.song.title + "」 다시";
     if (desc) {
       desc.textContent = n.fresh

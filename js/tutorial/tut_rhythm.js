@@ -46,6 +46,7 @@
       if (!st) return;
       tip(st.kind === "draw" ? "원반 위를 누른 채로 손을 떼지 마!" : "고리가 테두리에 닿을 때 눌러 봐!", "miss");
     },
+    bonusShape: function (c) { return { shape: c === "red" ? "saturn" : Math.random() < 0.5 ? "star" : "moon", who: "미미" }; }, // 연습판은 미미의 구슬 · 미미의 그림만 (pet_bonus.js 의 미미와 같음)
     kick: function () {}, burst: function () {}, missFx: function () {}
   });
 

@@ -9,7 +9,7 @@
  * - 게임패드: 원반마다 A · B · X · Y 중 하나가 붙음 (판에 원반은 많아야 4개) → 그 버튼으로 치기 · 보너스는 꾹
  * 쓰기: var g = GangsiDiscGame.create(canvas, host)
  *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지),
- *            onHit(grade, errMs), onStep(grade), onMiss(), kick(p), burst(), missFx() }
+ *            faces() (구슬에 나올 강시 이름 목록), onHit(grade, errMs), onStep(grade), onMiss(), kick(p), burst(), missFx() }
  *   g.setBoard({x,y,w,h}) · g.update(dt) · g.draw(ctx, dt) · g.down(e) · g.reset() · g.results() · g.score()
  *   g.ready() · g.whenReady() → 그림을 다 받으면 풀리는 Promise (다 받기 전엔 어두운 판만 그림)
  * board_ripple.js · lp_fx.js · disc_bonus.js · disc_sfx.js 다음에 불러온다.
@@ -73,9 +73,12 @@
     g.restore();
     return c;
   }
-  // 곡 주인 얼굴 (얼굴 가운데 · 그림 비율)
-  var FACES = [["mimi", 0.45, 0.54], ["nabi", 0.5, 0.5], ["hwarang", 0.5, 0.52], ["yuna", 0.5, 0.52], ["riri", 0.52, 0.52]].map(function (r) {
-    return { img: img("./assets/chars/" + r[0] + "_portrait.webp?v=1"), fx: r[1], fy: r[2] };
+  // 혼구슬 얼굴 [얼굴 가운데 · 그림 비율, 그림 버전] — 누구 구슬이 나올지는 host.faces() 가 정함 (pet_bonus.js: 정화 중인 강시 · 데리고 다니는 강시). 없으면 미미
+  var FACE_AT = { mimi: [0.45, 0.54, 1], nabi: [0.5, 0.5, 1], yuna: [0.5, 0.52, 1], riri: [0.52, 0.52, 2], sora: [0.44, 0.56, 2] };
+  var who = ((host.faces && host.faces()) || []).filter(function (id) { return FACE_AT[id]; });
+  var FACES = (who.length ? who : ["mimi"]).map(function (id) {
+    var r = FACE_AT[id];
+    return { id: id, img: img("./assets/chars/" + id + "_portrait.webp?v=" + r[2]), fx: r[0], fy: r[1] };
   });
   var RECS = [], board = { x: 0, y: 0, w: 1, h: 1 }, MAX = 4, LIFE = 2.2;
   // 새 판: 다른 판과 안 겹치는 아무 자리 (판 안쪽 0.22~0.78)

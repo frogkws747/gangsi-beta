@@ -346,6 +346,7 @@
   }
 
   function open(startId) {
+    if (!(S.SONG_ORDER || []).some(function (id) { return !window.GangsiLab.rewards || window.GangsiLab.rewards.songOpen(id); })) return; // 아직 열린 곡이 없음
     if (!root) build();
     render();
     root.classList.remove("hidden", "go");

@@ -3,7 +3,7 @@
  * - 미미는 500년도 더 전에 기억을 잃은 아기 강시. Gravity Anchor 는 5년 뒤(지금) 미미의 앨범 → 첫 퀘스트를 끝내면 두 앨범을 같이 얻음
  * - 분석값: 71.8 BPM, 첫 마디 0.68초, 1마디 = 3.34초, 소리는 244초까지
  * - 흐름: 인트로(0~4) → 1절(4~16) → 후렴(16~23) → 간주(23~28) → 2절(28~40) → 후렴(40~48) → 숨(48~50) → 브리지(50~56) → 마지막 후렴(56~64) → 아웃트로(64~)
- * - 배경: 가사 흐름대로 그림이 바뀌고, 노래 선율(S.MELODY)의 음마다 분홍 하트와 별가루가 퍼짐 (heart_fx.js)
+ * - 배경: 가사 흐름대로 그림이 바뀌고, 노래 선율(S.MELODY)의 음마다 햇살 빛가루가 피어남 (heart_fx.js)
  * stage_chart.js 다음에 불러온다 (play.html?song=mimi_mom)
  */
 (function () {
@@ -29,7 +29,7 @@
     clips: {},
     scenery: {
       fade: 2.5,
-      hearts: "mimi_mom", // 선율에 맞춰 하트 · 별가루
+      hearts: "mimi_mom", // 선율에 맞춘 햇살 빛가루
       scenes: [
         { src: P + "cut1.webp?v=2", from: 0, fx: "leaf", focus: 0.5, panY: [0.35, 0.75] },
         { src: P + "cut5" + V, from: bar(8), fx: "firefly", focus: 0.5, panY: [0.4, 0.7] },
