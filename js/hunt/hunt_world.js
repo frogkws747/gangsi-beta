@@ -6,7 +6,7 @@
   var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  function lvOf(id) { return (W.up[id] || 0); }
+  function lvOf(id) { return (W.up[id] || 0) * 0.3; } // 패시브 10단계 = 3
 
   function rgbOf(hex) { var n = parseInt(hex.slice(1), 16); return (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255); }
   // cfg = { st: H.level.stage(단), foe, foe2: 다스릴 원귀(와 쌍혼), party: [{ id, atk, art, icon, pose, theme }], me: 능력치 H.level.body() }
@@ -52,7 +52,7 @@
     W.flow = !g || g.name === "GOOD" ? 0 : g.name === "GREAT" ? Math.floor(W.flow / 2) : W.flow + 1;
     if (!g) { W.combo = 0; W.n.MISS++; W.judge = { name: "MISS", c: "190,170,180", t: 0 }; H.sfx.miss(); return; }
     W.n[g.name]++; W.combo++; W.best = Math.max(W.best, W.combo); W.judge = { name: g.name, c: g.c, t: 0 };
-    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.lv(o.id);
+    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.stat(o.id);
     W.cast = 0.28;
     if (o.pet) { o.pet.hop = 1; var hl = g.name === "PERFECT" && o.pet.p.heal; if (hl && W.hp < W.max) { W.hp = Math.min(W.max, W.hp + hl); W.fx.push({ k: "text", x: W.x, y: W.y - 88, text: "+" + hl, c: "130,240,150", t: 0, max: 0.7, pop: 1 }); } }
     W.power = g.name === "PERFECT" ? 1.25 : g.name === "GREAT" ? 1 : 0.8; W.fresh = true; // fresh = 이번에 던진 부적의 첫 명중은 더 크게
@@ -65,11 +65,10 @@
     }
     var t = nearest(from, 420), a = t ? Math.atan2(t.y - (t.h || 30) * 0.4 - from.y + 18, t.x - from.x) : W.face === "left" ? Math.PI : W.face === "right" ? 0 : W.face === "up" ? -Math.PI / 2 : Math.PI / 2, j;
     H.fx.burst(from.x + Math.cos(a) * 24, from.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); H.fx.kick(-Math.cos(a), -Math.sin(a), 3.5 * W.power); H.buzz(g.name === "PERFECT" ? 14 : 8); // 던지는 순간의 반동
-    if (AL === 3) d *= 1.3;
-    if (o.id === "blue") { if (AL > 3) shoot(from, a, d * 3, { pierce: 99, c: "255,225,130", r: 34, max: 1.5 }); else for (j = 0; j < AL; j++) shoot(from, a + (j - (AL - 1) / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 }); }
-    else if (o.id === "green") { if (AL > 3) for (j = 0; j < 8; j++) shoot(from, a + j / 8 * TAU, d * 1.1, { c: "170,255,140", r: 14, boom: 58, max: 0.8 }); else for (j = 0; j < 2 + AL; j++) shoot(from, a + (j - (1 + AL) / 2) * 0.27, d * 0.7, { c: k.c }); }
-    else if (AL > 3) for (j = 0; j < 7; j++) shoot(from, a + (j - 3) * 0.8, d * 0.9, { home: 1, pierce: 2, max: 2.6, c: "225,150,255", r: 13 });
-    else for (j = 0; j < 1 + AL; j++) shoot(from, a + (j - AL / 2) * 0.8, d * 0.85, { home: 1, max: 1.5, c: k.c });
+    d *= AL.dmg;
+    if (o.id === "blue") { if (AL.evo) for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.24, d * 2, { pierce: 99, c: "255,225,130", r: 30 * AL.size, max: 1.5 }); else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
+    else if (o.id === "green") { n = (AL.evo ? 8 : 3) + AL.num; for (j = 0; j < n; j++) shoot(from, AL.evo ? a + j / n * TAU : a + (j - (n - 1) / 2) * 0.27, d * (AL.evo ? 1.05 : 0.85), AL.evo ? { c: "170,255,140", r: 13 * AL.size, boom: 52 * AL.size, max: 0.8 } : { c: k.c, r: 11 * AL.size }); }
+    else { n = (AL.evo ? 7 : 2) + AL.num; for (j = 0; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.8, d * (AL.evo ? 0.9 : 1), AL.evo ? { home: 1, pierce: 2, max: 2.6, c: "225,150,255", r: 13 * AL.size } : { home: 1, max: 1.5, c: k.c, r: 11 * AL.size }); }
     H.arts.beat(g.name === "PERFECT");
     nextOrb();
   };
@@ -166,7 +165,7 @@
   }
   function ouch(d, soft) { // soft = 작은 탄 · 뿌리: 화면 전체를 붉게 덮지 않음
     if (W.safe > 0 || W.over) return;
-    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
+    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")) * H.arts.ward(); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
     if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; if (W.chain) W.chain = null; }
   }
 

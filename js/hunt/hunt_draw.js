@@ -207,7 +207,7 @@
       var row = q[4] ? 0 : 1, col = H.arts.list().slice(0, n).filter(function (z) { return z[4] === q[4]; }).length, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
       g.fillStyle = q[2] ? "#ffd457" : row ? "rgba(40,52,80,0.85)" : "rgba(90,36,30,0.88)"; g.fillRect(bx, by, z, z); g.strokeStyle = q[2] ? "#fff" : "rgba(246,226,176,0.5)"; g.lineWidth = 1; g.strokeRect(bx, by, z, z);
       g.font = "900 " + 11 * K + "px sans-serif"; g.textAlign = "center"; g.fillStyle = q[2] ? "#3a1a08" : "#f6e2b0"; g.fillText(q[0], bx + z / 2, by + z * 0.62);
-      if (!q[2]) for (var d = 0; d < q[1]; d++) { g.fillStyle = "#ffd457"; g.fillRect(bx + 3 * K + d * 6 * K, by + z - 5 * K, 4 * K, 3 * K); }
+      if (!q[2]) { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(bx + 2 * K, by + z - 5 * K, z - 4 * K, 3 * K); g.fillStyle = "#ffd457"; g.fillRect(bx + 2 * K, by + z - 5 * K, (z - 4 * K) * q[1] / 10, 3 * K); }
     });
     if (W.combo > 1) text(W.combo + " 콤보", w - 12 * K, y + 74 * K, 17 * K, W.combo >= 20 ? "#ffd457" : "#fff", "right");
     var fl = H.world.flow(); if (fl >= 0.2) text("무아지경 " + Math.round(fl * 100) + "%", w - 12 * K, y + 94 * K, 14 * K, fl >= 1 ? "#ffd457" : "#9fe4ff", "right");

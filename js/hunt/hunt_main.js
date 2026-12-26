@@ -129,12 +129,12 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 공격 스킬 5개와 패시브 5개를 골라 키워요. 공격 10단계 + 짝 패시브 = <b>진화!</b><small>카드마다 힘 · 넓이 · 개수 · 빠르기 가운데 오르는 것이 달라요. 레어 · 유니크 · 전설일수록 크게 오르고 단계도 더 올라요. 5개가 차면 그 5개만 나와요</small></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
     else if (kind === "pick") h = picks();
     else if (kind === "stat") h = stats();
     else if (kind === "gear") h = H.gear.sheet();
     else {
-      h = "<h4>진화 · 술법 3단계 + 짝 수행</h4>"; for (k in X.EVO) h += rec(X.ARTS[k].name + " + " + X.WAYS[X.EVO[k].way].name, X.EVO[k].name, X.EVO[k].desc);
+      h = "<h4>진화 · 공격 스킬 10단계 + 짝 패시브 (1단계만 있어도 돼요)</h4>"; for (k in X.EVO) h += rec(X.ARTS[k].name + " + " + X.WAYS[X.EVO[k].way].name, X.EVO[k].name, X.EVO[k].desc);
       h += "<h4>속성 반응 · 한 적에게 두 속성이 겹치면</h4>" + rec("불 + 얼음", X.REACT["fire+ice"].name, X.REACT["fire+ice"].desc) + rec("얼음 + 번개", X.REACT["bolt+ice"].name, X.REACT["bolt+ice"].desc) + rec("불 + 번개", X.REACT["bolt+fire"].name, X.REACT["bolt+fire"].desc);
       h += "<h4>동료</h4>" + '<div class="ht-rec">맨 앞 <b>선봉</b>의 술법을 가지고 시작해요</div><div class="ht-rec"><b>같은 술법 둘 이상</b><small>그 술법 피해 +40% · 모든 피해 +15%</small></div><div class="ht-rec"><b>불 · 얼음 · 번개</b> 동료를 모두<small>속성 반응 피해 +50% · 모든 피해 +15% (화염진 · 얼음꽃 · 낙뢰)</small></div><div class="ht-rec"><b>♪ 맞는 노래</b><small>그 곡이 나오는 동안 그 동료의 공격 +20%</small></div>';
     }
@@ -172,10 +172,10 @@
   function go() { L.audio.getContext().resume(); H.music.resume(); last = 0; H.state = "play"; screen(""); }
   H.onLevel = function (cards) {
     if (H.W.chain) H.release();
-    hold("card", "card-screen"); $("card-title").textContent = "깨달음 " + H.W.lv + " · 하나 고르기"; $("card-list").innerHTML = "";
+    hold("card", "card-screen"); $("card-title").textContent = "깨달음 " + H.W.lv + " · 하나 고르기"; var sl = H.cards.slots(); $("card-slots").textContent = "공격 " + sl[0] + "/" + X.SLOTS + " · 패시브 " + sl[1] + "/" + X.SLOTS; $("card-list").innerHTML = "";
     var at = performance.now();
     cards.forEach(function (c) {
-      var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : "");
+      var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : ""); if (c.g !== undefined && !(c.fresh && c.kind === "art")) { b.style.setProperty("--g", X.CARD[c.g].c); b.classList.add("g"); }
       b.innerHTML = "<i>" + c.tag + "</i><b>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "");
       b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.sfx.pick(); go(); H.arts.pick(c); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
@@ -183,7 +183,7 @@
   };
   function pause() {
     if (H.state !== "play" || H.W.over) return;
-    hold("pause", "pause-screen"); $("build").innerHTML = H.arts.list().map(function (a) { return '<span class="' + (a[2] ? "e" : a[4] ? "" : "w") + '">' + a[3] + (a[2] ? "" : " " + a[1]) + "</span>"; }).join("");
+    hold("pause", "pause-screen"); $("build").innerHTML = H.arts.list().map(function (a) { return '<span class="' + (a[2] ? "e" : a[4] ? "" : "w") + '">' + a[3] + " " + (a[2] ? "진화" : a[1] + "단계") + (a[5] ? "<small>" + a[5] + "</small>" : "") + "</span>"; }).join("");
   }
 
   function finish() {

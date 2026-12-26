@@ -33,39 +33,60 @@
     //   assets/chars/sn_<id>_{float,move,attack,rage,fade}.webp — 모두 왼쪽을 보고, 같은 크기 한 칸(207×286)에 발 자리도 같게
     THOUGHT: { gaksital: "85,235,205" },
     POSES: ["float", "move", "attack", "rage", "fade"],
-    need: function (lv) { return Math.round(6 + lv * 2.2); }, // 다음 단계까지 혼 조각
+    need: function (lv) { return Math.round(5 + lv * 1.45); }, // 다음 단계까지 혼 조각
 
-    // 술법: 파랑 · 초록 · 보라는 처음부터 있음. 나머지 넷은 박자를 맞힐 때마다(every 번에 한 번) 저절로 같이 나감. 3단계가 끝
+    TOP: 10, SLOTS: 5, // 스킬마다 10단계 · 공격 5칸 · 패시브 5칸
+    // 카드 등급: up = 오르는 단계 · w = 나올 무게 · luck = 밝은 눈 한 단계마다 더해지는 무게
+    CARD: [
+      { name: "노말", up: 1, w: 45, luck: -3, c: "205,210,220" }, { name: "레어", up: 2, w: 32, luck: 1, c: "95,170,255" },
+      { name: "유니크", up: 3, w: 17, luck: 1.2, c: "255,190,70" }, { name: "전설", up: 4, w: 6, luck: 0.8, c: "255,95,80" }
+    ],
+    // 갈래: 등급마다의 크기 (노말 · 레어 · 유니크 · 전설). 0 = 그 등급에는 없음
+    MIX: {
+      dmg: { name: "힘", v: [0.17, 0.3, 0.46, 0.7] },
+      size: { name: "넓이", v: [0.1, 0.18, 0.28, 0.42] },
+      both: { name: "고루", v: [[0.1, 0.07], [0.18, 0.12], [0.28, 0.19], [0.42, 0.28]] },
+      num: { name: "개수", v: [0, 1, 1, 2] },
+      spd: { name: "빠르기", v: [0, 0.18, 0.28, 0.45] }
+    },
+    // 공격 스킬 10가지: 파랑 · 초록 · 보라는 그 색 구슬을 누를 때, 나머지는 박자를 맞힐 때마다(every 번에 한 번) 저절로 같이 나감
     ARTS: {
-      blue: { name: "관통부", ic: "관", orb: 1, desc: ["", "부적 2장", "부적 3장 · 피해 +30%"] },
-      green: { name: "삼재부", ic: "삼", orb: 1, desc: ["", "네 갈래", "다섯 갈래 · 피해 +30%"] },
-      purple: { name: "추혼부", ic: "추", orb: 1, desc: ["", "쫓는 부적 3장", "쫓는 부적 4장 · 피해 +30%"] },
-      fire: { name: "화염진", ic: "화", el: "fire", every: 4, c: "255,110,50", desc: ["4박마다 둘레에 불길 (불)", "불길이 넓고 세짐", "불길이 더 넓고 세짐"] },
-      ice: { name: "얼음꽃", ic: "빙", el: "ice", every: 3, c: "130,225,255", desc: ["3박마다 가까운 적 4명을 얼려 느리게 (얼음)", "6명을 얼림", "8명을 얼림"] },
-      bolt: { name: "낙뢰", ic: "뢰", el: "bolt", every: 2, c: "255,235,120", desc: ["2박마다 벼락 2번 (번개)", "벼락 3번", "벼락 4번"] },
-      bead: { name: "염주", ic: "염", c: "255,190,110", desc: ["염주 3알이 둘레를 돎", "염주 4알", "염주 5알"] }
+      blue: { name: "관통부", ic: "관", orb: 1, mix: ["dmg", "size", "both", "num"], size: "부적 크기", num: "부적 +#장", desc: "" },
+      green: { name: "삼재부", ic: "삼", orb: 1, mix: ["dmg", "size", "both", "num"], size: "부적 크기", num: "갈래 +#", desc: "" },
+      purple: { name: "추혼부", ic: "추", orb: 1, mix: ["dmg", "size", "both", "num"], size: "부적 크기", num: "쫓는 부적 +#장", desc: "" },
+      fire: { name: "화염진", ic: "화", el: "fire", every: 4, c: "255,110,50", mix: ["dmg", "size", "both", "spd"], size: "불길 넓이", desc: "4박마다 둘레에 불길 (불)" },
+      ice: { name: "얼음꽃", ic: "빙", el: "ice", every: 3, c: "130,225,255", mix: ["dmg", "size", "both", "num"], size: "닿는 거리", num: "얼리는 적 +#", desc: "3박마다 가까운 적 4명을 얼려 느리게 (얼음)" },
+      bolt: { name: "낙뢰", ic: "뢰", el: "bolt", every: 2, c: "255,235,120", mix: ["dmg", "size", "both", "num", "spd"], size: "벼락이 퍼지는 넓이", num: "벼락 +#번", desc: "2박마다 벼락 2번 (번개)" },
+      bead: { name: "염주", ic: "염", c: "255,190,110", mix: ["dmg", "size", "both", "num"], size: "도는 넓이", num: "염주 +#알", desc: "염주 3알이 둘레를 돎" },
+      wind: { name: "회오리", ic: "풍", every: 4, c: "170,255,215", mix: ["dmg", "size", "both", "num"], size: "회오리 크기", num: "회오리 +#개", desc: "4박마다 회오리가 나아가며 적을 끌어당김" },
+      bell: { name: "범종", ic: "종", every: 8, c: "255,215,120", mix: ["dmg", "size", "both", "spd"], size: "울림 넓이", desc: "8박마다 종소리가 둘레의 적을 멀리 밀어냄" },
+      seal: { name: "결계", ic: "결", every: 8, c: "205,150,255", mix: ["dmg", "size", "both", "spd"], size: "결계 넓이", desc: "8박마다 가까운 적 발밑에 결계. 안의 적은 느려지고 계속 아픔" }
     },
-    EXTRA: 3, // 뒤의 넷 가운데 한 판에 가질 수 있는 수
-    // 수행: 3단계까지, 한 판에 4가지
+    // 패시브 10가지. 효과는 단계마다 per 씩 (세상 코드에서는 10단계 = 3 으로 셈: hunt_world 의 lvOf)
     WAYS: {
-      power: { name: "진한 먹", ic: "먹", desc: "모든 피해 +20%" },
-      burst: { name: "터지는 부적", ic: "폭", desc: "부적이 맞은 자리 둘레에도 피해" },
-      magnet: { name: "혼 끌어당기기", ic: "흡", desc: "혼 조각을 더 멀리서 모음" },
-      speed: { name: "가벼운 발", ic: "발", desc: "걷는 빠르기 +12%" },
-      chain: { name: "오래 튕기기", ic: "튕", desc: "빨강 · 금색을 누를 수 있는 시간 +2박" },
-      sense: { name: "박자 감각", ic: "감", desc: "PERFECT 의 피해 +20%" },
-      guard: { name: "단단한 마음", ic: "심", desc: "받는 피해 -15%" }
+      power: { name: "진한 먹", ic: "먹", per: 6, desc: "모든 피해 +#%" },
+      burst: { name: "터지는 부적", ic: "폭", per: 4.2, desc: "부적이 맞은 자리 둘레에도 피해 · 넓이 +#" },
+      magnet: { name: "혼 끌어당기기", ic: "흡", per: 16.5, desc: "혼 조각을 더 멀리서 모음 · 거리 +#" },
+      speed: { name: "가벼운 발", ic: "발", per: 3.6, desc: "걷는 빠르기 +#%" },
+      chain: { name: "오래 튕기기", ic: "튕", per: 0.6, desc: "빨강 · 금색을 누를 수 있는 시간 +#박" },
+      sense: { name: "박자 감각", ic: "감", per: 6, desc: "PERFECT 의 피해 +#%" },
+      guard: { name: "단단한 마음", ic: "심", per: 4.5, desc: "받는 피해 -#%" },
+      wide: { name: "넓은 소매", ic: "넓", per: 3, desc: "모든 공격 스킬의 범위 +#%" },
+      luck: { name: "밝은 눈", ic: "눈", per: 3, desc: "노말 대신 좋은 등급 카드가 나올 확률 +#%" },
+      breath: { name: "깊은 숨", ic: "숨", per: 3, desc: "최대 체력 +#% (늘어난 만큼 회복)" }
     },
-    WAY_SLOTS: 4,
-    // 조합(진화): 술법 3단계 + 짝 수행을 하나라도 → 카드에 금색으로 나옴
+    // 진화: 공격 10단계 + 짝 패시브 → 카드에 금색으로 나옴. 키운 힘 · 넓이 · 개수 · 빠르기는 그대로 이어짐
     EVO: {
       blue: { way: "power", name: "천장부", desc: "화면 끝까지 꿰뚫는 커다란 부적" },
       green: { way: "burst", name: "팔괘부", desc: "여덟 방향으로 날아가 터지는 부적" },
       purple: { way: "magnet", name: "백귀행", desc: "혼 일곱이 끝까지 쫓아가 여러 번 맞힘" },
       fire: { way: "speed", name: "업화륜", desc: "훨씬 넓은 불길이 2박마다" },
-      ice: { way: "chain", name: "설화만개", desc: "4박마다 둘레의 적을 모두 얼림" },
-      bolt: { way: "sense", name: "천뢰", desc: "박자마다 벼락 4번 · PERFECT 면 7번" },
-      bead: { way: "guard", name: "백팔염주", desc: "염주 9알 · 12번 맞힐 때마다 체력 +1" }
+      ice: { way: "chain", name: "설화만개", desc: "둘레의 적을 모두 얼림" },
+      bolt: { way: "sense", name: "천뢰", desc: "박자마다 벼락 · PERFECT 면 3번 더" },
+      bead: { way: "guard", name: "백팔염주", desc: "염주 4알 더 · 12번 맞힐 때마다 체력 +1" },
+      wind: { way: "wide", name: "천풍", desc: "회오리가 두 개 더, 더 오래" },
+      bell: { way: "luck", name: "구천대종", desc: "4박마다 울리고 날아오는 탄을 지움" },
+      seal: { way: "breath", name: "금강결계", desc: "결계가 늘 따라다님 · 안에서는 받는 피해 -20%" }
     },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {

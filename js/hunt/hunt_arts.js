@@ -1,13 +1,12 @@
 /**
- * 명상수련 조합 (hunt_arts) — 술법 · 수행 · 진화 · 속성 반응 · 강화 카드. 숫자와 이름은 hunt_rules.js
- * - 술법 단계: 0 = 없음 · 1~3 · 4 = 진화(조합 완성). 박자를 맞힐 때마다 H.arts.beat() 가 불려 저절로 나감
+ * 명상수련 공격 스킬 (hunt_arts) — 저절로 나가는 스킬 일곱 · 속성 반응. 카드는 hunt_cards.js, 숫자와 이름은 hunt_rules.js
+ * - 박자를 맞힐 때마다 H.arts.beat() 가 불림. 구슬 부적 셋(관통 · 삼재 · 추혼)은 hunt_world.js 의 press
  * - 속성: 불(타면서 조금씩 피해) · 얼음(느려짐) · 번개(잠깐 멈춤). 다른 속성이 겹치면 반응하고 둘 다 사라짐
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null, A = [], ang = 0, beadHit = 0;
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null, A = [], T = [], Z = [], ang = 0, beadHit = 0;
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  function lv(id) { return W.art[id] || 0; }
-  function way(id) { return W.up[id] || 0; }
+  function stat(id) { return H.cards.stat(id); }
   function dmg(id, k) { return H.world.power(null) * k * (W.kin[id] >= 2 ? 1.4 : 1); } // 같은 술법 동료 둘 이상 = +40%
   function near(max) { return W.foes.filter(function (f) { f._d = Math.hypot(f.x - W.x, f.y - W.y); return !f.dead && f.born > 0.2 && f._d < max; }).sort(function (a, b) { return a._d - b._d; }); }
   function show(o) { if (A.length > 60) A.shift(); A.push(Object.assign({ t: 0, max: 0.4 }, o)); }
@@ -33,87 +32,93 @@
   }
 
   // ---------- 박자를 맞힐 때마다 ----------
+  // 차례가 됐나: 맞힐 때마다 빠르기만큼 차고, every 만큼 차면 한 번 나감
+  function due(id, S, every) { W.tick[id] = (W.tick[id] || 0) + S.spd; if (W.tick[id] < every) return false; W.tick[id] = Math.min(W.tick[id] - every, every - 1); return true; }
+  function hit(list, id, k, el) { var d = dmg(id, k), c = X.ARTS[id].c; list.forEach(function (f) { H.world.hurt(f, d, c, f.x - W.x, f.y - W.y, true); if (el) mark(f, el, d); }); }
   function beat(perfect) {
-    var n = ++W.beats, L, d, F;
-    if ((L = lv("fire")) && n % (L > 3 ? 2 : 4) === 0) {
-      var R = [0, 86, 106, 126, 180][L]; d = dmg("fire", [0, 0.8, 1.1, 1.4, 1.7][L]);
-      show({ k: "fire", r: R, max: 0.45, evo: L > 3 }); H.sfx.art("fire");
-      near(R + 20).forEach(function (f) { H.world.hurt(f, d, X.ARTS.fire.c, f.x - W.x, f.y - W.y, true); mark(f, "fire", d); });
+    var S, F, R, i, a, t; W.beats++;
+    if ((S = stat("fire")).L && due("fire", S, S.evo ? 2 : 4)) {
+      R = (S.evo ? 120 : 92) * S.size; show({ k: "fire", r: R, max: 0.45, evo: S.evo }); H.sfx.art("fire"); hit(near(R + 20), "fire", (S.evo ? 0.7 : 0.9) * S.dmg, "fire");
     }
-    if ((L = lv("ice")) && n % (L > 3 ? 4 : 3) === 0) {
-      F = near(L > 3 ? 330 : 240).slice(0, L > 3 ? 99 : 2 + L * 2); d = dmg("ice", [0, 0.5, 0.6, 0.75, 1][L]);
-      if (F.length) H.sfx.art("ice"); if (L > 3) show({ k: "snow", r: 330, max: 0.6 });
-      F.forEach(function (f) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.5 }); H.world.hurt(f, d, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", d * 1.4); });
+    if ((S = stat("ice")).L && due("ice", S, 3)) {
+      R = (S.evo ? 300 : 240) * S.size; F = near(R).slice(0, S.evo ? 99 : 4 + S.num); i = dmg("ice", (S.evo ? 0.62 : 0.55) * S.dmg);
+      if (F.length) H.sfx.art("ice"); if (S.evo) show({ k: "snow", r: R, max: 0.6 });
+      F.forEach(function (f) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.5 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
     }
-    if ((L = lv("bolt")) && n % (L > 3 ? 1 : 2) === 0) {
-      F = near(320); d = dmg("bolt", [0, 1, 1.1, 1.2, 1.1][L]); if (F.length) H.sfx.art("bolt");
-      for (var i = 0, c = L > 3 ? (perfect ? 7 : 4) : L + 1; i < c && F.length; i++) {
+    if ((S = stat("bolt")).L && due("bolt", S, S.evo ? 1 : 2)) {
+      F = near(320); a = dmg("bolt", (S.evo ? 0.62 : 0.85) * S.dmg); if (F.length) H.sfx.art("bolt");
+      for (i = 0, t = 2 + S.num + (S.evo && perfect ? 3 : 0); i < t && F.length; i++) {
         var f = F.splice(Math.floor(Math.random() * F.length), 1)[0], y = f.y - f.h * 0.4;
-        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: 0.22, wide: L > 3 }); H.world.hurt(f, d, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", d);
+        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: 0.22, wide: S.evo }); H.world.hurt(f, a, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", a);
+        R = 30 * S.size; show({ k: "spark", x: f.x, y: f.y, r: R, max: 0.25 });
+        W.foes.forEach(function (o) { if (o !== f && !o.dead && Math.hypot(o.x - f.x, o.y - f.y) < R + o.r) H.world.hurt(o, a * 0.5, X.ARTS.bolt.c, o.x - f.x, o.y - f.y, true); });
       }
     }
+    if ((S = stat("wind")).L && due("wind", S, 4)) { // 회오리: 가까운 적 쪽으로, 여러 개면 부채꼴로
+      F = near(400); t = 1 + S.num + (S.evo ? 2 : 0); a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
+      for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: S.evo ? 3.2 : 2.3, hit: 0, k: (S.evo ? 0.5 : 0.42) * S.dmg }); }
+    }
+    if ((S = stat("bell")).L && due("bell", S, S.evo ? 4 : 8)) {
+      R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7 }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
+      F.forEach(function (o) { if (!o.boss) { o.vx *= 3; o.vy *= 3; o.stun = Math.max(o.stun || 0, 0.5); } });
+      if (S.evo) W.bad = W.bad.filter(function (b) { return Math.hypot(b.x - W.x, b.y - W.y) > R; });
+    }
+    if ((S = stat("seal")).L && !S.evo && due("seal", S, 8)) { F = near(260); f = F[0] || W; Z.push({ x: f.x, y: f.y, r: 84 * S.size, t: 0, max: 4, hit: 0, k: 0.6 * S.dmg }); if (Z.length > 3) Z.shift(); H.sfx.art("seal"); }
   }
 
   function step(dt) {
     A = A.filter(function (a) { return (a.t += dt) < a.max; });
-    var L = lv("bead"), i, d, F = W.foes;
-    if (L && !W.over) { // 염주: 박자마다 휙 빨라지며 돎
-      var n = [0, 3, 4, 5, 9][L], R = beadR(L); ang += dt * (2.2 + W.pulse * 3); d = dmg("bead", [0, 0.45, 0.55, 0.65, 0.75][L]);
+    var S = stat("bead"), i, d, F = W.foes, j, f;
+    if (S.L && !W.over) { // 염주: 박자마다 휙 빨라지며 돎
+      var n = beads(S), R = beadR(S); ang += dt * (2.2 + W.pulse * 3); d = dmg("bead", (S.evo ? 1.3 : 0.9) * S.dmg);
       for (i = 0; i < n; i++) {
         var a = ang + i / n * TAU, x = W.x + Math.cos(a) * R, y = W.y - 20 + Math.sin(a) * R * 0.8;
-        for (var j = 0; j < F.length; j++) { var f = F[j]; if (!f.dead && !(f.bt > W.t) && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < f.r + 10) {
+        for (j = 0; j < F.length; j++) { f = F[j]; if (!f.dead && !(f.bt > W.t) && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < f.r + 10) {
           f.bt = W.t + 0.45; H.world.hurt(f, d, X.ARTS.bead.c, f.x - W.x, f.y - W.y, true);
-          if (L > 3 && ++beadHit % 12 === 0) W.hp = Math.min(W.max, W.hp + 1);
+          if (S.evo && ++beadHit % 12 === 0) W.hp = Math.min(W.max, W.hp + 1);
         } }
       }
     }
+    // 회오리: 나아가며 가까운 적을 끌어당김 (본체는 안 끌림)
+    T = T.filter(function (t) {
+      t.t += dt; t.x += t.vx * dt; t.y += t.vy * dt; var on = (t.hit -= dt) <= 0; if (on) t.hit = 0.35; if (on) d = dmg("wind", t.k);
+      for (var q = 0; q < F.length; q++) { var o = F[q], dx = t.x - o.x, dy = t.y - o.y, m = Math.hypot(dx, dy) || 1; if (o.dead || m > t.r * 1.5 + o.r) continue; if (!o.boss) { o.x += dx / m * Math.min(m, 95 * dt); o.y += dy / m * Math.min(m, 95 * dt); } if (on && m < t.r + o.r) H.world.hurt(o, d, X.ARTS.wind.c, 0, 0, true); }
+      return t.t < t.max && !W.over;
+    });
+    S = stat("seal"); if (S.evo) { if (!Z[0] || !Z[0].own) Z = [{ own: 1, t: 0, max: 1e9, hit: 0 }]; Z[0].x = W.x; Z[0].y = W.y; Z[0].r = 135 * S.size; Z[0].k = 0.75 * S.dmg; }
+    Z = Z.filter(function (z) {
+      z.t += dt; var on = (z.hit -= dt) <= 0; if (on) { z.hit = 0.5; d = dmg("seal", z.k); }
+      for (var q = 0; q < F.length; q++) { var o = F[q]; if (o.dead || Math.hypot(o.x - z.x, (o.y - z.y) / 0.82) > z.r + o.r * 0.6) continue; o.slow = Math.max(o.slow || 0, W.t + 0.3); if (on) H.world.hurt(o, d, X.ARTS.seal.c, 0, 0, "dot"); }
+      return z.t < z.max && !W.over;
+    });
     for (i = 0; i < F.length; i++) { var g = F[i]; if (!g.dead && g.burn > W.t && !(g.bn > W.t)) { g.bn = W.t + 0.5; H.world.hurt(g, g.burnD, X.ARTS.fire.c, 0, 0, "dot"); } }
   }
-  function beadR(L) { return L > 3 ? 92 : 66; }
-
-  // ---------- 카드 ----------
-  function card(kind, id) {
-    var a = X.ARTS[id], w = X.WAYS[id], e, n, h = "", k;
-    if (kind === "heal") return { kind: kind, id: id, name: "약과 한 입", ic: "약", desc: "체력 30 회복", tag: "" };
-    if (kind === "evo") { e = X.EVO[id]; return { kind: kind, id: id, name: e.name, ic: a.ic, desc: e.desc, tag: "조합 완성!", hint: a.name + " + " + X.WAYS[e.way].name }; }
-    if (kind === "art") { n = lv(id) + 1; e = X.EVO[id]; h = "조합: " + X.WAYS[e.way].name + (way(e.way) ? " ✓" : "") + " → " + e.name; return { kind: kind, id: id, name: a.name, ic: a.ic, desc: a.desc[n - 1], tag: "술법 " + n + "/3", hint: h }; }
-    n = way(id) + 1; for (k in X.EVO) if (X.EVO[k].way === id) h = "조합: " + X.ARTS[k].name + (lv(k) > 2 ? " ✓" : lv(k) ? " " + lv(k) + "/3" : "") + " → " + X.EVO[k].name;
-    return { kind: kind, id: id, name: w.name, ic: w.ic, desc: w.desc, tag: "수행 " + n + "/3", hint: h };
-  }
-  function cards() {
-    var out = [], C = [], id, extra = 0, ways = Object.keys(W.up).filter(function (k) { return W.up[k]; }).length;
-    for (id in X.EVO) if (lv(id) === 3 && way(X.EVO[id].way)) out.push(card("evo", id));
-    out = out.slice(0, 2);
-    for (id in X.ARTS) if (!X.ARTS[id].orb && lv(id)) extra++;
-    for (id in X.ARTS) if (lv(id) < 3 && (lv(id) || extra < X.EXTRA)) C.push([(lv(id) ? 1.4 + lv(id) * 0.5 : 1.3) * (way(X.EVO[id].way) ? 1.6 : 1), "art", id]);
-    for (id in X.WAYS) if (way(id) < 3 && (way(id) || ways < X.WAY_SLOTS)) { var pair = 0; for (var k in X.EVO) if (X.EVO[k].way === id) pair = lv(k); C.push([way(id) ? 0.6 : 0.7 + (pair > 2 ? 2.4 : pair * 0.4), "way", id]); } // 다 키운 술법의 짝은 자주 나옴
-    if (W.hp < W.max * 0.7) C.push([1, "heal", "heal"]);
-    while (out.length < 3 && C.length) { var s = 0, r, i; C.forEach(function (c) { s += c[0]; }); r = Math.random() * s; for (i = 0; i < C.length - 1; i++) { r -= C[i][0]; if (r < 0) break; } var p = C.splice(i, 1)[0]; out.push(card(p[1], p[2])); }
-    if (!out.length) out.push(card("heal", "heal"));
-    return out;
-  }
-  function pick(c) {
-    W.safe = Math.max(W.safe, 1);
-    if (c.kind === "heal") W.hp = Math.min(W.max, W.hp + 30);
-    else if (c.kind === "evo") { W.art[c.id] = 4; W.evos++; H.fx.frame("heavy", "255,215,110"); H.fx.shake(12); H.fx.punch(0.1); H.fx.burst(W.x, W.y - 30, "255,215,110", 3); if (H.banner) H.banner(c.name + " 완성!", "#ffd457"); H.sfx.phase(); }
-    else if (c.kind === "art") W.art[c.id] = lv(c.id) + 1;
-    else W.up[c.id] = way(c.id) + 1;
-  }
-  // 지금 가진 것 [글자, 단계, 금색?, 이름]
-  function list() { var o = [], id; for (id in X.ARTS) if (lv(id)) o.push([X.ARTS[id].ic, lv(id), lv(id) > 3, lv(id) > 3 ? X.EVO[id].name : X.ARTS[id].name, 1]); for (id in X.WAYS) if (way(id)) o.push([X.WAYS[id].ic, way(id), false, X.WAYS[id].name, 0]); return o; }
+  function beads(S) { return 3 + S.num + (S.evo ? 4 : 0); }
+  function beadR(S) { return (S.evo ? 104 : 80) * S.size; }
 
   // ---------- 그림 ----------
   function under(g) { // 몸들보다 뒤
+    Z.forEach(function (z) { // 결계: 도는 팔각형과 테두리
+      var o = z.own ? 0.55 : Math.min(1, z.t * 5, (z.max - z.t) * 3) * 0.8, r = z.r, i, t; g.save(); g.translate(z.x, z.y); g.scale(1, 0.82); g.globalAlpha = o; g.fillStyle = "rgba(150,90,230,0.2)"; g.strokeStyle = "rgb(205,150,255)"; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.stroke();
+      g.lineWidth = 1.6; g.beginPath(); for (i = 0; i <= 8; i++) { t = i / 8 * TAU + W.t * 0.6; g.lineTo(Math.cos(t) * r * 0.86, Math.sin(t) * r * 0.86); } g.stroke(); g.lineWidth = 4; for (i = 0; i < 8; i++) { t = (i + 0.5) / 8 * TAU + W.t * 0.6; g.beginPath(); g.arc(0, 0, r * 0.68, t - 0.2, t + 0.2); g.stroke(); } g.restore();
+    });
     A.forEach(function (a) {
       var u = a.t / a.max, r;
       if (a.k === "fire") {
         r = a.r * (1 - Math.pow(1 - u, 3)); g.globalCompositeOperation = "lighter";
         for (var i = 0; i < (a.evo ? 26 : 18); i++) { var t = i / (a.evo ? 26 : 18) * TAU + W.t, h = (16 + 12 * Math.sin(i * 7 + W.t * 20)) * (1 - u) * (a.evo ? 1.5 : 1), x = W.x + Math.cos(t) * r, y = W.y - 8 + Math.sin(t) * r * 0.82; g.fillStyle = "rgba(255," + (90 + i % 3 * 50) + ",30," + 0.75 * (1 - u) + ")"; g.beginPath(); g.moveTo(x - 9, y); g.quadraticCurveTo(x - 5, y - h, x, y - h * 2.1); g.quadraticCurveTo(x + 6, y - h, x + 9, y); g.closePath(); g.fill(); }
         g.strokeStyle = "rgba(255,150,60," + (1 - u) + ")"; g.lineWidth = 12 * (1 - u) + 1; g.beginPath(); g.ellipse(W.x, W.y - 8, r, r * 0.82, 0, 0, TAU); g.stroke(); g.globalCompositeOperation = "source-over";
+      } else if (a.k === "bell") { g.strokeStyle = "rgba(255,215,120," + 0.85 * (1 - u) + ")"; for (var q = 0; q < 3; q++) { r = a.r * (1 - Math.pow(1 - Math.max(0, u * 1.25 - q * 0.12), 3)); if (r > 0 && u * 1.25 < 1 + q * 0.12) { g.lineWidth = (9 - q * 2.5) * (1 - u) + 1; g.beginPath(); g.ellipse(W.x, W.y - 8, r, r * 0.86, 0, 0, TAU); g.stroke(); } }
+      } else if (a.k === "spark") { g.strokeStyle = "rgba(255,240,150," + (1 - u) + ")"; g.lineWidth = 3 * (1 - u) + 0.5; g.beginPath(); g.ellipse(a.x, a.y, a.r * (0.4 + 0.6 * u), a.r * 0.6 * (0.4 + 0.6 * u), 0, 0, TAU); g.stroke();
       } else if (a.k === "snow") { r = a.r * (1 - Math.pow(1 - u, 3)); g.strokeStyle = "rgba(170,235,255," + 0.8 * (1 - u) + ")"; g.lineWidth = 16 * (1 - u) + 1; g.beginPath(); g.arc(W.x, W.y - 8, r, 0, TAU); g.stroke(); }
     });
   }
   function over(g, glow) { // 몸들보다 앞
+    T.forEach(function (t) { // 회오리: 위로 갈수록 넓은 고리 여섯이 흔들리며 돎
+      var o = Math.min(1, t.t * 6, (t.max - t.t) * 4) * 0.85, i; g.lineCap = "round";
+      for (i = 0; i < 6; i++) { var k = i / 5, r = t.r * (0.35 + 0.75 * k), w = W.t * (13 - i) + i * 1.3; g.strokeStyle = "rgba(" + (i % 2 ? "225,255,240" : "130,235,190") + "," + o * (0.9 - k * 0.35) + ")"; g.lineWidth = 5 - k * 1.5; g.beginPath(); g.ellipse(t.x + Math.sin(W.t * 7 + i * 0.8) * 5 * k, t.y - 4 - k * t.r * 1.5, r, r * 0.34, 0, w, w + 4.6); g.stroke(); }
+      g.lineCap = "butt";
+    });
     A.forEach(function (a) {
       var u = a.t / a.max, i;
       if (a.k === "bolt") {
@@ -127,13 +132,14 @@
         g.restore();
       } else if (a.k === "steam") { g.globalAlpha = 0.75 * (1 - u); var q = a.r * (0.7 + u * 0.8); g.drawImage(glow(a.c), a.x - q, a.y - q, q * 2, q * 2); g.globalAlpha = 1; }
     });
-    var L = lv("bead");
-    if (L) for (var k = 0, n2 = [0, 3, 4, 5, 9][L], R = beadR(L); k < n2; k++) { var t = ang + k / n2 * TAU, x = W.x + Math.cos(t) * R, y = W.y - 20 + Math.sin(t) * R * 0.8, z = L > 3 ? 11 : 9;
+    var S = stat("bead"), L = S.evo ? 4 : 1;
+    if (S.L) for (var k = 0, n2 = beads(S), R = beadR(S); k < n2; k++) { var t = ang + k / n2 * TAU, x = W.x + Math.cos(t) * R, y = W.y - 20 + Math.sin(t) * R * 0.8, z = L > 3 ? 11 : 9;
       g.drawImage(glow(L > 3 ? "255,215,110" : "255,170,90"), x - z * 1.9, y - z * 1.9, z * 3.8, z * 3.8); g.fillStyle = L > 3 ? "#ffd98a" : "#8a4a22"; g.strokeStyle = "#2a1208"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, z * 0.8, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x - z * 0.25, y - z * 0.3, z * 0.2, 0, TAU); g.fill(); }
   }
   H.arts = {
-    reset: function (w) { W = w; A = []; ang = beadHit = 0; W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
+    reset: function (w) { W = w; A = []; T = []; Z = []; ang = beadHit = 0; W.tick = {}; H.cards.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
       w.cfg.party.forEach(function (p, i) { if (!p.art) return; W.kin[p.art] = (W.kin[p.art] || 0) + 1; if (!i) W.art[p.art] = 1; }); },
-    lv: lv, beat: beat, step: step, mark: mark, cards: cards, pick: pick, list: list, under: under, over: over
+    stat: stat, beat: beat, step: step, mark: mark, cards: H.cards.draw, pick: H.cards.pick, list: H.cards.list, under: under, over: over,
+    ward: function () { return stat("seal").evo ? 0.8 : 1; } // 금강결계 안: 받는 피해 -20%
   };
 })();

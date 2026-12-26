@@ -64,6 +64,9 @@
       var o = on(); if (!o || rare(el, 0.1)) return; var t = o.c.currentTime;
       if (el === "fire") { hiss(o, t, 0.03, 0.42, 0.34, "bandpass", 420, 1500, 0.8, true); thump(o, t, 0.45, 110, 0.2); }
       else if (el === "ice") { [0, 0.03, 0.07].forEach(function (d, i) { tone(o, "sine", 2100 + i * 620, 0, t + d, 0.002, 0.14, 0.22); }); hiss(o, t, 0.002, 0.2, 0.1, "highpass", 6000); }
+      else if (el === "wind") { hiss(o, t, 0.12, 0.3, 0.5, "bandpass", 500, 1800, 1.4); hiss(o, t + 0.1, 0.1, 0.16, 0.45, "bandpass", 1900, 600, 2); }
+      else if (el === "bell") { gong(o, t, 0.42, 131); tone(o, "sine", 262, 0, t, 0.002, 0.24, 1.1); tone(o, "sine", 702, 0, t, 0.002, 0.1, 0.6); thump(o, t, 0.7, 90, 0.25); }
+      else if (el === "seal") { [440, 660, 990].forEach(function (f, i) { tone(o, "sine", f, 0, t + i * 0.05, 0.01, 0.13, 0.4); }); thump(o, t, 0.4, 80, 0.2); }
       else { hiss(o, t, 0.001, 0.5, 0.05, "highpass", 3000); tone(o, "sawtooth", 1900, 90, t, 0.001, 0.26, 0.1, true); }
     },
     react: function (key) { // 속성 반응
