@@ -1,7 +1,8 @@
 /**
  * 명상수련 단계 (hunt_level) — 1단~2000단. 정화한 원귀를 차례로 다스린다. 앨범 · 펫은 여기서 안 나옴 (마을에서만)
- * - 저장: localStorage "gangsi_medit_v1" = { best: 깬 가장 높은 단, songs: [첫 곡, 둘째 곡], party: [동료] }
- * - 내공: 깬 단마다 공격 +0.8% (원귀도 단마다 단단해짐)
+ * - 저장: localStorage "gangsi_medit_v1" = { best: 깬 가장 높은 단, songs: [첫 곡, 둘째 곡], party: [동료], pt: 남은 명상점수, up: { 능력치: 올린 수 } }
+ * - 명상점수: 한 판 깰 때마다 받아서 능력치(STATS)를 직접 올림. 처음 깬 단 +2 (10단마다 +5 더) · 다시 깬 단 +1
+ *   원귀의 세기는 "점수를 고루 쓴 사람"(auto)에 맞춤 → 다시 깨서 모은 점수만큼 쉬워짐
  * - 진화: 정해진 단을 넘을 때마다 원귀의 이름 · 빛 · 버릇이 하나씩 더해짐 (앞의 버릇도 그대로)
  */
 (function () {
@@ -19,7 +20,22 @@
     { at: 1500, name: "무간", c: "165,90,255", key: "haste", desc: "모든 원귀가 더 빨라져요" },
     { at: 2000, name: "해탈", c: "255,240,180", desc: "마지막 수련" }
   ];
-  function load() { try { var s = JSON.parse(window.localStorage.getItem(KEY) || "null"); if (s && s.best >= 0) return s; } catch (e) {} return { best: 0 }; }
+  // 능력치: 1점에 per 만큼, max 번까지 (0 = 끝없이). u = 보여 줄 때 붙이는 말
+  var STATS = {
+    atk: { name: "공격", desc: "모든 피해", per: 1, max: 0, sign: "+", u: "%" },
+    hp: { name: "체력", desc: "가장 많은 체력", per: 1, max: 100, sign: "+", u: "" },
+    def: { name: "방어", desc: "받는 피해", per: 0.4, max: 100, sign: "-", u: "%" },
+    beat: { name: "박자", desc: "PERFECT 의 피해", per: 0.5, max: 100, sign: "+", u: "%" },
+    spd: { name: "걸음", desc: "걷는 빠르기", per: 0.5, max: 60, sign: "+", u: "%" }
+  }, CAP = 360; // CAP = 공격 말고 나머지를 다 올리는 데 드는 점수
+  function total(n) { return n * 2 + Math.floor(n / 10) * 5; } // n단까지 처음 깨며 받는 점수
+  function half(p) { return Math.min(p * 0.5, CAP); }          // 고루 쓴 사람이 공격 말고 나머지에 쓴 점수
+  function load() {
+    var s = null; try { s = JSON.parse(window.localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!s || !(s.best >= 0)) s = { best: 0 };
+    if (!s.up) { s.up = {}; s.pt = total(s.best); } // 점수가 생기기 전에 깬 단의 몫
+    return s;
+  }
   function save(s) { try { window.localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
   function tier(n) { var i = TIERS.length - 1; while (TIERS[i].at > n) i--; return i; }
 
@@ -31,25 +47,32 @@
       return G.won().map(function (id) { return mk(id, false); }).concat(G.lowWon().map(function (id) { return mk(id, true); })).filter(Boolean);
     },
     mk: function (id) { var d = G.byId(id); return { id: id, name: d.name, color: d.color, skills: d.skills, song: d.song, img: function (p) { return G.img(id, p); } }; },
-    power: function (best) { return 1 + best * 0.008; },
+    STATS: STATS,
+    // 능력치 올리기: 남은 점수와 끝까지 남은 만큼만. 돌려주는 값 = 올린 수
+    raise: function (id, n) { var s = load(), t = STATS[id], v = s.up[id] || 0; n = Math.min(n, s.pt, t.max ? t.max - v : n); if (n > 0) { s.up[id] = v + n; s.pt -= n; save(s); } return Math.max(0, n); },
+    // 올린 수 → 싸움에서 쓰는 값
+    body: function (up) { function v(k) { return (up[k] || 0) * STATS[k].per; } return { atk: 1 + v("atk") / 100, hp: v("hp"), hurt: 1 - v("def") / 100, beat: 1 + v("beat") / 100, spd: 1 + v("spd") / 100 }; },
+    auto: function (n) { var p = total(n), o = half(p), a = { atk: Math.round(p - o) }, k; for (k in STATS) if (STATS[k].max) a[k] = Math.round(o * STATS[k].max / CAP); return a; },
     stage: function (n) {
-      // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · hp = 내공을 따라감
-      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), hp = (1 + g * 0.008) * (1 + 0.8 * e), tr = {}, i;
+      // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · hp = 고루 쓴 사람의 공격을 따라감 · o = 그 사람의 나머지 능력치(0→1)
+      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), p = total(g), o = half(p) / CAP, hp = (1 + (p - half(p)) / 100) * (1 + 0.8 * e), tr = {}, i;
       for (i = tier(n); i > 0; i--) if (TIERS[i].key) tr[TIERS[i].key] = true;
       return {
         n: n, tier: tier(n), tr: tr, c: TIERS[tier(n)].c,
         kill: [Math.round(76 + 64 * d), Math.round(42 + 44 * d)], // 1 · 2페이즈에서 잡아야 하는 수
         hp: hp * (1 + 1.3 * d), boss: 3300 * hp * (1 + 1.2 * d),
-        rate: 2.8 + 2 * d, max: Math.round(34 + 24 * d), hurt: 0.6 + 0.75 * d, fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
+        rate: 2.8 + 2 * d, max: Math.round(34 + 24 * d), hurt: (0.6 + 0.75 * d) * (1 + 2.4 * o), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
       };
     },
-    // 깼을 때: 처음 깬 단이면 정수 + 경험치 + 내공, 다시 깬 단이면 경험치만 조금
+    // 깼을 때: 처음 깬 단이면 명상점수 + 정수 + 경험치, 다시 깬 단이면 명상점수 1 + 경험치 조금
     clear: function (n) {
-      var s = load(), fresh = n > s.best, out = [], xp = fresh ? 30 : 10, HR = window.GangsiHero, hg;
+      var s = load(), fresh = n > s.best, out = [], xp = fresh ? 30 : 10, HR = window.GangsiHero, hg, pt = fresh ? total(n) - total(s.best) : 1;
+      s.pt += pt; if (fresh) s.best = n; save(s);
+      out.push(["gold", "명상점수 +" + pt]);
       if (fresh) {
-        s.best = n; save(s); var boss = n % 10 === 0 ? 1 : 0;
+        var boss = n % 10 === 0 ? 1 : 0;
         window.GangsiGrowth.give(1, boss);
-        out.push(["gold", n + "단 통과!"], ["", "하급 정수 +1" + (boss ? " · 대장 정수 +1" : "")], ["", "내공: 공격 +" + (n * 0.8).toFixed(1) + "%"]);
+        out.push(["gold", n + "단 통과!"], ["", "하급 정수 +1" + (boss ? " · 대장 정수 +1" : "")]);
         if (n < MAX && tier(n + 1) > tier(n)) out.push(["gold", "원귀 진화: " + TIERS[tier(n + 1)].name]);
       }
       hg = HR.gain(xp); out.push([hg.up ? "gold" : "", "이단 " + (hg.up ? "레벨업! " : "") + "Lv." + hg.lv + " (+" + xp + ")"]);

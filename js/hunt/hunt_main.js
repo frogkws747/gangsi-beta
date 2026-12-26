@@ -46,7 +46,7 @@
     $("lv-num").textContent = lv + "단"; $("lv-tier").textContent = t.name + " · " + t.desc; $("lv-tier").style.color = "rgb(" + t.c + ")";
     document.querySelectorAll("[data-go]").forEach(function (b) { b.disabled = clampLv(lv + +b.dataset.go) === lv; });
     $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
-    $("foe-sub").textContent = "내공: 공격 +" + (data.best * 0.8).toFixed(1) + "%" + (nx ? " · 다음 진화 " + nx.at + "단" : "");
+    $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치로 해 봐요" : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화"); points();
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
     s.forEach(function (id, i) {
       var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
@@ -63,6 +63,22 @@
     var U = party.map(unit), kin = {}, k = []; U.forEach(function (u) { kin[u.art] = (kin[u.art] || 0) + 1; }); for (var a in kin) if (kin[a] > 1) k.push(X.ARTS[a].name + " 피해 +40%");
     $("kin").textContent = U.length ? "선봉 " + U[0].name + ": " + ro(X.ARTS[U[0].art].name) + " 시작" + (k.length ? " · " + k.join(" · ") : "") : "";
   }
+  // 남은 명상점수 (준비 화면 · 결과 화면의 단추)
+  function points() { var n = V.load().pt; document.querySelectorAll(".ht-stat").forEach(function (b) { b.innerHTML = "명상점수 <b>" + n + "점</b> · 능력치 " + (n ? "올리기" : "보기"); b.classList.toggle("on", n > 0); }); }
+  function stats() {
+    var s = V.load(), h = '<p class="ht-pt">남은 명상점수 <b>' + s.pt + "점</b></p>", k;
+    for (k in V.STATS) {
+      var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, now = +(v * t.per).toFixed(1);
+      h += '<div class="ht-up"><div><b>' + t.name + "</b> " + t.desc + " <i>" + (k === "hp" ? X.HP + now : (now ? t.sign : "") + now + t.u) + "</i><small>" + (end ? "끝까지 올렸어요" : "1점에 " + t.sign + t.per + t.u + (t.max ? " · " + v + "/" + t.max : " · " + v + "번 올림")) + "</small></div>" +
+        [1, 10].map(function (n) { return '<button type="button" data-up="' + k + '" data-n="' + n + '"' + (end || s.pt < 1 ? " disabled" : "") + ">+" + n + "</button>"; }).join("") + "</div>";
+    }
+    return h + '<p class="ht-tip">처음 깬 단 +2점 (10단마다 +5점 더) · 이미 깬 단을 다시 깨도 +1점<br />막히면 깬 단을 다시 돌아 점수를 모아 보세요.</p>';
+  }
+  $("sheet-body").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-up]"); if (!b || b.disabled) return;
+    if (V.raise(b.dataset.up, +b.dataset.n)) { L.audio.unlock(); H.sfx.pick(); data = V.load(); }
+    var y = this.scrollTop; this.innerHTML = stats(); this.scrollTop = y; points();
+  });
   var loading = null;
   function music() {
     H.music.set(two()); $("load-status").textContent = "음악 불러오는 중…";
@@ -76,13 +92,14 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>처음 깬 단마다 내공(공격 +0.8%)과 정수를 얻어요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명상점수를 받아 능력치를 올려요. 처음 깬 단은 정수도 얻어요</small></div>';
+    else if (kind === "stat") h = stats();
     else {
       h = "<h4>진화 · 술법 3단계 + 짝 수행</h4>"; for (k in X.EVO) h += rec(X.ARTS[k].name + " + " + X.WAYS[X.EVO[k].way].name, X.EVO[k].name, X.EVO[k].desc);
       h += "<h4>속성 반응 · 한 적에게 두 속성이 겹치면</h4>" + rec("불 + 얼음", X.REACT["fire+ice"].name, X.REACT["fire+ice"].desc) + rec("얼음 + 번개", X.REACT["bolt+ice"].name, X.REACT["bolt+ice"].desc) + rec("불 + 번개", X.REACT["bolt+fire"].name, X.REACT["bolt+fire"].desc);
       h += "<h4>동료</h4>" + '<div class="ht-rec">맨 앞 <b>선봉</b>의 술법을 가지고 시작해요</div><div class="ht-rec">같은 술법 동료가 <b>둘 이상</b>이면 그 술법 피해 +40%</div>';
     }
-    $("sheet-title").textContent = kind === "how" ? "하는 법" : "조합표"; $("sheet-body").innerHTML = h; $("sheet-body").scrollTop = 0; $("sheet").classList.remove("hidden");
+    $("sheet-title").textContent = { how: "하는 법", stat: "능력치", book: "조합표" }[kind]; $("sheet-body").innerHTML = h; $("sheet-body").scrollTop = 0; $("sheet").classList.remove("hidden");
   }
   document.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { sheet(b.dataset.open); }; });
   $("btn-sheet").onclick = function () { $("sheet").classList.add("hidden"); };
@@ -103,8 +120,8 @@
   function begin() {
     if (busy) return; busy = true;
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
-    var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), inner: V.power(data.best) };
-    if (TEST && lv > data.best + 1) cfg.inner = V.power(lv - 1); // 시험으로 건너뛴 단은 거기까지 깬 셈 치고
+    var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), me: V.body(V.load().up) };
+    if (TEST && lv > data.best + 1) cfg.me = V.body(V.auto(lv - 1)); // 시험으로 건너뛴 단은 거기까지 깨고 고루 올린 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
     (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
@@ -141,7 +158,7 @@
     $("result-body").innerHTML = (gifts.length ? '<div class="rs-gifts">' + gifts.map(function (g) { return '<span class="rs-chip ' + g[0] + '">' + g[1] + "</span>"; }).join("") + "</div>" : "") +
       '<div class="rs-tiles">' + tiles.map(function (t) { return '<div class="rs-tile"><b>' + t[1] + "</b><span>" + t[0] + "</span></div>"; }).join("") + "</div>";
     $("btn-retry").textContent = back === "next" ? "▶ " + (lv + 1) + "단" : "↺ 다시"; $("btn-village-back").textContent = "준비 화면";
-    screen("result-screen"); H.music.stop();
+    points(); screen("result-screen"); H.music.stop();
   }
 
   function frame(now) {

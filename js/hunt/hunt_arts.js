@@ -63,7 +63,7 @@
         var a = ang + i / n * TAU, x = W.x + Math.cos(a) * R, y = W.y - 20 + Math.sin(a) * R * 0.8;
         for (var j = 0; j < F.length; j++) { var f = F[j]; if (!f.dead && !(f.bt > W.t) && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < f.r + 10) {
           f.bt = W.t + 0.45; H.world.hurt(f, d, X.ARTS.bead.c, f.x - W.x, f.y - W.y, true);
-          if (L > 3 && ++beadHit % 12 === 0) W.hp = Math.min(X.HP, W.hp + 1);
+          if (L > 3 && ++beadHit % 12 === 0) W.hp = Math.min(W.max, W.hp + 1);
         } }
       }
     }
@@ -87,14 +87,14 @@
     for (id in X.ARTS) if (!X.ARTS[id].orb && lv(id)) extra++;
     for (id in X.ARTS) if (lv(id) < 3 && (lv(id) || extra < X.EXTRA)) C.push([(lv(id) ? 1.4 + lv(id) * 0.5 : 1.3) * (way(X.EVO[id].way) ? 1.6 : 1), "art", id]);
     for (id in X.WAYS) if (way(id) < 3 && (way(id) || ways < X.WAY_SLOTS)) { var pair = 0; for (var k in X.EVO) if (X.EVO[k].way === id) pair = lv(k); C.push([way(id) ? 0.6 : 0.7 + (pair > 2 ? 2.4 : pair * 0.4), "way", id]); } // 다 키운 술법의 짝은 자주 나옴
-    if (W.hp < X.HP * 0.7) C.push([1, "heal", "heal"]);
+    if (W.hp < W.max * 0.7) C.push([1, "heal", "heal"]);
     while (out.length < 3 && C.length) { var s = 0, r, i; C.forEach(function (c) { s += c[0]; }); r = Math.random() * s; for (i = 0; i < C.length - 1; i++) { r -= C[i][0]; if (r < 0) break; } var p = C.splice(i, 1)[0]; out.push(card(p[1], p[2])); }
     if (!out.length) out.push(card("heal", "heal"));
     return out;
   }
   function pick(c) {
     W.safe = Math.max(W.safe, 1);
-    if (c.kind === "heal") W.hp = Math.min(X.HP, W.hp + 30);
+    if (c.kind === "heal") W.hp = Math.min(W.max, W.hp + 30);
     else if (c.kind === "evo") { W.art[c.id] = 4; W.evos++; H.fx.frame("heavy", "255,215,110"); H.fx.shake(12); H.fx.punch(0.1); H.fx.burst(W.x, W.y - 30, "255,215,110", 3); if (H.banner) H.banner(c.name + " 완성!", "#ffd457"); H.sfx.phase(); }
     else if (c.kind === "art") W.art[c.id] = lv(c.id) + 1;
     else W.up[c.id] = way(c.id) + 1;

@@ -9,11 +9,11 @@
   function lvOf(id) { return (W.up[id] || 0); }
 
   function rgbOf(hex) { var n = parseInt(hex.slice(1), 16); return (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255); }
-  // cfg = { st: H.level.stage(단), foe, foe2: 다스릴 원귀(와 쌍혼), party: [{ id, atk, art, icon, pose, theme }], inner: 내공 배율 }
+  // cfg = { st: H.level.stage(단), foe, foe2: 다스릴 원귀(와 쌍혼), party: [{ id, atk, art, icon, pose, theme }], me: 능력치 H.level.body() }
   function start(cfg) {
     var st = cfg.st;
     W = H.W = {
-      cfg: cfg, st: st, t: 0, x: 0, y: 0, hp: X.HP, face: "down", moving: false, walk: 0, safe: 0, hit: 0, cast: 0,
+      cfg: cfg, st: st, t: 0, x: 0, y: 0, hp: X.HP + cfg.me.hp, max: X.HP + cfg.me.hp, face: "down", moving: false, walk: 0, safe: 0, hit: 0, cast: 0,
       foes: [], shots: [], bad: [], gems: [], fx: [], pets: [], trail: [], up: {},
       lv: 1, xp: 0, kills: 0, combo: 0, best: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, dmg: 0,
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null
@@ -33,7 +33,7 @@
     W.who = W.pets.length ? (W.who + 1) % W.pets.length : 0;
     W.orb = { id: id, pet: W.pets[W.who] || null, born: 0 };
   }
-  function power(pet) { return X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.inner * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
+  function power(pet) { return X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
   function nearest(from, max, skip) {
     var b = null, bd = max;
     W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
@@ -50,9 +50,9 @@
     W.pressed = n;
     if (!g) { W.combo = 0; W.n.MISS++; W.judge = { name: "MISS", c: "190,170,180", t: 0 }; H.sfx.miss(); return; }
     W.n[g.name]++; W.combo++; W.best = Math.max(W.best, W.combo); W.judge = { name: g.name, c: g.c, t: 0 };
-    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? 1 + 0.2 * lvOf("sense") : 1), AL = H.arts.lv(o.id);
+    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.lv(o.id);
     W.cast = 0.28;
-    if (o.pet) { o.pet.hop = 1; var hl = g.name === "PERFECT" && o.pet.p.heal; if (hl && W.hp < X.HP) { W.hp = Math.min(X.HP, W.hp + hl); W.fx.push({ k: "text", x: W.x, y: W.y - 88, text: "+" + hl, c: "130,240,150", t: 0, max: 0.7, pop: 1 }); } }
+    if (o.pet) { o.pet.hop = 1; var hl = g.name === "PERFECT" && o.pet.p.heal; if (hl && W.hp < W.max) { W.hp = Math.min(W.max, W.hp + hl); W.fx.push({ k: "text", x: W.x, y: W.y - 88, text: "+" + hl, c: "130,240,150", t: 0, max: 0.7, pop: 1 }); } }
     W.power = g.name === "PERFECT" ? 1.25 : g.name === "GREAT" ? 1 : 0.8; W.fresh = true; // fresh = 이번에 던진 부적의 첫 명중은 더 크게
     if (!k.hold) H.sfx.cast(g.name, ["blue", "green", "purple"].indexOf(o.id));
     if (H.onOrb) H.onOrb(k.c, W.power);
@@ -146,7 +146,7 @@
   }
   function ouch(d) {
     if (W.safe > 0 || W.over) return;
-    W.hp -= d * W.st.hurt * (1 - 0.15 * lvOf("guard")); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.fx.frame("red"); H.fx.stop(0.08); H.fx.shake(13); H.fx.punch(0.04); H.buzz([40, 20, 40]);
+    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - 0.15 * lvOf("guard")); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.fx.frame("red"); H.fx.stop(0.08); H.fx.shake(13); H.fx.punch(0.04); H.buzz([40, 20, 40]);
     if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; if (W.chain) W.chain = null; }
   }
 
@@ -213,7 +213,7 @@
     if (W.judge) W.judge.t += dt;
     if (W.over) { W.endT += dt; ease(dt); return; }
     // 이단
-    var d = H.input.dir(), sp = X.SPEED * (1 + 0.12 * lvOf("speed"));
+    var d = H.input.dir(), sp = X.SPEED * W.cfg.me.spd * (1 + 0.12 * lvOf("speed"));
     W.moving = Math.hypot(d[0], d[1]) > 0.05;
     if (W.moving) {
       W.x += d[0] * sp * dt; W.y += d[1] * sp * dt; W.walk += dt * Math.hypot(d[0], d[1]);

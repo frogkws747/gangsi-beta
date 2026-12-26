@@ -107,7 +107,7 @@
     else if (W.moving && (W.face === "left" || W.face === "right")) { im = pic(chr("kim_idan_walk_right_" + Math.floor(W.walk * 20) % 17)) || pic(chr("kim_idan_right")); if (im) stand(im, W.x, W.y, hh, W.face === "left"); }
     else { im = pic(chr("kim_idan_" + (W.face === "up" ? "back" : W.face === "down" ? "front" : W.face))); if (im) stand(im, W.x, W.y - (W.moving ? Math.abs(Math.sin(W.walk * 11)) * 5 : 0), hh, false, lose ? Math.min(1.3, W.endT * 2.4) : W.moving ? Math.sin(W.walk * 11) * 0.04 : 0); }
     g.globalAlpha = 1;
-    var p = W.hp / X.HP; g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(W.x - 24, W.y + 8, 48, 6); g.fillStyle = p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a"; g.fillRect(W.x - 23, W.y + 9, 46 * p, 4);
+    var p = W.hp / W.max; g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(W.x - 24, W.y + 8, 48, 6); g.fillStyle = p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a"; g.fillRect(W.x - 23, W.y + 9, 46 * p, 4);
   }
   function drawPet(W, p) {
     var im = pic(p.p.pose(p.face)), hh = 54; if (!im) return;
