@@ -198,7 +198,7 @@
         }
       } else if (!b.trail.length) { p = at(b, 0); rc.x = p[0]; rc.y = p[1]; b.trail.push(p); }
       if (b.done || (!b.hold && b.mt >= 1)) {
-        marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 2.6 : 1.6, w: Math.max(b.zap ? 2 : 3, b.size * (b.zap ? 0.02 : 0.04)), full: b.done, zap: b.zap });
+        marks.push({ pts: b.trail, nodes: b.nodes || [], c: rc.col.c, t: 0, max: b.done ? 1.5 : 1, w: Math.max(b.zap ? 2 : 3, b.size * (b.zap ? 0.02 : 0.04)), full: b.done, zap: b.zap });
         return b.step / b.n;
       }
       return -1;
@@ -269,7 +269,7 @@
         m.t += dt;
         if (m.t > m.max) { marks.splice(i, 1); continue; }
         var u = m.t / m.max, fl = m.full ? 0.12 : 0.08;
-        var a = u < fl ? 1 + u / fl * 0.8 : 1.8 * Math.pow(1 - (u - fl) / (1 - fl), 1.4); // 크게 번쩍 → 천천히 사라짐
+        var a = u < fl ? 1 + u / fl * 0.8 : 1.8 * Math.pow(1 - (u - fl) / (1 - fl), 1.4); // 크게 번쩍 → 사라짐 (다음 원반이 잘 보이게 짧게)
         var flick = u < 0.35 ? 0.85 + 0.15 * Math.sin(m.t * 60) : 1;                      // 처음엔 전기처럼 파르르
         stroke(ctx, elec(m.pts, m.w, m.zap), m.c, Math.min(1.4, a) * flick, m.w * (1 + (u < fl ? u / fl : Math.max(0, 1 - (u - fl) * 3)) * (m.full ? 1.2 : 0.5)));
         nodes(ctx, m.nodes, m.c, Math.min(1, a), m.w, dt);

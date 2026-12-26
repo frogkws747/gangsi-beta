@@ -14,7 +14,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zu";
+      var BUILD = "2026-12-26zv";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -83,7 +83,7 @@
   <script src="./js/stage/stage_song_nabi.js?v=11"></script>
   <script src="./js/stage/stage_song_yuna.js?v=7"></script>
   <script src="./js/stage/stage_song_riri.js?v=5"></script>
-  <script src="./js/stage/stage_song_sora.js?v=1"></script>
+  <script src="./js/stage/stage_song_sora.js?v=2"></script>
   <script src="./js/stage/stage_song_gaksital.js?v=1"></script>
   <script src="./js/stage/stage_records.js?v=15"></script>
   <script src="./js/battle/battle_rules.js?v=18"></script>

@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26zu";
+      var BUILD = "2026-12-26zv";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -256,7 +256,7 @@
   <script src="./js/stage/stage_song_hwarang.js?v=13" defer></script>
   <script src="./js/stage/stage_song_yuna.js?v=7" defer></script>
   <script src="./js/stage/stage_song_riri.js?v=5" defer></script>
-  <script src="./js/stage/stage_song_sora.js?v=1" defer></script>
+  <script src="./js/stage/stage_song_sora.js?v=2" defer></script>
   <script src="./js/stage/stage_song_gaksital.js?v=1" defer></script>
   <script src="./js/stage/stage_beats.js?v=11" defer></script>
   <script src="./js/stage/stage_hangul.js?v=2" defer></script>
@@ -267,7 +267,7 @@
   <script src="./js/data/hero.js?v=1" defer></script>
   <script src="./js/engine/village_land.js?v=4" defer></script>
   <script src="./js/data/pet_growth.js?v=1" defer></script>
-  <script src="./js/stage/disc_bonus.js?v=16" defer></script>
+  <script src="./js/stage/disc_bonus.js?v=17" defer></script>
   <script src="./js/stage/disc_strings.js?v=1" defer></script>
   <script src="./js/stage/pet_bonus.js?v=10" defer></script>
   <script src="./js/engine/pet_info.js?v=5" defer></script>

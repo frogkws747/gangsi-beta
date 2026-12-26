@@ -8,6 +8,9 @@
  *               다 모이면 컷마다 확대해서 훑음 (컷 바뀔 때 하얗게 번쩍)
  * - 날리는 것(fx): 벚꽃잎 / 햇빛 먼지 / 민들레 씨 / 낙엽 / 눈 / 반딧불(+별똥별) / 부적 종이 / 속도선
  *            + 음표(note) / 스프레이 물감(spray) / 바퀴 불꽃(spark, 박자마다 튐) / 빙글빙글 별(star)
+ * - 박자 컷(stage_cutfx.js): 장면에 cut: "slash"(사선으로 갈라져 위아래에서 쾅) · scenery.quads(네 칸 탕탕탕탕 → 가운데 한 장이 커짐)
+ * - face: [가로, 세로] = 그림 속 얼굴 자리 → 카메라가 훑거나 화면 비율이 달라도 얼굴이 화면 밖으로 안 나감
+ * - fade: 이 장면만 부드럽게 겹치는 초 · kick: 박자마다 통 튀는 크기 (안 적으면 0.025)
  * - siren: true → 박자마다 빨강·파랑 경광등 빛
  * - beat: "bounce"(박자마다 그림이 통 튐) / "pop"(마디마다 만화 집중선 '쾅' + 흔들림) / "neon"(네온이 박자에 깜빡)
  * - 판정 반응: scenery.hit = "soft"(계절 바람 한 줄기) / "ink"(먹물 튀김 + 부적 종이 + 번쩍)
@@ -37,6 +40,7 @@
       from: s.from, fx: s.fx || "dust", focus: s.focus == null ? 0.4 : s.focus, focusY: s.focusY == null ? 0.5 : s.focusY,
       pan: s.pan, panY: s.panY, siren: !!s.siren, beat: s.beat || "", step: s.step || barSec * 2, panDur: s.panDur || barSec * 4
     };
+    o.cut = s.cut || ""; o.face = s.face; o.fade = s.fade == null ? FADE : s.fade; o.kick = s.kick || 0.025;
     o.threads = s.threads || 0; // 위에서 드리운 붉은 실 (0~1)
     if (s.poster) o.poster = s.poster; // 포스터 펼침 (stage_poster.js)
     else if (s.comic) o.comic = s.comic.map(function (c) { var p = pic(c.src); p.pan = c.pan || [0.3, 0.7]; return p; });
@@ -47,7 +51,7 @@
 
   var parts = [], stars = [], splats = [], pops = [];
   var lastBeat = -1, beatKick = 0;
-  var imp = { flash: 0, red: 0, cut: 0, shake: 0 };
+  var imp = { flash: 0, red: 0, cut: 0, shake: 0, punch: 0 };
   var lastT = 0, gust = 0, lastScene = -1;
   var chartRef = null;
 
@@ -84,15 +88,28 @@
   function lerp(a, b, k) { return a + (b - a) * Math.max(0, Math.min(1, k)); }
   function ease(k) { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); }
 
-  // 그림을 칸에 꽉 채우기 (넘치는 쪽은 fx, fy 위치를 중심으로 자름)
-  function cover(ctx, im, fx, fy, x0, w, h, zoom, alpha) {
-    var k = Math.max(w / im.width, h / im.height) * zoom;
+  // 그림을 칸에 꽉 채우기 (넘치는 쪽은 fx, fy 위치를 중심으로 자름 · face 를 주면 머리끝~턱이 화면 안에 남게)
+  var bleed = 0; // 흔들릴 때 가장자리가 비지 않게 더 크게 그리는 폭
+  function place(im, fx, fy, x0, w, h, zoom, face) {
+    x0 -= bleed; w += bleed * 2;
+    var k = Math.max(w / im.width, (h + bleed * 2) / im.height) * zoom;
     var dw = im.width * k, dh = im.height * k;
     var dx = Math.min(x0, Math.max(x0 + w - dw, x0 + w / 2 - dw * fx));
-    var dy = Math.min(0, Math.max(h - dh, h / 2 - dh * fy));
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(im, dx, dy, dw, dh);
+    var dy = h / 2 - dh * fy;
+    if (face) dy = Math.max(h * 0.07 - dh * (face[1] - 0.2), Math.min(h * 0.94 - dh * (face[1] + 0.13), dy));
+    dy = Math.min(-bleed, Math.max(h + bleed - dh, dy));
+    return [dx, dy, dw, dh];
   }
+  function cover(ctx, im, fx, fy, x0, w, h, zoom, alpha, face) {
+    var p = place(im, fx, fy, x0, w, h, zoom, face);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(im, p[0], p[1], p[2], p[3]);
+  }
+  function eyeAt(sc, t) { // 지금 카메라가 보는 곳 [가로, 세로]
+    var k = (t - sc.from) / Math.max(0.1, sc.to - sc.from);
+    return [sc.pan ? lerp(sc.pan[0], sc.pan[1], k) : sc.focus, sc.panY ? lerp(sc.panY[0], sc.panY[1], k) : sc.focusY];
+  }
+  var cuts = S.cutFx ? S.cutFx(SC, scenes, beatSec, function (im, sc, t, x0, w, h, zoom) { var e = eyeAt(sc, t); return place(im, e[0], e[1], x0, w, h, zoom, sc.face); }) : null;
 
   // 만화 한 쪽: 컷이 차례로 미끄러져 들어와 세로로 쌓임
   function comicPage(ctx, sc, e, x0, w, h, bounce) {
@@ -127,7 +144,7 @@
 
   // 장면 하나 그리기. side = 가로 화면 부적판 쪽(어둡게 깔 배경)
   function drawScene(ctx, sc, t, x0, w, h, zoom, alpha, bounce, side) {
-    var e = t - sc.from, len = Math.max(0.1, sc.to - sc.from);
+    var e = t - sc.from;
     if (sc.poster) { if (S.posterFx) S.posterFx.draw(ctx, sc, t, x0, w, h, zoom, alpha, bounce, side, song); return; }
     if (sc.comic) {
       var reveal = sc.step * sc.comic.length + sc.step; // 다 모인 뒤 한 박자 더 보여 줌
@@ -146,9 +163,8 @@
       return;
     }
     if (!sc.pic.ready) return;
-    var fx = sc.pan ? lerp(sc.pan[0], sc.pan[1], e / len) : sc.focus;
-    var fy = sc.panY ? lerp(sc.panY[0], sc.panY[1], e / len) : sc.focusY;
-    cover(ctx, sc.pic.img, side ? 0.8 : fx, fy, x0, w, h, zoom, alpha);
+    var eye = eyeAt(sc, t);
+    cover(ctx, sc.pic.img, side ? 0.8 : eye[0], eye[1], x0, w, h, zoom, alpha, side ? null : sc.face);
   }
 
   function shoot() {
@@ -277,7 +293,7 @@
       });
     },
     build: function (chart) { chartRef = chart; parts = []; splats = []; },
-    prewarm: function () { imp.flash = imp.red = 0; },
+    prewarm: function () { imp.flash = imp.red = imp.punch = 0; },
     pauseAll: function () {},
     reset: function () { if (hearts) hearts.clear(); parts = []; splats = []; pops = []; thr = cutK = 0; lastScene = -1; lastBeat = -1; },
     kick: function (power) {
@@ -304,7 +320,7 @@
     },
     missHit: function () { imp.red = 1; },
     update: function (t) {
-      var dt = Math.max(0, Math.min(0.1, t - lastT));
+      var dt = Math.max(0, Math.min(0.1, t - lastT)), hit = cuts && dt > 0 ? cuts.hit(t - dt, t) : null;
       lastT = t;
       if (hearts) hearts.update(t, dt);
       imp.flash *= Math.exp(-dt * 5);
@@ -316,7 +332,10 @@
       if (sc.threads) { thr += (sc.threads - thr) * Math.min(1, dt * 1.5); cutK = 0; }
       else if (thr > 0.05) { thr = 0; cutK = 1; imp.flash = 1; }
       cutK = Math.max(0, cutK - dt * 0.8);
-      if (si !== lastScene) { if (lastScene >= 0 && FADE === 0) imp.cut = 1; lastScene = si; }
+      if (si !== lastScene) { if (lastScene >= 0 && sc.fade === 0) imp.cut = 1; lastScene = si; }
+      if (cuts && dt > 0) cuts.listen(t);
+      if (!cuts || !cuts.frozen(t)) imp.punch *= Math.exp(-dt * 6); // 멈칫하는 동안엔 확 다가온 채로 멈춤
+      if (hit) { imp.shake = Math.max(imp.shake, hit[0]); if (hit[1]) { imp.cut = hit[1]; imp.punch = 1; } }
       // 만화 컷 확대가 다음 컷으로 넘어갈 때도 번쩍
       if (sc.comic) {
         var rv = sc.step * (sc.comic.length + 1), q = (t - sc.from - rv) / sc.panDur, q0 = (t - dt - sc.from - rv) / sc.panDur;
@@ -369,11 +388,12 @@
       x0 = x0 || 0;
       var i = sceneIndexAt(t);
       var cur = scenes[i];
-      var prev = i > 0 && FADE > 0 ? scenes[i - 1] : null;
-      var mix = prev ? Math.min(1, (t - cur.from) / FADE) : 1;
+      var prev = i > 0 && cur.fade > 0 ? scenes[i - 1] : null;
+      var mix = prev ? Math.min(1, (t - cur.from) / cur.fade) : 1;
       // 박자 숨쉬기 (신나는 곡은 더 크게) + 아주 천천히 다가가는 카메라
       var zoom = 1.02 + (INK ? 0.03 : 0.012) * bounce + ((t - cur.from) % 60) * 0.0004;
-      if (cur.beat === "bounce" || cur.beat === "pop") zoom += 0.025 * beatKick; // 박자마다 그림이 통
+      if (cur.beat === "bounce" || cur.beat === "pop") zoom += cur.kick * beatKick; // 박자마다 그림이 통
+      zoom += 0.13 * imp.punch; // 컷이 쾅 맞붙는 순간 확 다가왔다 돌아감
       var VW = ctx.canvas.clientWidth || window.innerWidth;
       var sideOn = VW - w > 40, ox = x0 > 0 ? 0 : x0 + w, ow = VW - w;
       // 가로 화면: 부적판 쪽에도 같은 그림을 어둡게 깔아 화면이 이어지게
@@ -393,9 +413,14 @@
       ctx.beginPath();
       ctx.rect(x0, 0, w, h);
       ctx.clip();
+      bleed = cuts && imp.shake > 0.02 ? imp.shake * Math.min(w, h) * 0.016 : 0;
       if (imp.shake > 0.02) { var sk = imp.shake * Math.min(w, h) * 0.03; ctx.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
-      if (prev && mix < 1) drawScene(ctx, prev, t, x0, w, h, zoom, 1, bounce, false);
-      drawScene(ctx, cur, t, x0, w, h, zoom, prev ? mix : 1, bounce, false);
+      var full = function () {
+        if (prev && mix < 1) drawScene(ctx, prev, t, x0, w, h, zoom, 1, bounce, false);
+        drawScene(ctx, cur, t, x0, w, h, zoom, prev ? mix : 1, bounce, false);
+      };
+      if (cuts) cuts.draw(ctx, t, x0, w, h, zoom, full); else full();
+      bleed = 0;
       ctx.globalAlpha = 1;
 
       if (hearts) hearts.draw(ctx, x0, 0, w, h);
@@ -520,9 +545,10 @@
         ctx.fillRect(x0, 0, w, h);
         ctx.globalCompositeOperation = "source-over";
       }
-      if (imp.cut > 0.02) {
+      if (cuts && cuts.blast(ctx, t, x0, w, h)) { /* 진한 흑백 한 컷 */ }
+      else if (imp.cut > 0.02) {
         ctx.fillStyle = "rgba(255,255,255," + (0.75 * imp.cut).toFixed(3) + ")";
-        ctx.fillRect(x0, 0, w, h);
+        ctx.fillRect(x0 - 20, -20, w + 40, h + 40);
       }
       if (imp.red > 0.02) {
         ctx.fillStyle = "rgba(120,0,20," + (0.28 * imp.red).toFixed(3) + ")";
@@ -535,7 +561,7 @@
       g2.addColorStop(0.8, "rgba(18,13,22,0)");
       g2.addColorStop(1, "rgba(18,13,22,0.5)");
       ctx.fillStyle = g2;
-      ctx.fillRect(x0, 0, w, h);
+      ctx.fillRect(x0 - 20, -20, w + 40, h + 40);
       ctx.restore();
     }
   };

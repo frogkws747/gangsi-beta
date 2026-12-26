@@ -5,6 +5,7 @@
  *   sfx.step(i, strong)         보너스 한 칸: 종소리, 칸마다 음이 올라감 (정박은 더 크게)
  *   sfx.finish()                보너스 완성: 징 + 쓸어올리는 화음
  *   sfx.miss()                  빗나감: 둔탁한 퍽 + 낮게 떨리는 소리
+ *   sfx.cut(kind, delay, i)      박자 컷 연출(stage_cutfx.js) 소리를 delay 초 뒤 제 박자에: tang(탕) · pop(쾅) · rise(슈우욱) · slam(쾅!!)
  */
 (function () {
   var PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760]; // 도레미솔라 (두 옥타브)
@@ -95,7 +96,28 @@
       tone(c, "sine", 170, 46, t, 0.003, strong ? 0.75 : 0.5, 0.16);
     }
 
-    return { zap: zap, hit: hit, step: step, finish: finish, miss: miss };
+    function cut(kind, delay, i) {
+      var c = ctx(); if (!c) return;
+      var t = c.currentTime + Math.max(0.003, delay);
+      if (kind === "tang") {          // 탕: 짧고 마른 소리, 칸마다 조금씩 높아짐
+        hiss(c, t, 0.08, 0.75, "bandpass", 1500 + 350 * i, 0.9); hiss(c, t, 0.02, 0.5, "highpass", 5000);
+        tone(c, "triangle", 300 + 45 * i, 95, t, 0.002, 0.7, 0.09);
+      } else if (kind === "pop") {    // 쾅: 가운데 사진
+        tone(c, "sine", 210, 48, t, 0.002, 0.95, 0.24); hiss(c, t, 0.14, 0.7, "bandpass", 1900, 0.6);
+      } else if (kind === "rise") {   // 슈우욱: i 초 동안 점점 커지고 높아짐
+        var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+        s.buffer = noise; s.loop = true; f.type = "bandpass"; f.Q.value = 1.4;
+        f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(5200, t + i);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.38, t + i); g.gain.linearRampToValueAtTime(0.0001, t + i + 0.02);
+        s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + i + 0.05);
+      } else {                        // 쾅!!: 낮은 울림 + 쇳소리 + 부서지는 잡음
+        tone(c, "sine", 160, 34, t, 0.002, 0.95, 0.42); tone(c, "sawtooth", 420, 60, t, 0.002, 0.16, 0.12);
+        hiss(c, t, 0.32, 0.45, "bandpass", 2400, 0.5); hiss(c, t, 0.04, 0.45, "highpass", 4200);
+        tone(c, "sine", 1180, 0, t, 0.002, 0.07, 0.5); tone(c, "sine", 1770, 0, t, 0.002, 0.04, 0.4);
+      }
+    }
+
+    return { cut: cut, zap: zap, hit: hit, step: step, finish: finish, miss: miss };
   }
 
   window.GangsiDiscSfx = { create: create };

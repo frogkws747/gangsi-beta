@@ -277,6 +277,20 @@
     }
     ctx.restore();
   }
+  // 아직 안 누른 원반(top)은 효과 · 글씨보다 나중에 그림. 그 원반과 겹치는 글씨는 작고 흐리게 (o.k: 0 안 겹침 ~ 1 겹침)
+  var top = [], total = {};
+  function overlap(o, x, y, hw, hh, dt) {
+    var to = top.some(function (rc) { var dx = Math.max(0, Math.abs(rc.x - x) - hw), dy = Math.max(0, Math.abs(rc.y - y) - hh), r = board.w * RR; return dx * dx + dy * dy < r * r; }) ? 1 : 0;
+    o.k = o.k == null ? to : o.k + (to - o.k) * Math.min(1, dt * 14);
+    return o.k;
+  }
+  function drawWaiting(rc, knot) {
+    drawRecord(rc);
+    if (rc.extra && !knot) return;
+    drawCue(rc);
+    if (showKeys || padOn) drawKey(rc);
+    if (rc.col.bonus && !rc.extra && !mainDraw()) drawHold(rc);
+  }
   // 판정 글자: PERFECT 는 금빛으로 크게 튀어나옴 · MISS 는 잿빛으로 흔들리며 가라앉음
   function drawJudges(dt, bw) {
     ctx.save();
@@ -288,7 +302,8 @@
       var u = j.t / max, miss = j.name === "MISS", perfect = j.name === "PERFECT";
       var sc = u < 0.12 ? 0.4 + u / 0.12 * (perfect ? 0.95 : 0.75) : (perfect ? 1.35 : 1.15) - Math.min(0.2, (u - 0.12) * 0.6);
       var fs = bw * (perfect ? 0.075 : 0.062) * sc, x = j.x + (miss ? Math.sin(j.t * 60) * 3 * (1 - u) : 0), y = j.y + (miss ? u * 14 : -u * 16);
-      ctx.globalAlpha = u > 0.65 ? (1 - u) / 0.35 : 1;
+      var ok = overlap(j, x, y, fs * 2, fs * 0.5, dt); fs *= 1 - 0.3 * ok;
+      ctx.globalAlpha = (u > 0.65 ? (1 - u) / 0.35 : 1) * (1 - 0.6 * ok);
       ctx.font = "italic 900 " + fs.toFixed(0) + "px sans-serif";
       ctx.lineWidth = fs * 0.2; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.strokeText(j.name, x, y);
       var g = ctx.createLinearGradient(0, y - fs / 2, 0, y + fs / 2);
@@ -297,7 +312,7 @@
       ctx.fillStyle = g; ctx.fillText(j.name, x, y);
       ctx.shadowBlur = 0;
     }
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 1 - 0.75 * (total.k || 0);
     // 콤보 (총점 아래)
     if (combo >= 2) {
       ctx.font = "900 " + (bw * 0.042).toFixed(0) + "px sans-serif";
@@ -317,7 +332,8 @@
       if (p.t > max) { pops.splice(i, 1); continue; }
       var u = p.t / max, sc = p.big ? (u < 0.15 ? 0.5 + u / 0.15 * 0.8 : 1.3 - Math.min(0.3, (u - 0.15))) : 1;
       var fs = (p.big ? bw * 0.09 : bw * 0.055) * sc;
-      ctx.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1;
+      var ok = overlap(p, p.x, p.y, p.big ? bw * 0.4 : fs * 1.2, fs * 0.5, dt); fs *= 1 - 0.35 * ok;
+      ctx.globalAlpha = (u > 0.7 ? (1 - u) / 0.3 : 1) * (1 - 0.6 * ok);
       ctx.font = "900 " + fs.toFixed(0) + "px sans-serif";
       var tw = p.big ? ctx.measureText(p.text).width : 0; // 큰 글씨가 판 밖으로 잘리지 않게
       if (tw > bw * 0.84) { fs *= bw * 0.84 / tw; ctx.font = "900 " + fs.toFixed(0) + "px sans-serif"; }
@@ -328,8 +344,8 @@
       ctx.fillStyle = "rgb(" + p.c + ")"; ctx.fillText(p.text, p.x, y);
       ctx.shadowBlur = 0; ctx.fillStyle = "#fff"; ctx.globalAlpha *= 0.55; ctx.fillText(p.text, p.x, y - fs * 0.04);
     }
-    ctx.globalAlpha = 1;
-    // 총점 (판 위쪽)
+    ctx.globalAlpha = 1 - 0.75 * overlap(total, bx + bw / 2, by + bw * 0.18, bw * 0.1, bw * 0.05, dt);
+    // 총점 (판 위쪽 · 원반이 그 자리에 오면 흐려짐)
     ctx.font = "900 " + (bw * 0.06).toFixed(0) + "px sans-serif";
     ctx.lineWidth = bw * 0.012; ctx.strokeStyle = "rgba(10,6,14,0.9)"; ctx.fillStyle = "#ffe6a8";
     ctx.strokeText(score.toLocaleString(), bx + bw / 2, by + bw * 0.15);
@@ -600,6 +616,7 @@
     var knot = tied(); // 인형 줄이 묶인 동안엔 덤으로 뜬 구슬도 칠 수 있음
     if (str) str.draw(ctx, board, RECS, beatNow(), dt);
     // 얼굴 태극 원반: 생김 → 기다림 → (누름: 돌며 불꽃 · 사라짐) / (안 누름: 오므라듦)
+    top = [];
     for (var ri = RECS.length - 1; ri >= 0; ri--) {
       var rc = RECS[ri];
       rc.t += dt;
@@ -651,15 +668,13 @@
         if (oq >= 1) { RECS.splice(ri, 1); continue; }
       }
       rc.r = bw * RR * Math.max(0.01, rc.s);
-      drawRecord(rc);
-      if ((!rc.extra || knot) && (rc.st === "in" || rc.st === "idle")) drawCue(rc);
-      if ((!rc.extra || knot) && (showKeys || padOn) && (rc.st === "in" || rc.st === "idle")) drawKey(rc);
-      if (rc.col.bonus && !rc.extra && !mainDraw() && (rc.st === "in" || rc.st === "idle")) drawHold(rc);
+      if (rc.st === "in" || rc.st === "idle") top.push(rc); else drawRecord(rc);
     }
     drawMiss(dt);
     fx.draw(ctx, dt);
     drawPops(dt, bx, by, bw);
     drawJudges(dt, bw);
+    top.forEach(function (rc) { drawWaiting(rc, knot); });
     rp.draw(ctx, bx, by, bw, bh, dt); // 태극 테두리 (박자마다 출렁)
     ctx.restore();
   }

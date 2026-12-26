@@ -311,7 +311,7 @@
     fx.shake(s.shakePx * gf * cm);
     fx.burst(pt.x, pt.y, Math.round(s.particles * gf * cm), 0.6 + 0.5 * gf * cm, S.board ? S.board.ink : INK);
     if (g === "PERFECT") fx.burst(pt.x, pt.y, Math.round(s.particles * 0.3 * cm), 0.9, "#ffd457");
-    fx.flash(0.5 * gf * cm);
+    fx.flash((n.disc ? 0.14 : 0.5) * gf * cm); // 원반: 판 전체가 뿌예지지 않게 옅게
     var kind = kindOf(n);
     if (n.disc) vibrate(S.haptic ? S.haptic.hit(g, cm) : 12); // 태극 원반: 소리 · 글자 · 불꽃은 disc_game.js 가
     else if (TAP) {

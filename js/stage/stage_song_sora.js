@@ -33,21 +33,23 @@
     clips: {}, // 영상 없음 — 일러스트 + 효과만
     scenery: {
       fade: 0, // 신나는 곡: 컷 전환(하얗게 번쩍)
+      // 네 칸 탕탕탕탕 → 가운데 한 장 → 커짐 (step 1 = 두 마디 동안, 0.5 = 한 마디 동안 빠르게). 1절 · 후렴 · 절정으로 넘어갈 때와 그 한가운데
+      quads: [{ from: bar(6), step: 1 }, { from: bar(16) }, { from: bar(20) }, { from: bar(28) }, { from: bar(33) }, { from: bar(45) }, { from: bar(49) }, { from: bar(58) }],
       dancer: "./assets/chars/sora_action.webp?v=2",
       scenes: [
-        { src: park, from: 0, fx: "note", beat: "bounce", focus: 0.45, panY: [0.28, 0.42] },
-        { src: alley, from: bar(4), fx: "spray", beat: "neon", focus: 0.5, panY: [0.2, 0.55] },
-        { src: ride, from: bar(8), fx: "speed", beat: "bounce", focus: 0.5, panY: [0.3, 0.75] },
-        { src: flip, from: bar(17), fx: "spark", beat: "pop", focus: 0.5, panY: [0.35, 0.65] },
-        { src: laugh, from: bar(24), fx: "star", beat: "bounce", focus: 0.45, panY: [0.3, 0.35] },
-        { src: ride, from: bar(25), fx: "speed", beat: "bounce", focus: 0.5, panY: [0.75, 0.3] },
-        { src: flip, from: bar(29), fx: "spark", beat: "pop", focus: 0.5, panY: [0.3, 0.7] },
-        { src: laugh, from: bar(37), fx: "star", beat: "bounce", focus: 0.5, panY: [0.25, 0.6] },
-        { src: alley, from: bar(41), fx: "spray", beat: "neon", focus: 0.55, panY: [0.6, 0.25] },
-        { src: ride, from: bar(46), fx: "speed", beat: "pop", focus: 0.5, panY: [0.3, 0.7] },
-        { src: park, from: bar(53), fx: "note", beat: "bounce", focus: 0.5, panY: [0.4, 0.3] },
-        { src: flip, from: bar(54), fx: "spark", beat: "pop", focus: 0.5, panY: [0.65, 0.3] },
-        { src: park, from: bar(62), fx: "note", beat: "bounce", focus: 0.45, panY: [0.3, 0.25] }
+        { src: park, face: [0.51, 0.33], from: 0, fx: "note", beat: "bounce", focus: 0.45, panY: [0.28, 0.42] },
+        { src: alley, face: [0.53, 0.34], from: bar(4), cut: "slash", fx: "spray", beat: "neon", focus: 0.5, panY: [0.2, 0.55] },
+        { src: ride, face: [0.54, 0.3], from: bar(8), fx: "speed", beat: "bounce", focus: 0.5, panY: [0.3, 0.75] },
+        { src: flip, face: [0.58, 0.31], from: bar(17), fx: "spark", beat: "pop", kick: 0.05, focus: 0.5, panY: [0.35, 0.65] },
+        { src: laugh, face: [0.54, 0.31], from: bar(24), fx: "star", beat: "bounce", focus: 0.45, panY: [0.3, 0.35] },
+        { src: ride, face: [0.54, 0.3], from: bar(25), cut: "slash", fx: "speed", beat: "bounce", focus: 0.5, panY: [0.75, 0.3] },
+        { src: flip, face: [0.58, 0.31], from: bar(29), fx: "spark", beat: "pop", kick: 0.05, focus: 0.5, panY: [0.3, 0.7] },
+        { src: laugh, face: [0.54, 0.31], from: bar(37), fx: "star", beat: "bounce", focus: 0.5, panY: [0.25, 0.6] },
+        { src: alley, face: [0.53, 0.34], from: bar(41), cut: "slash", fx: "spray", beat: "neon", focus: 0.55, panY: [0.6, 0.25] },
+        { src: ride, face: [0.54, 0.3], from: bar(46), fx: "speed", beat: "pop", kick: 0.05, focus: 0.5, panY: [0.3, 0.7] },
+        { src: park, face: [0.51, 0.33], from: bar(53), fade: 0.6, fx: "note", beat: "bounce", focus: 0.5, panY: [0.4, 0.3] },
+        { src: flip, face: [0.58, 0.31], from: bar(54), cut: "slash", fx: "spark", beat: "pop", kick: 0.05, focus: 0.5, panY: [0.65, 0.3] },
+        { src: park, face: [0.51, 0.33], from: bar(62), cut: "slash", fx: "note", beat: "bounce", focus: 0.45, panY: [0.3, 0.25] }
       ]
     },
     bpm: BPM,
