@@ -1,7 +1,7 @@
 /**
  * 명상수련 음악 (hunt_music) — 한 판에 두 곡. 첫 곡 = 사념체, 둘째 곡 = 본체. "지금 몇 박인지"를 알려 준다
  * - 되돌이는 마디에 맞춰서: 몇 번을 돌아도 박자가 어긋나지 않음
- * - 멈춤(카드 고르기 · 일시정지)은 자리를 기억했다가 그 자리에서 이어서
+ * - 멈춤(카드 고르기 · 일시정지)은 스르르 줄이고, 이을 때는 몇 박 앞에서 스르르 키움 (박자를 다시 탈 수 있게)
  * - 너무 빠른 곡(한 박 0.4초 미만)은 두 박에 한 번, 너무 느린 곡(0.8초 초과)은 반 박마다 = 누르는 간격이 알맞게
  * - 풀어 둔 곡은 지금 고른 두 곡만 가지고 있음 (폰 메모리)
  */
@@ -47,8 +47,14 @@
     start: function () { halt(); at = 0; pos = 0; want = false; tune(); newGain(); play(); load(ids[1]).catch(function () {}); },
     // 둘째 곡으로. 아직 못 불러왔으면 첫 곡을 이어 틀다가 준비되는 대로 바꿈
     next: function () { if (at === 1) return; if (BUF[ids[1]] && BUF[ids[1]].buf) swap(); else want = true; },
-    pause: function () { if (on) { pos = ctx().currentTime - t0; halt(); } },
-    resume: function () { if (!on && BUF[ids[at]]) play(); },
+    pause: function () {
+      if (!on) return; var c = ctx(), n = c.currentTime; pos = n - t0; on = false;
+      gain.gain.cancelScheduledValues(n); gain.gain.setValueAtTime(gain.gain.value, n); gain.gain.linearRampToValueAtTime(0.0001, n + 0.12); src.stop(n + 0.14); src = null;
+    },
+    resume: function (back) { // back = 몇 박 앞에서부터
+      if (on || !BUF[ids[at]]) return; var n = ctx().currentTime; pos = Math.max(0, pos - (back || 0) * this.bl);
+      newGain(); gain.gain.setValueAtTime(0.0001, n); gain.gain.linearRampToValueAtTime(0.8, n + 0.3); play();
+    },
     stop: function () { if (!on) return; var c = ctx(), g = gain; g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.8); src.stop(c.currentTime + 0.85); src = null; on = false; want = false; },
     // 큰 한 방이 날 때 음악을 잠깐 줄였다 되돌림 (k = 몇 배로, s = 되돌아오는 시간)
     duck: function (k, s) { if (!on) return; var g = gain.gain, n = ctx().currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(0.8 * k, n, 0.006); g.setTargetAtTime(0.8, n + 0.03 + s * 0.4, s * 0.7); },

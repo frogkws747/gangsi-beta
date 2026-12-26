@@ -169,15 +169,14 @@
     }, function () { busy = false; $("btn-start").disabled = $("btn-retry").disabled = false; toLobby(); });
   }
   function hold(state, id) { H.state = state; H.input.clear(); H.music.pause(); if (id) screen(id); }
-  function go() { L.audio.getContext().resume(); H.music.resume(); last = 0; H.state = "play"; screen(""); }
+  function go() { L.audio.getContext().resume(); H.W.lead = Math.max(H.W.lead, H.music.beat()); H.music.resume(2); last = 0; H.state = "play"; screen(""); } // 두 박을 먼저 듣고 이어서
   H.onLevel = function (cards) {
-    if (H.W.chain) H.release();
-    hold("card", "card-screen"); $("card-title").textContent = "깨달음 " + H.W.lv + " · 하나 고르기"; var sl = H.cards.slots(); $("card-slots").textContent = "공격 " + sl[0] + "/" + X.SLOTS + " · 패시브 " + sl[1] + "/" + X.SLOTS; $("card-list").innerHTML = "";
+    hold("card", "card-screen"); $("card-title").textContent = "깨달음 " + H.W.lv + " · 하나 고르기" + (H.W.due ? " (" + (H.W.due + 1) + "장)" : ""); var sl = H.cards.slots(); $("card-slots").textContent = "공격 " + sl[0] + "/" + X.SLOTS + " · 패시브 " + sl[1] + "/" + X.SLOTS; $("card-list").innerHTML = "";
     var at = performance.now();
     cards.forEach(function (c) {
       var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : ""); if (c.g !== undefined && !(c.fresh && c.kind === "art")) { b.style.setProperty("--g", X.CARD[c.g].c); b.classList.add("g"); }
       b.innerHTML = "<i>" + c.tag + "</i><b>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "");
-      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.sfx.pick(); go(); H.arts.pick(c); }; // 박자 누르던 손에 잘못 눌리지 않게
+      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.sfx.pick(); H.arts.pick(c); var nx = H.world.more(); if (nx) H.onLevel(nx); else go(); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
     });
   };

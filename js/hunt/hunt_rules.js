@@ -35,6 +35,7 @@
     POSES: ["float", "move", "attack", "rage", "fade"],
     need: function (lv) { return Math.round(5 + lv * 1.45); }, // 다음 단계까지 혼 조각
 
+    CARD_GAP: 24, // 카드는 적어도 이만큼(박) 치고 나서, 그동안 모인 것을 한 번에
     TOP: 10, SLOTS: 5, // 스킬마다 10단계 · 공격 5칸 · 패시브 5칸
     // 카드 등급: up = 오르는 단계 · w = 나올 무게 · luck = 밝은 눈 한 단계마다 더해지는 무게
     CARD: [

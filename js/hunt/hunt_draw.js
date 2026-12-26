@@ -202,7 +202,7 @@
     }
     for (i = 0; i < 3; i++) { g.beginPath(); g.arc(w / 2 + (i - 1) * 18 * K, y + 44 * K, 4.5 * K, 0, TAU); g.fillStyle = i < W.phase ? foe.color : "rgba(255,255,255,0.25)"; g.fill(); }
     text("♪ " + H.music.title, w / 2, y + 62 * K, 11 * K, "#cfc3dc");
-    text(W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv, 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
+    text(W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv + (W.due ? " · 카드 " + W.due : ""), 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
     H.arts.list().forEach(function (q, n) { // 가진 술법(윗줄) · 수행(아랫줄)
       var row = q[4] ? 0 : 1, col = H.arts.list().slice(0, n).filter(function (z) { return z[4] === q[4]; }).length, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
       g.fillStyle = q[2] ? "#ffd457" : row ? "rgba(40,52,80,0.85)" : "rgba(90,36,30,0.88)"; g.fillRect(bx, by, z, z); g.strokeStyle = q[2] ? "#fff" : "rgba(246,226,176,0.5)"; g.lineWidth = 1; g.strokeRect(bx, by, z, z);
