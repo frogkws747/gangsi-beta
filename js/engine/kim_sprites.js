@@ -1,7 +1,7 @@
 /**
  * 주인공 김이단 그림(캐릭터 시트에서 잘라낸 것) — 순수 Canvas 2D
  * 마을(map_renderer)과 예전 부적 모드(stage_renderer)가 쓴다.
- * 그림이 아직 안 불러와졌으면 draw() 가 false 를 돌려주고, 부르는 쪽이 예전 네모 그림을 그린다.
+ * 그림을 받는 중이면 아무것도 안 그리고(발밑 그림자만), 받기에 실패했을 때만 draw() 가 false → 부르는 쪽이 예전 네모 그림을 그린다.
  *   front 앞 · back 뒤 · left 왼쪽 · right 오른쪽 · cast 부적 던지기 · portrait 얼굴 · full 전신
  *   walk_right_0~16 오른쪽 걷기 두 걸음 고리(17장, 왼쪽은 뒤집어 씀)
  * 알바생 고달배도 같은 방식으로 불러 마을 NPC 로 그린다 (M.engine.goSprites, M.engine.drawSpriteNpc).
@@ -16,23 +16,30 @@
   // 마을의 바라보는 방향 → 그림
   var BY_FACING = { down: "front", up: "back", left: "left", right: "right" };
 
+  // 그림 받기: 화면이 찾는 그림은 바로, 나머지는 첫 화면이 다 뜬 뒤에 넷씩 조용히 (예전엔 270장을 한꺼번에 받아 첫 화면이 늦었음)
+  var waiting = [], busy = 0, open = false;
+  function pump() { while (open && busy < 4 && waiting.length) { if (waiting.shift()(done)) busy++; } }
+  function done() { busy--; pump(); }
+  function later() { setTimeout(function () { open = true; pump(); }, 500); }
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+
   function makeSet(prefix, names, ver) {
-    var img = {};
-    for (var i = 0; i < names.length; i++) {
-      (function (n) {
-        var im = new Image();
-        im.onload = function () { img[n] = im; };
-        im.src = "./assets/chars/" + prefix + n + ".webp" + (ver || V);
-      })(names[i]);
+    var img = {}, asked = {}, lost = {};
+    function ask(n, cb) {
+      if (asked[n] || names.indexOf(n) < 0) return false;
+      asked[n] = true; var im = new Image();
+      im.onload = function () { img[n] = im; if (cb) cb(); }; im.onerror = function () { lost[n] = true; if (cb) cb(); };
+      im.src = "./assets/chars/" + prefix + n + ".webp" + (ver || V); return true;
     }
+    names.forEach(function (n) { waiting.push(function (cb) { return ask(n, cb); }); }); pump();
     return {
-    has: function (name) { return !!img[name]; },
-    image: function (name) { return img[name] || null; },
+    has: function (name) { if (!img[name]) ask(name); return !!img[name]; },
+    image: function (name) { if (!img[name]) ask(name); return img[name] || null; },
     byFacing: function (facing) { return BY_FACING[facing] || "front"; },
     // (x, footY) = 발 밑 가운데. height = 그릴 키(논리 픽셀).
     draw: function (ctx, name, x, footY, height, opt) {
       var im = img[name];
-      if (!im) return false;
+      if (!im) { ask(name); return names.indexOf(name) >= 0 && !lost[name]; }
       opt = opt || {};
       var h = height;
       var w = (im.width / im.height) * h;
@@ -55,6 +62,7 @@
     // 오른쪽 걷기 17장(두 걸음 고리). 받은 걷기 GIF 에서 tools/gif_walk/extract_gif.py 로 잘라 냄.
     Array.apply(null, Array(KIM_WALK_FRAMES)).map(function (_, i) { return "walk_right_" + i; })));
   M.engine.kimSprites.walkFrames = KIM_WALK_FRAMES;
+  ["front", "right", "left", "back"].forEach(M.engine.kimSprites.has); // 주인공은 맨 먼저
 
 
   M.engine.goSprites = makeSet("go_dalbae_", ["front", "back", "left", "right", "snap", "panic", "portrait", "full"]);
@@ -63,6 +71,7 @@
   // 가까이 오면 폰을 들고 찰칵(snap), 평소엔 바라보는 방향 그림으로 숨쉬듯 살짝 들썩인다.
   M.engine.mimiSprites = makeSet("mimi_", ["front", "back", "left", "right", "dance", "sleepy", "portrait", "full"]);
   M.engine.mimiGoldSprites = makeSet("mimi_gold_", ["front", "back", "left", "right", "dance", "sleepy", "portrait", "full"]); // S랭크 황금 옷
+  M.engine.mimiSprites.has("front");
   var SETS = { go: "goSprites", mimi: "mimiSprites", mimi_gold: "mimiGoldSprites", baek: "baekSprites" };
   // 라이벌 백도사: front back left right slash(목검) cast(부적) portrait full
   M.engine.baekSprites = makeSet("baek_", ["front", "back", "left", "right", "slash", "cast", "portrait", "full"]);

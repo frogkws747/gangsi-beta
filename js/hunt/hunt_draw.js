@@ -3,7 +3,7 @@
  * 세상 칸 → 화면: 짧은 쪽이 400칸(가로 화면은 540칸)이 되게 늘림. 이단이 가운데
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, orbSp = [], PATH = {}, fine = 2, GLOW = {};
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, IMG = {}, cv, g, w, h, dpr = 1, S = 1, K = 1, floor = null, note = null, orbPop = 0, orbSp = [], PATH = {}, fine = 2, GLOW = {}, edge = null;
   function pic(src) { var i = IMG[src]; if (!i) { i = IMG[src] = new Image(); i.src = src; } return i.complete && i.naturalWidth ? i : null; }
   function chr(n) { return "./assets/chars/" + n + ".webp?v=1"; }
   function glow(c) { // 둥근 빛 한 장을 색마다 만들어 돌려씀
@@ -147,11 +147,22 @@
     }
     g.save(); g.translate(W.x, W.y - 4); g.scale(1, 0.8); g.rotate(W.t * 0.25); g.globalAlpha = 0.2 + W.pulse * 0.3; var r = 92 + W.pulse * 5; g.drawImage(RING, -r, -r, r * 2, r * 2); g.restore(); g.globalAlpha = 1;
   }
+  var tile = null; // 바닥 한 판을 화면 크기에 맞춰 늘려 둔 것
+  function tileOf(q) {
+    var n = Math.ceil(480 * q) + 1; if (tile && tile._of === floor && tile._q === q) return tile;
+    tile = tile || document.createElement("canvas"); tile.width = tile.height = n; tile._of = floor; tile._q = q;
+    var t = tile.getContext("2d", { alpha: false }); t.imageSmoothingQuality = "high"; t.drawImage(floor, 0, 0, n, n); return tile;
+  }
   function world(W) {
     var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, v = H.view, N = 480;
     g.save(); g.scale(S, S); g.translate(v.w / 2, v.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy);
     var x0 = Math.floor((ox - v.w / 2) / N) * N, y0 = Math.floor((oy - v.h / 2) / N) * N, x, y;
-    for (y = y0; y < oy + v.h / 2; y += N) for (x = x0; x < ox + v.w / 2; x += N) g.drawImage(floor, x, y, N + 0.5, N + 0.5);
+    var q = S * dpr, near = Math.abs(cam.z - 1) < 0.002 && tileOf(q); // 확대가 없으면 화면 크기에 딱 맞춘 판을 그대로 찍음 (늘려 그리는 것보다 훨씬 가벼움)
+    if (near) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); }
+    for (y = y0; y < oy + v.h / 2; y += N) for (x = x0; x < ox + v.w / 2; x += N) {
+      if (near) g.drawImage(near, Math.round((x - ox + v.w / 2) * q), Math.round((y - oy + v.h / 2) * q)); else g.drawImage(floor, x, y, N + 0.5, N + 0.5);
+    }
+    if (near) g.restore();
     ring(W); H.arts.under(g); H.minion.under(g);
     var pr = 120 + W.pulse * 22; g.globalAlpha = 0.16 + W.pulse * 0.1; g.drawImage(glow("255,220,150"), W.x - pr, W.y - 10 - pr * 0.7, pr * 2, pr * 1.4); g.globalAlpha = 1; // 이단 둘레 등불: 박자에 맞춰 밝아짐
     W.loot.forEach(function (q) { // 장비: 등급 빛깔의 빛기둥 + 그림
@@ -182,8 +193,10 @@
       else if (p.k === "text") { g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, (p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22), p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")"); g.globalAlpha = 1; }
     });
     g.restore();
-    var vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.66);
-    vg.addColorStop(0, "rgba(8,4,18,0)"); vg.addColorStop(1, "rgba(8,4,18,0.62)"); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+    if (!edge || edge.w !== w || edge.h !== h) { // 가장자리 어둠: 화면 크기가 바뀔 때만 새로 만듦
+      var vg = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.66); vg.addColorStop(0, "rgba(8,4,18,0)"); vg.addColorStop(1, "rgba(8,4,18,0.62)"); edge = { w: w, h: h, fill: vg };
+    }
+    g.fillStyle = edge.fill; g.fillRect(0, 0, w, h);
     H.fx.screen(g, w, h);
   }
 
@@ -203,8 +216,8 @@
     for (i = 0; i < 3; i++) { g.beginPath(); g.arc(w / 2 + (i - 1) * 18 * K, y + 44 * K, 4.5 * K, 0, TAU); g.fillStyle = i < W.phase ? foe.color : "rgba(255,255,255,0.25)"; g.fill(); }
     text("♪ " + H.music.title, w / 2, y + 62 * K, 11 * K, "#cfc3dc");
     text(W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv + (W.due ? " · 카드 " + W.due : ""), 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
-    H.arts.list().forEach(function (q, n) { // 가진 술법(윗줄) · 수행(아랫줄)
-      var row = q[4] ? 0 : 1, col = H.arts.list().slice(0, n).filter(function (z) { return z[4] === q[4]; }).length, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
+    var own = H.arts.list(), at = [0, 0]; own.forEach(function (q) { // 가진 술법(윗줄) · 수행(아랫줄)
+      var row = q[4] ? 0 : 1, col = at[row]++, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
       g.fillStyle = q[2] ? "#ffd457" : row ? "rgba(40,52,80,0.85)" : "rgba(90,36,30,0.88)"; g.fillRect(bx, by, z, z); g.strokeStyle = q[2] ? "#fff" : "rgba(246,226,176,0.5)"; g.lineWidth = 1; g.strokeRect(bx, by, z, z);
       g.font = "900 " + 11 * K + "px sans-serif"; g.textAlign = "center"; g.fillStyle = q[2] ? "#3a1a08" : "#f6e2b0"; g.fillText(q[0], bx + z / 2, by + z * 0.62);
       if (!q[2]) { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(bx + 2 * K, by + z - 5 * K, z - 4 * K, 3 * K); g.fillStyle = "#ffd457"; g.fillRect(bx + 2 * K, by + z - 5 * K, (z - 4 * K) * q[1] / 10, 3 * K); }
@@ -246,7 +259,7 @@
   H.banner = function (t, c, small) { note = { text: t, c: c || "#ffd457", t: 0, max: small ? 1.1 : 2, small: small }; };
   H.onOrb = function (c, p) { orbPop = 1; for (var i = 0, n = p > 1.1 ? 16 : 9; i < n; i++) orbSp.push({ a: (i + Math.random() * 0.7) / n * TAU, d: 0.5 + Math.random() * 0.7 * p, w: 3 + Math.random() * 4, c: i % 3 ? c : "255,255,255", t: 0, max: 0.2 + Math.random() * 0.14 }); };
   H.draw = {
-    init: function (canvas) { cv = canvas; g = cv.getContext("2d"); size(); window.addEventListener("resize", size); },
+    init: function (canvas) { cv = canvas; g = cv.getContext("2d", { alpha: false }); size(); window.addEventListener("resize", size); },
     // 싸우기 전에 필요한 그림을 미리 부름
     ready: function (cfg) {
       floor = makeFloor(rgb(cfg.foe.color)); note = null;
@@ -254,7 +267,9 @@
       for (var i = 0; i < 17; i++) a.push(chr("kim_idan_walk_right_" + i));
       cfg.party.forEach(function (p) { a.push(p.icon, p.pose("left"), p.pose("right")); });
       a.forEach(pic);
-      return Promise.all(a.map(function (s) { var m = IMG[s]; return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); }));
+      return Promise.all(a.map(function (s) { var m = IMG[s]; return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () { // 풀어 놓기까지 끝내고 시작 (첫 장면에서 풀면 멈칫함)
+        return Promise.all(a.map(function (s) { var m = IMG[s]; return m.decode && m.naturalWidth ? m.decode().catch(function () {}) : 0; }));
+      });
     },
     frame: function (W, dt) {
       if (note) note.t += dt; orbPop = Math.max(0, orbPop - dt * 5); orbSp = orbSp.filter(function (p) { return (p.t += dt) < p.max; });

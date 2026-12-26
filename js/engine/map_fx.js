@@ -241,10 +241,16 @@
   }
 
   // 비스듬한 햇살 줄기
-  function drawRays(ctx, t, s) {
+  var rayCv = null, rayTick = 0, rayOn = false;
+  function drawRays(t, s) { // 큰 화면에는 postBlur 가 빛 번짐과 한 번에 칠함
+    rayOn = false;
     var a = s.day * 0.1 + s.dusk * 0.18 + s.dawn * 0.12;
     if (a < 0.01) return;
     var col = s.dusk > 0.4 ? "255,170,90" : s.dawn > 0.4 ? "255,190,210" : "255,240,200";
+    if (!rayCv) rayCv = document.createElement("canvas");
+    var ctx, rw = Math.ceil(W / 4), rh = Math.ceil(H / 4);
+    if (rayCv.width !== rw || rayCv.height !== rh || rayTick++ % 6 === 0) { // 아주 천천히 움직이니 여섯 장면에 한 번, 1/4 크기로
+    rayCv.width = rw; rayCv.height = rh; ctx = rayCv.getContext("2d"); ctx.scale(rw / W, rh / H);
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     ctx.translate(W * 0.15, -H * 0.1);
@@ -260,6 +266,8 @@
       ctx.fillRect(x, -200, w, H * 1.8);
     }
     ctx.restore();
+    }
+    rayOn = true;
   }
 
   // 전체 색: 곱하기로 물들임(캐릭터까지 같은 빛을 받는다)
@@ -291,7 +299,7 @@
 
   // 블룸 + 틸트시프트: 지금까지 그린 캔버스를 작게 줄였다가 다시 키워 흐림을 만든다
   //   가볍게: 흐림 재료(작게 줄인 그림)는 2장면에 한 번만 새로 뜸 · 흐림 띠는 절반 크기로 만들어 키움
-  //   폰이 버벅이면(평균 40장면/초 미만) 흐림 · 번짐은 끄고 가장자리 어둡게만 (lite)
+  //   폰이 버벅이면(평균 40장면/초 미만) 흐림 · 번짐 · 햇살 · 지붕 테두리빛은 끄고 그림자와 가장자리 어둡게만 (lite)
   var blurTick = 0, lite = false, slowT = 0;
   function watchSpeed(dt) {
     if (lite || !dt) return;
@@ -304,29 +312,53 @@
     var cw = cv.width;
     var ch = cv.height;
     if (!cw || !ch) return;
-    if (lite) { vignette(ctx, s, cw, ch); return; }
-    var hw = Math.round(cw / 2), hh = Math.round(ch / 2), fresh = false;
+    var dark = vignette(s, cw, ch);
+    if (lite) {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(dark, 0, 0, cw, ch); ctx.restore(); return;
+    }
+    var hw = Math.round(cw / 4), hh = Math.round(ch / 4), fresh = false;
     if (small.width !== Math.max(8, Math.round(cw / 10))) {
       small.width = Math.max(8, Math.round(cw / 10));
       small.height = Math.max(8, Math.round(ch / 10));
       mid.width = Math.max(8, Math.round(cw / 4));
       mid.height = Math.max(8, Math.round(ch / 4));
-      band.width = hw;
-      band.height = hh;
+      band.width = glow.width = hw;
+      band.height = glow.height = hh;
       fresh = true;
     }
     if (fresh || (blurTick++ & 1) === 0) {
-      var sg = small.getContext("2d");
-      sg.clearRect(0, 0, small.width, small.height);
-      sg.drawImage(cv, 0, 0, small.width, small.height);
       var mg = mid.getContext("2d");
       mg.clearRect(0, 0, mid.width, mid.height);
       mg.drawImage(cv, 0, 0, mid.width, mid.height);
+      var sg = small.getContext("2d"); // 큰 화면은 한 번만 읽고, 더 작은 것은 줄인 그림에서
+      sg.clearRect(0, 0, small.width, small.height);
+      sg.drawImage(mid, 0, 0, small.width, small.height);
+      makeBand(hw, hh, dof);
+      bandDark(dark, hw, hh);
+      makeGlow(dark, hw, hh, 0.14 + 0.2 * s.night + 0.1 * s.dusk);
     }
-    var cwF = cw, chF = ch; cw = hw; ch = hh; // 띠는 절반 크기로
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(band, 0, 0, cw, ch); // 흐림 + 가장자리 어둠
+    ctx.globalCompositeOperation = "screen";
+    ctx.drawImage(glow, 0, 0, cw, ch); // 빛 번짐 + 햇살
+    ctx.restore();
+  }
+  // 화면 전체를 덮는 층은 폰에 무거움 → 1/4 크기에서 미리 합쳐 두 겹만 칠함 (따로 네 겹 칠한 것과 같은 결과)
+  var glow = document.createElement("canvas");
+  function bandDark(dark, w, h) { var g = band.getContext("2d"); g.globalCompositeOperation = "source-over"; g.drawImage(dark, 0, 0, w, h); }
+  function makeGlow(dark, w, h, a) {
+    var g = glow.getContext("2d");
+    g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = true;
+    g.globalAlpha = a; g.drawImage(small, 0, 0, w, h); g.globalAlpha = 1; // 밝은 곳이 몽글몽글 번지게
+    if (rayOn) { g.globalCompositeOperation = "screen"; g.drawImage(rayCv, 0, 0, w, h); }
+    g.globalCompositeOperation = "destination-out"; g.drawImage(dark, 0, 0, w, h); // 가장자리는 어둠에 가려지는 만큼 약하게
+  }
+  // 흐림 띠: 재료(mid)를 새로 뜬 장면에만 다시 만듦
+  function makeBand(cw, ch, dof) {
     // 틸트시프트: 깊이맵이 있으면 주인공 깊이에 초점(멀고 가까운 곳 흐림), 없으면 위 22%·아래 18%
     var bg = band.getContext("2d");
     bg.globalCompositeOperation = "source-over";
@@ -345,30 +377,19 @@
       bg.fillStyle = g;
       bg.fillRect(0, 0, cw, ch);
     }
-    cw = cwF; ch = chF;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(band, 0, 0, cw, ch);
-
-    // 블룸: 밝은 곳이 몽글몽글 번지게
-    ctx.globalCompositeOperation = "screen";
-    ctx.globalAlpha = 0.14 + 0.2 * s.night + 0.1 * s.dusk;
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(small, 0, 0, cw, ch);
-    ctx.restore();
-    vignette(ctx, s, cw, ch);
   }
   // 가장자리 어둡게
-  function vignette(ctx, s, cw, ch) {
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 1;
-    var v = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
-    v.addColorStop(0, "rgba(0,0,0,0)");
-    v.addColorStop(1, "rgba(10,5,20," + (0.35 + 0.25 * s.night).toFixed(3) + ")");
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.restore();
+  var vig = document.createElement("canvas"), vigKey = "";
+  function vignette(s, cw, ch) {
+    var a = (0.35 + 0.25 * s.night).toFixed(2), key = a + "," + cw + "," + ch;
+    if (key !== vigKey) { // 어둠 한 장을 작게 만들어 두고 계속 씀 (밤이 되어 갈 때만 새로)
+      vigKey = key; vig.width = Math.round(cw / 4); vig.height = Math.round(ch / 4);
+      var q = vig.getContext("2d"), v = q.createRadialGradient(cw / 8, ch / 8, Math.min(cw, ch) * 0.0875, cw / 8, ch / 8, Math.max(cw, ch) * 0.18);
+      v.addColorStop(0, "rgba(0,0,0,0)");
+      v.addColorStop(1, "rgba(10,5,20," + a + ")");
+      q.fillStyle = v; q.fillRect(0, 0, vig.width, vig.height);
+    }
+    return vig;
   }
 
   var t = 0;
@@ -386,10 +407,10 @@
     var camY = info.camY;
 
     var D = M.engine.mapDepth;
-    if (D) D.drawShade(ctx, info, p, s);
+    if (D) D.drawShade(ctx, info, p, s, lite);
     grade(ctx, s);
     if (D) D.drawFog(ctx, info, t, s);
-    drawRays(ctx, t, s);
+    if (!lite) drawRays(t, s);
     drawWater(ctx, camX, camY, t, WATER * (0.55 + 0.45 * (1 - s.night)));
     drawLights(ctx, camX, camY, t, s);
     spawnMotes(camX, camY, s);

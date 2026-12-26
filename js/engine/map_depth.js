@@ -153,7 +153,7 @@
   }
 
   function sync() { W = cfg.VIEW_W || W; H = cfg.VIEW_H || H; } // 가로 화면 (village_land.js)
-  function drawSun(ctx, camX, camY, p, s) {
+  function drawSun(ctx, camX, camY, p, s, lite) {
     sync();
     var v = sunVec(p, s);
     var key = v.x.toFixed(1) + "," + v.y.toFixed(1);
@@ -170,7 +170,7 @@
       ctx.drawImage(shadowCv, sx, sy, sw, sh, 0, 0, W, H);
     }
     var ra = 0.5 * s.dusk + 0.35 * s.dawn + 0.1 * s.day;
-    if (ra > 0.01) {
+    if (ra > 0.01 && !lite) {
       ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = ra;
       ctx.drawImage(tinted(s), sx, sy, sw, sh, 0, 0, W, H);
@@ -282,8 +282,8 @@
   M.engine.mapDepth = {
     isReady: function () { return ready; },
     // 색 입히기(map_fx 의 grade) 전에: 그림자·테두리빛
-    drawShade: function (ctx, info, p, s) {
-      if (ready) drawSun(ctx, info.camX, info.camY, p, s);
+    drawShade: function (ctx, info, p, s, lite) {
+      if (ready) drawSun(ctx, info.camX, info.camY, p, s, lite);
     },
     // 색 입히기 뒤, 불빛 전에: 안개
     drawFog: function (ctx, info, t, s) {

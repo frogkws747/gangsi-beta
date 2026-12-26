@@ -49,7 +49,7 @@
   // 테두리 장식을 침범하지 않도록 그림판은 중앙 여백(좌우 14%·상하 12%) 안쪽에만 놓는다.
   var BOARD = { x: 0.14, y: 0.12, w: 0.72, h: 0.76 };
   var BG_SRC = ["./assets/ui/talisman_bg_1.webp", "./assets/ui/talisman_bg_2.webp", "./assets/ui/talisman_bg_3.webp"];
-  var ART_SRC = { easy: "./assets/art/pig_easy.png", normal: "./assets/art/pig_normal.png", hard: "./assets/art/pig_hard.png" };
+  var ART_SRC = { easy: "./assets/art/pig_easy.webp", normal: "./assets/art/pig_normal.webp", hard: "./assets/art/pig_hard.webp" };
   var bgImgs = [null, null, null];
   var artImgs = { easy: null, normal: null, hard: null };
   var revealSmooth = 0;
@@ -76,16 +76,10 @@
     artImgs[key] = im;
   }
 
-  function preloadRest() {
-    for (var i = 0; i < 3; i++) loadBg(i);
-    for (var k in ART_SRC) {
-      if (Object.prototype.hasOwnProperty.call(ART_SRC, k)) loadArt(k);
-    }
-  }
-
   // 돼지 곡 + 해당 난이도 이미지가 준비됐을 때만 사진 아트를 쓴다(다른 곡은 벡터 폴백)
   function artFor(songId, difficulty) {
     if (songId !== "pig") return null;
+    loadArt(difficulty); // 처음 그릴 때 받음
     var img = artImgs[difficulty];
     return isReady(img) ? img : null;
   }
@@ -110,6 +104,7 @@
 
   // 배경 이미지(등급별) → 없으면 기존 절차적 한지로 자동 폴백
   function drawPaper(ctx, x, y, w, h, skin, tier) {
+    loadBg(tier - 1); // 처음 그릴 때 받음
     var img = bgImgs[tier - 1];
     if (isReady(img)) {
       ctx.drawImage(img, x, y, w, h);
@@ -663,13 +658,4 @@
       updateAndDrawParticles(ctx, dt);
     }
   };
-
-  // 첫 화면에 필요한 배경 1번 + 기본 난이도(normal) 아트를 먼저, 나머지는 로드 후에
-  loadBg(0);
-  loadArt("normal");
-  if (document.readyState === "complete") {
-    window.setTimeout(preloadRest, 400);
-  } else {
-    window.addEventListener("load", function () { window.setTimeout(preloadRest, 400); });
-  }
 })();

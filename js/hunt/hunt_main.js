@@ -144,15 +144,18 @@
   $("btn-sheet").onclick = function () { $("sheet").classList.add("hidden"); if (H.state === "lobby") lobby(); };
 
   // ---------- 수련 ----------
-  // 느린 폰: 1초쯤 재어 보고 버벅이면 그림을 조금 성기게. 그래도 안 빨라지면(절전 모드처럼 원래 30장인 화면) 되돌림
-  var ft = [], pstep = 0, before = 0;
+  // 버벅임 살피기: 수련 내내 90장마다 재어 봄
+  // - 1초에 120장 화면인데 못 따라가면 60장으로 고르게 (들쭉날쭉한 것보다 부드럽고 폰도 덜 뜨거움)
+  // - 그래도 1초에 48장이 안 되면 그림을 한 단계씩 성기게. 성기게 해도 안 빨라지면(절전 모드처럼 원래 느린 화면) 되돌리고 그만
+  var ft = [], FINE = [2, 1.6, 1.3, 1], fi = 0, before = 0, half = false, still = false;
   function pace(ms) {
-    if (pstep > 2 || ms > 200) return;
-    ft.push(ms); if (ft.length < 60) return;
-    var a = ft.sort(function (x, y) { return x - y; })[30]; ft = [];
-    if (pstep === 0) { if (a > 23) { before = a; pstep = 1; H.draw.quality(1.35); } }
-    else if (pstep === 1) { if (a > before * 0.85) { pstep = 3; H.draw.quality(2); } else if (a > 23) { pstep = 2; H.draw.quality(1); } else pstep = 3; }
-    else pstep = 3;
+    if (still || ms > 200) return;
+    ft.push(ms); if (ft.length < 90) return;
+    ft.sort(function (x, y) { return x - y; }); var fast = ft[9], mid = ft[45], late = ft.filter(function (x) { return x > fast * 1.5; }).length; ft = [];
+    if (!half && fast < 9.6) { if (late > 27) half = true; return; }
+    if (before && mid > before * 0.92) { still = true; fi--; H.draw.quality(FINE[fi]); return; }
+    before = 0;
+    if (mid > 21 && fi < 3) { before = mid; fi++; H.draw.quality(FINE[fi]); }
   }
   H.state = "lobby";
   function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); }
@@ -207,6 +210,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (H.state !== "play") { last = 0; return; }
+    if (half && last && now - last < 13) return;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; if (last) pace(now - last); last = now;
     // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로
     if (L.audio.getContext().state !== "running") { mute += dt; L.audio.getContext().resume(); if (mute > 1.2) { mute = 0; pause(); return; } } else mute = 0;
