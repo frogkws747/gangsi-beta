@@ -1,49 +1,59 @@
 /**
- * 원귀 사냥 음악 (hunt_music) — 곡 하나를 끊김 없이 돌리면서 "지금 몇 박인지"를 알려 준다
+ * 명상수련 음악 (hunt_music) — 한 판에 두 곡. 첫 곡 = 사념체, 둘째 곡 = 본체. "지금 몇 박인지"를 알려 준다
  * - 되돌이는 마디에 맞춰서: 몇 번을 돌아도 박자가 어긋나지 않음
  * - 멈춤(카드 고르기 · 일시정지)은 자리를 기억했다가 그 자리에서 이어서
  * - 너무 빠른 곡(한 박 0.4초 미만)은 두 박에 한 번, 너무 느린 곡(0.8초 초과)은 반 박마다 = 누르는 간격이 알맞게
- * 쓰기: H.music.load() → 약속 · start() · pause() · resume() · stop() · beat() = 지금 박(소수) · bl = 한 박 길이(초)
+ * - 풀어 둔 곡은 지금 고른 두 곡만 가지고 있음 (폰 메모리)
  */
 (function () {
   var H = (window.GangsiHunt = window.GangsiHunt || {}), L = window.GangsiLab, S = L.stage;
-  var song = null, buf = null, src = null, gain = null, t0 = 0, pos = 0, on = false, loopA = 0, loopB = 0;
+  var ids = [], at = 0, BUF = {}, src = null, gain = null, t0 = 0, pos = 0, on = false, want = false;
   function ctx() { return L.audio.getContext(); }
-  function seat(p) { return p < loopB ? p : loopA + ((p - loopA) % (loopB - loopA)); }
+  function song() { return S.SONGS[ids[at]]; }
+  function seat(p) { var b = BUF[ids[at]]; return p < b.z ? p : b.a + ((p - b.a) % (b.z - b.a)); }
+  function newGain() { var c = ctx(); gain = c.createGain(); gain.gain.value = 0.8; gain.connect(c.destination); }
   function play() {
-    var c = ctx();
-    src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = loopA; src.loopEnd = loopB;
+    var c = ctx(), b = BUF[ids[at]];
+    src = c.createBufferSource(); src.buffer = b.buf; src.loop = true; src.loopStart = b.a; src.loopEnd = b.z;
     src.connect(gain); src.start(0, seat(pos)); t0 = c.currentTime - pos; on = true;
   }
   function halt() { if (src) { try { src.stop(); } catch (e) {} src.disconnect(); src = null; } on = false; }
+  function tune() { var b = 60 / song().bpm; H.music.bl = b < 0.4 ? b * 2 : b > 0.8 ? b / 2 : b; H.music.id = ids[at]; H.music.title = song().title; }
+  function swap() { // 앞 곡은 스르르 줄이고 둘째 곡을 처음부터
+    var c = ctx(), s0 = src, g0 = gain, live = on;
+    want = false; src = null; on = false; at = 1; pos = 0; tune(); newGain();
+    if (s0) { g0.gain.cancelScheduledValues(c.currentTime); g0.gain.setValueAtTime(0.7, c.currentTime); g0.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.9); s0.stop(c.currentTime + 1); }
+    if (live) play();
+    if (H.onSong) H.onSong();
+  }
+  function load(id) {
+    if (BUF[id]) return BUF[id].wait;
+    var s = S.SONGS[id], me = (BUF[id] = {});
+    me.wait = fetch(s.url).then(function (r) { if (!r.ok) throw new Error("곡 " + r.status); return r.arrayBuffer(); })
+      .then(function (a) { return new Promise(function (ok, no) { ctx().decodeAudioData(a, ok, no); }); })
+      .then(function (b) {
+        var bar = 60 / s.bpm * (s.beatsPerBar || 4), end = Math.min(b.duration, s.endSec || b.duration);
+        me.a = s.firstBeatSec; me.z = me.a + Math.floor((end - 2 - me.a) / (bar * 2)) * bar * 2; me.buf = b; // 짝수 마디에서 되돌이
+        if (want && id === ids[1]) swap();
+      });
+    me.wait.catch(function () { if (BUF[id] === me) delete BUF[id]; });
+    return me.wait;
+  }
   H.music = {
-    bl: 0.5,
-    set: function (id) {
-      song = S.SONGS[id] || S.SONG;
-      var b = 60 / song.bpm;
-      this.bl = b < 0.4 ? b * 2 : b > 0.8 ? b / 2 : b; this.title = song.title;
-    },
-    load: function () {
-      var c = ctx(), me = this, want = song;
-      if (!gain) { gain = c.createGain(); gain.gain.value = 0.8; gain.connect(c.destination); }
-      return fetch(song.url).then(function (r) { if (!r.ok) throw new Error("곡 " + r.status); return r.arrayBuffer(); })
-        .then(function (a) { return new Promise(function (ok, no) { c.decodeAudioData(a, ok, no); }); })
-        .then(function (b) {
-          if (want !== song) return; // 그 사이 다른 곡을 골랐음
-          buf = b;
-          var bar = 60 / song.bpm * (song.beatsPerBar || 4), end = Math.min(b.duration, song.endSec || b.duration);
-          loopA = song.firstBeatSec; loopB = loopA + Math.floor((end - 2 - loopA) / (bar * 2)) * bar * 2; // 짝수 마디에서 되돌이
-          me.ready = true;
-        });
-    },
-    start: function () { halt(); pos = 0; gain.gain.cancelScheduledValues(0); gain.gain.value = 0.8; play(); },
+    bl: 0.5, id: "", title: "",
+    set: function (two) { ids = two.slice(0, 2); at = 0; for (var k in BUF) if (ids.indexOf(k) < 0) delete BUF[k]; tune(); },
+    load: function () { return load(ids[0]); },
+    ready: function () { return !!(BUF[ids[0]] && BUF[ids[0]].buf); },
+    start: function () { halt(); at = 0; pos = 0; want = false; tune(); newGain(); play(); load(ids[1]).catch(function () {}); },
+    // 둘째 곡으로. 아직 못 불러왔으면 첫 곡을 이어 틀다가 준비되는 대로 바꿈
+    next: function () { if (at === 1) return; if (BUF[ids[1]] && BUF[ids[1]].buf) swap(); else want = true; },
     pause: function () { if (on) { pos = ctx().currentTime - t0; halt(); } },
-    resume: function () { if (!on && buf) play(); },
-    stop: function () { if (on) { var c = ctx(); gain.gain.cancelScheduledValues(c.currentTime); gain.gain.setValueAtTime(gain.gain.value, c.currentTime); gain.gain.linearRampToValueAtTime(0, c.currentTime + 0.8); setTimeout(function () { H.music.pause(); }, 850); } },
+    resume: function () { if (!on && BUF[ids[at]]) play(); },
+    stop: function () { if (!on) return; var c = ctx(), g = gain; g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value, c.currentTime); g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.8); src.stop(c.currentTime + 0.85); src = null; on = false; want = false; },
     // 큰 한 방이 날 때 음악을 잠깐 줄였다 되돌림 (k = 몇 배로, s = 되돌아오는 시간)
     duck: function (k, s) { if (!on) return; var g = gain.gain, n = ctx().currentTime; g.cancelScheduledValues(n); g.setTargetAtTime(0.8 * k, n, 0.006); g.setTargetAtTime(0.8, n + 0.03 + s * 0.4, s * 0.7); },
     time: function () { return on ? ctx().currentTime - t0 : pos; },
     // 0, 1, 2… = 누르는 박. 지연 보정(설정)을 같이 뺀다
-    beat: function () { return (this.time() - song.firstBeatSec - ((L.settings && L.settings.offsetMs) || 0) / 1000) / this.bl; }
+    beat: function () { return (this.time() - song().firstBeatSec - ((L.settings && L.settings.offsetMs) || 0) / 1000) / this.bl; }
   };
 })();

@@ -31,7 +31,7 @@
 body:has(#village-ui:not(.hidden)) .tier-cycle { display: none !important; }
 
 /* 🧪 예전 부적 모드(테스트용) 버튼은 테스트 서버(gangsi-beta · localhost)에서만 — js/test_mode.js 가 html 에 gangsi-test 를 붙임 */
-html:not(.gangsi-test) details.old-mode { display: none; }
+html:not(.gangsi-test) details.old-mode, html:not(.gangsi-test) .test-only { display: none !important; }
 
 /* 위쪽 안내 줄: 폰에서 "…"으로 잘리지 않게 줄바꿈해서 전부 보이기 */
 .pq-tracker { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; line-height: 1.45; width: max-content; max-width: calc(100% - 24px); }

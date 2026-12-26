@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f1520" />
-  <title>이단 퇴마사 — 원귀 사냥</title>
+  <title>이단 퇴마사 — 명상수련</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
-  <link rel="stylesheet" href="./css/hunt.css?v=1" />
+  <link rel="stylesheet" href="./css/hunt.css?v=2" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=2" />
   <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-26zd";
+      var BUILD = "2026-12-26ze";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -33,27 +33,31 @@
   <button id="btn-pause" class="hunt-pause hidden" aria-label="멈춤">⏸</button>
 
   <section id="start-screen" class="screen ht">
-    <div class="ht-wrap">
+    <div id="locked" class="ht-wrap hidden"><h1>명상수련</h1><p class="ht-lock">아직 다스릴 원귀가 없어요.<br />마을에서 원귀를 만나 한 마리라도 <b>정화</b>하면 열려요.</p><a class="big-btn" href="./index.html?village=1">마을로 가기</a></div>
+    <div id="lobby" class="ht-wrap">
+      <div class="ht-lv">
+        <button type="button" data-go="-10">−10</button><button type="button" data-go="-1">◀</button>
+        <div><small>명상수련</small><b id="lv-num"></b><i id="lv-tier"></i></div>
+        <button type="button" data-go="1">▶</button><button type="button" data-go="10">+10</button>
+      </div>
       <div class="ht-foe"><img id="foe-face" alt="" /><div><h1 id="foe-name"></h1><p id="foe-sub"></p></div></div>
-      <ul class="ht-how">
-        <li><b>왼쪽</b> 끌어서 움직이기 <small>(컴퓨터: WASD · 방향키)</small></li>
-        <li><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡! <small>(스페이스)</small></li>
-        <li><b class="r">빨강</b> · <b class="y">금색</b> 구슬은 <b>꾹</b> 누르는 동안 적 사이를 튕겨 다녀요</li>
-        <li><b>1</b> 작은 사념체 → <b>2</b> 큰 사념체 → <b>3</b> 본체</li>
-      </ul>
-      <div class="ht-row"><b>음악</b><div id="song-pick" class="ht-pick"></div></div>
-      <div class="ht-row"><b>함께 싸울 동료 <small id="pet-count"></small></b><div id="pet-pick" class="ht-pets"></div></div>
-      <button id="btn-start" class="big-btn">▶ 시작</button>
+      <div class="ht-row"><b>두 곡 <small>누르면 다른 곡으로</small></b><div id="song-pick" class="ht-songs"></div></div>
+      <div class="ht-row"><b>동료 <small id="pet-count"></small></b><div id="pet-pick" class="ht-pets"></div><p id="kin" class="ht-kin"></p></div>
+      <button id="btn-start" class="big-btn">▶ 수련 시작</button>
       <p id="load-status" class="status"></p>
-      <div class="links"><a href="./index.html?village=1">← 마을</a></div>
+      <div class="links"><button type="button" class="ht-link" data-open="how">하는 법</button><button type="button" class="ht-link" data-open="book">조합표</button><a href="./index.html?village=1">← 마을</a></div>
     </div>
   </section>
+
+  <section id="sheet" class="screen ht-cards hidden"><div class="ht-wrap"><h1 id="sheet-title"></h1><div id="sheet-body"></div><button id="btn-sheet" class="big-btn">닫기</button></div></section>
 
   <section id="card-screen" class="screen ht-cards hidden"><div class="ht-wrap"><h1 id="card-title"></h1><div id="card-list"></div></div></section>
 
   <section id="pause-screen" class="screen ht-cards hidden"><div class="ht-wrap">
     <h1>잠깐 멈춤</h1>
+    <div id="build" class="ht-build"></div>
     <button id="btn-resume" class="big-btn">▶ 계속</button>
+    <button type="button" class="big-btn sub" data-open="book">조합표</button>
     <button id="btn-again" class="big-btn sub">↺ 처음부터</button>
     <button id="btn-leave" class="big-btn sub">마을로 나가기</button>
   </div></section>
@@ -63,7 +67,7 @@
       <div class="rs-head"><h1 id="result-title"></h1><div id="result-hero"></div></div>
       <div class="rs-side">
         <div id="result-body"></div>
-        <div class="rs-btns"><button id="btn-village-back" class="big-btn village-btn">마을로</button><button id="btn-retry" class="big-btn">↺ 다시 하기</button></div>
+        <div class="rs-btns"><button id="btn-village-back" class="big-btn village-btn">마을로</button><button id="btn-retry" class="big-btn">다음</button></div>
       </div>
     </div>
   </section>
@@ -83,14 +87,15 @@
   <script src="./js/data/spirits.js?v=13"></script>
   <script src="./js/data/pet_growth.js?v=1"></script>
   <script src="./js/data/hero.js?v=1"></script>
-  <script src="./js/hunt/hunt_music.js?v=2"></script>
-  <script src="./js/hunt/hunt_input.js?v=1"></script>
-  <script src="./js/hunt/hunt_rules.js?v=2"></script>
-  <script src="./js/hunt/hunt_fx.js?v=1"></script>
-  <script src="./js/hunt/hunt_sfx.js?v=1"></script>
-  <script src="./js/hunt/hunt_world.js?v=3"></script>
-  <script src="./js/hunt/hunt_draw.js?v=3"></script>
-  <script src="./js/hunt/hunt_reward.js?v=1"></script>
-  <script src="./js/hunt/hunt_main.js?v=2"></script>
+  <script src="./js/hunt/hunt_music.js?v=3"></script>
+  <script src="./js/hunt/hunt_input.js?v=2"></script>
+  <script src="./js/hunt/hunt_rules.js?v=3"></script>
+  <script src="./js/hunt/hunt_level.js?v=1"></script>
+  <script src="./js/hunt/hunt_fx.js?v=2"></script>
+  <script src="./js/hunt/hunt_sfx.js?v=2"></script>
+  <script src="./js/hunt/hunt_arts.js?v=1"></script>
+  <script src="./js/hunt/hunt_world.js?v=4"></script>
+  <script src="./js/hunt/hunt_draw.js?v=4"></script>
+  <script src="./js/hunt/hunt_main.js?v=3"></script>
 </body>
 </html>

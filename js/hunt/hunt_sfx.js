@@ -1,5 +1,5 @@
 /**
- * 원귀 사냥 효과음 (hunt_sfx) — Web Audio 로 코드 합성 (소리 파일 없음)
+ * 명상수련 효과음 (hunt_sfx) — Web Audio 로 코드 합성 (소리 파일 없음)
  * - 한 방 = 세 겹: 낮은 쿵(몸통) + 거친 퍽(가운데) + 날카로운 딱(위). 큰 한 방엔 울림이 더 붙음
  * - 큰 소리가 날 때 음악을 아주 잠깐 줄여서(H.music.duck) 타격이 앞으로 튀어나오게
  * - 같은 소리가 한꺼번에 몰리면 솎아 냄 (귀가 아프거나 폰이 느려지지 않게)
@@ -60,6 +60,17 @@
       tone(o, "triangle", f, 0, t, 0.002, 0.3, 0.26); tone(o, "sine", f * 2, 0, t, 0.002, 0.16, 0.3); if (gold) tone(o, "sine", f * 3, 0, t + 0.015, 0.002, 0.1, 0.3);
     },
     chainEnd: function (n) { var o = on(); if (!o) return; var t = o.c.currentTime; S.heavy(); [0, 2, 4, 5, 7].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.05 + i * 0.04, 0.003, 0.17, 0.45); }); if (n > 6) gong(o, t, 0.24, 147); },
+    art: function (el) { // 술법이 저절로 나갈 때
+      var o = on(); if (!o || rare(el, 0.1)) return; var t = o.c.currentTime;
+      if (el === "fire") { hiss(o, t, 0.03, 0.42, 0.34, "bandpass", 420, 1500, 0.8, true); thump(o, t, 0.45, 110, 0.2); }
+      else if (el === "ice") { [0, 0.03, 0.07].forEach(function (d, i) { tone(o, "sine", 2100 + i * 620, 0, t + d, 0.002, 0.14, 0.22); }); hiss(o, t, 0.002, 0.2, 0.1, "highpass", 6000); }
+      else { hiss(o, t, 0.001, 0.5, 0.05, "highpass", 3000); tone(o, "sawtooth", 1900, 90, t, 0.001, 0.26, 0.1, true); }
+    },
+    react: function (key) { // 속성 반응
+      var o = on(); if (!o || rare("react", 0.09)) return; var t = o.c.currentTime; H.music.duck(0.55, 0.12); thump(o, t, 1.1, 140, 0.26);
+      if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }
+      else { hiss(o, t, 0.001, 0.9, 0.14, "bandpass", 1600, 260, 0.7, true); tone(o, "sawtooth", 1300, 60, t, 0.001, 0.36, 0.2, true); }
+    },
     phase: function () { var o = on(); if (!o) return; var t = o.c.currentTime; S.heavy(); gong(o, t, 0.5, 98); hiss(o, t, 0.02, 0.24, 0.8, "bandpass", 2400, 300, 0.7); },
     roar: function () { // 본체가 기술을 준비함
       var o = on(); if (!o) return; var t = o.c.currentTime; tone(o, "sawtooth", 92, 46, t, 0.06, 0.55, 0.6, true); tone(o, "sawtooth", 97, 43, t, 0.08, 0.5, 0.65, true); hiss(o, t, 0.08, 0.35, 0.55, "bandpass", 480, 170, 1.6, true); tone(o, "sine", 640, 210, t, 0.05, 0.12, 0.5);

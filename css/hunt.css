@@ -1,4 +1,4 @@
-/* 원귀 사냥 (hunt.html) — 시작 · 카드 고르기 · 멈춤 */
+/* 명상수련 (hunt.html) — 시작 · 카드 고르기 · 멈춤 */
 body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
 #hunt-canvas { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
 .hidden { display: none !important; }
@@ -37,3 +37,21 @@ body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
   .ht .status { min-height: 0; }
   .ht-cards #card-list { flex-direction: row; } .ht-cards .ht-wrap { max-width: 760px; }
 }
+
+/* 단 고르기 · 두 곡 · 조합표 */
+.ht-lv { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ht-lv button { min-width: 48px; height: 46px; border-radius: 12px; border: 1px solid rgba(246, 226, 176, 0.35); background: rgba(10, 8, 20, 0.6); color: #f6e2b0; font-size: 15px; font-weight: 800; touch-action: manipulation; }
+.ht-lv button:disabled { opacity: 0.3; }
+.ht-lv div { flex: 1; text-align: center; line-height: 1.15; } .ht-lv small { display: block; font-size: 12px; color: #cabfa4; letter-spacing: 3px; } .ht-lv b { display: block; font-size: 34px; color: #ffd457; } .ht-lv i { font-style: normal; font-size: 14px; font-weight: 800; }
+.ht-songs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.ht-songs button { padding: 9px 8px; border-radius: 12px; border: 1px solid rgba(246, 226, 176, 0.3); background: rgba(10, 8, 20, 0.6); color: #f6e2b0; font-size: 13px; font-weight: 800; } .ht-songs small { display: block; font-size: 11px; color: #a99fb8; font-weight: 600; }
+.ht-pets button { position: relative; } .ht-pets em { position: absolute; left: 3px; top: 2px; min-width: 18px; border-radius: 5px; font: 900 11px/18px sans-serif; background: #5a241e; color: #ffd9a0; } .ht-pets button.lead { box-shadow: 0 0 10px rgba(255, 212, 87, 0.8); }
+.ht-kin { margin: 2px 0 0; font-size: 12px; color: #9fe4ff; min-height: 16px; }
+.ht-link { border: 0; background: none; color: #7fe0ff; font-size: 15px; padding: 10px 4px; }
+.ht-lock { color: #eadfc6; line-height: 1.7; } a.big-btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+#sheet { z-index: 12; background: #0c0a18; } #sheet .ht-wrap { max-height: 100%; display: flex; flex-direction: column; min-height: 0; } #sheet-body { text-align: left; flex: 0 1 auto; min-height: 80px; overflow-y: auto; -webkit-overflow-scrolling: touch; } #sheet .big-btn { flex: none; }
+.ht-rec { padding: 8px 11px; margin-bottom: 6px; border-radius: 11px; background: rgba(20, 14, 34, 0.9); font-size: 14px; color: #eadfc6; } .ht-rec b { color: #ffd457; } .ht-rec small { display: block; color: #b9adc9; font-size: 12px; margin-top: 2px; }
+.ht-rec h4 { margin: 0; } #sheet-body h4 { margin: 10px 0 6px; color: #9fe4ff; font-size: 14px; }
+.ht-build { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .ht-build span { padding: 5px 9px; border-radius: 8px; font-size: 13px; font-weight: 700; background: rgba(90, 36, 30, 0.9); color: #f6e2b0; } .ht-build span.w { background: rgba(40, 52, 80, 0.95); } .ht-build span.e { background: #ffd457; color: #3a1a08; }
+.ht-card.evo { border-color: #fff; background: linear-gradient(100deg, #b8791c, #6a2c10); box-shadow: 0 0 18px rgba(255, 212, 87, 0.7); } .ht-card em { display: block; margin-top: 5px; font-style: normal; font-size: 12px; color: #9fe4ff; } .ht-card.evo em, .ht-card.evo span, .ht-card.evo i { color: #fff3cf; }
+@media (orientation: landscape) and (max-height: 560px) { .ht-lv b { font-size: 24px; } }

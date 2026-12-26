@@ -1,113 +1,146 @@
 /**
- * 원귀 사냥 진행 (hunt_main) — 시작 화면 → 싸움 → 결과. hunt.html 에서 마지막에 불러온다
- * 주소: ?spirit=<대장 id> · ?low=<하급 id> · from=field(마을에서 옴) · &map=<지도>
- * 고른 음악과 동료는 지금 배틀과 같은 저장칸(gangsi_battle_setup_v2)을 같이 씀
+ * 명상수련 진행 (hunt_main) — 시작 화면(단 · 두 곡 · 동료) → 수련 → 결과 → 다음 단. hunt.html 에서 마지막에 불러온다
+ * 주소: ?lv=<단> · 테스트 서버에서만 ?spirit=<대장 id> 와 모든 단을 바로 해 볼 수 있음
  */
 (function () {
-  var H = window.GangsiHunt, L = window.GangsiLab, S = L.stage, B = S.battle, G = window.GangsiSpirits, R = L.rewards;
+  var H = window.GangsiHunt, L = window.GangsiLab, S = L.stage, B = S.battle, G = window.GangsiSpirits, R = L.rewards, X = H.rules, V = H.level, TEST = !!window.GANGSI_TEST;
   function $(id) { return document.getElementById(id); }
-  var q = new URLSearchParams(window.location.search), fromField = q.get("from") === "field", KEY = "gangsi_battle_setup_v2", MAX = 4;
+  var q = new URLSearchParams(window.location.search), MAX = 4, busy = false, last = 0, mute = 0, back = "";
   try { R.check(); } catch (e) {}
 
-  // 상대
-  var low = G.lowById(q.get("low")), sp = low || G.byId(q.get("spirit")) || G.next();
-  var foe = { id: sp.id, low: !!low, name: sp.name, color: sp.color, skills: sp.skills, song: sp.song, img: function (p) { return low ? G.lowImg(sp.id, p) : G.img(sp.id, p); } };
-  var setup = {};
-  try { setup = JSON.parse(window.localStorage.getItem(KEY) || "null") || {}; } catch (e) {}
+  // 다스릴 원귀: 정화한 원귀들. 테스트 서버에서 아직 없으면 각시탈로 해 봄
+  var POOL = V.pool(), one = TEST && G.byId(q.get("spirit")) ? V.mk(q.get("spirit")) : null;
+  if (!POOL.length && TEST) POOL = [V.mk("gaksital")];
+  if (!POOL.length && !one) { $("lobby").classList.add("hidden"); $("locked").classList.remove("hidden"); return; }
 
-  // 음악: 연 곡만. 그 원귀의 곡을 얻었으면 그 곡이 먼저
-  var TR = B.TRACKS.filter(function (t) { return t.song && S.SONGS[t.song] && (!t.locked || R.allSongs() || (t.needReward && R.has(t.needReward))); });
-  var own = foe.song && R.has("pet_" + foe.id) && TR.filter(function (t) { return t.song === foe.song; })[0];
-  var track = own || TR.filter(function (t) { return t.id === setup.main; })[0] || TR[0];
-  // 동료: 얻은 동료만
-  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"]].filter(function (p) { return R.has(p[1]); }).map(function (p) { return p[0]; })
-    .concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; })).filter(function (id) { return id !== foe.id && id !== "lw_" + foe.id; });
-  function unit(id) {
-    var u = B.UNITS[id], lo = id.indexOf("lw_") === 0 && G.lowById(id.slice(3)), bo = !u && !lo && G.byId(id), GR = window.GangsiGrowth;
-    var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5, theme = u ? u.theme : bo && bo.song && R.has("pet_" + id) ? bo.song : "ga"; // 시너지 곡 (정보창과 같은 규칙)
-    if (id === "mimi" && R.mimiSkin) spr = R.mimiSkin();
-    return { id: id, name: (u || lo || bo).name, syn: theme === track.id, heal: id === "mimi" ? 2 : id === "nabi" ? 1 : 0, atk: atk * GR.atkAt(GR.lv(id)) * (theme === track.id ? 1.2 : 1), icon: "./assets/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
+  var data = V.load(), lv = clampLv(+q.get("lv") || data.best + 1);
+  function clampLv(n) { return Math.max(1, Math.min(V.MAX, TEST ? n : data.best + 1, n)); }
+  function foeAt(n) { return one || POOL[(n - 1) % POOL.length]; }
+
+  // 노래: 연 곡만. 고르지 않았으면 단마다 돌아가며, 그 원귀의 곡을 얻었으면 둘째 곡으로
+  var SONGS = B.TRACKS.filter(function (t) { return t.song && S.SONGS[t.song] && (!t.locked || R.allSongs() || (t.needReward && R.has(t.needReward))); }).map(function (t) { return t.song; });
+  function two() {
+    var s = (data.songs || []).filter(function (x) { return SONGS.indexOf(x) >= 0; }); if (s.length === 2 && s[0] !== s[1]) return s;
+    var f = foeAt(lv), b = f.song && R.has("pet_" + f.id) && SONGS.indexOf(f.song) >= 0 ? f.song : SONGS[lv % SONGS.length], a = SONGS[(lv - 1) % SONGS.length];
+    return [a === b ? SONGS[(SONGS.indexOf(b) + 1) % SONGS.length] : a, b];
   }
-  var party = (Array.isArray(setup.party) ? setup.party : []).filter(function (id, i, a) { return ROSTER.indexOf(id) >= 0 && a.indexOf(id) === i; }).slice(0, MAX);
-  ROSTER.forEach(function (id) { if (party.length < MAX && party.indexOf(id) < 0) party.push(id); });
-  function save() { setup.main = track.id; setup.feel = setup.feel || "fire"; setup.party = party; try { window.localStorage.setItem(KEY, JSON.stringify(setup)); } catch (e) {} }
-  function expert() { return !low && G.expert(foe) && G.isWon(foe.id) && R.has("pet_" + foe.id) && track.song === foe.song; }
-  function first() { try { return !window.localStorage.getItem("gangsi_battle_won_v1"); } catch (e) { return false; } }
+  // 동료: 얻은 동료만
+  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"]].filter(function (p) { return R.has(p[1]); }).map(function (p) { return p[0]; }).concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; }));
+  function unit(id) {
+    var u = B.UNITS[id], lo = id.indexOf("lw_") === 0 && G.lowById(id.slice(3)), bo = !u && !lo && G.byId(id), GR = window.GangsiGrowth, tr = u && B.track(u.theme);
+    var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5, theme = u ? tr && tr.song : bo && bo.song && R.has("pet_" + id) ? bo.song : "gravity_anchor"; // 시너지 곡 (정보창과 같은 규칙)
+    if (id === "mimi" && R.mimiSkin) spr = R.mimiSkin();
+    return { id: id, name: (u || lo || bo).name, art: X.PET_ART[id], theme: theme, atk: atk * GR.atkAt(GR.lv(id)), icon: "./assets/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
+  }
+  function ok(id, i, a) { return ROSTER.indexOf(id) >= 0 && a.indexOf(id) === i; }
+  var party = (data.party || []).filter(ok).slice(0, MAX);
+  if (!data.party) party = ROSTER.slice(0, MAX);
+  function save() { data = V.load(); data.party = party; V.save(data); }
+
+  // 받침에 맞춰 "로 / 으로"
+  function ro(w) { var k = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return w + (k && k !== 8 ? "으로" : "로"); }
 
   // ---------- 시작 화면 ----------
   function lobby() {
-    $("foe-face").src = foe.img("portrait"); $("foe-face").style.borderColor = foe.color; $("foe-name").textContent = foe.name;
-    $("foe-sub").textContent = (expert() ? "익스퍼트 · " : first() ? "첫 싸움 · " : "쉬움 · ") + (low ? "하급 원귀" : "대장 원귀 · 이기면 정화돼서 동료");
+    var f = foeAt(lv), t = V.TIERS[V.tier(lv)], s = two(), nx = V.TIERS[V.tier(lv) + 1];
+    $("lv-num").textContent = lv + "단"; $("lv-tier").textContent = t.name + " · " + t.desc; $("lv-tier").style.color = "rgb(" + t.c + ")";
+    document.querySelectorAll("[data-go]").forEach(function (b) { b.disabled = clampLv(lv + +b.dataset.go) === lv; });
+    $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
+    $("foe-sub").textContent = "내공: 공격 +" + (data.best * 0.8).toFixed(1) + "%" + (nx ? " · 다음 진화 " + nx.at + "단" : "");
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
-    TR.forEach(function (t) {
-      var b = document.createElement("button"); b.textContent = "♪ " + t.title; b.className = t === track ? "on" : "";
-      b.onclick = function () { track = t; save(); lobby(); music(); }; $("song-pick").appendChild(b);
+    s.forEach(function (id, i) {
+      var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
+      b.onclick = function () { var k = SONGS.indexOf(id); do { k = (k + 1) % SONGS.length; } while (SONGS[k] === s[1 - i]); s[i] = SONGS[k]; data = V.load(); data.songs = s; V.save(data); lobby(); music(); };
+      $("song-pick").appendChild(b);
     });
     ROSTER.forEach(function (id) {
-      var u = unit(id), b = document.createElement("button"); b.innerHTML = '<img src="' + u.icon + '" alt="">' + (u.syn ? "♪ " : "") + u.name; b.className = party.indexOf(id) >= 0 ? "on" : "";
-      b.onclick = function () { var i = party.indexOf(id); if (i >= 0) party.splice(i, 1); else { if (party.length >= MAX) party.shift(); party.push(id); } save(); b.parentNode && lobby(); };
+      var u = unit(id), b = document.createElement("button"), n = party.indexOf(id); b.innerHTML = '<img src="' + u.icon + '" alt=""><em>' + X.ARTS[u.art].ic + "</em>" + (s.indexOf(u.theme) >= 0 ? "♪ " : "") + u.name; b.className = (n >= 0 ? "on" : "") + (n === 0 ? " lead" : "");
+      b.onclick = function () { var i = party.indexOf(id); if (i >= 0) party.splice(i, 1); else { if (party.length >= MAX) party.pop(); party.push(id); } save(); lobby(); };
       $("pet-pick").appendChild(b);
     });
-    if (!ROSTER.length) $("pet-pick").innerHTML = "<p>아직 동료가 없어요. 이단 혼자 싸워요.</p>";
-    $("pet-count").textContent = ROSTER.length ? party.length + "/" + MAX + " · ♪ = 이 음악이면 공격 +20%" : "";
+    if (!ROSTER.length) $("pet-pick").innerHTML = "<p>아직 동료가 없어요. 이단 혼자 수련해요.</p>";
+    $("pet-count").textContent = ROSTER.length ? party.length + "/" + MAX + " · ♪ = 그 곡에서 공격 +20%" : "";
+    var U = party.map(unit), kin = {}, k = []; U.forEach(function (u) { kin[u.art] = (kin[u.art] || 0) + 1; }); for (var a in kin) if (kin[a] > 1) k.push(X.ARTS[a].name + " 피해 +40%");
+    $("kin").textContent = U.length ? "선봉 " + U[0].name + ": " + ro(X.ARTS[U[0].art].name) + " 시작" + (k.length ? " · " + k.join(" · ") : "") : "";
   }
   var loading = null;
   function music() {
-    H.music.ready = false; H.music.set(track.song); $("load-status").textContent = "음악 불러오는 중…";
-    var me = (loading = H.music.load().then(function () { if (me === loading) $("load-status").textContent = ""; }, function (e) { if (me !== loading) return; loading = null; $("load-status").textContent = "음악을 못 불러왔어요. 시작을 다시 눌러 주세요. (" + e.message + ")"; throw e; }));
+    H.music.set(two()); $("load-status").textContent = "음악 불러오는 중…";
+    var me = (loading = H.music.load().then(function () { if (me === loading) $("load-status").textContent = ""; }, function (e) { if (me === loading) { loading = null; $("load-status").textContent = "음악을 못 불러왔어요. 시작을 다시 눌러 주세요. (" + e.message + ")"; } throw e; }));
     me.catch(function () {});
     return me;
   }
+  document.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { lv = clampLv(lv + +b.dataset.go); lobby(); music(); }; });
 
-  // ---------- 싸움 ----------
+  // 하는 법 · 조합표
+  function sheet(kind) {
+    var h = "", k;
+    function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>카드</b> 술법을 3단계까지 키우고 짝 수행을 얻으면 <b>조합 완성!</b></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>처음 깬 단마다 내공(공격 +0.8%)과 정수를 얻어요</small></div>';
+    else {
+      h = "<h4>진화 · 술법 3단계 + 짝 수행</h4>"; for (k in X.EVO) h += rec(X.ARTS[k].name + " + " + X.WAYS[X.EVO[k].way].name, X.EVO[k].name, X.EVO[k].desc);
+      h += "<h4>속성 반응 · 한 적에게 두 속성이 겹치면</h4>" + rec("불 + 얼음", X.REACT["fire+ice"].name, X.REACT["fire+ice"].desc) + rec("얼음 + 번개", X.REACT["bolt+ice"].name, X.REACT["bolt+ice"].desc) + rec("불 + 번개", X.REACT["bolt+fire"].name, X.REACT["bolt+fire"].desc);
+      h += "<h4>동료</h4>" + '<div class="ht-rec">맨 앞 <b>선봉</b>의 술법을 가지고 시작해요</div><div class="ht-rec">같은 술법 동료가 <b>둘 이상</b>이면 그 술법 피해 +40%</div>';
+    }
+    $("sheet-title").textContent = kind === "how" ? "하는 법" : "조합표"; $("sheet-body").innerHTML = h; $("sheet-body").scrollTop = 0; $("sheet").classList.remove("hidden");
+  }
+  document.querySelectorAll("[data-open]").forEach(function (b) { b.onclick = function () { sheet(b.dataset.open); }; });
+  $("btn-sheet").onclick = function () { $("sheet").classList.add("hidden"); };
+
+  // ---------- 수련 ----------
   // 느린 폰: 1초쯤 재어 보고 버벅이면 그림을 조금 성기게. 그래도 안 빨라지면(절전 모드처럼 원래 30장인 화면) 되돌림
-  var ft = [], step = 0, before = 0;
+  var ft = [], pstep = 0, before = 0;
   function pace(ms) {
-    if (step > 2 || ms > 200) return;
+    if (pstep > 2 || ms > 200) return;
     ft.push(ms); if (ft.length < 60) return;
     var a = ft.sort(function (x, y) { return x - y; })[30]; ft = [];
-    if (step === 0) { if (a > 23) { before = a; step = 1; H.draw.quality(1.35); } }
-    else if (step === 1) { if (a > before * 0.85) { step = 3; H.draw.quality(2); } else if (a > 23) { step = 2; H.draw.quality(1); } else step = 3; }
-    else step = 3;
+    if (pstep === 0) { if (a > 23) { before = a; pstep = 1; H.draw.quality(1.35); } }
+    else if (pstep === 1) { if (a > before * 0.85) { pstep = 3; H.draw.quality(2); } else if (a > 23) { pstep = 2; H.draw.quality(1); } else pstep = 3; }
+    else pstep = 3;
   }
-  var busy = false, last = 0, mute = 0;
   H.state = "lobby";
   function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); }
   function begin() {
     if (busy) return; busy = true;
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
-    var cfg = { kind: low ? "low" : "boss", foe: foe, party: party.map(unit), first: first(), expert: expert() };
-    $("btn-start").disabled = true;
-    (H.music.ready ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
-      busy = false; $("btn-start").disabled = false;
+    var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), inner: V.power(data.best) };
+    if (TEST && lv > data.best + 1) cfg.inner = V.power(lv - 1); // 시험으로 건너뛴 단은 거기까지 깬 셈 치고
+    $("btn-start").disabled = $("btn-retry").disabled = true;
+    (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
+      busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
       H.input.clear(); H.world.start(cfg); H.music.start(); last = 0; H.state = "play"; screen("");
-      H.banner("1페이즈 · 작은 사념체", foe.color);
-    }, function () { busy = false; $("btn-start").disabled = false; });
+      var t = V.TIERS[st.tier]; H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
+    }, function () { busy = false; $("btn-start").disabled = $("btn-retry").disabled = false; toLobby(); });
   }
   function hold(state, id) { H.state = state; H.input.clear(); H.music.pause(); if (id) screen(id); }
   function go() { L.audio.getContext().resume(); H.music.resume(); last = 0; H.state = "play"; screen(""); }
   H.onLevel = function (cards) {
     if (H.W.chain) H.release();
-    hold("card", "card-screen"); $("card-title").textContent = "Lv." + H.W.lv + " · 하나 고르기"; $("card-list").innerHTML = "";
+    hold("card", "card-screen"); $("card-title").textContent = "깨달음 " + H.W.lv + " · 하나 고르기"; $("card-list").innerHTML = "";
     var at = performance.now();
     cards.forEach(function (c) {
-      var b = document.createElement("button"), n = H.world.level(c.id); b.className = "ht-card";
-      b.innerHTML = "<i>" + (c.id === "heal" ? "" : "Lv." + (n + 1)) + "</i><b>" + c.name + "</b><span>" + c.desc + "</span>";
-      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.world.pick(c.id); H.sfx.pick(); go(); }; // 박자 누르던 손에 잘못 눌리지 않게
+      var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : "");
+      b.innerHTML = "<i>" + c.tag + "</i><b>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "");
+      b.onclick = function () { if (performance.now() - at < 350 || H.state !== "card") return; H.sfx.pick(); go(); H.arts.pick(c); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
     });
   };
-  function pause() { if (H.state === "play" && !H.W.over) hold("pause", "pause-screen"); }
+  function pause() {
+    if (H.state !== "play" || H.W.over) return;
+    hold("pause", "pause-screen"); $("build").innerHTML = H.arts.list().map(function (a) { return '<span class="' + (a[2] ? "e" : a[4] ? "" : "w") + '">' + a[3] + (a[2] ? "" : " " + a[1]) + "</span>"; }).join("");
+  }
 
   function finish() {
-    var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS;
+    var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS, f = W.cfg.foe;
     H.state = "result"; H.input.clear();
-    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, rw = win ? H.reward(foe, fromField) : { gifts: [] };
-    $("result-title").textContent = win ? "승리!" : "패배…";
-    $("result-hero").innerHTML = (rw.fresh ? '<img class="rs-face big" src="' + foe.img("full") + '" alt="">' : "") + '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + foe.img("portrait") + '" alt=""><div class="rs-res">' + (win ? "WIN" : "LOSE") + '</div><div class="rs-how">' + (win ? foe.name + " 본체 정화!" : W.phase + "페이즈에서 이단이 쓰러짐") + "</div></div>";
-    var m = Math.floor(W.t / 60), tiles = [["정화한 사념체", W.kills - (win ? 1 : 0)], ["정확도", acc + "%"], ["최고 콤보", W.best], ["걸린 시간", m + ":" + ("0" + Math.floor(W.t % 60)).slice(-2)], ["단계", "Lv." + W.lv], ["남은 체력", Math.ceil(W.hp)]];
-    $("result-body").innerHTML = (rw.gifts.length ? '<div class="rs-gifts">' + rw.gifts.map(function (g) { return '<span class="rs-chip ' + g[0] + '">' + g[1] + "</span>"; }).join("") + "</div>" : "") +
+    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, gifts = win ? V.clear(lv) : [];
+    data = V.load(); back = win && lv < V.MAX ? "next" : "again";
+    $("result-title").textContent = lv + "단 " + (win ? "다스림 완료!" : "실패…");
+    $("result-hero").innerHTML = '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + f.img("portrait") + '" alt=""><div class="rs-res">' + (win ? "CLEAR" : "FAIL") + '</div><div class="rs-how">' + (win ? f.name + "의 마음이 가라앉았어요" : (W.phase > 2 ? "본체" : W.phase > 1 ? "큰 사념체" : "작은 사념체") + " 앞에서 이단이 쓰러짐") + "</div></div>";
+    var m = Math.floor(W.t / 60), tiles = [["다스린 수", W.kills], ["정확도", acc + "%"], ["최고 콤보", W.best], ["걸린 시간", m + ":" + ("0" + Math.floor(W.t % 60)).slice(-2)], ["조합 완성", W.evos + "개"], ["속성 반응", W.reacts + "번"]];
+    $("result-body").innerHTML = (gifts.length ? '<div class="rs-gifts">' + gifts.map(function (g) { return '<span class="rs-chip ' + g[0] + '">' + g[1] + "</span>"; }).join("") + "</div>" : "") +
       '<div class="rs-tiles">' + tiles.map(function (t) { return '<div class="rs-tile"><b>' + t[1] + "</b><span>" + t[0] + "</span></div>"; }).join("") + "</div>";
+    $("btn-retry").textContent = back === "next" ? "▶ " + (lv + 1) + "단" : "↺ 다시"; $("btn-village-back").textContent = "준비 화면";
     screen("result-screen"); H.music.stop();
   }
 
@@ -117,15 +150,17 @@
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; if (last) pace(now - last); last = now;
     // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로
     if (L.audio.getContext().state !== "running") { mute += dt; L.audio.getContext().resume(); if (mute > 1.2) { mute = 0; pause(); return; } } else mute = 0;
-    try { H.world.step(H.fx.time(dt)); H.draw.frame(H.W, dt); } catch (e) { $("load-status").textContent = "오류: " + e.message; throw e; }
+    H.world.step(H.fx.time(dt)); H.draw.frame(H.W, dt);
     if (H.W.over && H.W.endT > 2 && H.state === "play") finish();
   }
-  function leave() { window.location.href = "./index.html?village=1"; }
+  function toLobby() { H.state = "lobby"; screen("start-screen"); lobby(); music(); }
 
-  $("btn-start").onclick = begin; $("btn-retry").onclick = function () { screen("start-screen"); H.state = "lobby"; lobby(); }; $("btn-again").onclick = begin;
-  $("btn-resume").onclick = go; $("btn-pause").onclick = pause; $("btn-leave").onclick = $("btn-village-back").onclick = leave;
+  $("btn-start").onclick = begin; $("btn-again").onclick = begin;
+  $("btn-retry").onclick = function () { if (busy) return; if (back === "next") { back = "again"; lv = clampLv(lv + 1); lobby(); music(); } begin(); };
+  $("btn-village-back").onclick = function () { if (back === "next") lv = clampLv(lv + 1); back = ""; toLobby(); };
+  $("btn-resume").onclick = go; $("btn-pause").onclick = pause; $("btn-leave").onclick = function () { window.location.href = "./index.html?village=1"; };
   document.addEventListener("visibilitychange", function () { if (document.hidden) pause(); });
-  window.addEventListener("keydown", function (e) { if (e.code === "Escape") { if (H.state === "play") pause(); else if (H.state === "pause") go(); } });
+  window.addEventListener("keydown", function (e) { if (e.code === "Escape") { if (!$("sheet").classList.contains("hidden")) $("sheet").classList.add("hidden"); else if (H.state === "play") pause(); else if (H.state === "pause") go(); } });
   H.draw.init($("hunt-canvas")); H.input.attach($("hunt-canvas")); H.draw.rest();
   lobby(); music(); requestAnimationFrame(frame);
 })();
