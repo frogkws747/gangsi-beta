@@ -31,6 +31,7 @@
     kick: function (x, y, n) { if (calm) return; var m = Math.hypot(x, y) || 1; kx = Math.max(-26, Math.min(26, kx + x / m * n)); ky = Math.max(-26, Math.min(26, ky + y / m * n)); },
     punch: function (n) { if (!calm) zoom = Math.max(zoom, n); },
     shake: function (n) { if (!calm) shk = Math.max(shk, n); },
+    state: function () { return { B: B, P: P }; }, // 도트 그림(hunt_pxart.js)이 읽어 감
     cam: function () { return { x: kx + (Math.random() - 0.5) * shk, y: ky + (Math.random() - 0.5) * shk, z: 1 + zoom }; },
     frame: function (kind, c, gap) {
       if (kind === "heavy") { if (T - lastHeavy < (gap || 0.55)) kind = "line"; else lastHeavy = T; }

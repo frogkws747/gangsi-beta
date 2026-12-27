@@ -52,6 +52,7 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
     K = window.GangsiFit ? window.GangsiFit.k : 1;
     S = w > h ? h / 540 : w / 400; if (h / S > 900) S = h / 900; // 아주 길쭉한 화면은 조금 키움
+    if (H.px && H.px.on) { dpr = H.px.fit(S, dpr, dpr === (window.devicePixelRatio || 1)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     H.view = { w: w / S, h: h / S };
   }
   function orbSeat() { var r = 52 * K; return { x: w - r - 26 * K, y: h - r - (w > h ? 26 : 74) * K, r: r }; }
@@ -119,7 +120,7 @@
     else if (W.moving && (W.face === "left" || W.face === "right")) { im = pic(chr("kim_idan_walk_right_" + Math.floor(W.walk * 20) % 17)) || pic(chr("kim_idan_right")); if (im) stand(im, W.x, W.y, hh, W.face === "left"); }
     else { im = pic(chr("kim_idan_" + (W.face === "up" ? "back" : W.face === "down" ? "front" : W.face))); if (im) stand(im, W.x, W.y - (W.moving ? Math.abs(Math.sin(W.walk * 11)) * 5 : 0), hh, false, lose ? Math.min(1.3, W.endT * 2.4) : W.moving ? Math.sin(W.walk * 11) * 0.04 : 0); }
     g.globalAlpha = 1;
-    var ILL = H.minion.ILL, ix = 0; for (var id in ILL) if (H.minion.has(id)) { g.fillStyle = "rgb(" + ILL[id].c + ")"; g.fillRect(W.x - 24 + ix * 17, W.y + 17, 15, 15); g.font = "900 11px sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText({ slow: "느", weak: "약", root: "묶" }[id], W.x - 16.5 + ix * 17, W.y + 28.5); ix++; }
+    ills(W);
     var p = W.hp / W.max; g.fillStyle = "rgba(0,0,0,0.6)"; g.fillRect(W.x - 24, W.y + 8, 48, 6); g.fillStyle = p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a"; g.fillRect(W.x - 23, W.y + 9, 46 * p, 4);
   }
   function drawPet(W, p) {
@@ -153,7 +154,12 @@
     tile = tile || document.createElement("canvas"); tile.width = tile.height = n; tile._of = floor; tile._q = q;
     var t = tile.getContext("2d", { alpha: false }); t.imageSmoothingQuality = "high"; t.drawImage(floor, 0, 0, n, n); return tile;
   }
+  // 이계(도트)일 때의 글자: 피해 숫자 · 상태 이름은 또렷한 글씨로
+  function ills(W) { var ILL = H.minion.ILL, ix = 0; for (var id in ILL) if (H.minion.has(id)) { g.fillStyle = "rgb(" + ILL[id].c + ")"; g.fillRect(W.x - 24 + ix * 17, W.y + 17, 15, 15); g.font = "900 11px sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText({ slow: "느", weak: "약", root: "묶" }[id], W.x - 16.5 + ix * 17, W.y + 28.5); ix++; } }
+  function word(p) { var a = 1 - p.t / p.max; g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, (p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22), p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")"); g.globalAlpha = 1; }
+  function words(W) { ills(W); W.fx.forEach(function (p) { if (p.k === "text") word(p); }); }
   function world(W) {
+    if (H.px && H.px.on) { H.px.world(g, W, { w: w, h: h, dpr: dpr, S: S, words: words }); H.fx.screen(g, w, h); return; }
     var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, v = H.view, N = 480;
     g.save(); g.scale(S, S); g.translate(v.w / 2, v.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy);
     var x0 = Math.floor((ox - v.w / 2) / N) * N, y0 = Math.floor((oy - v.h / 2) / N) * N, x, y;
@@ -190,7 +196,7 @@
       else if (p.k === "ring") { g.strokeStyle = "rgba(" + p.c + "," + a + ")"; g.lineWidth = 4 * a + 1; g.beginPath(); g.arc(p.x, p.y, p.r * (1.1 - a * a), 0, TAU); g.stroke(); }
       else if (p.k === "soul") { var r = p.r * (1 + p.t); g.globalAlpha = a; g.drawImage(glow("255,240,190"), p.x - r, p.y - p.t * 70 - r, r * 2, r * 2); var gone = p.h && !p.boss && X.THOUGHT[W.cfg.foe.id] && pic(thought(W.cfg.foe.id, "fade")); if (gone) drift(gone, p.x, p.y + p.h * 0.4 - p.t * 46, p.h, p.right); g.globalAlpha = 1; }
       else if (p.k === "path") trail(p.pts, p.c, a, W.t);
-      else if (p.k === "text") { g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, (p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22), p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")"); g.globalAlpha = 1; }
+      else if (p.k === "text") word(p);
     });
     g.restore();
     if (!edge || edge.w !== w || edge.h !== h) { // 가장자리 어둠: 화면 크기가 바뀔 때만 새로 만듦
@@ -258,18 +264,25 @@
 
   H.banner = function (t, c, small) { note = { text: t, c: c || "#ffd457", t: 0, max: small ? 1.1 : 2, small: small }; };
   H.onOrb = function (c, p) { orbPop = 1; for (var i = 0, n = p > 1.1 ? 16 : 9; i < n; i++) orbSp.push({ a: (i + Math.random() * 0.7) / n * TAU, d: 0.5 + Math.random() * 0.7 * p, w: 3 + Math.random() * 4, c: i % 3 ? c : "255,255,255", t: 0, max: 0.2 + Math.random() * 0.14 }); };
+  function load(cfg) {
+    var a = [chr("kim_idan_portrait"), "./assets/ui/disc_taeguk.webp?v=1"].concat(cfg.party.map(function (p) { return p.icon; }));
+    if (!(H.px && H.px.on)) { // 도트 그림을 못 불러왔을 때만 예전 그림으로
+      floor = makeFloor(rgb(cfg.foe.color));
+      var poses = ["front", "back", "left", "right", "action", "action2"]; a = a.concat(poses.map(cfg.foe.img), cfg.foe2 ? poses.map(cfg.foe2.img) : [], [].concat.apply([], (cfg.team || []).map(function (t) { return poses.slice(0, 5).map(t.img); })), X.THOUGHT[cfg.foe.id] && !cfg.foe.low ? X.POSES.map(function (p) { return thought(cfg.foe.id, p); }) : [], ["front", "back", "left", "right", "cast"].map(function (p) { return chr("kim_idan_" + p); }));
+      for (var i = 0; i < 17; i++) a.push(chr("kim_idan_walk_right_" + i));
+      cfg.party.forEach(function (p) { a.push(p.pose("left"), p.pose("right")); });
+    }
+    a.forEach(pic);
+    return Promise.all(a.map(function (s) { var m = IMG[s]; return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () { // 풀어 놓기까지 끝내고 시작 (첫 장면에서 풀면 멈칫함)
+      return Promise.all(a.map(function (s) { var m = IMG[s]; return m.decode && m.naturalWidth ? m.decode().catch(function () {}) : 0; }));
+    });
+  }
+
   H.draw = {
     init: function (canvas) { cv = canvas; g = cv.getContext("2d", { alpha: false }); size(); window.addEventListener("resize", size); },
     // 싸우기 전에 필요한 그림을 미리 부름
     ready: function (cfg) {
-      floor = makeFloor(rgb(cfg.foe.color)); note = null;
-      var poses = ["front", "back", "left", "right", "action", "action2"], a = poses.map(cfg.foe.img).concat(cfg.foe2 ? poses.map(cfg.foe2.img) : [], [].concat.apply([], (cfg.team || []).map(function (t) { return poses.slice(0, 5).map(t.img); })), X.THOUGHT[cfg.foe.id] && !cfg.foe.low ? X.POSES.map(function (p) { return thought(cfg.foe.id, p); }) : [], ["front", "back", "left", "right", "cast", "portrait"].map(function (p) { return chr("kim_idan_" + p); }), "./assets/ui/disc_taeguk.webp?v=1");
-      for (var i = 0; i < 17; i++) a.push(chr("kim_idan_walk_right_" + i));
-      cfg.party.forEach(function (p) { a.push(p.icon, p.pose("left"), p.pose("right")); });
-      a.forEach(pic);
-      return Promise.all(a.map(function (s) { var m = IMG[s]; return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () { // 풀어 놓기까지 끝내고 시작 (첫 장면에서 풀면 멈칫함)
-        return Promise.all(a.map(function (s) { var m = IMG[s]; return m.decode && m.naturalWidth ? m.decode().catch(function () {}) : 0; }));
-      });
+      note = null; return (H.px ? H.px.ready(cfg) : Promise.resolve()).then(function () { size(); return load(cfg); });
     },
     frame: function (W, dt) {
       if (note) note.t += dt; orbPop = Math.max(0, orbPop - dt * 5); orbSp = orbSp.filter(function (p) { return (p.t += dt) < p.max; });

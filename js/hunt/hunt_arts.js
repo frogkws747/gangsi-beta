@@ -26,6 +26,7 @@
     W.reacts++;
     W.fx.push({ k: "text", x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 });
     H.fx.burst(x, y, R.c, 1.6); H.fx.stop(0.045); H.fx.shake(6); H.sfx.react(key);
+    if (key !== "fire+ice" && H.px && H.px.on) show({ k: key === "bolt+ice" ? "shatter" : "blast", x: x, y: y, max: 0.5 });
     if (key === "bolt+ice") H.world.hurt(f, d * 3, R.c, 0, 0, true);
     else if (key === "fire+ice") { show({ k: "steam", x: x, y: y, r: 100, c: R.c }); near(9999).forEach(function (o) { if (Math.hypot(o.x - f.x, o.y - f.y) < 100 + o.r) H.world.hurt(o, d * 1.4, R.c, o.x - f.x, o.y - f.y, true); }); }
     else near(9999).filter(function (o) { return o !== f && Math.hypot(o.x - f.x, o.y - f.y) < 230; }).slice(0, 4).concat(f).forEach(function (o) { if (o !== f) show({ k: "bolt", a: [x, y], b: [o.x, o.y - o.h * 0.45], c: R.c, max: 0.25 }); H.world.hurt(o, d * 1.2, R.c, o.x - f.x, o.y - f.y, true); });
@@ -43,13 +44,13 @@
     if ((S = stat("ice")).L && due("ice", S, 3)) {
       R = (S.evo ? 300 : 240) * S.size; F = near(R).slice(0, S.evo ? 99 : 4 + S.num); i = dmg("ice", (S.evo ? 0.62 : 0.55) * S.dmg);
       if (F.length) H.sfx.art("ice"); if (S.evo) show({ k: "snow", r: R, max: 0.6 });
-      F.forEach(function (f) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.5 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
+      F.forEach(function (f, n) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.6, lo: S.evo && n < 3 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
     }
     if ((S = stat("bolt")).L && due("bolt", S, S.evo ? 1 : 2)) {
       F = near(320); a = dmg("bolt", (S.evo ? 0.62 : 0.85) * S.dmg); if (F.length) H.sfx.art("bolt");
       for (i = 0, t = 2 + S.num + (S.evo && perfect ? 3 : 0); i < t && F.length; i++) {
         var f = F.splice(Math.floor(Math.random() * F.length), 1)[0], y = f.y - f.h * 0.4;
-        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: 0.22, wide: S.evo }); H.world.hurt(f, a, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", a);
+        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: H.px && H.px.on ? 0.4 : 0.22, wide: S.evo, gy: f.y }); H.world.hurt(f, a, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", a);
         R = 30 * S.size; show({ k: "spark", x: f.x, y: f.y, r: R, max: 0.25 });
         W.foes.forEach(function (o) { if (o !== f && !o.dead && Math.hypot(o.x - f.x, o.y - f.y) < R + o.r) H.world.hurt(o, a * 0.5, X.ARTS.bolt.c, o.x - f.x, o.y - f.y, true); });
       }
@@ -59,7 +60,7 @@
       for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: S.evo ? 3.2 : 2.3, hit: 0, k: (S.evo ? 0.5 : 0.42) * S.dmg }); }
     }
     if ((S = stat("bell")).L && due("bell", S, S.evo ? 4 : 8)) {
-      R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7 }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
+      R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7, evo: S.evo }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
       F.forEach(function (o) { if (!o.boss) { o.vx *= 3; o.vy *= 3; o.stun = Math.max(o.stun || 0, 0.5); } });
       if (S.evo) W.bad = W.bad.filter(function (b) { return Math.hypot(b.x - W.x, b.y - W.y) > R; });
     }
@@ -139,6 +140,7 @@
   H.arts = {
     reset: function (w) { W = w; A = []; T = []; Z = []; ang = beadHit = 0; W.tick = {}; H.cards.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
       w.cfg.party.forEach(function (p, i) { if (!p.art) return; W.kin[p.art] = (W.kin[p.art] || 0) + 1; if (!i) W.art[p.art] = 1; }); },
+    state: function () { var S = stat("bead"); return { A: A, T: T, Z: Z, ang: ang, S: S, n: beads(S), R: beadR(S) }; }, // 도트 그림(hunt_pxart.js)이 읽어 감
     stat: stat, beat: beat, step: step, mark: mark, cards: H.cards.draw, pick: H.cards.pick, list: H.cards.list, under: under, over: over,
     ward: function () { return stat("seal").evo ? 0.8 : 1; } // 금강결계 안: 받는 피해 -20%
   };

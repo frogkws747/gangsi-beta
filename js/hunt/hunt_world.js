@@ -126,7 +126,7 @@
   }
   function splash(x, y, d, not, c, boom) {
     var n = lvOf("burst"), R = Math.max(boom || 0, n ? 34 + n * 14 : 0); if (!R) return;
-    W.fx.push({ k: "ring", x: x, y: y, r: R, c: c, t: 0, max: 0.25 });
+    W.fx.push({ k: "ring", x: x, y: y, r: R, c: c, t: 0, max: boom && H.px && H.px.on ? 0.42 : 0.25, boom: !!boom });
     W.foes.slice().forEach(function (f) { if (f !== not && !f.dead && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < R + f.r) hurt(f, d * (boom ? 0.6 : 0.4), c, f.x - x, f.y - y, true); });
   }
   function spray(x, y, c, n) { while (n-- > 0) { var a = Math.random() * TAU, s = rnd(30, 150); W.fx.push({ k: "dot", x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c: c, t: 0, max: rnd(0.25, 0.5), r: rnd(1.5, 3.2) }); } }
@@ -136,11 +136,11 @@
     }
     f.dead = true; W.kills++; drop(f);
     if (f.boss && W.bosses.some(function (o) { return !o.dead; })) { // 쌍혼: 하나가 먼저 가라앉음
-      H.sfx.heavy(); H.fx.frame("heavy", rgbOf(f.foe.color)); H.fx.stop(0.14); H.fx.shake(16); H.fx.burst(f.x, f.y - f.h * 0.45, "255,225,140", 3); W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.9, h: f.h, boss: 1 }); return;
+      H.sfx.heavy(); H.fx.frame("heavy", rgbOf(f.foe.color)); H.fx.stop(0.14); H.fx.shake(16); H.fx.burst(f.x, f.y - f.h * 0.45, "255,225,140", 3); W.fx.push({ k: "soul", f: f, x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.9, h: f.h, boss: 1 }); return;
     }
-    W.fx.push({ k: "soul", x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.7, h: f.h, boss: f.boss, vx: ux * (f.boss ? 30 : 190), vy: uy * (f.boss ? 30 : 150), right: f.right }); // 빛이 되어 올라감 (정화)
+    W.fx.push({ k: "soul", f: f, x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.7, h: f.h, boss: f.boss, vx: ux * (f.boss ? 30 : 190), vy: uy * (f.boss ? 30 : 150), right: f.right }); // 빛이 되어 올라감 (정화)
     spray(f.x, f.y - f.h * 0.4, "255,236,176", f.boss ? 40 : 6);
-    if (f.boss) { W.over = "win"; W.endT = 0; H.fx.stop(0.2); H.fx.slow(1.1, 0.28); H.fx.frame("heavy", rgbOf(W.cfg.foe.color)); H.fx.punch(0.16); H.fx.shake(24); H.fx.burst(f.x, f.y - f.h * 0.45, "255,225,140", 4.2); H.buzz([60, 30, 120]); W.bad = []; W.foes.forEach(function (o) { if (!o.dead) { o.dead = true; W.fx.push({ k: "soul", x: o.x, y: o.y - o.h * 0.4, r: o.r, t: 0, max: 0.9, h: o.h, right: o.right }); } }); H.sfx.win(); return; }
+    if (f.boss) { W.over = "win"; W.endT = 0; H.fx.stop(0.2); H.fx.slow(1.1, 0.28); H.fx.frame("heavy", rgbOf(W.cfg.foe.color)); H.fx.punch(0.16); H.fx.shake(24); H.fx.burst(f.x, f.y - f.h * 0.45, "255,225,140", 4.2); H.buzz([60, 30, 120]); W.bad = []; W.foes.forEach(function (o) { if (!o.dead) { o.dead = true; W.fx.push({ k: "soul", f: o, x: o.x, y: o.y - o.h * 0.4, r: o.r, t: 0, max: 0.9, h: o.h, right: o.right }); } }); H.sfx.win(); return; }
     H.sfx.kill(f.kind === "big");
     if (f.kind === "big") { H.sfx.heavy(); H.fx.frame("heavy", c, 1.6); H.fx.stop(0.085); H.fx.shake(9); H.fx.punch(0.045); H.fx.burst(f.x, f.y - f.h * 0.45, "255,236,176", 1.7); H.buzz(35); }
     if (f.kind === "big" && W.st.tr.split) for (var sp = -1; sp < 2; sp += 2) { var s2 = put("small"); s2.x = f.x + sp * 18; s2.y = f.y; s2.vx = sp * 160; s2.vy = 0; }
