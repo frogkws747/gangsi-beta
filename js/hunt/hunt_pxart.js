@@ -108,7 +108,8 @@
   };
   // 날아가는 부적
   art.shot = function (W, s) {
-    var x = ax(s.x), y = ay(s.y), a = Math.atan2(s.vy, s.vx), big = s.pierce > 20 || s.r >= 28 && !s.home && !s.boom, base = hue(s.c), nm = big ? "t_gold" : s.boom ? "t_octa" : s.home && s.max > 2 ? "t_soul" : "t_" + ({ gold: "blue", red: "purple" }[base] || base), z = Math.max(1, Math.round(s.r / (big ? 30 : 13) * 4) / 4) * Math.min(1, 0.5 + s.t * 6);
+    if (s.lift && s.t < P.ki.gather) return;
+    var x = ax(s.x), y = ay(s.y - (s.lift || 0) * Math.max(0, 1 - s.t / 0.26)), a = Math.atan2(s.vy, s.vx), big = s.pierce > 20 || s.r >= 28 && !s.home && !s.boom, base = hue(s.c), nm = big ? "t_gold" : s.boom ? "t_octa" : s.home && s.max > 2 ? "t_soul" : "t_" + ({ gold: "blue", red: "purple" }[base] || base), z = Math.max(1, Math.round(s.r / (big ? 30 : 13) * 4) / 4) * Math.min(1, 0.5 + s.t * 6);
     P.light(s.c, x, y, big ? 40 : 20, 0.45); var left = Math.abs(a) > TAU / 4 + 0.01, d = Math.max(-4, Math.min(4, Math.round((left ? (a > 0 ? TAU / 2 - a : -TAU / 2 - a) : a) / TAU * 16))); // 아홉 방향 그림 (왼쪽은 뒤집음)
     P.fx(nm, (d + 4) * 4 + (Math.floor(W.t * 12) & 3), x, y, false, z, left);
   };

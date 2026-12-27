@@ -15,7 +15,7 @@
   function good(n) { var i = IM[n]; return !!(i && i.complete && i.naturalWidth); }
   // 이번 판에 필요한 그림을 부름. 하나라도 없으면 예전 그림으로 (P.on = false)
   P.ready = function (cfg) {
-    var a = ["fx", "floor", "land", "idan", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
+    var a = ["fx", "floor", "land", "idan", "idan_ki", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
     (cfg.team || []).forEach(function (t) { a.push("lw_" + t.id + "_mini"); }); cfg.party.forEach(function (p) { p.px = petOf(p); a.push(p.px); });
     SIL = {}; BAG.clear(); P.on = false;
     if (P.off || a.some(function (n) { return n !== "fx" && n !== "floor" && n !== "land" && !D.chars[n]; })) return Promise.resolve();

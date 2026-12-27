@@ -63,10 +63,10 @@
     var x = ax(W.x), y = ay(W.y), left = W.face === "left", side = left || W.face === "right", n = "front", o = { flip: side && left };
     if (W.over === "lose") return; // 쓰러질 때는 맨 앞에서 P.fall (hunt_pxsoul.js)
     P.shadow(x, y, 12); if (W.safe > 0 && Math.floor(W.t * 16) % 2) P.q.globalAlpha = 0.45;
-    if (W.cast > 0 || W.chain) { n = "cast"; o.flip = left; }
+    if (P.ki.on(W)) { P.ki.me(W, x, y + 1); n = ""; } // 공격: 기공 자세 (hunt_pxki.js)
     else if (W.moving) n = side ? "side" + Math.floor(W.walk * 20) % 17 : (W.face === "up" ? "up" : "down") + Math.floor(W.walk * 9.4) % 8;
     else n = side ? "right" : W.face === "up" ? "back" : "front";
-    P.chr("idan", n, x, y + 1, o); P.q.globalAlpha = 1;
+    if (n) P.chr("idan", n, x, y + 1, o); P.q.globalAlpha = 1;
     var p = W.hp / W.max; bar(x, y + 6, 32, p, p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a");
   }
   function drawPet(W, p) {
@@ -104,7 +104,7 @@
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { drawFoe(W, f); }]); else if (!f.px) f.px = pick(W, f); });
     W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); A.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y));
+    W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); P.ki.beam(W); A.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y));
     if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();

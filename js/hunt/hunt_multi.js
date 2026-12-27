@@ -14,10 +14,11 @@
     var L = c.all.filter(function (f) { return !f.dead; }); if (!L.length) { free(c); return; }
     if (W.fin) blow(W.fin); // 앞의 마무리가 아직이면 바로 터뜨리고
     W.fin = { c: c, n: 0, max: Math.max(X.MULTI.min, Math.min(X.MULTI.max, 2 + Math.floor(c.n / 2))), q: null, hits: 0, gold: c.id === "gold" };
-    H.fx.stop(0.16); H.fx.frame("heavy", c.c); H.fx.punch(0.09); H.fx.shake(10); H.sfx.heavy(); H.buzz([30, 20, 30]);
+    H.world.ki(c.c, near(L), true); H.fx.stop(0.16); H.fx.frame("heavy", c.c); H.fx.punch(0.09); H.fx.shake(10); H.sfx.heavy(); H.buzz([30, 20, 30]);
   }
-  function each(F, k, last) {
-    var c = F.c, i = 0; c.all.slice().forEach(function (f) {
+  function near(L) { return L.slice().sort(function (a, b) { return Math.hypot(a.x - W.x, a.y - W.y) - Math.hypot(b.x - W.x, b.y - W.y); }); }
+  function each(F, k, last) { // 이단은 한 손씩 번갈아, 마지막은 두 손
+    var c = F.c, i = 0; H.world.ki(c.c, near(c.all.filter(function (f) { return !f.dead; })), last, true); c.all.slice().forEach(function (f) {
       if (f.dead) return; var a = last ? Math.atan2(f.y - W.y, f.x - W.x) : (F.n + i) * 2.4;
       if (i < 12) H.fx.burst(f.x + (last ? 0 : Math.cos(a) * 7), f.y - f.h * 0.45 + (last ? 0 : Math.sin(a) * 7), c.c, last ? (f.boss ? 2.6 : 1.7) : f.boss ? 1.2 : 0.9, last ? a : null);
       if (last && i < 6) W.fx.push({ k: "ring", x: f.x, y: f.y - f.h * 0.4, r: f.boss ? 90 : 46, c: c.c, t: 0, max: 0.42 });

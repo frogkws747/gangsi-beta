@@ -41,7 +41,13 @@
     W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
     return b;
   }
-  function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, thru: X.THRU, c: "255,255,255" }, more)); }
+  function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, thru: X.THRU, lift: o === W ? 25 : 0, c: "255,255,255" }, more)); }
+
+  // 이단의 기공 자세를 남김 (그림만: hunt_pxki.js). 한 손씩 번갈아, both = 두 손. L = 겨눈 적들 (맨 앞을 바라봄), line = 줄기도 그림
+  function ki(c, L, both, line) {
+    var o = W.ki, t = L[0], f = { left: Math.PI, right: 0, up: -Math.PI / 2, down: Math.PI / 2 }[W.face];
+    W.ki = { h: both ? 2 : o && o.h === 0 ? 1 : 0, a: t ? Math.atan2(t.y - W.y, t.x - W.x) : f, c: c, t: W.t, to: line ? L.slice(0, 6) : [] };
+  }
 
   // 누름: 박에 맞으면 공격, 아니면 MISS. 같은 박을 두 번 누른 건 그냥 넘어감
   H.press = function () {
@@ -61,11 +67,12 @@
     if (H.onOrb) H.onOrb(k.c, W.power);
     if (k.hold) { // 특수: 누르고 있는 동안 튕겨 다님
       W.chain = { id: o.id, c: k.c, x: from.x, y: from.y - 18, px: from.x, py: from.y - 18, tx: from.x, ty: from.y - 18, k: 1, dmg: d * k.dmg, now: b, end: b + k.hold + 2 * lvOf("chain"), half: Math.floor(b * 2), seen: [], all: [], path: [[from.x, from.y - 18, 0]], n: 0 };
-      H.sfx.chainOn(o.id === "gold"); H.fx.frame("heavy", k.c); H.fx.stop(0.1); H.fx.punch(0.07); H.fx.shake(9); H.fx.burst(from.x, from.y - 30, k.c, 1.9); H.buzz([25, 20, 40]);
+      ki(k.c, [nearest(W, 420)].filter(Boolean), true); H.sfx.chainOn(o.id === "gold"); H.fx.frame("heavy", k.c); H.fx.stop(0.1); H.fx.punch(0.07); H.fx.shake(9); if (o.pet || !H.px.on) H.fx.burst(from.x, from.y - 30, k.c, 1.9); H.buzz([25, 20, 40]);
       return;
     }
     var t = nearest(from, 420), a = t ? Math.atan2(t.y - (t.h || 30) * 0.4 - from.y + 18, t.x - from.x) : W.face === "left" ? Math.PI : W.face === "right" ? 0 : W.face === "up" ? -Math.PI / 2 : Math.PI / 2, j;
-    H.fx.burst(from.x + Math.cos(a) * 24, from.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); H.fx.kick(-Math.cos(a), -Math.sin(a), 3.5 * W.power); H.buzz(g.name === "PERFECT" ? 14 : 8); // 던지는 순간의 반동
+    ki(k.c, o.pet ? [nearest(W, 420) || t].filter(Boolean) : t ? [t] : []); if (o.pet) H.fx.burst(from.x + Math.cos(a) * 24, from.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); else if (!H.px.on) H.fx.burst(W.x + Math.cos(a) * 24, W.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); // 도트 이단은 손 앞에 파란 기 (hunt_pxki.js)
+    H.fx.kick(-Math.cos(a), -Math.sin(a), 3.5 * W.power); H.buzz(g.name === "PERFECT" ? 14 : 8); // 던지는 순간의 반동
     d *= AL.dmg;
     if (o.id === "blue") { if (AL.evo) for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.24, d * 2, { pierce: 99, c: "255,225,130", r: 30 * AL.size, max: 1.5 }); else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
     else if (o.id === "green") { n = (AL.evo ? 8 : 3) + AL.num; for (j = 0; j < n; j++) shoot(from, AL.evo ? a + j / n * TAU : a + (j - (n - 1) / 2) * 0.27, d * (AL.evo ? 1.05 : 0.85), AL.evo ? { c: "170,255,140", r: 13 * AL.size, boom: 52 * AL.size, max: 0.8 } : { c: k.c, r: 11 * AL.size }); }
@@ -97,7 +104,7 @@
       var pl = c.path[c.path.length - 1]; if (!pl || c.k >= 1 || Math.hypot(c.x - pl[0], c.y - pl[1]) > 14) c.path.push([c.x, c.y, W.t]);
       if (c.k >= 1 && c.to) {
         c.n++; W.combo++; W.best = Math.max(W.best, W.combo);
-        H.multi.bind(c, c.to); c.to.stop = 0.08; hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
+        ki(c.c, [c.to], false, true); H.multi.bind(c, c.to); c.to.stop = 0.08; hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
         if (h % 2 === 0) H.arts.beat(true); // 튕기는 동안에도 박자마다 술법이 나감
         var gold = c.id === "gold", ca = Math.atan2(c.y - c.py, c.x - c.px);
         H.sfx.chain(c.n, gold); H.fx.kick(Math.cos(ca), Math.sin(ca), gold ? 13 : 10); H.fx.punch(gold ? 0.05 : 0.035); H.fx.shake(gold ? 7 : 5); H.fx.frame("line", c.c); H.fx.burst(c.x, c.y, c.c, gold ? 1.7 : 1.35, ca); H.buzz(gold ? 22 : 16);
@@ -324,5 +331,5 @@
   H.onSong = function () { if (!W) return; W.pressed = 0; W.cardAt = -99; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; };
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
-  H.world = { more: more, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put };
+  H.world = { more: more, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
 })();
