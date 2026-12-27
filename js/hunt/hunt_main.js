@@ -159,16 +159,19 @@
   }
   H.state = "lobby";
   function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); }
-  function begin() {
+  function begin(gate) { // gate = 준비 화면에서 시작: 이계의 문 연출부터
     if (busy) return; busy = true; H.gear.settle(false); // 멈춤 화면에서 처음부터 다시 = 진 것
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
     var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), team: H.minion.team(foeAt(lv)), me: V.body(V.load().up, H.gear.bonus(V.load())) };
     if (TEST && lv > data.best + 1) cfg.me = V.ready(lv); // 시험으로 건너뛴 단은 필요한 장비와 점수를 다 갖춘 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
-    (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () {
+    (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
+      var fight = function () {
       H.input.clear(); H.world.start(cfg); H.music.start(); last = 0; H.state = "play"; screen("");
       var t = V.TIERS[st.tier]; H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
+      };
+      if (show) { H.state = "gate"; last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
     }, function () { busy = false; $("btn-start").disabled = $("btn-retry").disabled = false; toLobby(); });
   }
   function hold(state, id) { H.state = state; H.input.clear(); H.music.pause(); if (id) screen(id); }
@@ -209,6 +212,7 @@
 
   function frame(now) {
     requestAnimationFrame(frame);
+    if (H.state === "gate") { var gd = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; H.gate.frame(gd); return; }
     if (H.state !== "play") { last = 0; return; }
     if (half && last && now - last < 13) return;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; if (last) pace(now - last); last = now;
@@ -219,7 +223,7 @@
   }
   function toLobby() { H.state = "lobby"; screen("start-screen"); lobby(); music(); }
 
-  $("btn-start").onclick = begin; $("btn-again").onclick = begin;
+  $("btn-start").onclick = function () { begin(true); }; $("btn-again").onclick = function () { begin(false); };
   function jump(n) { if (busy) return; if (n !== lv) { lv = clampLv(n); lobby(); music(); } begin(); }
   $("btn-retry").onclick = function () { jump(main); }; $("btn-farm").onclick = function () { jump(side); };
   $("btn-village-back").onclick = function () { lv = clampLv(main); toLobby(); };

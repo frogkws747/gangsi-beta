@@ -86,6 +86,18 @@
     pick: function () { var o = on(); if (!o) return; var t = o.c.currentTime; thump(o, t, 0.7, 180, 0.14); hiss(o, t, 0.001, 0.4, 0.04, "highpass", 3500); tone(o, "triangle", 1046.5, 0, t, 0.002, 0.22, 0.3); },
     win: function () { var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.2, 0.9); S.heavy(); tone(o, "sine", 90, 24, t, 0.002, 1.1, 1); gong(o, t + 0.06, 0.6, 82); hiss(o, t, 0.01, 0.7, 1.1, "lowpass", 5000, 140, 0.6); [0, 2, 4, 5, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.55 + i * 0.07, 0.004, 0.24, 0.8); }); }
   };
+  S.gate = function (k, i) { // 이계의 문 (hunt_gate.js)
+    var o = on(); if (!o) return; var t = o.c.currentTime;
+    if (k === "breath") { [110, 165, 220].forEach(function (f, j) { tone(o, "sine", f, f, t, 1, 0.06 / (j + 1), 1.7); }); hiss(o, t, 0.8, 0.045, 0.9, "bandpass", 400, 800, 0.8); }
+    else if (k === "puff") { hiss(o, t, 0.012, 0.7, 0.2, "bandpass", 1500, 320, 0.9); tone(o, "sine", 210, 90, t, 0.01, 0.12, 0.2); }
+    else if (k === "heart") [0, 0.2, 0.52].forEach(function (d, j) { tone(o, "sine", 78, 38, t + d, 0.006, j === 1 ? 0.6 : 0.95, 0.18); });
+    else if (k === "slit") { tone(o, "sine", 620, 2480, t, 0.12, 0.16, 0.4); tone(o, "triangle", 1240, 1250, t + 0.05, 0.004, 0.14, 0.7); hiss(o, t, 0.12, 0.16, 0.3, "highpass", 3200, 7000); }
+    else if (k === "sign") { var f = PENTA[i * 2]; tone(o, "triangle", f, 0, t, 0.003, 0.2, 0.5); tone(o, "sine", f / 2, 0, t, 0.003, 0.24, 0.6); thump(o, t, 0.4, 100, 0.14); }
+    else if (k === "door") { S.heavy(); gong(o, t, 0.5, 65); [0, 0.1, 0.23, 0.35, 0.5, 0.63, 0.8, 0.95].forEach(function (d) { hiss(o, t + d, 0.01, 0.4, 0.12, "lowpass", rnd(320, 520), 120, 1, true); }); tone(o, "sawtooth", 46, 34, t, 0.08, 0.4, 1.2, true); tone(o, "sine", 196, 294, t + 0.3, 0.6, 0.12, 0.9); tone(o, "sine", 294, 440, t + 0.35, 0.6, 0.08, 0.9); }
+    else if (k === "eye") { tone(o, "sine", 1568, 0, t, 0.002, 0.24, 0.6); tone(o, "sine", 2349, 0, t + 0.04, 0.002, 0.16, 0.7); thump(o, t, 0.6, 130, 0.16); }
+    else if (k === "pull") { hiss(o, t, 1.2, 0.75, 1.1, "bandpass", 260, 4600, 1); tone(o, "sawtooth", 48, 240, t, 1.3, 0.24, 0.9, true); tone(o, "sine", 180, 1400, t + 0.5, 1.2, 0.13, 0.6); }
+    else { S.heavy(); tone(o, "sine", 95, 24, t, 0.002, 1, 0.9); gong(o, t, 0.5, 98); hiss(o, t, 0.004, 0.6, 0.8, "lowpass", 5200, 160, 0.6); tone(o, "triangle", 1046.5, 0, t + 0.06, 0.003, 0.18, 0.7); }
+  };
   function rnd(a, b) { return a + Math.random() * (b - a); }
   S._on = function (c, dest) { made = build(c, dest || c.destination); last = {}; }; // 소리 크기 재기용
   H.sfx = S;

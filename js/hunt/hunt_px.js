@@ -101,8 +101,12 @@
   }
 
   // ---------- 한 장면 ----------
+  P.begin = function (v) { resize(v.w, v.h, v.dpr, v.S); };
+  P.blit = function (g, v, zoom) { // 정수배로 키워서 화면에 (당겨질 때만 잠깐 더 크게)
+    var z = Z * zoom, W2 = v.w * v.dpr / 2, H2 = v.h * v.dpr / 2; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(W2) - (P.w >> 1) * z, Math.round(H2) - (P.h >> 1) * z, P.w * z, P.h * z); g.imageSmoothingEnabled = true; g.restore();
+  };
   P.world = function (g, W, v) { // v = { w, h, dpr, S, text }
-    resize(v.w, v.h, v.dpr, v.S); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, L = [], q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
+    P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, L = [], q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
     ground(); lanterns(W, L); P.light("255,196,120", ax(W.x), ay(W.y - 10), 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
     ring(W); A.under(W); loot(W);
@@ -110,8 +114,7 @@
     W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
     W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); A.over(W); A.bits(W); A.hits(W); motes(W); edge();
-    // 정수배로 키워서 화면에 (당겨질 때만 잠깐 더 크게)
-    var z = Z * cam.z, W2 = v.w * v.dpr / 2, H2 = v.h * v.dpr / 2; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(W2) - (P.w >> 1) * z, Math.round(H2) - (P.h >> 1) * z, P.w * z, P.h * z); g.imageSmoothingEnabled = true; g.restore();
+    if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();
   };

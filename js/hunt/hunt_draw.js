@@ -289,6 +289,10 @@
       g.setTransform(dpr, 0, 0, dpr, 0, 0); world(W); hud(W);
       if (!W.over) { pad(); orb(W); }
     },
+    scene: function (fn, tip) { // 도트 화면에 fn 이 그린 장면을 옮김 (이계의 문)
+      var v = { w: w, h: h, dpr: dpr, S: S }; H.px.begin(v); fn(); g.setTransform(dpr, 0, 0, dpr, 0, 0); H.px.blit(g, v, 1);
+      if (tip) { g.globalAlpha = 0.6; text(tip, w / 2, h - 22 * K, 13 * K, "#cfc3dc"); g.globalAlpha = 1; }
+    },
     quality: function (q) { fine = q; size(); },
     rest: function () { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#0f1520"; g.fillRect(0, 0, cv.width, cv.height); }
   };
