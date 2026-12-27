@@ -20,7 +20,7 @@
 
   // ---------- 땅 ----------
   function ground() {
-    var N = 256, im = P.img("floor"), x, y, x0 = ((P.ox % N) + N) % N - N, y0 = ((P.oy % N) + N) % N - N;
+    var N = 256, im = P.paint("ground", 256, 256, function (g) { g.drawImage(P.img("floor"), 0, 0); g.fillStyle = "rgba(16,11,34,0.5)"; g.fillRect(0, 0, 256, 256); }), x, y, x0 = ((P.ox % N) + N) % N - N, y0 = ((P.oy % N) + N) % N - N;
     for (y = y0; y < P.h; y += N) for (x = x0; x < P.w; x += N) P.q.drawImage(im, x, y);
   }
   function lanterns(W, L) { // 석등: 자리는 늘 같음. 지나다닐 수 있는 장식이고, 이단을 가리면 비쳐 보임
@@ -58,7 +58,7 @@
     var lift = Math.round((wisp ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14) / P.U), hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), sq = W.pulse * 0.07, o = { flip: k[2], sx: f.flash > 0 ? 1 + hu : 1 - sq, sy: f.flash > 0 ? 1 - hu * 0.7 : 1 + sq };
     P.shadow(x, y, Math.round(f.r * 0.85 / P.U)); P.light(c, x, ay(f.y - f.h * 0.45), f.h * (f.boss ? 0.8 : 0.66) / P.U, (f.boss ? 0.42 : 0.36) + W.st.tier * 0.02);
     if (f.born < 0.34) { g.globalAlpha = f.born < 0.12 ? 0.35 : f.born < 0.24 ? 0.65 : 0.85; }
-    P.chr(k[0], k[1], x, y - lift, o);
+    o.lit = !f.boss; P.chr(k[0], k[1], x, y - lift, o);
     var t = f.slow > W.t ? "#7fdcff" : f.burn > W.t ? "#ff7a30" : f.haste > W.t ? "#ffe08a" : f.quick ? "rgb(" + W.st.c + ")" : "";
     if (f.flash > 0) { o.c = "#fff"; g.globalAlpha = f.flash > 0.04 ? 1 : 0.5; P.chr(k[0], k[1], x, y - lift, o); } else if (t) { o.c = t; g.globalAlpha = 0.3; P.chr(k[0], k[1], x, y - lift, o); }
     g.globalAlpha = 1; var ph = Math.floor(f.ph * 3), hw = f.boss ? 20 : f.kind === "big" ? 12 : 8;

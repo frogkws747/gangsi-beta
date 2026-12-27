@@ -51,7 +51,7 @@
     dpr = Math.min(fine, window.devicePixelRatio || 1); w = window.innerWidth; h = window.innerHeight;
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + "px"; cv.style.height = h + "px";
     K = window.GangsiFit ? window.GangsiFit.k : 1;
-    S = w > h ? h / 540 : w / 400; if (h / S > 900) S = h / 900; // 아주 길쭉한 화면은 조금 키움
+    S = w > h ? h / 600 : Math.sqrt(w * h) / 650; // 보이는 넓이: 세로로 쓰는 폰과 태블릿이 비슷한 넓이를 보게
     if (H.px && H.px.on) { dpr = H.px.fit(S, dpr, dpr === (window.devicePixelRatio || 1)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     H.view = { w: w / S, h: h / S };
   }

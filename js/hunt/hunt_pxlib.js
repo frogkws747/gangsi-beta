@@ -35,6 +35,11 @@
     var key = n + c; if (SIL[key]) return SIL[key];
     var im = img(n), k = cnv(im.naturalWidth, im.naturalHeight), t = k.getContext("2d"); t.drawImage(im, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = c; t.fillRect(0, 0, k.width, k.height); return (SIL[key] = k);
   }
+  function lit(n) { // 바닥에 묻히지 않게 밝힌 그림: 어두운 원귀일수록 더 밝게, 원래 밝은 원귀는 그대로
+    var key = n + "+", im, k, t, d, i, v = 0, a = 0; if (SIL[key]) return SIL[key]; im = img(n); k = cnv(24, 24); t = k.getContext("2d"); t.drawImage(im, 0, 0, 24, 24); d = t.getImageData(0, 0, 24, 24).data;
+    for (i = 0; i < d.length; i += 4) { v += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) * d[i + 3]; a += d[i + 3]; } v = a ? v / a : 128;
+    k = cnv(im.naturalWidth, im.naturalHeight); t = k.getContext("2d"); t.drawImage(im, 0, 0); t.globalCompositeOperation = "lighter"; t.globalAlpha = Math.max(0, Math.min(0.55, (125 - v) / 110)); t.drawImage(im, 0, 0); return (SIL[key] = k);
+  }
   // 색 하나 → 어두운 테두리부터 하얀 심지까지 일곱 색
   P.ramp = function (c) {
     if (RAMP[c]) return RAMP[c]; var v = c.split(",").map(Number);
@@ -44,7 +49,7 @@
   // 인물: 발 가운데가 (x, y). o = { flip, sx, sy, c: 한 색, rot }
   P.chr = function (sheet, name, x, y, o) {
     var r = D.chars[sheet][name], q = P.q; if (!r) return; o = o || {};
-    var w = Math.max(1, Math.round(r[2] * (o.sx || 1))), h = Math.max(1, Math.round(r[3] * (o.sy || 1))), ax = Math.round((o.flip ? r[2] - r[4] : r[4]) * w / r[2]), im = o.c ? sil(sheet, o.c) : img(sheet);
+    var w = Math.max(1, Math.round(r[2] * (o.sx || 1))), h = Math.max(1, Math.round(r[3] * (o.sy || 1))), ax = Math.round((o.flip ? r[2] - r[4] : r[4]) * w / r[2]), im = o.c ? sil(sheet, o.c) : o.lit ? lit(sheet) : img(sheet);
     if (!o.flip && !o.rot) { q.drawImage(im, r[0], r[1], r[2], r[3], x - ax, y - h, w, h); return; }
     q.save(); q.translate(x, y); if (o.rot) q.rotate(o.rot); if (o.flip) q.scale(-1, 1); q.drawImage(im, r[0], r[1], r[2], r[3], o.flip ? ax - w : -ax, -h, w, h); q.restore();
   };

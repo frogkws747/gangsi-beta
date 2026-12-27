@@ -1,6 +1,6 @@
 /**
  * 명상수련 세상 (hunt_world) — 움직임 · 공격 · 적 · 혼 조각. 그림은 hunt_draw.js
- * 자리는 모두 "세상 칸"(화면 짧은 쪽이 400칸쯤). 이단이 늘 화면 가운데
+ * 자리는 모두 "세상 칸"(세로 폰에서 가로 450칸쯤). 이단이 늘 화면 가운데
  */
 (function () {
   var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null;
@@ -41,7 +41,7 @@
     W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
     return b;
   }
-  function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, c: "255,255,255" }, more)); }
+  function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, thru: X.THRU, c: "255,255,255" }, more)); }
 
   // 누름: 박에 맞으면 공격, 아니면 MISS. 같은 박을 두 번 누른 건 그냥 넘어감
   H.press = function () {
@@ -180,12 +180,14 @@
     f.max = f.hp; W.foes.push(f); if (mini) H.minion.make(f, mini); return f;
   }
   function spawn(dt) {
-    var st = W.st, n = W.foes.length, cap = W.phase === 1 ? st.max : W.phase === 2 ? st.max * 0.75 : st.max * 0.3;
+    var st = W.st, n = W.foes.length, cap = W.phase === 1 ? st.max : W.phase === 2 ? st.max * 0.75 : st.max * 0.2; // 본체와 싸울 땐 떼를 줄여서 부적이 본체에 닿게
     W.spawnT -= dt;
     if (W.spawnT > 0 || n >= cap) return;
-    var slow = W.phase === 3 ? 2.4 : 1, few = W.t < 6 ? 1.5 : 1;
+    var slow = W.phase === 3 ? X.CALM : 1, few = W.t < 6 ? 1.5 : 1;
     W.spawnT = rnd(0.6, 1) / st.rate * slow * few * (n < 4 && W.phase < 3 ? 0.5 : 1); // 텅 비면 빨리
-    var mini = H.minion.pick(); if (mini) put("mini", mini); else put(W.phase === 2 && Math.random() < 0.75 ? "big" : "small");
+    var mini = H.minion.pick(), k, m, a; if (mini) { put("mini", mini); return; } if (W.phase === 2 && Math.random() < 0.55 / X.HORDE) { put("big"); return; }
+    a = put("small"); m = Math.min(cap - n, Math.floor(rnd(1, 6))); W.spawnT *= m; // 한 자리에서 1~5마리씩 무리 지어
+    for (k = 1; k < m; k++) { var c = put("small"); c.x = a.x + rnd(-34, 34); c.y = a.y + rnd(-34, 34); }
   }
   function nextPhase() {
     var foe = W.cfg.foe;
@@ -203,7 +205,7 @@
   // 우두머리 기술 둘: 0 = 사방으로 퍼지는 원혼탄 · 1 = 붉은 길을 보여 준 뒤 돌진
   function bossAct(f, dt) {
     f.cd -= dt;
-    if (W.st.tr.call && !f.called && f.hp < f.max * 0.5) { f.called = true; for (var q = 0; q < 8; q++) { var c = put("small"); c.x = f.x + Math.cos(q / 8 * TAU) * 60; c.y = f.y + Math.sin(q / 8 * TAU) * 45; } H.sfx.roar(); if (H.banner) H.banner("사념체를 불렀다!", f.foe.color, true); }
+    if (W.st.tr.call && !f.called && f.hp < f.max * 0.5) { f.called = true; for (var q = 0; q < 10; q++) { var c = put("small"); c.x = f.x + Math.cos(q / 10 * TAU) * 66; c.y = f.y + Math.sin(q / 10 * TAU) * 50; } H.sfx.roar(); if (H.banner) H.banner("사념체를 불렀다!", f.foe.color, true); }
     if (!f.act && f.cd <= 0) {
       f.skill = f.skill ? 0 : 1; f.act = "ready"; f.actT = f.skill ? 0.85 : 0.65; f.ang = Math.atan2(W.y - f.y, W.x - f.x);
       H.sfx.roar();
@@ -267,9 +269,11 @@
         f.face = Math.abs(ay) > Math.abs(ax) * 1.2 ? (ay < 0 ? "back" : "front") : ax < 0 ? "left" : "right";
       }
       // 서로 겹치지 않게 살짝 밀기 (가까운 칸끼리만)
-      key = Math.round(f.x / 40) + "," + Math.round(f.y / 40);
-      var o = cell[key];
-      if (o && !f.boss) { var ox = f.x - o.x, oy = f.y - o.y, om = Math.hypot(ox, oy) || 1; if (om < f.r + o.r) { f.x += ox / om * 40 * dt; f.y += oy / om * 40 * dt; } } else cell[key] = f;
+      if (!f.boss) {
+        key = Math.round(f.x / 34) + "," + Math.round(f.y / 34); var near = cell[key] || (cell[key] = []);
+        for (var no = 0; no < near.length && no < 6; no++) { var o = near[no], ox = f.x - o.x, oy = (f.y - o.y) || 0.1, om = Math.hypot(ox, oy); if (om < f.r + o.r) { f.x += ox / om * 46 * dt; f.y += oy / om * 46 * dt; } }
+        near.push(f);
+      }
       if (f.act !== "ready" && Math.hypot(f.x - W.x, (f.y - W.y) * 1.25) < f.r * 0.8 + 9) ouch(f.hurt); // 기술을 준비하는 동안(빨간 길이 차오를 때)은 몸에 닿아도 안 다침
     }
     // 우리 부적
@@ -281,6 +285,7 @@
         var f = F[j]; if (f.dead || s.hits.indexOf(f) >= 0) continue;
         if (Math.hypot(f.x - s.x, f.y - f.h * 0.42 - s.y) < Math.max(f.r, f.h * 0.42) + s.r) {
           s.hits.push(f); hurt(f, s.dmg, s.c, s.vx, s.vy); splash(s.x, s.y, s.dmg, f, s.c, s.boom);
+          if (f.kind === "small" && s.thru-- > 0) continue; // 작은 것은 덤으로 꿰뚫고 지나감
           if (s.pierce-- <= 0) return false;
           if (W.over) return false;
         }

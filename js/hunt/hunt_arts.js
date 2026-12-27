@@ -24,8 +24,9 @@
   function react(f, key, d) {
     d *= W.syn.react; var R = X.REACT[key], x = f.x, y = f.y - f.h * 0.45; if (!R) return;
     W.reacts++;
-    W.fx.push({ k: "text", x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 });
-    H.fx.burst(x, y, R.c, 1.6); H.fx.stop(0.045); H.fx.shake(6); H.sfx.react(key);
+    var say = W.said || (W.said = {}), word = !(W.t - say[key] < 0.8); // 떼에서 한꺼번에 터질 때: 같은 말과 멈칫은 0.8초에 한 번만
+    if (word) { say[key] = W.t; W.fx.push({ k: "text", x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 }); H.fx.stop(0.045); H.fx.shake(6); }
+    H.fx.burst(x, y, R.c, word ? 1.6 : 0.8); H.sfx.react(key);
     if (key !== "fire+ice" && H.px && H.px.on) show({ k: key === "bolt+ice" ? "shatter" : "blast", x: x, y: y, max: 0.5 });
     if (key === "bolt+ice") H.world.hurt(f, d * 3, R.c, 0, 0, true);
     else if (key === "fire+ice") { show({ k: "steam", x: x, y: y, r: 100, c: R.c }); near(9999).forEach(function (o) { if (Math.hypot(o.x - f.x, o.y - f.y) < 100 + o.r) H.world.hurt(o, d * 1.4, R.c, o.x - f.x, o.y - f.y, true); }); }

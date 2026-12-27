@@ -31,7 +31,7 @@
 
   function pick() { // 이번에 나올 부하 (없으면 null = 사념체)
     var a = W.cfg.team || [], far = 0, bad = 0, i;
-    if (!a.length || Math.random() > (W.st.n < 2 ? 0.25 : 0.45)) return null;
+    if (!a.length || Math.random() > (W.st.n < 2 ? 0.25 : 0.45) / H.rules.HORDE) return null;
     W.foes.forEach(function (f) { if (f.mini) { var r = f.role; if (r.t === "shot" && !r.ill) far++; else if (r.t !== "tank" && r.t !== "rush") bad++; } });
     i = Math.random(); i = i < 0.5 ? 0 : i < 0.8 ? 1 : 2;
     if ((i === 1 && far >= 4) || (i === 2 && bad >= 2)) i = 0; // 멀리서 쏘는 것 · 방해하는 것이 너무 많지 않게
