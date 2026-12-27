@@ -18,7 +18,6 @@
   "tileSize": 85,
   "assets": {
     "baseImage": "./assets/maps/mosan_village_base.webp",
-    "baseFallbackPng": "./assets/maps/mosan_village_base.png",
     "overlayImage": "./assets/maps/mosan_village_overlay.webp",
     "overlayFallbackPng": "./assets/maps/mosan_village_overlay.png"
   },

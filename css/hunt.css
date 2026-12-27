@@ -17,7 +17,7 @@ body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
 .ht-pick button { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(246, 226, 176, 0.25); background: rgba(10, 8, 20, 0.6); color: #d8cdb4; font-size: 13px; font-weight: 700; }
 .ht-pick button.on { border-color: #ffd457; background: rgba(255, 212, 87, 0.2); color: #ffd457; }
 .ht-pets { display: flex; gap: 7px; overflow-x: auto; padding: 3px 2px 6px; }
-.ht-pets button { flex: 0 0 62px; padding: 4px 2px; border-radius: 12px; border: 2px solid transparent; background: rgba(10, 8, 20, 0.55); color: #d8cdb4; font-size: 11px; opacity: 0.6; overflow: hidden; white-space: nowrap; }
+.ht-pets button { flex: 0 0 62px; padding: 4px 2px; border-radius: 12px; border: 2px solid transparent; background: rgba(10, 8, 20, 0.55); color: #d8cdb4; font-size: 11px; line-height: 1.2; opacity: 0.6; overflow: hidden; white-space: normal; word-break: keep-all; vertical-align: top; }
 .ht-pets button.on { border-color: #ffd457; opacity: 1; }
 .ht-pets img { display: block; width: 46px; height: 46px; margin: 0 auto 2px; object-fit: contain; border-radius: 50%; }
 .ht-pets p { margin: 0; font-size: 13px; color: #a99fb8; }

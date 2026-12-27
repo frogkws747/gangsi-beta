@@ -317,7 +317,7 @@
     if (W.due && !W.over && H.onLevel && quiet(b, bn, ph)) { W.cardAt = b; H.onLevel(more()); }
   }
   // 카드를 열어도 되는 때: 그림 그리는 혼구슬(누르는 중 · 나와 있음)이 아니고, 마지막 카드에서 CARD_GAP 박이 지났고, 마디 끝에서 박과 박 사이
-  function quiet(b, bn, ph) { return !W.chain && !W.fin && !(X.ORBS[W.orb.id].hold && W.orb.born < 4) && b - W.cardAt >= X.CARD_GAP && bn % 4 === 3 && ph > 0.42 && ph < 0.7; }
+  function quiet(b, bn, ph) { return !W.chain && !W.fin && !W.rush && !(X.ORBS[W.orb.id].hold && W.orb.born < 4) && b - W.cardAt >= X.CARD_GAP && bn % 4 === 3 && ph > 0.42 && ph < 0.7; }
   function more() { if (!W.due) return null; W.due--; return H.arts.cards(); } // 모아 둔 카드 하나 꺼내기
   function ease(dt) { W.txt = 0; W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } if (p.num) W.txt++; return p.t < p.max; }); }
   // 곡이 바뀌면 박자를 새로 셈. 그리던 그림은 남은 박만큼 그대로 이어짐

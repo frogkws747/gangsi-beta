@@ -21,6 +21,10 @@
     var stat = load("static"), wav = load("wave"), liqs = [1, 2, 3, 4].map(function (n) { return load("liquid" + n); });
     var lvl = 0, lvlTo = 0, hold = 0;
     var wo = document.createElement("canvas"), wg = wo.getContext("2d"); // 크기 맞춘 음파
+    var LQ = [], SQ = null; // 판 크기에 맞춰 한 번만 줄여 둔 물결 · 테두리 (매 장면 큰 그림을 줄이면 폰이 버벅임)
+    function fit(im, pw, ph, old) {
+      var k = old || document.createElement("canvas"); k.width = pw; k.height = ph; var q = k.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(im, 0, 0, pw, ph); return k;
+    }
     var size = { w: 0, h: 0 }, path = [], drops = [];
     var time = 0, pulse = 0, glow = 0, wob = 0, speed = 0;
 
@@ -30,6 +34,7 @@
       size = { w: pw, h: ph };
       wo.width = pw; wo.height = ph;
       wg.clearRect(0, 0, pw, ph); wg.drawImage(wav, 0, 0, pw, ph);
+      LQ = liqs.map(function (im, i) { return fit(im, pw, ph, LQ[i]); }); SQ = fit(stat, pw, ph, SQ);
       // 물방울이 튈 자리: 흰 선 안쪽 둥근 네모 길 [x, y, 안쪽 nx, ny, 길이]
       var m = BAND * pw * 0.55, x0 = LINE.l * pw + m, y0 = LINE.t * ph + m, x1 = LINE.r * pw - m, y1 = LINE.b * ph - m, r = pw * 0.07;
       var sw = x1 - x0 - 2 * r, sh = y1 - y0 - 2 * r, arc = Math.PI * r / 2, P = 2 * (sw + sh) + 4 * arc, N = Math.round(P / 4); // 4px 마다 한 점
@@ -89,9 +94,9 @@
       if (hold > 0) hold -= dt; else lvlTo += (idle - lvlTo) * Math.min(1, dt * 6);
       lvl += (lvlTo - lvl) * Math.min(1, dt * (lvlTo > lvl ? 16 : 6));
       var f0 = Math.min(2, Math.floor(lvl)), mix = Math.max(0, Math.min(1, lvl - f0));
-      ctx.drawImage(liqs[f0], 0, 0, pw, ph);
-      if (mix > 0.01) { ctx.globalAlpha = mix; ctx.drawImage(liqs[f0 + 1], 0, 0, pw, ph); ctx.globalAlpha = 1; }
-      ctx.drawImage(stat, 0, 0, pw, ph); // 바깥 테두리
+      ctx.drawImage(LQ[f0], 0, 0);
+      if (mix > 0.01) { ctx.globalAlpha = mix; ctx.drawImage(LQ[f0 + 1], 0, 0); ctx.globalAlpha = 1; }
+      ctx.drawImage(SQ, 0, 0); // 바깥 테두리
       // 음파 무늬: 선을 기준으로 띠마다 늘였다 줄였다
       var band = BAND * pw, x0 = CX * pw, x1 = pw - CX * pw, y0 = CY * ph, y1 = ph - CY * ph;
       [[LINE.t * ph, 0], [LINE.b * ph, 1]].forEach(function (L) {   // 윗변 · 아랫변: 세로 띠
