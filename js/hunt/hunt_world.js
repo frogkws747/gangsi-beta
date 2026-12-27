@@ -270,7 +270,7 @@
       key = Math.round(f.x / 40) + "," + Math.round(f.y / 40);
       var o = cell[key];
       if (o && !f.boss) { var ox = f.x - o.x, oy = f.y - o.y, om = Math.hypot(ox, oy) || 1; if (om < f.r + o.r) { f.x += ox / om * 40 * dt; f.y += oy / om * 40 * dt; } } else cell[key] = f;
-      if (Math.hypot(f.x - W.x, (f.y - W.y) * 1.25) < f.r * 0.8 + 9) ouch(f.hurt);
+      if (f.act !== "ready" && Math.hypot(f.x - W.x, (f.y - W.y) * 1.25) < f.r * 0.8 + 9) ouch(f.hurt); // 기술을 준비하는 동안(빨간 길이 차오를 때)은 몸에 닿아도 안 다침
     }
     // 우리 부적
     W.shots = W.shots.filter(function (s) {
