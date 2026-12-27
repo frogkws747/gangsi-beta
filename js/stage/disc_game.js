@@ -74,7 +74,7 @@
     return c;
   }
   // 혼구슬 얼굴 [얼굴 가운데 · 그림 비율, 그림 버전] — 누구 구슬이 나올지는 host.faces() 가 정함 (pet_bonus.js: 정화 중인 강시 · 데리고 다니는 강시). 없으면 미미
-  var FACE_AT = { mimi: [0.45, 0.54, 1], nabi: [0.5, 0.5, 1], yuna: [0.5, 0.52, 1], riri: [0.52, 0.52, 2], sora: [0.44, 0.56, 2], ev_gaksital: [0.5, 0.5, 1] };
+  var FACE_AT = { mimi: [0.45, 0.54, 1], nabi: [0.5, 0.5, 1], yuna: [0.5, 0.52, 1], riri: [0.52, 0.52, 2], sora: [0.44, 0.56, 2], hwarang: [0.5, 0.56, 2], ev_gaksital: [0.5, 0.5, 1] };
   var who = ((host.faces && host.faces()) || []).filter(function (id) { return FACE_AT[id]; });
   var FACES = (who.length ? who : ["mimi"]).map(function (id) {
     var r = FACE_AT[id];

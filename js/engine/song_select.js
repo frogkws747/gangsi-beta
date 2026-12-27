@@ -106,7 +106,7 @@
     slots = [];
     for (var k = 0; k < K; k++) {
       var s = songs[k % n];
-      var face = s.owner ? "./assets/chars/" + s.owner + "_portrait.webp?v=1" : "";
+      var face = s.owner ? "./assets/chars/" + s.owner + "_portrait.webp?v=" + (s.ownerVer || 1) : "";
       var el = document.createElement("button");
       el.type = "button";
       el.className = "ss-slot";

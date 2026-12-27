@@ -62,6 +62,7 @@
   }
  },
  "portals": [
+  { "id": "toShop", "name": "도심 외곽 상업지구로", "tiles": [[8, 0], [9, 0]], "to": "mosanShop", "arrive": [8, 30, "up"] },
   {
    "id": "toEdge",
    "name": "모산읍 어귀로",

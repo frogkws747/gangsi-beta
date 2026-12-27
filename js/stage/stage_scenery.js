@@ -7,7 +7,7 @@
  *     만화 컷:   { comic:[{src, pan}], from, step } → 컷이 한 장씩 미끄러져 들어와 만화 한 쪽이 되고,
  *               다 모이면 컷마다 확대해서 훑음 (컷 바뀔 때 하얗게 번쩍)
  * - 날리는 것(fx): 벚꽃잎 / 햇빛 먼지 / 민들레 씨 / 낙엽 / 눈 / 반딧불(+별똥별) / 부적 종이 / 속도선
- *            + 음표(note) / 스프레이 물감(spray) / 바퀴 불꽃(spark, 박자마다 튐) / 빙글빙글 별(star)
+ *            + 음표(note) / 스프레이 물감(spray) / 바퀴 불꽃(spark, 박자마다 튐) / 빙글빙글 별(star) / 비(rain)
  * - 박자 컷(stage_cutfx.js): 장면에 cut: "slash"(사선으로 갈라져 위아래에서 쾅) · scenery.quads(네 칸 탕탕탕탕 → 가운데 한 장이 커짐)
  * - face: [가로, 세로] = 그림 속 얼굴 자리 → 카메라가 훑거나 화면 비율이 달라도 얼굴이 화면 밖으로 안 나감
  * - fade: 이 장면만 부드럽게 겹치는 초 · kick: 박자마다 통 튀는 크기 (안 적으면 0.025)
@@ -69,6 +69,7 @@
     spark: { colors: ["#ffd25a", "#ff9a3c", "#fff3b0"], size: [5, 12], fall: 0, sway: 0, n: 0, glow: true, gravity: 1.5 },
     star: { colors: ["#ffe14a", "#fff2a0", "#ffb43c"], size: [5, 9], fall: 0, sway: 0.03, n: 12, blink: true, glow: true },
     speed: { colors: ["rgba(255,255,255,0.55)", "rgba(255,220,160,0.5)"], size: [30, 90], fall: 0, sway: 0, n: 16, vx: -1.6 },
+    rain: { colors: ["rgba(200,220,255,0.5)", "rgba(170,195,235,0.4)"], size: [16, 34], fall: 1.7, sway: 0, n: 46, burst: 4 },
     none: { colors: ["#fff"], size: [1, 1], fall: 0, sway: 0, n: 0 }
   };
 
@@ -254,6 +255,9 @@
       starPath(ctx, p.s * (1 + 0.3 * beatKick));
       ctx.fill();
       ctx.restore();
+    } else if (p.kind === "rain") { // 비: 살짝 기운 가는 줄
+      ctx.strokeStyle = p.c; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - p.s * 0.16, py + p.s); ctx.stroke();
     } else if (p.kind === "speed") {
       ctx.strokeStyle = p.c;
       ctx.lineWidth = 2;
@@ -370,7 +374,7 @@
       var mine = 0;
       parts.forEach(function (p) { if (p.kind === kind) mine++; });
       if (!parts.length) for (var i = 0; i < f.n; i++) parts.push(spawn(kind, true));
-      else if (mine < f.n && Math.random() < 0.5) parts.push(spawn(kind, f.fall === 0 && !f.vx));
+      else if (mine < f.n && Math.random() < 0.5) for (var bn = f.burst || 1; bn > 0; bn--) parts.push(spawn(kind, f.fall === 0 && !f.vx));
       parts = parts.filter(function (p) {
         var g = FX[p.kind];
         if (g.gravity) p.v += g.gravity * dt;

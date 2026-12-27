@@ -25,7 +25,8 @@
   var TRACKS = [
     { id: "ga", title: "Gravity Anchor", genre: "락", song: "gravity_anchor" },
     { id: "nabi_sunday", title: "Sunday Morning Light", genre: "잔잔한 곡 · 나비", song: "nabi_sunday" },
-    // 잠깐 뺀 곡 (stage_song_hwarang.js 참고): { id: "hwarang_siren", title: "도심의 사이렌", genre: "액션 힙합 · 화랑", song: "hwarang_siren" },
+    { id: "hwarang_siren", title: "도심의 사이렌", genre: "액션 힙합 · 화랑", song: "hwarang_siren", locked: true, needReward: "pet_hwarang" },
+    { id: "hwarang_path", title: "좁은 길 끝에", genre: "감성 힙합 · 그날의 화랑", song: "hwarang_path", locked: true, needReward: "pet_hwarang" },
     { id: "riri_picture", title: "가질 수 없는 그림", genre: "그래피티 록 · 리리", song: "riri_picture", locked: true, needReward: "pet_riri" },
     { id: "yuna_top", title: "꼭대기까지", genre: "아이돌 · 유나", song: "yuna_top", locked: true, needReward: "yuna" }, // 유나를 얻으면 열림 (battle_main.js)
     { id: "sora_rail", title: "레일 위 올라타", genre: "스케이트 힙합 · 소라", song: "sora_rail", locked: true, needReward: "pet_sora" },
@@ -45,7 +46,7 @@
     nabi: { name: "나비", tag: "고양이 집사", atk: 3, theme: "nabi_sunday", kind: "sprite", spr: "nabi", icon: "./assets/chars/nabi_portrait.webp?v=1", heal: 1 },
     chacha: { name: "차차", tag: "꼬마 다도인", atk: 3, theme: "water_song", kind: "sprite", spr: "chacha", icon: "./assets/chars/chacha_portrait.webp?v=1", heal: 1 },
     yuna: { name: "유나", tag: "아이돌 강시", atk: 4, theme: "yuna_top", kind: "sprite", spr: "yuna", icon: "./assets/chars/yuna_portrait.webp?v=1" }, // 「꼭대기까지」 클리어 보상
-    hwarang: { name: "화랑", tag: "꼬마 검객", atk: 5, theme: "hwarang_siren", kind: "sprite", spr: "hwarang", icon: "./assets/chars/hwarang_portrait.webp?v=1" },
+    hwarang: { name: "화랑", tag: "목검 강시", atk: 5, theme: "hwarang_siren", kind: "sprite", spr: "hwarang", ver: 2, icon: "./assets/chars/hwarang_portrait.webp?v=2" }, // 화랑 퀘스트 보상 (새 그림)
     dal: { name: "달", tag: "달토끼", atk: 3, theme: "nabi_sunday", kind: "sprite", spr: "dal", icon: "./assets/chars/dal_portrait.webp?v=1", heal: 1 },
     gong: { name: "공", tag: "징 치는 아이", atk: 4, theme: "wisp_song", kind: "sprite", spr: "gong", icon: "./assets/chars/gong_portrait.webp?v=1" },
     riri: { name: "리리", tag: "그래피티", atk: 4, theme: "riri_picture", kind: "sprite", spr: "riri", icon: "./assets/chars/riri_portrait.webp?v=2" }, // 리리 퀘스트 보상

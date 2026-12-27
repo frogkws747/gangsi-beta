@@ -26,7 +26,7 @@
     return [a === b ? SONGS[(SONGS.indexOf(b) + 1) % SONGS.length] : a, b];
   }
   // 동료: 얻은 동료만
-  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"]].filter(function (p) { return R.has(p[1]); }).map(function (p) { return p[0]; }).concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; }));
+  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"], ["hwarang", "pet_hwarang"]].filter(function (p) { return R.has(p[1]); }).map(function (p) { return p[0]; }).concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; }));
   function unit(id) {
     var u = B.UNITS[id], lo = id.indexOf("lw_") === 0 && G.lowById(id.slice(3)), bo = !u && !lo && G.byId(id), GR = window.GangsiGrowth, tr = u && B.track(u.theme);
     var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5, theme = u ? tr && tr.song : bo && bo.song && R.has("pet_" + id) ? bo.song : "gravity_anchor"; // 시너지 곡 (정보창과 같은 규칙)

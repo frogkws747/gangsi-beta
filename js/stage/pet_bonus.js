@@ -17,9 +17,10 @@
     nabi: { name: "나비", red: "bell", gold: "cat" },
     riri: { name: "리리", red: "spray", gold: "riri" },
     sora: { name: "소라", red: "board", gold: "zap" }, // 금색 = 판의 벽에 부딪히며 튕기는 번개
+    hwarang: { name: "화랑", red: "sword", gold: "bear" }, // 목검 · 곰돌이 열쇠고리
     ev_gaksital: { name: "각시탈", red: "smile", gold: "strings" } // 금색 = 그림 대신 인형 줄: 5박자 동안 탭할 때마다 나머지 구슬이 다 터짐 (disc_strings.js)
   };
-  var REWARD = { mimi: "mimi", yuna: "yuna", nabi: "pet_nabi", riri: "pet_riri", sora: "pet_sora" };
+  var REWARD = { mimi: "mimi", yuna: "yuna", nabi: "pet_nabi", riri: "pet_riri", sora: "pet_sora", hwarang: "pet_hwarang" };
   function ghosts() { // 동료가 된 원귀 (정화한 대장 + 얻은 하급)
     try { var s = JSON.parse(localStorage.getItem("gangsi_spirits_v1") || "null") || {}, o = (s.order || []).slice(); (s.won || []).forEach(function (id) { if (o.indexOf("ev_" + id) < 0) o.push("ev_" + id); }); return o; } catch (e) { return []; }
   }
@@ -31,8 +32,8 @@
     var v = null;
     try { v = JSON.parse(localStorage.getItem("gangsi_pet_follow_v1") || "null"); } catch (e) {}
     if (Array.isArray(v)) return v.filter(owns).slice(0, 3);
-    // 안 골랐으면 마을과 같은 순서로 앞에서 3마리: 미미 → 퀘스트 펫(나비 · 리리 · 소라) → 유나 → 원귀 펫
-    return ["mimi", "nabi", "riri", "sora", "yuna"].filter(owns).concat(ghosts()).slice(0, 3);
+    // 안 골랐으면 마을과 같은 순서로 앞에서 3마리: 미미 → 퀘스트 펫(나비 · 리리 · 소라 · 화랑) → 유나 → 원귀 펫
+    return ["mimi", "nabi", "riri", "sora", "hwarang", "yuna"].filter(owns).concat(ghosts()).slice(0, 3);
   }
   // 이번 판에 구슬 · 그림으로 나올 강시
   function team() {

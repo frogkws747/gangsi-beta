@@ -79,7 +79,7 @@
     if (window.Moshan.engine.openSongSelect) {
       box.innerHTML = '<button type="button" class="shelf-open"><span class="mini">' + list.map(function (r) {
         var o = (S.SONGS[r.id] || {}).owner;
-        return '<span style="background-color:' + esc(r.lpColor) + (o ? ";background-image:url(./assets/chars/" + esc(o) + "_portrait.webp?v=1)" : "") + '"></span>';
+        return '<span style="background-color:' + esc(r.lpColor) + (o ? ";background-image:url(./assets/chars/" + esc(o) + "_portrait.webp?v=" + ((S.SONGS[r.id] || {}).ownerVer || 1) + ")" : "") + '"></span>';
       }).join("") + "</span><b>곡 고르기</b><small>위아래로 넘기며 골라요 ›</small></button>";
       box.querySelector(".shelf-open").addEventListener("click", function () { window.Moshan.engine.openSongSelect(); });
       return;
@@ -87,7 +87,7 @@
     var html = "";
     list.forEach(function (r) {
       var s = S.SONGS[r.id] || {};
-      var face = s.owner ? ";background-image:url(./assets/chars/" + esc(s.owner) + "_portrait.webp?v=1)" : "";
+      var face = s.owner ? ";background-image:url(./assets/chars/" + esc(s.owner) + "_portrait.webp?v=" + (s.ownerVer || 1) + ")" : "";
       html +=
         '<button type="button" class="lp' + (r.fresh ? " fresh" : "") + '" data-song="' + esc(r.id) + '">' +
         '<span class="lp-disc"><span class="lp-label' + (face ? " face" : "") + '" style="background-color:' + esc(r.lpColor) + face + '"></span></span>' +

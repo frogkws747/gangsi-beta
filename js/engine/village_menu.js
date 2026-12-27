@@ -202,7 +202,7 @@
     var a = songs();
     if (!a.length) return '<p class="vm-empty">아직 곡이 없어요</p>';
     return '<div class="vm-songs">' + a.map(function (x) {
-      var s = x.s, face = s.owner ? "background-image:url(./assets/chars/" + esc(s.owner) + "_portrait.webp?v=1);" : "";
+      var s = x.s, face = s.owner ? "background-image:url(./assets/chars/" + esc(s.owner) + "_portrait.webp?v=" + (s.ownerVer || 1) + ");" : "";
       var rank = !x.open ? '<em class="lock"></em>' : x.r ? '<em class="rk rank-' + esc(x.r.bestRank) + '">' + esc(x.r.bestRank) + (x.r.fullCombo ? "<small>FC</small>" : "") + "</em>" : '<em class="new"></em>';
       return '<button type="button" class="vm-song' + (x.open ? "" : " locked") + '" data-act="song" data-id="' + esc(x.id) + '">' +
         '<span class="vm-lp" style="--lp:' + esc(s.lpColor || "#ffd457") + '"><span style="' + face + '"></span></span>' +

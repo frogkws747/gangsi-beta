@@ -15,7 +15,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-26zy";
+      var BUILD = "2026-12-27a";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -110,21 +110,22 @@
   <script src="./js/stage/stage_song_mimi.js?v=2"></script>
   <script src="./js/stage/heart_fx.js?v=2"></script>
   <script src="./js/stage/stage_song_nabi.js?v=11"></script>
-  <script src="./js/stage/stage_song_hwarang.js?v=13"></script>
+  <script src="./js/stage/stage_song_hwarang.js?v=14"></script>
   <script src="./js/stage/stage_song_yuna.js?v=7"></script>
   <script src="./js/stage/stage_song_riri.js?v=5"></script>
   <script src="./js/stage/stage_song_sora.js?v=2"></script>
+  <script src="./js/stage/stage_song_path.js?v=1"></script>
   <script src="./js/stage/stage_song_gaksital.js?v=1"></script>
-  <script src="./js/stage/stage_beats.js?v=11"></script>
+  <script src="./js/stage/stage_beats.js?v=12"></script>
   <script src="./js/stage/stage_tap.js?v=3"></script>
   <script src="./js/stage/stage_hangul.js?v=2"></script>
-  <script src="./js/stage/stage_records.js?v=15"></script>
+  <script src="./js/stage/stage_records.js?v=16"></script>
   <script src="./js/stage/stage_clips.js?v=8"></script>
   <script src="./js/stage/stage_stems.js?v=1"></script>
   <script src="./js/stage/stage_neon.js?v=4"></script>
   <script src="./js/stage/stage_poster.js?v=2"></script>
   <script src="./js/stage/stage_cutfx.js?v=1"></script>
-  <script src="./js/stage/stage_scenery.js?v=10"></script>
+  <script src="./js/stage/stage_scenery.js?v=11"></script>
   <script src="./js/stage/stage_layout.js?v=11"></script>
   <script src="./js/data/hero.js?v=1"></script>
   <script src="./js/stage/stage_queue.js?v=4"></script>
@@ -135,13 +136,13 @@
   <script src="./js/stage/board_ripple.js?v=14"></script>
   <script src="./js/stage/lp_fx.js?v=5"></script>
   <script src="./js/data/pet_growth.js?v=1"></script>
-  <script src="./js/stage/disc_bonus.js?v=17"></script>
+  <script src="./js/stage/disc_bonus.js?v=18"></script>
   <script src="./js/stage/disc_strings.js?v=1"></script>
   <script src="./js/stage/disc_sfx.js?v=3"></script>
-  <script src="./js/stage/disc_game.js?v=15"></script>
+  <script src="./js/stage/disc_game.js?v=16"></script>
   <script src="./js/stage/stage_main.js?v=32"></script>
   <script src="./js/stage/stage_result.js?v=2"></script>
-  <script src="./js/stage/pet_bonus.js?v=10"></script>
+  <script src="./js/stage/pet_bonus.js?v=11"></script>
   <script src="./js/stage/stage_disc.js?v=16"></script>
   <script src="./js/stage/stage_showfx.js?v=1"></script>
   <script src="./js/stage/stage_pause.js?v=2"></script>

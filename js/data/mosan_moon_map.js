@@ -61,7 +61,8 @@
  ],
  "spawns": { "player": { "col": 8, "row": 1, "facing": "down" } },
  "portals": [
-  { "id": "toCity", "name": "중앙역 도심으로", "tiles": [[8, 0], [9, 0]], "to": "mosanCity", "arrive": [6, 30, "up"] }
+  { "id": "toCity", "name": "중앙역 도심으로", "tiles": [[8, 0], [9, 0]], "to": "mosanCity", "arrive": [6, 30, "up"] },
+  { "id": "toFactory", "name": "공장지대로", "tiles": [[0, 15]], "to": "mosanFactory", "arrive": [16, 13, "left"] }
  ],
  "npcs": [
   {"id": "city_sanit", "name": "환경미화원 선희", "col": 7, "row": 5, "x": 650, "y": 478, "facing": "down", "role": "rumor", "sprite": "city_sanit", "line": "환경미화원 선희 · \"다들 떠난 동네라도 누군가는 쓸어야지. 청소하다 보면 별걸 다 주워. 누가 애타게 찾던 물건일지도 몰라서 함부로 못 버려.\"", "h": 92},

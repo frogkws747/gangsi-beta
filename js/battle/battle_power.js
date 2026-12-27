@@ -33,7 +33,7 @@
   B.ULT = ULT;
 
   // ---------- 파티 조합 ----------
-  var FAMILY = { mimi: 1, yuna: 1, riri: 1, sora: 1, nabi: 1 };
+  var FAMILY = { mimi: 1, yuna: 1, riri: 1, sora: 1, nabi: 1, hwarang: 1 };
   B.teamCombo = function (ids) {
     var atk = 0, fam = 0, boss = 0, out = [];
     ids = ids.filter(function (id) { return B.UNITS[id] && !B.UNITS[id].solo; }); // 빈자리(이단의 부적)는 빼고
