@@ -380,7 +380,7 @@
   // ---------- 화면(대화창 · 퀘스트 안내 · 동료 축하) ----------
   var ui = document.getElementById("village-ui");
   function mk(tag, cls, parent) { var e = document.createElement(tag); e.className = cls; (parent || ui).appendChild(e); return e; }
-  var box = null, face, nameEl, textEl, nextBtn, tracker, joinEl, cutEl, cutImg;
+  var box = null, face, nameEl, textEl, nextBtn, tracker, joinEl, cutEl, cutBox, cutImg;
   function buildUi() {
     if (box || !ui) return;
     box = mk("div", "v-dialog pq-dialog hidden");
@@ -393,7 +393,30 @@
     tracker = mk("div", "pq-tracker hidden");
     joinEl = mk("div", "pq-join hidden");
     cutEl = mk("div", "pq-cut hidden"); // 대화 도중 컷신 그림 (대사의 cut)
-    cutImg = mk("img", "pq-cut-img", cutEl);
+    cutBox = mk("div", "pq-cut-box", cutEl); // 앨범 틀 (종이 테두리 + 청동 모서리)
+    cutImg = mk("img", "pq-cut-img", cutBox);
+    cutImg.addEventListener("load", function () { shapeCut(cutImg); });
+    window.addEventListener("resize", function () { window.setTimeout(fitCut, 60); });
+  }
+  // 컷신 칸을 그림 비율에 맞춤 (가로 그림은 wide) — 틀과 그림이 딱 맞고 화면이 허락하는 만큼 크게 (css/ui_fit.css)
+  function shapeCut(im) {
+    if (!im || !im.naturalWidth) return;
+    var ar = im.naturalWidth / im.naturalHeight;
+    cutEl.style.setProperty("--ar", ar.toFixed(4));
+    cutEl.classList.toggle("wide", ar > 1.1);
+    fitCut();
+  }
+  // 그림이 쓸 수 있는 높이 = 대화창 위까지. 대사 길이마다 그림 크기가 바뀌지 않게, 그림이 떠 있는 동안 가장 긴 대사를 기준으로 잡는다
+  function fitCut() {
+    if (!talk || !talk.cuts || !box) return;
+    var on = false;
+    var now = textEl.innerHTML, top = Infinity, all = cutEl.parentNode.getBoundingClientRect();
+    talk.lines.forEach(function (ln) {
+      if (ln && typeof ln === "object" && "cut" in ln) on = !!ln.cut;
+      if (on) { textEl.innerHTML = typeof ln === "string" ? ln.replace(I, "") : ln.text; top = Math.min(top, box.getBoundingClientRect().top); }
+    });
+    textEl.innerHTML = now;
+    if (all.height && top < Infinity) cutEl.style.bottom = Math.max(0, Math.min(70, (1 - (top - all.top) / all.height) * 100)).toFixed(2) + "%";
   }
   var talk = null; // { pet, lines, i, done }
   function openTalk(p, lines, done, lastLabel) {
@@ -403,9 +426,11 @@
     var Rw = window.GangsiLab && window.GangsiLab.rewards;
     if (p.id !== "mimi" && !(Rw && Rw.has("mimi"))) lines = lines.map(function (ln) { return typeof ln === "string" ? ln.replace(/ ?미미야, 잘 부탁해[!~]*/, "") : ln; });
     talk = { pet: p, lines: lines, i: 0, done: done, last: lastLabel };
-    lines.forEach(function (ln) { if (ln && ln.cut) { var im = new Image(); im.src = ln.cut; } }); // 컷신 미리 불러오기
+    talk.cuts = {};
+    lines.forEach(function (ln) { if (ln && ln.cut) { var im = talk.cuts[ln.cut] = new Image(); im.src = ln.cut; } }); // 컷신 미리 불러오기
     showLine();
     box.classList.remove("hidden");
+    fitCut();
     document.body.classList.add("pq-open"); // 대화 중엔 아래쪽 다른 버튼 숨기기
   }
   function showLine() {
@@ -418,7 +443,7 @@
     textEl.innerHTML = text;
     // 컷신: 대사에 cut 이 있으면 그 그림을 띄우고, 다음 cut 이 나오거나 cut: false 이거나 대화가 끝날 때까지 둔다
     if (ln && typeof ln === "object" && "cut" in ln) {
-      if (ln.cut) { cutImg.src = ln.cut; cutEl.classList.remove("hidden"); cutEl.classList.remove("pq-cut-in"); void cutEl.offsetWidth; cutEl.classList.add("pq-cut-in"); }
+      if (ln.cut) { cutImg.src = ln.cut; shapeCut(talk.cuts[ln.cut]); cutEl.classList.remove("hidden"); cutEl.classList.remove("pq-cut-in"); void cutEl.offsetWidth; cutEl.classList.add("pq-cut-in"); }
       else cutEl.classList.add("hidden");
     }
     // 이야기의 노래: song 이 있으면 그 시각부터, vol 만 있으면 크기만
@@ -592,7 +617,7 @@
   R.render = function (ctx, dt) {
     baseRender(ctx, dt);
     time += dt || 0.016;
-    if (cutEl && talk && M.engine.cutFx) M.engine.cutFx.frame(cutEl, cutImg, dt || 0.016);
+    if (cutEl && talk && M.engine.cutFx) M.engine.cutFx.frame(cutBox, cutImg, dt || 0.016);
     if (!tracked) { tracked = true; setTracker(); PETS.forEach(function (p) { if (owned(p)) giveAlbum(p); }); finishPurify(); }
     if (joinTimer > 0 && (joinTimer -= dt) <= 0 && joinEl) joinEl.classList.add("hidden");
     var TR = M.engine.mapTravel;

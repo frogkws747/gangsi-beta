@@ -28,14 +28,16 @@ body.land .bl .ess { margin-right: 60px; }
 body.land .bl .party-edit { z-index: 0; }
 body.land .bl-col:last-child { padding-top: 6px; }
 
-/* 대화 컷신: 그림과 금테가 딱 맞게 (3:4), 화면 크기에 맞춰 가장 크게 */
-.pq-cut { container-type: size; }
-.pq-cut-img { height: auto; min-height: 0; max-width: none; width: min(100cqw - 24px, (100cqh - 250px) * 0.75); }
-/* 가로로 눕힌 폰: 그림은 왼쪽에 크게, 대화창은 오른쪽에 */
+/* 대화 컷신: 그림 비율(--ar)대로, 대화창 위 남는 자리(bottom 은 pet_quest.js 의 fitCut)를 꽉 채워 가장 크게 */
+.pq-cut { container-type: size; align-items: center; padding-top: max(0px, env(safe-area-inset-top)); background: none; }
+.pq-cut::before { content: ""; position: absolute; inset: 0 0 -100vh; z-index: -1; background: rgba(6, 8, 12, 0.72); }
+.pq-cut-box { --cn: clamp(34px, 6cqw, 58px); --mat: calc(var(--cn) * 0.36); width: min(100cqw - 8px, (100cqh - 20px - var(--mat)) * var(--ar, 0.75) + var(--mat)); }
+.pq-cut-img { aspect-ratio: var(--ar, 0.75); }
+/* 가로로 눕힌 폰: 세로 그림은 왼쪽에 크게, 대화창은 오른쪽에 (가로 그림은 대화창 위에) */
 @media (orientation: landscape) and (max-height: 560px) {
-  .pq-cut { justify-content: flex-start; padding: 8px 0 0 calc(max(12px, env(safe-area-inset-left)) + 4px); }
-  .pq-cut-img { width: min(46cqw, (100cqh - 20px) * 0.75); }
-  #village-ui:has(.pq-cut:not(.hidden)) .pq-dialog { left: calc(max(12px, env(safe-area-inset-left)) + min(46vw, (100vh - 20px) * 0.75) + 20px) !important;
+  .pq-cut:not(.wide) { bottom: 0 !important; justify-content: flex-start; align-items: flex-start; padding: 8px 0 0 calc(max(12px, env(safe-area-inset-left)) + 4px); }
+  .pq-cut:not(.wide) .pq-cut-box { width: min(46cqw, (100cqh - 20px) * 0.75); }
+  #village-ui:has(.pq-cut:not(.hidden):not(.wide)) .pq-dialog { left: calc(max(12px, env(safe-area-inset-left)) + min(46vw, (100vh - 20px) * 0.75) + 20px) !important;
     right: calc(max(12px, env(safe-area-inset-right))) !important; width: auto; transform: none; }
 }
 /* 메뉴 옆 판: 큰 화면에서 붓 줄 간격을 넉넉히 */
