@@ -1,0 +1,42 @@
+/* 명상수련의 단추 · 카드 테두리를 도트로 (hunt_neon.css 다음에 불러옴). 성적판 틀 · 붓글씨 제목은 그대로
+   한 칸 = --p. 네 변을 그림자로 따로 그려서 모서리 한 칸이 비는 도트 모양. 왼쪽 위 = 밝은 색(--a), 오른쪽 아래 = 다른 색(--b) */
+body.hunt { --p: 3px; }
+body.hunt :is(#_, .big-btn, .ht-stat, .ht-lv button, .ht-songs button, .ht-pets button, .ht-up button, .ht-gear button:not(.ht-open), .ht-pick button, .ht-item button, .ht-auto, .ht-tabs button, .ht-card, .rs-tile, .rs-chip, .ht-build span) {
+  --a: #7fe6f2; --b: #e0568f; --hi: rgba(255, 255, 255, 0.14); --lo: rgba(0, 0, 0, 0.34); border: 0; border-radius: 0;
+  box-shadow: 0 calc(var(--p) * -1) 0 0 var(--a), calc(var(--p) * -1) 0 0 0 var(--a), 0 var(--p) 0 0 var(--b), var(--p) 0 0 0 var(--b), inset 0 var(--p) 0 0 var(--hi), inset 0 calc(var(--p) * -1) 0 0 var(--lo); }
+/* 금색 단추: 색을 세 띠로 */
+body.hunt :is(#_, .big-btn, .ht-up button, .ht-gear button:not(.ht-open), .ht-pick button, .ht-auto, .ht-tabs button.on) { --a: #fff3c4; --b: #a8641c; --hi: #fffbe6; --lo: #c9862a; background: linear-gradient(180deg, #ffe58e 0 38%, #f8c94e 38% 74%, #eaa934 74%); color: #2a1a06; }
+body.hunt :is(#_, .big-btn.sub, .ht-pick button.on) { --a: #a8f0fa; --b: #8c2f66; --hi: rgba(255, 255, 255, 0.35); --lo: rgba(20, 8, 50, 0.45); background: linear-gradient(180deg, #6a72cc 0 38%, #5a55b4 38% 74%, #4b4198 74%); color: #fff; }
+body.hunt :is(#_, .ht-item button) { --a: #ffe0c4; --b: #8a2c14; --hi: rgba(255, 255, 255, 0.5); --lo: rgba(120, 30, 0, 0.4); background: linear-gradient(180deg, #ffbf8a 0 38%, #f79656 38% 74%, #e8743a 74%); }
+/* 어두운 단추 · 칸: 옅은 바둑무늬 */
+body.hunt :is(#_, .ht-stat, .ht-lv button, .ht-songs button, .ht-pets button, .ht-tabs button:not(.on), .ht-card, .rs-tile, .rs-chip, .ht-build span) { background: repeating-conic-gradient(rgba(150, 130, 255, 0.07) 0 25%, transparent 0 50%) 0 0 / calc(var(--p) * 2) calc(var(--p) * 2), #1b1638; color: #f2f0fa; }
+body.hunt :is(#_, .ht-lv button, .ht-songs button, .ht-tabs button:not(.on)) { --a: #5fb4c8; --b: #6a4a9c; }
+body.hunt :is(#_, .ht-pets button) { --a: #55508c; --b: #3c3468; }
+body.hunt :is(#_, .ht-stat.on, .ht-pets button.on) { --a: #ffe9a8; --b: #d08a2c; } body.hunt :is(#_, .ht-pets button.lead) { background: #4a3416; }
+body.hunt :is(#_, .ht-up button, .ht-gear button:not(.ht-open), .ht-item button, .ht-auto):disabled { --a: #57508a; --b: #38305e; --hi: rgba(255, 255, 255, 0.06); --lo: rgba(0, 0, 0, 0.25); background: #2a2446; color: #a39dbd; }
+/* 카드: 등급 빛깔이 테두리로 */
+body.hunt :is(#_, .ht-card) { --p: 4px; background: repeating-conic-gradient(rgba(150, 130, 255, 0.08) 0 25%, transparent 0 50%) 0 0 / 8px 8px, linear-gradient(100deg, #12363f 0 34%, #1e1a3c 34% 68%, #3a1634 68%); }
+body.hunt :is(#_, .ht-card.g) { --a: rgb(var(--g)); --b: rgba(var(--g), 0.62); box-shadow: 0 -4px 0 0 var(--a), -4px 0 0 0 var(--a), 0 4px 0 0 var(--b), 4px 0 0 0 var(--b), inset 8px 0 0 0 rgba(var(--g), 0.85), inset 0 4px 0 0 var(--hi), inset 0 -4px 0 0 var(--lo); padding-left: 22px; }
+body.hunt :is(#_, .ht-card.evo) { --a: #fff6cc; --b: #ffb52e; --hi: rgba(255, 255, 255, 0.4); background: linear-gradient(180deg, #b8791c 0 40%, #97502c 40% 74%, #743050 74%); }
+body.hunt #card-list { gap: 17px; } body.hunt .ht-lv { gap: 9px; } body.hunt .ht-up { gap: 11px; } body.hunt .hl .big-btn { margin-top: 5px; } #pause-screen .ht-wrap { gap: 13px; } body.hunt .ht-build { gap: 10px; } body.hunt .ht-two, body.hunt .ht-songs { gap: 12px; } body.hunt .ht-pets { gap: 12px; padding: 4px 4px 8px; }
+/* 누르면 한 칸 내려감 */
+body.hunt :is(#_, .big-btn, .ht-stat, .ht-lv button, .ht-songs button, .ht-pets button, .ht-up button, .ht-gear button:not(.ht-open), .ht-pick button, .ht-item button, .ht-auto, .ht-tabs button, .ht-card):not(:disabled):active { transform: translateY(var(--p)); filter: brightness(1.15); }
+
+/* ---------- 결과 화면: 다른 수련 화면과 같은 바탕 · 제목 · 도트 장면 ---------- */
+body.hunt #result-screen.rs { background: var(--nm-bg); }
+body.hunt .rs-head { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+body.hunt #result-title { display: grid; place-items: center; width: 330px; max-width: 100%; height: 66px; margin: 0; font: 400 38px/1 "MenuBrush", sans-serif; white-space: nowrap; text-shadow: none; -webkit-text-fill-color: transparent;
+  background: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/ui/res_title.webp?v=1) center / 320px auto no-repeat; -webkit-background-clip: text, border-box; background-clip: text, border-box; }
+body.hunt #result-hero { width: 100%; }
+.rs-scene { --h: 25vh; width: 100%; max-width: min(400px, calc(var(--h) * 1.923 + 24px)); margin: 0 auto; } .rs-scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.rs-say { margin: 5px 0 0; font-size: 14px; color: #ffe3a0; text-align: center; }
+body.hunt .rs-tiles { gap: 11px; padding: 3px; } body.hunt :is(#_, .rs-tile) { --a: #5a8aa0; --b: #7a4a80; } body.hunt .rs-tile b { color: #ffe3a0; } body.hunt .rs-tile span { color: #cfcae2; }
+body.hunt .rs-gifts { gap: 10px; margin-bottom: 13px; } body.hunt :is(#_, .rs-chip) { --a: #6a6498; --b: #4a4270; color: #bfefff; } body.hunt :is(#_, .rs-chip.gold) { --a: #ffe9a8; --b: #c07c24; background: #3a2a10; color: #ffd76a; } body.hunt :is(#_, .rs-chip.dim) { color: #a9a2c4; }
+body.hunt .rs-side > .ht-two { margin-top: 11px; } body.hunt #result-screen .ht-stat { margin: 0; } body.hunt #result-screen .ht-farm { margin-top: 12px; }
+body.hunt .rs-btns { gap: 14px; margin-top: 14px; align-items: stretch; }
+body.hunt .rs-btns .big-btn.village-btn#btn-village-back { --a: #a8f0fa; --b: #8c2f66; --hi: rgba(255, 255, 255, 0.35); --lo: rgba(20, 8, 50, 0.45); flex: 0 1 38%; background: linear-gradient(180deg, #6a72cc 0 38%, #5a55b4 38% 74%, #4b4198 74%); color: #fff; }
+body.hunt .rs-btns .big-btn#btn-retry { aspect-ratio: auto; box-shadow: 0 -3px 0 0 #fff3c4, -3px 0 0 0 #fff3c4, 0 3px 0 0 #a8641c, 3px 0 0 0 #a8641c, inset 0 3px 0 0 #fffbe6, inset 0 -3px 0 0 #c9862a; padding: 14px 8px; background: linear-gradient(180deg, #ffe58e 0 38%, #f8c94e 38% 74%, #eaa934 74%); color: #2a1a06; text-shadow: none; font-size: 20px; }
+@media (max-height: 700px) and (orientation: portrait) { body.hunt #result-title { height: 52px; font-size: 32px; background-size: auto, 270px auto; } body.hunt .rs-wrap { gap: 7px; } .rs-scene { --h: 16vh; } body.hunt .rs-chip { padding: 4px 8px; font-size: 12px; } body.hunt .rs-gifts { gap: 9px; margin-bottom: 9px; } .rs-say { margin-top: 3px; font-size: 13px; } body.hunt .rs-btns { margin-top: 11px; } body.hunt .rs-tile { padding: 4px; } }
+@media (orientation: landscape) and (max-height: 480px) { body.hunt { --p: 2px; } body.hunt .ht-card { --p: 3px; } body.hunt #result-title { height: 50px; font-size: 30px; background-size: auto, 250px auto; } .rs-scene { --h: 44vh; } body.hunt .rs-tiles { gap: 8px; } body.hunt .rs-gifts { margin-bottom: 8px; }
+  body.hunt .rs-side > .ht-two, body.hunt #result-screen .ht-farm, body.hunt .rs-btns { margin-top: 9px; } body.hunt .rs-btns .big-btn, body.hunt .rs-btns .big-btn#btn-retry { height: 44px; padding: 4px 8px; font-size: 16px; } body.hunt .ht-two, body.hunt .ht-songs, body.hunt .ht-pets { gap: 9px; } }
+@media (orientation: portrait) and (min-aspect-ratio: 3/4) { .rs-scene { --h: 16vh; } body.hunt #result-title { height: 54px; font-size: 34px; background-size: auto, 280px auto; } body.hunt .rs-head { gap: 4px; } }

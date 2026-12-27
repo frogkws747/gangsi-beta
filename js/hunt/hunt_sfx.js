@@ -96,6 +96,12 @@
     gem: function (v) { var o = on(); if (!o || full(o, 24) || rare("gem", 0.06)) return; var t = o.c.currentTime; S.gn = t - (S.gt || 0) < 0.5 ? Math.min(9, (S.gn || 0) + 1) : 0; S.gt = t; tone(o, "sine", PENTA[S.gn] * 2, 0, t, 0.002, v > 2 ? 0.11 : 0.07, 0.1); },
     level: function () { var o = on(); if (!o) return; var t = o.c.currentTime; [0, 2, 4, 5, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + i * 0.055, 0.003, 0.24, 0.4); tone(o, "sine", PENTA[k] * 2, 0, t + i * 0.055, 0.003, 0.1, 0.4); }); },
     pick: function () { var o = on(); if (!o) return; var t = o.c.currentTime; thump(o, t, 0.7, 180, 0.14); hiss(o, t, 0.001, 0.4, 0.04, "highpass", 3500); tone(o, "triangle", 1046.5, 0, t, 0.002, 0.22, 0.3); },
+    lose: function () { // 이단이 쓰러짐: 쿵 → 바람 소리와 함께 내려가는 가락 → 혼불이 휙
+      var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.16, 1.7); S.heavy(); tone(o, "sine", 110, 30, t, 0.002, 0.9, 0.7);
+      hiss(o, t + 0.2, 0.45, 0.32, 1.3, "bandpass", 420, 1900, 1.2); hiss(o, t + 0.45, 0.4, 0.16, 1.1, "bandpass", 1800, 700, 2.2);
+      [7, 5, 4, 2, 0].forEach(function (k, i) { tone(o, "sine", PENTA[k], PENTA[k] * 0.985, t + 0.24 + i * 0.2, 0.03, 0.2, 0.75); tone(o, "triangle", PENTA[k] / 2, 0, t + 0.24 + i * 0.2, 0.03, 0.12, 0.6); });
+      hiss(o, t + 1.5, 0.05, 0.4, 0.5, "bandpass", 700, 4200, 1.6); tone(o, "sine", 520, 1900, t + 1.5, 0.05, 0.12, 0.5);
+    },
     win: function () { var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.2, 0.9); S.heavy(); tone(o, "sine", 90, 24, t, 0.002, 1.1, 1); gong(o, t + 0.06, 0.6, 82); hiss(o, t, 0.01, 0.7, 1.1, "lowpass", 5000, 140, 0.6); [0, 2, 4, 5, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.55 + i * 0.07, 0.004, 0.24, 0.8); }); }
   };
   S.gate = function (k, i) { // 이계의 문 (hunt_gate.js)

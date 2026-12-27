@@ -1,5 +1,6 @@
 /**
- * 이계 (hunt_px) — 명상수련의 도트 세상: 바닥 · 석등 · 이단 · 동료 · 사념체 · 본체 · 혼 조각 · 장비
+ * 이계 (hunt_px) — 명상수련의 도트 세상: 이단 · 동료 · 사념체 · 본체 · 혼 조각 · 장비
+ * - 바닥 · 석등 · 담장 · 석상은 hunt_pxland.js
  * - hunt_draw.js 의 world() 가 불러 씀. 판정 · 피해 · 자리는 하나도 안 건드리고 그림만 그림
  * - 도트 한 칸 = 세상 1.5칸쯤 (화면 점의 정수배가 되게 조금 맞춤)
  */
@@ -8,7 +9,6 @@
   function ax(x) { return Math.round(x / P.U) + P.ox; }
   function ay(y) { return Math.round(y / P.U) + P.oy; }
   function rgb(hex) { if (rgbs[hex]) return rgbs[hex]; var n = parseInt(hex.slice(1), 16); return (rgbs[hex] = (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255)); }
-  function hash(a, b, c) { var v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); }
 
   // 도트 한 칸 = 화면 점의 정수배가 되게 그림판의 촘촘함을 맞춤. native = 화면 점과 1:1 인 기기(컴퓨터 등)는 거의 맞으면 그대로 두어 글씨가 또렷하게
   P.fit = function (S, dpr, native) { var t = S * dpr * 1.5, z = Math.max(1, Math.round(t)); if (native && Math.abs(z / t - 1) <= 0.13) return dpr; if (native) z = Math.ceil(t); return z / (S * 1.5); };
@@ -18,21 +18,6 @@
     if (cv.width !== lw || cv.height !== lh) { cv.width = lw; cv.height = lh; } P.w = lw; P.h = lh; P.q.imageSmoothingEnabled = false;
   }
 
-  // ---------- 땅 ----------
-  function ground() {
-    var N = 256, im = P.paint("ground", 256, 256, function (g) { g.drawImage(P.img("floor"), 0, 0); g.fillStyle = "rgba(16,11,34,0.5)"; g.fillRect(0, 0, 256, 256); }), x, y, x0 = ((P.ox % N) + N) % N - N, y0 = ((P.oy % N) + N) % N - N;
-    for (y = y0; y < P.h; y += N) for (x = x0; x < P.w; x += N) P.q.drawImage(im, x, y);
-  }
-  function lanterns(W, L) { // 석등: 자리는 늘 같음. 지나다닐 수 있는 장식이고, 이단을 가리면 비쳐 보임
-    var C = 190, i, j, i0 = Math.floor((-P.ox - 60) / C), i1 = Math.floor((P.w - P.ox + 60) / C), j0 = Math.floor((-P.oy - 60) / C), j1 = Math.floor((P.h - P.oy + 60) / C);
-    for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
-      if (hash(i, j, 1) > 0.36) continue; var x = Math.round((i + 0.15 + hash(i, j, 2) * 0.7) * C), y = Math.round((j + 0.15 + hash(i, j, 3) * 0.7) * C); if (Math.hypot(x, y) < 75) continue;
-      (function (x, y, k) { P.light("60,190,200", x + P.ox, y + P.oy - 14, 48, 0.3 + 0.06 * Math.sin(W.t * 3 + k), 0.8); L.push([y * P.U, function () { var dx = x + P.ox - ax(W.x), dy = y + P.oy - ay(W.y); P.shadow(x + P.ox, y + P.oy - 1, 12); if (dy > 0 && dy < 46 && Math.abs(dx) < 24) P.q.globalAlpha = 0.35; P.fx("lantern", P.loop("lantern", W.t + k, 7), x + P.ox, y + P.oy, true); P.q.globalAlpha = 1; }]); })(x, y, i * 3 + j);
-    }
-  }
-  function motes(W) { // 떠다니는 이계의 빛 알갱이
-    var g = P.q, k, M = P.ramp("80,205,210"); for (k = 0; k < 26; k++) { var ph = (W.t * 0.22 + hash(k, 1, 4)) % 1, x = ((hash(k, 2, 5) * P.w + P.ox) % P.w + P.w) % P.w, y = ((hash(k, 3, 6) * P.h + P.oy) % P.h + P.h) % P.h; g.globalAlpha = ph < 0.2 || ph > 0.8 ? 0.4 : 0.9; g.fillStyle = M[ph < 0.5 ? 5 : 3]; P.dot(g, x + Math.sin(ph * 6 + k) * 4, y - ph * 30, k % 4 ? 1 : 2); } g.globalAlpha = 1;
-  }
   function edge() { // 가장자리 어둠 (계단처럼)
     var w = P.w, h = P.h; P.q.drawImage(P.paint("edge" + w + "x" + h, w, h, function (g) {
       var I = g.createImageData(w, h), d = I.data, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], x, y, i = 0;
@@ -75,10 +60,10 @@
   }
   function bar(x, y, w, p, c) { var g = P.q; p = Math.max(0, Math.min(1, p)); g.fillStyle = "#0c0814"; g.fillRect(x - w / 2 - 1, y - 1, w + 2, 5); g.fillStyle = "#2c2240"; g.fillRect(x - w / 2, y, w, 3); g.fillStyle = c; g.fillRect(x - w / 2, y, Math.round(w * p), 3); g.fillStyle = "rgba(255,255,255,0.4)"; g.fillRect(x - w / 2, y, Math.round(w * p), 1); }
   function drawMe(W) {
-    var x = ax(W.x), y = ay(W.y), lose = W.over === "lose", left = W.face === "left", side = left || W.face === "right", n = "front", o = { flip: side && left };
-    P.shadow(x, y, 12); if (W.safe > 0 && !lose && Math.floor(W.t * 16) % 2) P.q.globalAlpha = 0.45;
-    if (lose) { o.flip = false; o.rot = Math.round(Math.min(1.5, W.endT * 2.6) / 0.25) * 0.25; }
-    else if (W.cast > 0 || W.chain) { n = "cast"; o.flip = left; }
+    var x = ax(W.x), y = ay(W.y), left = W.face === "left", side = left || W.face === "right", n = "front", o = { flip: side && left };
+    if (W.over === "lose") return; // 쓰러질 때는 맨 앞에서 P.fall (hunt_pxsoul.js)
+    P.shadow(x, y, 12); if (W.safe > 0 && Math.floor(W.t * 16) % 2) P.q.globalAlpha = 0.45;
+    if (W.cast > 0 || W.chain) { n = "cast"; o.flip = left; }
     else if (W.moving) n = side ? "side" + Math.floor(W.walk * 20) % 17 : (W.face === "up" ? "up" : "down") + Math.floor(W.walk * 9.4) % 8;
     else n = side ? "right" : W.face === "up" ? "back" : "front";
     P.chr("idan", n, x, y + 1, o); P.q.globalAlpha = 1;
@@ -114,12 +99,12 @@
   P.world = function (g, W, v) { // v = { w, h, dpr, S, text }
     P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, L = [], q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
-    ground(); lanterns(W, L); P.light("255,196,120", ax(W.x), ay(W.y - 10), 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
+    P.land.ground(W); P.land.stand(W, L); P.light("255,196,120", ax(W.x), ay(W.y - 10), 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
     ring(W); A.under(W); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { drawFoe(W, f); }]); else if (!f.px) f.px = pick(W, f); });
     W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); A.over(W); A.bits(W); A.hits(W); motes(W); edge();
+    W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); A.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y));
     if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();

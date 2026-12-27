@@ -201,13 +201,13 @@
     // 큰 단추(main)와 파밍 단추(side)가 갈 단: 처음 깸 → 다음 단 · 또 하기 | 다시 깸 → 또 하기 · 도전할 단 | 짐 → 다시 · 이전 단
     main = fresh ? clampLv(lv + 1) : lv; side = fresh ? (main === lv ? 0 : lv) : win ? (data.best < V.MAX ? data.best + 1 : 0) : lv - 1;
     $("result-title").textContent = lv + "단 " + (win ? "다스림 완료!" : "실패…");
-    $("result-hero").innerHTML = '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + f.img("portrait") + '" alt=""><div class="rs-res">' + (win ? "CLEAR" : "FAIL") + '</div><div class="rs-how">' + (win ? f.name + "의 마음이 가라앉았어요" : (W.phase > 2 ? "본체" : W.phase > 1 ? "큰 사념체" : "작은 사념체") + " 앞에서 이단이 쓰러짐") + "</div></div>";
+    $("result-hero").innerHTML = H.result.html(W, win, win ? f.name + "의 마음이 가라앉았어요" : (W.phase > 2 ? "본체" : W.phase > 1 ? "큰 사념체" : "작은 사념체") + " 앞에서 이단이 쓰러짐");
     var m = Math.floor(W.t / 60), tiles = [["다스린 수", W.kills], ["정확도", acc + "%"], ["최고 콤보", W.best], ["걸린 시간", m + ":" + ("0" + Math.floor(W.t % 60)).slice(-2)], ["조합 완성", W.evos + "개"], ["속성 반응", W.reacts + "번"]];
     $("result-body").innerHTML = (gifts.length ? '<div class="rs-gifts">' + gifts.map(function (g) { return '<span class="rs-chip ' + g[0] + '">' + g[1] + "</span>"; }).join("") + "</div>" : "") +
       '<div class="rs-tiles">' + tiles.map(function (t) { return '<div class="rs-tile"><b>' + t[1] + "</b><span>" + t[0] + "</span></div>"; }).join("") + "</div>";
     $("btn-retry").textContent = main !== lv ? "▶ " + main + "단" : win ? "↺ 또 " + lv + "단" : "↺ 다시"; $("btn-village-back").textContent = "준비 화면";
     $("btn-farm").classList.toggle("hidden", !side); $("btn-farm").textContent = fresh ? "↺ " + side + "단 또 하기 (파밍)" : win ? "▶ " + side + "단 도전하기" : "◀ " + side + "단에서 파밍하기";
-    points(); screen("result-screen"); H.music.stop();
+    points(); screen("result-screen"); H.result.play(W, win); H.music.stop();
   }
 
   function frame(now) {
@@ -219,7 +219,7 @@
     // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로
     if (L.audio.getContext().state !== "running") { mute += dt; L.audio.getContext().resume(); if (mute > 1.2) { mute = 0; pause(); return; } } else mute = 0;
     H.world.step(H.fx.time(dt)); H.draw.frame(H.W, dt);
-    if (H.W.over && H.W.endT > 2 && H.state === "play") finish();
+    if (H.W.over && H.W.endT > (H.W.over === "lose" ? 2.2 : 2) && H.state === "play") finish();
   }
   function toLobby() { H.state = "lobby"; screen("start-screen"); lobby(); music(); }
 
