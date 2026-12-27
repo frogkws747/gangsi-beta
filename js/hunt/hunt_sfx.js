@@ -2,10 +2,10 @@
  * 명상수련 효과음 (hunt_sfx) — Web Audio 로 코드 합성 (소리 파일 없음)
  * - 한 방 = 세 겹: 낮은 쿵(몸통) + 거친 퍽(가운데) + 날카로운 딱(위). 큰 한 방엔 울림이 더 붙음
  * - 큰 소리가 날 때 음악을 아주 잠깐 줄여서(H.music.duck) 타격이 앞으로 튀어나오게
- * - 같은 소리가 한꺼번에 몰리면 솎아 냄 (귀가 아프거나 폰이 느려지지 않게)
+ * - 같은 소리가 한꺼번에 몰리면 솎아 냄 · 이미 많이 울리고 있으면 작은 소리는 쉼 (귀가 아프거나 폰에서 소리가 끊기지 않게)
  */
 (function () {
-  var H = window.GangsiHunt, L = window.GangsiLab, PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760], made = null, last = {};
+  var H = window.GangsiHunt, L = window.GangsiLab, PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760], made = null, last = {}, ends = [];
   function build(c, dest) {
     var o = { c: c, bus: c.createGain(), dirt: c.createWaveShaper(), noise: c.createBuffer(1, c.sampleRate, c.sampleRate) }, d = o.noise.getChannelData(0), curve = new Float32Array(513), i;
     for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -20,14 +20,15 @@
   }
   function on() { var c = L.audio.getContext(); if (!c) return null; if (!made || made.c !== c) made = build(c, c.destination); return made; }
   function rare(k, gap) { var n = made ? made.c.currentTime : 0; if (last[k] != null && n - last[k] < gap && n >= last[k]) return true; last[k] = n; return false; }
+  function full(o, n) { var t = o.c.currentTime; ends = ends.filter(function (e) { return e > t; }); return ends.length > n; } // 지금 울리는 소리가 n 겹을 넘나
   function env(g, t, a, p, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, p), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
   function tone(o, type, f0, f1, t, a, p, d, dirty) {
     var s = o.c.createOscillator(), g = o.c.createGain(); s.type = type; s.frequency.setValueAtTime(f0, t); if (f1) s.frequency.exponentialRampToValueAtTime(f1, t + a + d);
-    env(g, t, a, p, d); s.connect(g); g.connect(dirty ? o.dirt : o.bus); s.start(t); s.stop(t + a + d + 0.03);
+    env(g, t, a, p, d); s.connect(g); g.connect(dirty ? o.dirt : o.bus); s.start(t); s.stop(t + a + d + 0.03); ends.push(t + a + d + 0.03);
   }
   function hiss(o, t, a, p, d, type, f0, f1, q, dirty) {
     var s = o.c.createBufferSource(), f = o.c.createBiquadFilter(), g = o.c.createGain(); s.buffer = o.noise; f.type = type; f.Q.value = q || 0.8; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + a + d);
-    env(g, t, a, p, d); s.connect(f); f.connect(g); g.connect(dirty ? o.dirt : o.bus); s.start(t, Math.random() * 0.4); s.stop(t + a + d + 0.03);
+    env(g, t, a, p, d); s.connect(f); f.connect(g); g.connect(dirty ? o.dirt : o.bus); s.start(t, Math.random() * 0.4); s.stop(t + a + d + 0.03); ends.push(t + a + d + 0.03);
   }
   function thump(o, t, p, f, d) { tone(o, "sine", f, f * 0.26, t, 0.002, p, d); tone(o, "triangle", f * 1.7, f * 0.5, t, 0.001, p * 0.5, d * 0.5, true); }
   function gong(o, t, p, f) { [1, 1.51, 2.04, 2.77, 3.9].forEach(function (m, i) { tone(o, "sine", f * m, f * m * 0.985, t, 0.004, p / (i + 1.3), 1.9 / (1 + i * 0.5)); }); }
@@ -40,7 +41,7 @@
       if (P) { tone(o, "sine", PENTA[(i || 0) % 5 + 2] * 2, 0, t, 0.002, 0.2, 0.3); tone(o, "sine", PENTA[(i || 0) % 5 + 2] * 3.01, 0, t + 0.02, 0.002, 0.1, 0.36); }
     },
     hit: function (p) { // 퍽: p = 세기 0.6~1.6
-      var o = on(); if (!o || rare("hit", 0.04)) return; var t = o.c.currentTime; if (p > 1) H.music.duck(0.68, 0.07); p *= 1.35;
+      var o = on(); if (!o || (p < 1 && full(o, 20)) || rare("hit", p < 1 ? 0.075 : 0.04)) return; var t = o.c.currentTime; if (p > 1) H.music.duck(0.8, 0.07); p *= 1.35;
       thump(o, t, 0.62 * p, rnd(165, 200), 0.12 + p * 0.03); hiss(o, t, 0.001, 0.85 * p, 0.06, "bandpass", rnd(700, 1000), 260, 0.9, true); hiss(o, t, 0.001, 0.42 * p, 0.022, "highpass", 5200);
     },
     heavy: function () { // 쾅: 큰 사념체 · 특수 시작 · 본체
@@ -48,20 +49,31 @@
       tone(o, "sine", 150, 34, t, 0.002, 1.1, 0.42); tone(o, "sawtooth", 98, 38, t, 0.001, 0.6, 0.16, true); hiss(o, t, 0.001, 1.1, 0.13, "bandpass", 1500, 190, 0.7, true); hiss(o, t, 0.001, 0.6, 0.035, "highpass", 4200); hiss(o, t + 0.05, 0.02, 0.22, 0.4, "lowpass", 1800, 220);
     },
     kill: function (big) { // 사념체가 흩어짐: 팍 + 한숨처럼 떨어지는 소리
-      var o = on(); if (!o || rare("kill", big ? 0.05 : 0.07)) return; var t = o.c.currentTime, f = big ? 520 : rnd(760, 980);
+      var o = on(); if (!o || (!big && full(o, 20)) || rare("kill", big ? 0.05 : 0.1)) return; var t = o.c.currentTime, f = big ? 520 : rnd(760, 980);
       hiss(o, t, 0.002, big ? 0.5 : 0.3, big ? 0.24 : 0.13, "bandpass", 3200, 700, 1.1); tone(o, "sine", f, f * 0.38, t + 0.01, 0.008, big ? 0.24 : 0.14, big ? 0.34 : 0.2); tone(o, "sine", f * 1.52, f * 0.6, t + 0.02, 0.008, 0.06, 0.22);
     },
     chainOn: function (gold) { // 빨강 · 금색을 누르기 시작
       var o = on(); if (!o) return; var t = o.c.currentTime; S.heavy(); gong(o, t, gold ? 0.4 : 0.26, gold ? 196 : 131); tone(o, "sawtooth", 160, 1300, t, 0.04, 0.14, 0.2, true); hiss(o, t, 0.1, 0.26, 0.16, "bandpass", 500, 6500, 1.2);
     },
     chain: function (n, gold) { // 튕길 때마다 한 음씩 올라감
-      var o = on(); if (!o) return; var t = o.c.currentTime, f = PENTA[Math.min(9, (n - 1) % 10)]; H.music.duck(0.5, 0.09);
+      var o = on(); if (!o) return; var t = o.c.currentTime, f = PENTA[Math.min(9, (n - 1) % 10)]; H.music.duck(0.66, 0.09);
       thump(o, t, 1.3, 175, 0.17); hiss(o, t, 0.001, 0.95, 0.07, "bandpass", 1300, 320, 0.8, true); tone(o, "sawtooth", gold ? 2600 : 1700, 130, t, 0.001, 0.3, 0.09, true); hiss(o, t, 0.001, 0.4, 0.05, "highpass", 4600);
       tone(o, "triangle", f, 0, t, 0.002, 0.3, 0.26); tone(o, "sine", f * 2, 0, t, 0.002, 0.16, 0.3); if (gold) tone(o, "sine", f * 3, 0, t + 0.015, 0.002, 0.1, 0.3);
     },
     chainEnd: function (n) { var o = on(); if (!o) return; var t = o.c.currentTime; S.heavy(); [0, 2, 4, 5, 7].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.05 + i * 0.04, 0.003, 0.17, 0.45); }); if (n > 6) gong(o, t, 0.24, 147); },
+    multi: function (n, gold) { // 누르기 마무리: 타 타 타 탕 (한 음씩 올라감)
+      var o = on(); if (!o) return; var t = o.c.currentTime, f = PENTA[Math.min(9, n)]; H.music.duck(0.6, 0.1);
+      thump(o, t, 1.15, 210 + n * 12, 0.1); hiss(o, t, 0.001, 0.9, 0.05, "bandpass", 1500 + n * 160, 420, 0.8, true); hiss(o, t, 0.001, 0.4, 0.03, "highpass", 5000); tone(o, "triangle", f, 0, t, 0.002, 0.24, 0.14); if (gold) tone(o, "sine", f * 2, 0, t, 0.002, 0.16, 0.2);
+    },
+    multiEnd: function (gold) { // 마지막 쾅
+      var o = on(); if (!o) return; var t = o.c.currentTime; last.heavy = null; S.heavy(); H.music.duck(0.36, 0.24); tone(o, "sine", 120, 28, t, 0.002, 1, 0.5); hiss(o, t, 0.001, 0.8, 0.26, "bandpass", 2600, 240, 0.6, true); gong(o, t, gold ? 0.36 : 0.26, gold ? 196 : 147); [4, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.02 + i * 0.03, 0.003, 0.16, 0.5); });
+    },
+    rush: function () { // 떼거지 예고: 뿔피리 + 낮은 북
+      var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.5, 0.5); gong(o, t, 0.4, 73); [0, 0.5].forEach(function (d, i) { tone(o, "sawtooth", 110, 147 + i * 18, t + d, 0.08, 0.34, 0.4, true); tone(o, "sawtooth", 111.5, 149 + i * 18, t + d, 0.08, 0.26, 0.4, true); }); thump(o, t, 1.1, 80, 0.4);
+    },
+    drum: function (k) { var o = on(); if (!o) return; var t = o.c.currentTime; thump(o, t, k ? 1.3 : 0.9, k ? 92 : 78, 0.26); hiss(o, t, 0.001, 0.4, 0.05, "lowpass", 900, 200, 0.7, true); if (k) thump(o, t + 0.09, 0.8, 84, 0.2); }, // 떼거지 북소리
     art: function (el) { // 술법이 저절로 나갈 때
-      var o = on(); if (!o || rare(el, 0.1)) return; var t = o.c.currentTime;
+      var o = on(); if (!o || full(o, 26) || rare(el, 0.1)) return; var t = o.c.currentTime;
       if (el === "fire") { hiss(o, t, 0.03, 0.42, 0.34, "bandpass", 420, 1500, 0.8, true); thump(o, t, 0.45, 110, 0.2); }
       else if (el === "ice") { [0, 0.03, 0.07].forEach(function (d, i) { tone(o, "sine", 2100 + i * 620, 0, t + d, 0.002, 0.14, 0.22); }); hiss(o, t, 0.002, 0.2, 0.1, "highpass", 6000); }
       else if (el === "wind") { hiss(o, t, 0.12, 0.3, 0.5, "bandpass", 500, 1800, 1.4); hiss(o, t + 0.1, 0.1, 0.16, 0.45, "bandpass", 1900, 600, 2); }
@@ -70,7 +82,7 @@
       else { hiss(o, t, 0.001, 0.5, 0.05, "highpass", 3000); tone(o, "sawtooth", 1900, 90, t, 0.001, 0.26, 0.1, true); }
     },
     react: function (key) { // 속성 반응
-      var o = on(); if (!o || rare("react", 0.09)) return; var t = o.c.currentTime; H.music.duck(0.55, 0.12); thump(o, t, 1.1, 140, 0.26);
+      var o = on(); if (!o || full(o, 26) || rare("react", 0.12)) return; var t = o.c.currentTime; H.music.duck(0.72, 0.1); thump(o, t, 1.1, 140, 0.26);
       if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }
       else { hiss(o, t, 0.001, 0.9, 0.14, "bandpass", 1600, 260, 0.7, true); tone(o, "sawtooth", 1300, 60, t, 0.001, 0.36, 0.2, true); }
     },
@@ -81,7 +93,7 @@
     blast: function () { var o = on(); if (!o || rare("blast", 0.1)) return; var t = o.c.currentTime; tone(o, "sawtooth", 900, 70, t, 0.002, 0.4, 0.2, true); thump(o, t, 0.8, 130, 0.25); hiss(o, t, 0.004, 0.5, 0.28, "bandpass", 2600, 400, 0.8); },
     ouch: function () { var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.4, 0.2); thump(o, t, 1.3, 120, 0.24); hiss(o, t, 0.001, 0.7, 0.1, "lowpass", 1100, 200, 0.7, true); tone(o, "square", 233, 110, t, 0.004, 0.2, 0.22, true); tone(o, "square", 247, 116, t, 0.004, 0.18, 0.22, true); },
     miss: function () { var o = on(); if (!o) return; var t = o.c.currentTime; tone(o, "sine", 120, 55, t, 0.004, 0.4, 0.13); hiss(o, t, 0.003, 0.22, 0.09, "lowpass", 700); },
-    gem: function (v) { var o = on(); if (!o || rare("gem", 0.05)) return; var t = o.c.currentTime; S.gn = t - (S.gt || 0) < 0.5 ? Math.min(9, (S.gn || 0) + 1) : 0; S.gt = t; tone(o, "sine", PENTA[S.gn] * 2, 0, t, 0.002, v > 2 ? 0.11 : 0.07, 0.1); },
+    gem: function (v) { var o = on(); if (!o || full(o, 24) || rare("gem", 0.06)) return; var t = o.c.currentTime; S.gn = t - (S.gt || 0) < 0.5 ? Math.min(9, (S.gn || 0) + 1) : 0; S.gt = t; tone(o, "sine", PENTA[S.gn] * 2, 0, t, 0.002, v > 2 ? 0.11 : 0.07, 0.1); },
     level: function () { var o = on(); if (!o) return; var t = o.c.currentTime; [0, 2, 4, 5, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + i * 0.055, 0.003, 0.24, 0.4); tone(o, "sine", PENTA[k] * 2, 0, t + i * 0.055, 0.003, 0.1, 0.4); }); },
     pick: function () { var o = on(); if (!o) return; var t = o.c.currentTime; thump(o, t, 0.7, 180, 0.14); hiss(o, t, 0.001, 0.4, 0.04, "highpass", 3500); tone(o, "triangle", 1046.5, 0, t, 0.002, 0.22, 0.3); },
     win: function () { var o = on(); if (!o) return; var t = o.c.currentTime; H.music.duck(0.2, 0.9); S.heavy(); tone(o, "sine", 90, 24, t, 0.002, 1.1, 1); gong(o, t + 0.06, 0.6, 82); hiss(o, t, 0.01, 0.7, 1.1, "lowpass", 5000, 140, 0.6); [0, 2, 4, 5, 7, 9].forEach(function (k, i) { tone(o, "triangle", PENTA[k], 0, t + 0.55 + i * 0.07, 0.004, 0.24, 0.8); }); }
@@ -99,6 +111,6 @@
     else { S.heavy(); tone(o, "sine", 95, 24, t, 0.002, 1, 0.9); gong(o, t, 0.5, 98); hiss(o, t, 0.004, 0.6, 0.8, "lowpass", 5200, 160, 0.6); tone(o, "triangle", 1046.5, 0, t + 0.06, 0.003, 0.18, 0.7); }
   };
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  S._on = function (c, dest) { made = build(c, dest || c.destination); last = {}; }; // 소리 크기 재기용
+  S._on = function (c, dest) { made = build(c, dest || c.destination); last = {}; ends = []; }; // 소리 크기 재기용
   H.sfx = S;
 })();

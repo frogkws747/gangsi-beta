@@ -19,7 +19,7 @@
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null,
       due: 0, cardAt: -99, lead: -1e9 // due = 아직 안 고른 카드 수 · cardAt = 마지막으로 고른 박 · lead = 이 박까지는 음악만 (멈췄다 이을 때)
     };
-    H.fx.reset(); H.arts.reset(W); H.minion.reset(W);
+    H.fx.reset(); H.arts.reset(W); H.minion.reset(W); H.multi.reset(W); H.rush.reset(W); W.txt = 0;
     W.atk = cfg.party.length ? cfg.party.reduce(function (s, p) { return s + p.atk; }, 0) / cfg.party.length : 4; // 술법의 세기 = 동료 평균
     cfg.party.forEach(function (p, i) { W.pets.push({ p: p, x: -20 - i * 16, y: 12, face: "right", hop: 0 }); });
     nextOrb();
@@ -60,8 +60,8 @@
     if (!k.hold) H.sfx.cast(g.name, ["blue", "green", "purple"].indexOf(o.id));
     if (H.onOrb) H.onOrb(k.c, W.power);
     if (k.hold) { // 특수: 누르고 있는 동안 튕겨 다님
-      W.chain = { id: o.id, c: k.c, x: from.x, y: from.y - 18, px: from.x, py: from.y - 18, tx: from.x, ty: from.y - 18, k: 1, dmg: d * k.dmg, now: b, end: b + k.hold + 2 * lvOf("chain"), half: Math.floor(b * 2), seen: [], path: [[from.x, from.y - 18, 0]], n: 0 };
-      H.sfx.chainOn(o.id === "gold"); H.fx.frame("heavy", k.c); H.fx.stop(0.09); H.fx.punch(0.07); H.fx.shake(9); H.fx.burst(from.x, from.y - 30, k.c, 1.9); H.buzz([25, 20, 40]);
+      W.chain = { id: o.id, c: k.c, x: from.x, y: from.y - 18, px: from.x, py: from.y - 18, tx: from.x, ty: from.y - 18, k: 1, dmg: d * k.dmg, now: b, end: b + k.hold + 2 * lvOf("chain"), half: Math.floor(b * 2), seen: [], all: [], path: [[from.x, from.y - 18, 0]], n: 0 };
+      H.sfx.chainOn(o.id === "gold"); H.fx.frame("heavy", k.c); H.fx.stop(0.1); H.fx.punch(0.07); H.fx.shake(9); H.fx.burst(from.x, from.y - 30, k.c, 1.9); H.buzz([25, 20, 40]);
       return;
     }
     var t = nearest(from, 420), a = t ? Math.atan2(t.y - (t.h || 30) * 0.4 - from.y + 18, t.x - from.x) : W.face === "left" ? Math.PI : W.face === "right" ? 0 : W.face === "up" ? -Math.PI / 2 : Math.PI / 2, j;
@@ -77,7 +77,7 @@
   function endChain() {
     var c = W.chain; W.chain = null;
     W.fx.push({ k: "path", pts: c.path, c: c.c, t: 0, max: 0.6, w: 4 });
-    if (c.n) { W.fx.push({ k: "text", x: W.x, y: W.y - 92, text: c.n + "번 튕김!", c: c.c, t: 0, max: 1, big: 1 }); H.sfx.chainEnd(c.n); H.fx.burst(c.x, c.y, c.c, 1.7); H.fx.shake(8); H.buzz(35); }
+    if (c.n) { H.fx.burst(c.x, c.y, c.c, 1.7); H.multi.start(c); } // 닿았던 적에게 다단히트 (hunt_multi.js)
     nextOrb();
   }
   // 반 박마다 다음 적에게로: 방금 맞은 적은 빼고 가장 가까운 적. 하나뿐이면 이단에게 돌아왔다 다시
@@ -86,7 +86,7 @@
     if (b >= c.end) return endChain();
     if (h !== c.half) {
       c.half = h;
-      var t = nearest(c, 300, c.seen.slice(-3)) || nearest(c, 300, c.seen.slice(-1)), home = !t || Math.hypot(t.x - W.x, t.y - W.y) > 460;
+      var t = nearest(c, 300, H.multi.skip(c)) || nearest(c, 300, c.seen.slice(-3)) || nearest(c, 300, c.seen.slice(-1)), home = !t || Math.hypot(t.x - W.x, t.y - W.y) > 460;
       c.px = c.x; c.py = c.y; c.k = 0; c.to = home ? null : t;
       if (home) { c.tx = W.x; c.ty = W.y - 30; c.seen = []; } else c.seen.push(t);
     }
@@ -94,34 +94,37 @@
       if (c.to) { c.tx = c.to.x; c.ty = c.to.y - c.to.h * 0.45; }
       c.k = Math.min(1, c.k + dt / Math.min(0.13, H.music.bl * 0.3));
       var e = 1 - Math.pow(1 - c.k, 3); c.x = c.px + (c.tx - c.px) * e; c.y = c.py + (c.ty - c.py) * e;
-      c.path.push([c.x, c.y, W.t]);
+      var pl = c.path[c.path.length - 1]; if (!pl || c.k >= 1 || Math.hypot(c.x - pl[0], c.y - pl[1]) > 14) c.path.push([c.x, c.y, W.t]);
       if (c.k >= 1 && c.to) {
         c.n++; W.combo++; W.best = Math.max(W.best, W.combo);
-        hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
+        H.multi.bind(c, c.to); c.to.stop = 0.08; hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
         if (h % 2 === 0) H.arts.beat(true); // 튕기는 동안에도 박자마다 술법이 나감
         var gold = c.id === "gold", ca = Math.atan2(c.y - c.py, c.x - c.px);
-        H.sfx.chain(c.n, gold); H.fx.stop(gold ? 0.07 : 0.055); H.fx.kick(Math.cos(ca), Math.sin(ca), gold ? 13 : 10); H.fx.punch(gold ? 0.05 : 0.035); H.fx.shake(gold ? 7 : 5); H.fx.frame("line", c.c); H.fx.burst(c.x, c.y, c.c, gold ? 1.7 : 1.35, ca); H.buzz(gold ? 22 : 16);
+        H.sfx.chain(c.n, gold); H.fx.kick(Math.cos(ca), Math.sin(ca), gold ? 13 : 10); H.fx.punch(gold ? 0.05 : 0.035); H.fx.shake(gold ? 7 : 5); H.fx.frame("line", c.c); H.fx.burst(c.x, c.y, c.c, gold ? 1.7 : 1.35, ca); H.buzz(gold ? 22 : 16);
       }
     }
     while (c.path.length && W.t - c.path[0][2] > 1.1) c.path.shift();
   }
 
   // ---------- 피해 ----------
-  // soft = 술법 · 반응의 피해 (멈칫 없이 가볍게) · "dot" = 타는 피해
+  // soft = 술법 · 반응의 피해 (멈칫 없이 가볍게) · "dot" = 타는 피해 · "multi" "end" = 누르기 마무리 (불꽃과 소리는 hunt_multi.js 가)
   function hurt(f, d, c, kx, ky, soft) {
     if (f.dead || W.over) return;
     var crit = soft !== "dot" && Math.random() < W.cfg.me.crit; if (crit) d *= 1 + W.cfg.me.cd; // 치명타
-    f.hp -= d; f.flash = soft === "dot" ? 0.05 : 0.12; W.dmg += d;
+    f.hp -= d; f.flash = soft === "dot" || soft === "multi" ? 0.05 : 0.12; W.dmg += d;
     // 밀려남: 한 번에 옮기지 않고 확 밀렸다 서서히 멈춤. 밀리는 동안은 못 다가옴
-    var m = Math.hypot(kx, ky) || 1, kb = (f.boss ? 25 : f.kind === "big" ? 120 : 235) * (soft ? 0.45 : 1), ux = kx / m, uy = ky / m;
+    var m = Math.hypot(kx, ky) || 1, kb = (f.boss ? 25 : f.kind === "big" ? 120 : 235) * (soft === "end" ? 1.5 : soft === "multi" ? 0 : soft ? 0.45 : 1), ux = kx / m, uy = ky / m;
     if (soft !== "dot") { f.vx = ux * kb; f.vy = uy * kb; if (!f.boss) f.stun = Math.max(f.stun || 0, 0.1); }
-    if (soft) { if (soft !== "dot") { H.fx.burst(f.x, f.y - f.h * 0.45, c, 0.5); H.sfx.hit(0.5); } }
+    if (soft === "end" || soft === "multi") { if (soft === "end" && !f.boss) f.stun = 0.5; }
+    else if (soft) { if (soft !== "dot") { H.fx.burst(f.x, f.y - f.h * 0.45, c, 0.5); H.sfx.hit(0.5); } }
     else if (!W.chain) { // 부적 명중 (튕기기는 stepChain 이 따로 더 크게)
       var pw = W.power || 1, one = W.fresh; W.fresh = false;
       H.fx.burst(f.x - ux * 6, f.y - f.h * 0.45, c, (one ? 1 : 0.7) * pw * (f.kind === "small" ? 0.85 : 1.15), Math.atan2(uy, ux)); H.sfx.hit((one ? 1.15 : 0.7) * pw);
-      if (one) { H.fx.stop(pw > 1.1 ? 0.055 : 0.035); H.fx.kick(ux, uy, 7 * pw); H.fx.shake(3.5 * pw); if (pw > 1.1) H.fx.punch(0.022); H.buzz(pw > 1.1 ? 18 : 10); }
+      f.stop = pw > 1.1 ? 0.085 : 0.055; // 세상은 그대로 흐르고 맞은 적만 굳었다가 튕겨 나감
+      if (one) { H.fx.kick(ux, uy, 7 * pw); H.fx.shake(3.5 * pw); if (pw > 1.1) H.fx.punch(0.022); H.buzz(pw > 1.1 ? 18 : 10); }
     }
-    if (W.fx.length < 160) { W.fx.push({ k: "text", x: f.x + rnd(-8, 8), y: f.y - f.h - 4, text: Math.max(1, Math.round(d)) + (crit ? "!" : ""), c: crit ? "255,120,40" : c, t: 0, max: 0.6, pop: 1, big: crit || d > 40 * W.cfg.me.atk }); spray(f.x, f.y - f.h * 0.45, c, 4); }
+    if (W.fx.length < 160 && (!soft || crit || soft === "end" || W.txt < 24)) { W.txt++; W.fx.push({ k: "text", num: 1, x: f.x + rnd(-8, 8), y: f.y - f.h - 4, text: Math.max(1, Math.round(d)) + (crit ? "!" : ""), c: crit ? "255,120,40" : c, t: 0, max: 0.6, pop: 1, big: crit || d > 40 * W.cfg.me.atk }); spray(f.x, f.y - f.h * 0.45, c, soft ? 2 : 4); }
+    if (f.hp <= 0 && f.bind && !f.boss) { f.hp = 0.01; return; } // 부적이 붙은 적은 마무리까지 버팀
     if (f.hp <= 0) die(f, c, ux, uy);
   }
   function splash(x, y, d, not, c, boom) {
@@ -167,7 +170,7 @@
   function ouch(d, soft) { // soft = 작은 탄 · 뿌리: 화면 전체를 붉게 덮지 않음
     if (W.safe > 0 || W.over) return;
     W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")) * H.arts.ward(); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
-    if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; if (W.chain) W.chain = null; }
+    if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; W.chain = W.fin = null; }
   }
 
   // ---------- 적: 1페이즈 작은 사념체 → 2페이즈 큰 사념체 → 3페이즈 본체 ----------
@@ -181,7 +184,7 @@
   }
   function spawn(dt) {
     var st = W.st, n = W.foes.length, cap = W.phase === 1 ? st.max : W.phase === 2 ? st.max * 0.75 : st.max * 0.2; // 본체와 싸울 땐 떼를 줄여서 부적이 본체에 닿게
-    W.spawnT -= dt;
+    W.spawnT -= dt; if (H.rush.on()) return; // 떼거지가 몰려오는 동안에는 쉼
     if (W.spawnT > 0 || n >= cap) return;
     var slow = W.phase === 3 ? X.CALM : 1, few = W.t < 6 ? 1.5 : 1;
     W.spawnT = rnd(0.6, 1) / st.rate * slow * few * (n < 4 && W.phase < 3 ? 0.5 : 1); // 텅 비면 빨리
@@ -250,11 +253,13 @@
       if (m > 3) { var s = Math.min(m, Math.max(90, m * 6) * dt); p.x += dx / m * s; p.y += dy / m * s; if (Math.abs(dx) > 2) p.face = dx < 0 ? "left" : "right"; p.run = 1; } else p.run = 0;
       p.hop = Math.max(0, p.hop - dt * 3.5);
     });
-    spawn(dt);
+    H.rush.step(b); spawn(dt);
     // 적: 박자에 맞춰 콩콩 다가옴 (박 바로 뒤에 빠르고, 다음 박 앞에서 느려짐)
     var hopSp = 0.45 + 1.3 * Math.pow(1 - ph, 2), F = W.foes, cell = {}, key;
     for (i = 0; i < F.length; i++) {
       var f = F[i]; f.flash -= dt; f.born += dt;
+      if (f.bind && !f.boss) continue; // 부적이 붙어 굳음 (hunt_multi.js)
+      if (f.stop > 0) { f.stop -= dt; continue; }
       if (f.vx || f.vy) { f.x += f.vx * dt; f.y += f.vy * dt; var fr = Math.exp(-dt * 9); f.vx *= fr; f.vy *= fr; if (Math.abs(f.vx) + Math.abs(f.vy) < 3) f.vx = f.vy = 0; }
       if (f.stun > 0) { f.stun -= dt; continue; }
       if (f.kind === "big" && W.st.tr.shoot && (f.shot -= dt) < 0) { f.shot = rnd(3, 5); var qx = W.x - f.x, qy = W.y - f.y, qm = Math.hypot(qx, qy); if (qm < 320) W.bad.push({ x: f.x, y: f.y - 36, vx: qx / qm * 125, vy: qy / qm * 125, t: 0, max: 4, r: 8 }); }
@@ -294,7 +299,7 @@
     });
     H.arts.step(dt); H.minion.zones(dt);
     if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
-    if (W.chain) stepChain(b, dt);
+    if (W.chain) stepChain(b, dt); H.multi.step(b);
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8, !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });
     W.foes = W.foes.filter(function (f) { return !f.dead; });
     stepLoot(dt);
@@ -312,12 +317,12 @@
     if (W.due && !W.over && H.onLevel && quiet(b, bn, ph)) { W.cardAt = b; H.onLevel(more()); }
   }
   // 카드를 열어도 되는 때: 그림 그리는 혼구슬(누르는 중 · 나와 있음)이 아니고, 마지막 카드에서 CARD_GAP 박이 지났고, 마디 끝에서 박과 박 사이
-  function quiet(b, bn, ph) { return !W.chain && !(X.ORBS[W.orb.id].hold && W.orb.born < 4) && b - W.cardAt >= X.CARD_GAP && bn % 4 === 3 && ph > 0.42 && ph < 0.7; }
+  function quiet(b, bn, ph) { return !W.chain && !W.fin && !(X.ORBS[W.orb.id].hold && W.orb.born < 4) && b - W.cardAt >= X.CARD_GAP && bn % 4 === 3 && ph > 0.42 && ph < 0.7; }
   function more() { if (!W.due) return null; W.due--; return H.arts.cards(); } // 모아 둔 카드 하나 꺼내기
-  function ease(dt) { W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } return p.t < p.max; }); }
+  function ease(dt) { W.txt = 0; W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } if (p.num) W.txt++; return p.t < p.max; }); }
   // 곡이 바뀌면 박자를 새로 셈. 그리던 그림은 남은 박만큼 그대로 이어짐
-  H.onSong = function () { if (!W) return; W.pressed = 0; W.cardAt = -99; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } };
+  H.onSong = function () { if (!W) return; W.pressed = 0; W.cardAt = -99; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; };
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
-  H.world = { more: more, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt };
+  H.world = { more: more, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put };
 })();

@@ -1,6 +1,7 @@
 /**
  * 명상수련 타격감 (hunt_fx) — 맞는 순간을 크게 느끼게 하는 것만 모음
- * - stop(초)      멈칫: 맞는 순간 세상이 아주 잠깐 멈춤 (음악 · 박자 판정은 안 멈춤)
+ * - stop(초)      멈칫: 세상이 아주 잠깐 멈춤 (음악 · 박자 판정은 안 멈춤). 큰 한 방에만, 0.7초에 한 번까지. 자주 멈추면 버벅이는 것처럼 보임
+ *                 보통 부적은 세상 대신 "맞은 적만" 그 자리에 굳었다 튕겨 나감 (hunt_world.js 의 f.stop)
  * - slow(초, 배)  느린 장면 (본체를 쓰러뜨릴 때)
  * - kick(x, y, n) 화면이 때린 쪽으로 밀렸다 돌아옴 · punch(n) 화면이 훅 당겨짐 · shake(n)
  * - frame(종류)   프레임 임팩트: "heavy" = 한순간 흑백 반전 + 집중선 · "line" = 집중선만 · "red" = 이단이 맞음
@@ -26,7 +27,7 @@
       P = P.filter(function (p) { p.x += p.vx * q; p.y += p.vy * q; var f = Math.exp(-q * 7); p.vx *= f; p.vy *= f; return (p.t += q) < p.max; });
       return w;
     },
-    stop: function (s) { if (T - lastStop < 0.13 && s < 0.08) return; lastStop = T; stopT = Math.max(stopT, s); },
+    stop: function (s) { if (T - lastStop < 0.7 && s < 0.1) return; lastStop = T; stopT = Math.max(stopT, s); },
     slow: function (s, k) { slowT = s; slowK = k; },
     kick: function (x, y, n) { if (calm) return; var m = Math.hypot(x, y) || 1; kx = Math.max(-26, Math.min(26, kx + x / m * n)); ky = Math.max(-26, Math.min(26, ky + y / m * n)); },
     punch: function (n) { if (!calm) zoom = Math.max(zoom, n); },

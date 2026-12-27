@@ -129,7 +129,7 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 공격 스킬 5개와 패시브 5개를 골라 키워요. 공격 10단계 + 짝 패시브 = <b>진화!</b><small>카드마다 힘 · 넓이 · 개수 · 빠르기 가운데 오르는 것이 달라요. 레어 · 유니크 · 전설일수록 크게 오르고 단계도 더 올라요. 5개가 차면 그 5개만 나와요</small></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성<br />손을 떼면 닿았던 적 모두에게 다단히트! 오래 튕길수록 여러 번 때려요</small></div><div class="ht-rec"><b>떼거지</b> 본체가 나오기 전까지 30초마다 사념체가 떼로 몰려와요<small>뿔피리와 북소리가 들리면 준비하세요</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>카드</b> 공격 스킬 5개와 패시브 5개를 골라 키워요. 공격 10단계 + 짝 패시브 = <b>진화!</b><small>카드마다 힘 · 넓이 · 개수 · 빠르기 가운데 오르는 것이 달라요. 레어 · 유니크 · 전설일수록 크게 오르고 단계도 더 올라요. 5개가 차면 그 5개만 나와요</small></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
     else if (kind === "pick") h = picks();
     else if (kind === "stat") h = stats();
     else if (kind === "gear") h = H.gear.sheet();
@@ -171,7 +171,7 @@
       H.input.clear(); H.world.start(cfg); H.music.start(); last = 0; H.state = "play"; screen("");
       var t = V.TIERS[st.tier]; H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
       };
-      if (show) { H.state = "gate"; last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
+      if (show) { H.state = "gate"; H.music.second(); last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
     }, function () { busy = false; $("btn-start").disabled = $("btn-retry").disabled = false; toLobby(); });
   }
   function hold(state, id) { H.state = state; H.input.clear(); H.music.pause(); if (id) screen(id); }

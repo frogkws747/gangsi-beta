@@ -24,14 +24,19 @@
     SAFE: 0.55,                    // 맞은 뒤 안 맞는 시간(초)
     // 적 = 그 원귀의 사념체. 구별은 크기로: 작은 것(1페이즈) < 큰 것(2페이즈) < 본체(3페이즈). h = 그려지는 키
     FOES: {
-      small: { h: 46, r: 14, hp: 4, sp: 44, hurt: 3.2, xp: 0.5 }, // 약하지만 떼로 나옴 (HORDE)
+      small: { h: 46, r: 14, hp: 4, sp: 44, hurt: 3.2, xp: 0.42 }, // 약하지만 떼로 나옴 (HORDE)
       big: { h: 84, r: 24, hp: 46, sp: 34, hurt: 9, xp: 3 },
       mini: { h: 62, r: 17, hp: 15, sp: 42, hurt: 6, xp: 2 }, // 부하 하급 원귀 (hunt_minion.js 의 ROLE 이 곱해짐)
       boss: { h: 150, r: 38, sp: 46, hurt: 12, xp: 0 }
     },
     // 떼거리: HORDE = 작은 사념체를 몇 배로 많이 낼지 (잡을 수도 같이 늚. 큰 사념체 · 부하 · 혼 조각 · 장비는 한 판에 전과 비슷하게)
     //   THRU = 부적 한 장이 덤으로 꿰뚫는 작은 사념체 수 · CALM = 본체와 싸울 때 새 적이 몇 배 천천히 나오나 (부적이 본체에 닿게)
-    HORDE: 2.5, THRU: 3, CALM: 5,
+    //   LONGER = 본체 전까지 잡을 수를 몇 배로 (떼거지가 두 번은 올 만큼)
+    HORDE: 2.5, THRU: 3, CALM: 5, LONGER: 1.65,
+    // 누르기 마무리: 손을 떼면 닿았던 적 모두에게 hit × (min~max 번) + last (튕긴 피해의 몇 배씩. 오래 튕길수록 여러 번)
+    MULTI: { min: 3, max: 8, hit: 0.18, last: 0.9 },
+    // 떼거지: 본체 전까지 every 초마다 waves 물결. 한 번에 나오는 수는 hunt_level.js 의 rush · hp, sp = 보통 작은 사념체의 몇 배 · cap = 화면 안팎에 가장 많이
+    RUSH: { every: 30, waves: 4, hp: 0.7, sp: 1.3, cap: 95 },
     // 사념체 전용 그림이 있는 원귀 (없으면 그 원귀 그림을 반투명하게 씀). 값 = 둘레 빛 색
     //   assets/chars/sn_<id>_{float,move,attack,rage,fade}.webp — 모두 왼쪽을 보고, 같은 크기 한 칸(207×286)에 발 자리도 같게
     THOUGHT: { gaksital: "85,235,205" },

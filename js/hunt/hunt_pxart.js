@@ -13,10 +13,15 @@
     if (HUE[c]) return HUE[c]; var v = c.split(",").map(Number), L = { gold: [255, 205, 70], red: [255, 75, 60], blue: [80, 175, 255], green: [90, 235, 130], purple: [190, 110, 255] }, b = "gold", bd = 1e9;
     for (var k in L) { var d = Math.pow(L[k][0] - v[0], 2) + Math.pow(L[k][1] - v[1], 2) + Math.pow(L[k][2] - v[2], 2); if (d < bd) { bd = d; b = k; } } return (HUE[c] = b);
   }
-  function wave(x, y, R, u, c, sy, gua) { // 퍼지는 고리: 바깥은 어둡고 가운데 선이 밝음
-    var g = P.q, r = R * (1 - Math.pow(1 - u, 2.4)), th = (1 - u) * 8 + 1.5, m = P.ramp(c); g.globalAlpha = u > 0.8 ? 0.4 : u > 0.6 ? 0.7 : 1;
+  function band(g, x, y, R, u, c, sy, gua) { // 퍼지는 고리: 바깥은 어둡고 가운데 선이 밝음
+    var r = R * (1 - Math.pow(1 - u, 2.4)), th = (1 - u) * 8 + 1.5, m = P.ramp(c);
     [[1.7, 0, 1], [1.15, 0, 2], [0.8, 0, 3], [0.5, 0.05, 4], [0.3, 0.12, 6]].forEach(function (b) { g.fillStyle = m[b[2]]; P.ring(g, x, y, r - th * b[0], r - th * b[1], sy); });
     if (gua && r > 24 && u < 0.9) { g.fillStyle = m[4]; P.gua(g, x, y, r * 0.7, 3, 5, u * 0.5, sy); }
+  }
+  function wave(x, y, R, u, c, sy, gua) { // 작은 고리는 열 장면으로 그려 두고 돌려씀 (떼를 때리면 한꺼번에 수십 개가 뜸)
+    var g = P.q, k, w, h; u = Math.max(0, Math.min(0.99, u)); g.globalAlpha = u > 0.8 ? 0.4 : u > 0.6 ? 0.7 : 1;
+    if (R > 105) band(g, x, y, R, u, c, sy, gua);
+    else { R = Math.max(3, Math.round(R / 3) * 3); u = (Math.floor(u * 10) + 0.5) / 10; w = R + 2; h = Math.ceil(R * sy) + 2; k = P.paint("wave" + R + c + sy + (gua ? "g" : "") + u, w * 2, h * 2, function (q) { band(q, w, h, R, u, c, sy, gua); }); g.drawImage(k, x - w, y - h); }
     g.globalAlpha = 1;
   }
   function sealArt(R, own, i) { // 결계 한 장면 (여덟 장면이 이어짐)

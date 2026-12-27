@@ -4,7 +4,7 @@
  * - 그림: assets/pixel/*.webp · 자리표: hunt_pxdata.js
  */
 (function () {
-  var H = window.GangsiHunt, D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=1", IM = {}, BAG = {}, bagN = 0, SIL = {}, RAMP = {};
+  var H = window.GangsiHunt, D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=1", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
   var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false };
 
@@ -17,19 +17,22 @@
   P.ready = function (cfg) {
     var a = ["fx", "floor", "idan", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
     (cfg.team || []).forEach(function (t) { a.push("lw_" + t.id + "_mini"); }); cfg.party.forEach(function (p) { p.px = petOf(p); a.push(p.px); });
-    SIL = {}; BAG = {}; bagN = 0; P.on = false;
+    SIL = {}; BAG.clear(); P.on = false;
     if (P.off || a.some(function (n) { return n !== "fx" && n !== "floor" && !D.chars[n]; })) return Promise.resolve();
     return Promise.all(a.map(function (n) { var m = img(n); return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () {
       return Promise.all(a.map(function (n) { return good(n) && IM[n].decode ? IM[n].decode().catch(function () {}) : 0; }));
-    }).then(function () { P.on = a.every(good); a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });
+    }).then(function () { P.on = a.every(good); if (P.on) warm(cfg); a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });
   };
+  function warm(cfg) { // 적의 밝힌 그림 · 번쩍임 그림을 싸우기 전에 만들어 둠 (싸우다 만들면 멈칫함)
+    [sheetOf(cfg.foe)].concat(cfg.foe2 ? [sheetOf(cfg.foe2)] : [], (cfg.team || []).map(function (t) { return "lw_" + t.id + "_mini"; })).forEach(function (n) { lit(n); ["#fff", "#ffe7a0", "#7fdcff", "#ff7a30"].forEach(function (c) { sil(n, c); }); });
+  }
   P.img = img; P.sheetOf = sheetOf;
   function cnv(w, h) { var k = document.createElement("canvas"); k.width = Math.max(1, w); k.height = Math.max(1, h); return k; }
   // 한 번 그려 두고 다시 쓰는 그림
   P.paint = function (key, w, h, fn) {
-    if (BAG[key]) return BAG[key];
-    if (++bagN > 420) { BAG = {}; bagN = 1; }
-    var k = cnv(w, h); fn(k.getContext("2d"), k); return (BAG[key] = k);
+    var k = BAG.get(key); if (k) { if (BAG.size > 300) { BAG.delete(key); BAG.set(key, k); } return k; }
+    if (BAG.size >= 520) BAG.delete(BAG.keys().next().value); // 오래 안 쓴 것 하나만 버림 (한꺼번에 비우면 다시 그리느라 멈칫함)
+    k = cnv(w, h); fn(k.getContext("2d"), k); BAG.set(key, k); return k;
   };
   function sil(n, c) { // 한 색으로 칠한 그림자 (번쩍임 · 얼음 · 불)
     var key = n + c; if (SIL[key]) return SIL[key];

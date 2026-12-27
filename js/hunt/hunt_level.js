@@ -104,13 +104,13 @@
     },
     stage: function (n) {
       // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · syn = 동료 시너지를 갖춘 만큼 · m = 그 단의 장비를 다 모은 사람 → hp 는 그 사람의 공격과 치명타를, hurt 는 체력과 방어를 따라감
-      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, hp = hd * tough(n) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
+      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, X2 = H.rules.LONGER, hp = hd * tough(n) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
       for (i = tier(n); i > 0; i--) if (TIERS[i].key) tr[TIERS[i].key] = true;
       return {
         n: n, tier: tier(n), tr: tr, c: TIERS[tier(n)].c,
-        kill: [Math.round((76 + 64 * d) * HD), Math.round((42 + 44 * d) * HD * 0.9)], // 1 · 2페이즈에서 잡아야 하는 수
-        hp: hp * (1 + 1.3 * d), boss: 2950 * hp * (1 + 1.2 * d),
-        rate: (2.8 + 2 * d) * HD, max: Math.round(68 + 24 * d), hurt: hd * (0.6 + 0.75 * d) * Math.pow((1 + m.hp / 100) / m.hurt, 0.98), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
+        kill: [Math.round((76 + 64 * d) * HD * X2), Math.round((42 + 44 * d) * HD * 0.9 * X2)], // 1 · 2페이즈에서 잡아야 하는 수
+        hp: hp * (1 + 1.3 * d), boss: 3150 * hp * (1 + 1.2 * d),
+        rush: Math.round(56 + 20 * d), rate: (2.8 + 2 * d) * HD, max: Math.round(68 + 24 * d), hurt: hd * (0.6 + 0.75 * d) * Math.pow((1 + m.hp / 100) / m.hurt, 0.98), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
       };
     },
     // 깼을 때: 처음 깬 단이면 명성 + 환영내단 + 정수 + 경험치, 다시 깬 단이면 명성 + 환영내단 + 경험치 조금

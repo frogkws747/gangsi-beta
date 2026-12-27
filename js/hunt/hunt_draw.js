@@ -53,7 +53,7 @@
     K = window.GangsiFit ? window.GangsiFit.k : 1;
     S = w > h ? h / 600 : Math.sqrt(w * h) / 650; // 보이는 넓이: 세로로 쓰는 폰과 태블릿이 비슷한 넓이를 보게
     if (H.px && H.px.on) { dpr = H.px.fit(S, dpr, dpr === (window.devicePixelRatio || 1)); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
-    H.view = { w: w / S, h: h / S };
+    H.view = { w: w / S, h: h / S }; H.text.clear();
   }
   function orbSeat() { var r = 52 * K; return { x: w - r - 26 * K, y: h - r - (w > h ? 26 : 74) * K, r: r }; }
   H.orbSeat = orbSeat;
@@ -80,7 +80,7 @@
     var ww = hh * im.naturalWidth / im.naturalHeight;
     g.save(); g.translate(x, y); if (tilt) g.rotate(tilt); g.scale((flip ? -1 : 1) * (sx || 1), sy || 1); g.drawImage(im, -ww / 2, -hh, ww, hh); g.restore();
   }
-  function text(t, x, y, px, c, al, lw) { g.font = "900 " + px + "px sans-serif"; g.textAlign = al || "center"; g.lineWidth = lw || px / 5; g.lineJoin = "round"; g.strokeStyle = "rgba(12,6,20,0.85)"; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
+  function text(t, x, y, px, c, al, base) { H.text.put(g, t, x, y, px, c, al, dpr, base); }
 
   function thought(id, p) { return "./assets/chars/sn_" + id + "_" + p + ".webp?v=1"; }
   function drift(im, x, y, hh, flip, sx, sy) { // 사념체 한 칸: 몸 키 240, 발이 위에서 276, 몸 가운데가 왼쪽에서 107
@@ -156,7 +156,7 @@
   }
   // 이계(도트)일 때의 글자: 피해 숫자 · 상태 이름은 또렷한 글씨로
   function ills(W) { var ILL = H.minion.ILL, ix = 0; for (var id in ILL) if (H.minion.has(id)) { g.fillStyle = "rgb(" + ILL[id].c + ")"; g.fillRect(W.x - 24 + ix * 17, W.y + 17, 15, 15); g.font = "900 11px sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText({ slow: "느", weak: "약", root: "묶" }[id], W.x - 16.5 + ix * 17, W.y + 28.5); ix++; } }
-  function word(p) { var a = 1 - p.t / p.max; g.globalAlpha = Math.min(1, a * 2.5); text(p.text, p.x, p.y - p.t * 34, (p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22), p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")"); g.globalAlpha = 1; }
+  function word(p) { var a = 1 - p.t / p.max; g.globalAlpha = Math.min(1, a * 2.5); var z = p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22, c = p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")", y = p.y - p.t * 34; if (p.num) H.text.num(g, p.text, p.x, y, z, c, S * dpr); else H.text.put(g, p.text, p.x, y, z, c, "", S * dpr, 24); g.globalAlpha = 1; }
   function words(W) { ills(W); W.fx.forEach(function (p) { if (p.k === "text") word(p); }); }
   function world(W) {
     if (H.px && H.px.on) { H.px.world(g, W, { w: w, h: h, dpr: dpr, S: S, words: words }); H.fx.screen(g, w, h); return; }
@@ -259,7 +259,7 @@
     g.lineCap = "round"; orbSp.forEach(function (p) { var q = 1 - p.t / p.max, d = o.r * (0.9 + (1 - q * q) * p.d), e = d + o.r * 0.34 * q; g.strokeStyle = "rgba(" + p.c + "," + q + ")"; g.lineWidth = p.w * K * q + 0.5; g.beginPath(); g.moveTo(o.x + Math.cos(p.a) * d, o.y + Math.sin(p.a) * d); g.lineTo(o.x + Math.cos(p.a) * e, o.y + Math.sin(p.a) * e); g.stroke(); });
     if (orbPop > 0.75) { g.globalAlpha = (orbPop - 0.75) * 3; g.fillStyle = "#fff"; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.fill(); g.globalAlpha = 1; }
     if (orbPop > 0) { g.globalAlpha = orbPop; g.strokeStyle = "#fff"; g.lineWidth = 5 * K * orbPop; g.beginPath(); g.arc(o.x, o.y, o.r * (1.9 - orbPop * 0.8), 0, TAU); g.stroke(); g.globalAlpha = 1; }
-    var j = W.judge; if (j && j.t < 0.55 && !W.chain) { g.globalAlpha = Math.min(1, (0.55 - j.t) * 4); text(j.name, Math.min(o.x, w - (j.name === "PERFECT" ? 86 : 60) * K), o.y - o.r * (hot ? 1.85 : 1.45) - j.t * 24 * K, (j.name === "PERFECT" ? 23 : 20) * K * (1 + Math.max(0, 0.1 - j.t) * 7), "rgb(" + j.c + ")"); g.globalAlpha = 1; }
+    var j = W.judge; if (j && j.t < 0.55 && !W.chain) { g.globalAlpha = Math.min(1, (0.55 - j.t) * 4); text(j.name, Math.min(o.x, w - (j.name === "PERFECT" ? 86 : 60) * K), o.y - o.r * (hot ? 1.85 : 1.45) - j.t * 24 * K, (j.name === "PERFECT" ? 23 : 20) * K * (1 + Math.max(0, 0.1 - j.t) * 7), "rgb(" + j.c + ")", "", 23 * K); g.globalAlpha = 1; }
   }
 
   H.banner = function (t, c, small) { note = { text: t, c: c || "#ffd457", t: 0, max: small ? 1.1 : 2, small: small }; };
