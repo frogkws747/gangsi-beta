@@ -15,7 +15,7 @@
   var W = cfg.LOGICAL_WIDTH;
   var H = cfg.LOGICAL_HEIGHT;
   var SRC = "./assets/maps/mosan_village_depth.jpg?v=1";
-  var DW = 288, DH = 512;          // 깊이맵 크기
+  var DW = 288, DH = 512;          // 깊이맵 크기 (DH 는 지도 길이에 맞춰 build 에서 바뀜)
   var SC = DW / 1530;              // 지도 픽셀 → 깊이맵 픽셀
 
   var ready = false;
@@ -35,7 +35,18 @@
     return c;
   }
 
+  // 지도마다 길이가 다를 수 있어 깊이맵 높이에 맞춰 도화지를 다시 잡는다
+  function fitHeight(img) {
+    var h = Math.round((img.naturalHeight || img.height) * DW / (img.naturalWidth || img.width)) || 512;
+    if (h === DH) return;
+    DH = h;
+    shadowCv.height = rimCv.height = rimTint.height = DH;
+    tmpCv.height = DH / 2;
+    rimTintKey = "";
+  }
+
   function build(img) {
+    fitHeight(img);
     var c = mk(DW, DH);
     var g = c.getContext("2d");
     g.drawImage(img, 0, 0, DW, DH);

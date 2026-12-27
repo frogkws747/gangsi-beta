@@ -20,7 +20,7 @@
     mosanTown: { img: "mosan_town", gx: 2, gy: 2, places: [["모산 아파트", 1060, 300], ["옥탑방 골목", 470, 620], ["빵집", 330, 1140], ["동네 마트", 540, 1140], ["상가 골목", 1200, 1140], ["정류장", 1200, 1400], ["기찻길 굴다리", 300, 2100]] },
     mosanCity: { img: "mosan_city", gx: 3, gy: 2, places: [["고층 빌딩가", 300, 500], ["중앙역", 1200, 560], ["개천", 1440, 1500], ["한옥 공원", 360, 1700], ["분수 광장", 1280, 1700], ["학교", 160, 2560]] },
     mosanMoon: { img: "mosan_moon", gx: 3, gy: 3, places: [["인형극장", 360, 180], ["주물공장", 1090, 330], ["고철장", 1420, 560], ["빌라 골목", 330, 860], ["굴다리", 1190, 1080], ["가시덤불 공터", 330, 1640], ["멈춘 공사장", 1190, 1560], ["놀이공원", 330, 2300], ["빈 상가", 1220, 2440]] },
-    mosanShop: { img: "mosan_shop", gx: 2, gy: 1, places: [["카페 거리", 1040, 260], ["먹자골목", 215, 1010], ["분수 광장", 765, 1370], ["옥상 술집", 1030, 1720], ["뒷골목", 300, 2440]] },
+    mosanShop: { img: "mosan_shop2", gx: 2, gy: 1, places: [["카페 거리", 1040, 260], ["먹자골목", 215, 1010], ["분수 광장", 765, 1370], ["옥상 술집", 1030, 1720], ["뒷골목", 300, 2440]] },
     mosanFactory: { img: "mosan_factory", gx: 2, gy: 3, places: [["제조동", 330, 300], ["저장 탱크", 170, 900], ["변전소", 1420, 240], ["물류 창고", 330, 1370], ["기찻길", 1150, 1500], ["관리동", 300, 2330], ["연못", 1400, 2310]] }
   };
   var imgs = {};
@@ -31,6 +31,7 @@
     return imgs[id];
   }
   function ok(im) { return im && im.complete && im.naturalWidth; }
+  function tall(id) { var m = maps()[id]; return (m && m.height) || MH; } // 지도 높이 (상업지구는 조금 더 긺)
   function maps() { return (M.data && M.data.maps) || {}; }
   function targets() { var Q = M.engine.petQuest; try { return Q && Q.targets ? Q.targets() : []; } catch (e) { return []; } }
 
@@ -83,7 +84,7 @@
   function drawSmall(info) {
     dpr = Math.min(2, window.devicePixelRatio || 1);
     if (cv.width !== SW * dpr) { cv.width = SW * dpr; cv.height = SH * dpr; cv.style.width = SW + "px"; cv.style.height = SH + "px"; }
-    var ctx = cx, sx = SW / MW, sy = SH / MH, im = img(info.mapId);
+    var ctx = cx, sx = SW / MW, sy = SH / tall(info.mapId), im = img(info.mapId);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#14101a"; ctx.fillRect(0, 0, SW, SH);
     if (ok(im)) ctx.drawImage(im, 0, 0, SW, SH);
@@ -133,7 +134,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     function cell(id) { var w = WORLD[id], side = wide && w.gy > 2; return { x: gap + (side ? w.gx + 2 : w.gx) * (cw + gap), y: gap + (side ? 2 : w.gy) * (ch + gap) }; }
-    function pt(id, mx, my) { var c = cell(id); return [c.x + mx / MW * cw, c.y + my / MH * ch]; }
+    function pt(id, mx, my) { var c = cell(id); return [c.x + mx / MW * cw, c.y + my / tall(id) * ch]; }
     // 길(지도 사이 이어짐)
     ctx.save(); ctx.strokeStyle = "rgba(255,224,138,0.9)"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]); ctx.lineCap = "round";
     Object.keys(WORLD).forEach(function (id) {
@@ -163,14 +164,14 @@
       // 장소 이름
       ctx.font = "800 " + fs + "px sans-serif"; ctx.textBaseline = "middle";
       if (cw >= 110) WORLD[id].places.forEach(function (pl) { // 칸이 작으면(가로 화면) 장소 이름은 생략
-        var x = c.x + pl[1] / MW * cw, y = c.y + pl[2] / MH * ch, w = ctx.measureText(pl[0]).width + 8;
+        var x = c.x + pl[1] / MW * cw, y = c.y + pl[2] / tall(id) * ch, w = ctx.measureText(pl[0]).width + 8;
         x = Math.max(c.x + w / 2 + 2, Math.min(c.x + cw - w / 2 - 2, x));
         ctx.fillStyle = "rgba(10,8,14,0.72)"; ctx.fillRect(x - w / 2, y - fs * 0.7, w, fs * 1.4);
         ctx.fillStyle = "#fff4d6"; ctx.fillText(pl[0], x, y);
       });
       ctx.restore();
       portalsOf(id).forEach(function (p) {
-        var x = Math.max(c.x + 7, Math.min(c.x + cw - 7, c.x + (p.col + 0.5) * TILE / MW * cw)), y = Math.max(c.y + 7, Math.min(c.y + ch - 7, c.y + (p.row + 0.5) * TILE / MH * ch));
+        var x = Math.max(c.x + 7, Math.min(c.x + cw - 7, c.x + (p.col + 0.5) * TILE / MW * cw)), y = Math.max(c.y + 7, Math.min(c.y + ch - 7, c.y + (p.row + 0.5) * TILE / tall(id) * ch));
         arrow(ctx, x, y, p.dir, 6);
       });
     });

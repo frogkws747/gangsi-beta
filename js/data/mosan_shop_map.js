@@ -1,9 +1,9 @@
 /**
- * 도심 외곽 상업지구 지도 데이터 (1530x2720, 18x32칸, 85px) — 모산읍 시내 위쪽 · 분수 광장, 상가 골목, 왼쪽 아래 어두운 뒷골목
+ * 도심 외곽 상업지구 지도 데이터 (1530x2890, 18x34칸, 85px · 아래 두 줄은 길을 더 깐 것) — 모산읍 시내 위쪽 · 분수 광장, 상가 골목, 왼쪽 아래 어두운 뒷골목
  * 그림: 사용자 그림 한 장(1512×2688)을 지도 크기로 맞춤 (분수 위쪽 파라솔 두 개만 길을 내려고 지움)
  * 깊이맵: 건물마다 층수만큼 높이를 준 깊이 (길 낮음 · 건물 높음) → 해 그림자 · 노을 테두리빛 · 밤 안개
  * 가림(overlay): 가로등 · 신호등 · 뒷골목 기둥
- * collisionGrid: 1 막힘 / 0 통과 · 뒷골목은 맨 아래 길 왼쪽 보도에서 판자 담 사이로 들어감
+ * collisionGrid: 1 막힘 / 0 통과 · 뒷골목은 맨 아래 찻길에서 판자 담 사이로 들어감 (시내로 넘어가는 칸은 그보다 두 줄 아래)
  */
 (function () {
   window.Moshan = window.Moshan || {};
@@ -14,14 +14,14 @@
  "name": "도심 외곽 상업지구",
  "short": "상업지구",
  "cols": 18,
- "rows": 32,
+ "rows": 34,
  "tileSize": 85,
  "width": 1530,
- "height": 2720,
+ "height": 2890,
  "assets": {
-  "baseImage": "./assets/maps/mosan_shop_base.webp?v=1",
-  "overlayImage": "./assets/maps/mosan_shop_overlay.webp?v=1",
-  "depthImage": "./assets/maps/mosan_shop_depth.jpg?v=1"
+  "baseImage": "./assets/maps/mosan_shop2_base.webp?v=1",
+  "overlayImage": "./assets/maps/mosan_shop2_overlay.webp?v=1",
+  "depthImage": "./assets/maps/mosan_shop2_depth.jpg?v=1"
  },
  "collisionGrid": [
   "111111110011111111",
@@ -55,11 +55,13 @@
   "111001110011111111",
   "111001110011111111",
   "111101100011111111",
-  "111000000011111111"
+  "111000000011111111",
+  "000000000000000000",
+  "111111110011111111"
  ],
  "spawns": { "player": { "col": 8, "row": 30, "facing": "down" } },
  "portals": [
-  { "id": "toTown", "name": "모산읍 시내로", "tiles": [[8, 31], [9, 31]], "to": "mosanTown", "arrive": [8, 1, "down"] }
+  { "id": "toTown", "name": "모산읍 시내로", "tiles": [[8, 33], [9, 33]], "to": "mosanTown", "arrive": [8, 1, "down"] }
  ],
  "npcs": [],
  "lights": [
