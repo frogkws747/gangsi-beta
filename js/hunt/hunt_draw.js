@@ -287,7 +287,7 @@
     frame: function (W, dt) {
       if (note) note.t += dt; orbPop = Math.max(0, orbPop - dt * 5); orbSp = orbSp.filter(function (p) { return (p.t += dt) < p.max; });
       g.setTransform(dpr, 0, 0, dpr, 0, 0); world(W); hud(W);
-      if (!W.over) { pad(); orb(W); }
+      if (!W.over) { pad(); orb(W); H.guide(W, text, { w: w, h: h, K: K, orb: orbSeat(), stick: { x: (H.input.R + 30) * K } }); }
     },
     scene: function (fn, tip) { // 도트 화면에 fn 이 그린 장면을 옮김 (이계의 문)
       var v = { w: w, h: h, dpr: dpr, S: S }; H.px.begin(v); fn(); g.setTransform(dpr, 0, 0, dpr, 0, 0); H.px.blit(g, v, 1);

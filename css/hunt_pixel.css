@@ -40,3 +40,5 @@ body.hunt .rs-btns .big-btn#btn-retry { aspect-ratio: auto; box-shadow: 0 -3px 0
 @media (orientation: landscape) and (max-height: 480px) { body.hunt { --p: 2px; } body.hunt .ht-card { --p: 3px; } body.hunt #result-title { height: 50px; font-size: 30px; background-size: auto, 250px auto; } .rs-scene { --h: 44vh; } body.hunt .rs-tiles { gap: 8px; } body.hunt .rs-gifts { margin-bottom: 8px; }
   body.hunt .rs-side > .ht-two, body.hunt #result-screen .ht-farm, body.hunt .rs-btns { margin-top: 9px; } body.hunt .rs-btns .big-btn, body.hunt .rs-btns .big-btn#btn-retry { height: 44px; padding: 4px 8px; font-size: 16px; } body.hunt .ht-two, body.hunt .ht-songs, body.hunt .ht-pets { gap: 9px; } }
 @media (orientation: portrait) and (min-aspect-ratio: 3/4) { .rs-scene { --h: 16vh; } body.hunt #result-title { height: 54px; font-size: 34px; background-size: auto, 280px auto; } body.hunt .rs-head { gap: 4px; } }
+/* 장비 화면: 자동 합성 · 고루 강화 나란히 */
+.ht-duo { display: flex; gap: 10px; margin: 0 0 10px; } .ht-duo .ht-auto { flex: 1; min-width: 0; margin: 0; }

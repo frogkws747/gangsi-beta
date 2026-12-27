@@ -89,6 +89,16 @@
     DAN: DAN, base: base, first: first, STATS: STATS, SONG: SONG, album: album,
     // 능력치 올리기: 남은 점수와 끝까지 남은 만큼만. 돌려주는 값 = 올린 수
     raise: function (id, n) { var s = load(), t = STATS[id], v = s.up[id] || 0; n = Math.min(n, Math.floor(s.nd / DAN), t.max ? t.max - v : n); if (n > 0) { s.up[id] = v + n; s.nd -= n * DAN; save(s); } return Math.max(0, n); },
+    // 고루 올리기: 남은 환영내단을 다 씀. 공격에 절반, 나머지 능력치에 절반을 고루 (단마다의 난이도를 맞춘 "고루 쓴 사람"과 같은 비율). 돌려주는 값 = { 능력치: 올린 수 }
+    even: function () {
+      var s = load(), T = 0, k, b, bd, d, add = {}, left = Math.floor(s.nd / DAN), oth; for (k in STATS) T += s.up[k] || 0;
+      while (left-- > 0) {
+        T++; oth = half(T); b = "atk"; bd = -1e9;
+        for (k in STATS) { if (STATS[k].max && (s.up[k] || 0) >= STATS[k].max) continue; d = (STATS[k].max ? oth * STATS[k].max / CAP : T - oth) - (s.up[k] || 0); if (d > bd) { bd = d; b = k; } }
+        s.up[b] = (s.up[b] || 0) + 1; add[b] = (add[b] || 0) + 1; s.nd -= DAN;
+      }
+      save(s); return add;
+    },
     // 올린 수 → 싸움에서 쓰는 값
     //   gear = H.gear.bonus(). 공격 · 방어는 능력치 · 강화(forge) · 장비가 서로 곱해지고 나머지는 더해짐. 치명타 확률은 다 합쳐 100% 까지
     body: function (up, gear) {

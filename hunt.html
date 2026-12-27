@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="./css/hunt.css?v=14" />
   <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
   <link rel="stylesheet" href="./css/hunt_neon.css?v=2" />
-  <link rel="stylesheet" href="./css/hunt_pixel.css?v=1" />
+  <link rel="stylesheet" href="./css/hunt_pixel.css?v=2" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=3" />
   <script src="./js/ui_fit.js?v=1"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-27n";
+      var BUILD = "2026-12-27o";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -98,8 +98,8 @@
   <script src="./js/hunt/hunt_music.js?v=5"></script>
   <script src="./js/hunt/hunt_input.js?v=2"></script>
   <script src="./js/hunt/hunt_rules.js?v=9"></script>
-  <script src="./js/hunt/hunt_level.js?v=13"></script>
-  <script src="./js/hunt/hunt_gear.js?v=12"></script>
+  <script src="./js/hunt/hunt_level.js?v=14"></script>
+  <script src="./js/hunt/hunt_gear.js?v=13"></script>
   <script src="./js/hunt/hunt_fx.js?v=4"></script>
   <script src="./js/hunt/hunt_sfx.js?v=6"></script>
   <script src="./js/hunt/hunt_minion.js?v=2"></script>
@@ -118,7 +118,8 @@
   <script src="./js/hunt/hunt_result.js?v=1"></script>
   <script src="./js/hunt/hunt_gate.js?v=1"></script>
   <script src="./js/hunt/hunt_text.js?v=1"></script>
-  <script src="./js/hunt/hunt_draw.js?v=14"></script>
-  <script src="./js/hunt/hunt_main.js?v=21"></script>
+  <script src="./js/hunt/hunt_guide.js?v=1"></script>
+  <script src="./js/hunt/hunt_draw.js?v=15"></script>
+  <script src="./js/hunt/hunt_main.js?v=22"></script>
 </body>
 </html>

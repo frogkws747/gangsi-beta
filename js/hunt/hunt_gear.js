@@ -112,6 +112,17 @@
       while (n-- > 0 && v < top(g) && s.pt >= (c = price(g, v))) { s.pt -= c; o.paid += c; if (Math.random() * 100 < odds(v, g)) { v++; o.up++; } else o.fail++; }
       if (o.paid) { if (v) (s.forge || (s.forge = {}))[id] = v; V.save(s); } return o;
     },
+    // 고루 강화: 가진 명성으로 꼭 성공하는 강화만 (신화 21강부터는 안 함). 낮은 등급부터 커트라인까지 고루 → 남으면 낮은 등급부터 20강까지
+    //   돌려주는 값 = { n: 강화 수, paid: 명성 }. dry = 셈만 하고 저장은 안 함
+    even: function (dry) {
+      var s = V.load(), o = { n: 0, paid: 0 }, f = s.forge || (s.forge = {});
+      [CUT, null].forEach(function (lim) { for (var g = 0; g < GRADES.length; g++) {
+        var c = price(g), L = [], k, t, m = lim ? lim[g] : TOP; for (k in FORGE) for (t = 1; t < 6; t++) if (seen(s, k, g, t)) L.push(k + ":" + g + ":" + t);
+        for (var v = 0; v < m && s.pt >= c; v++) L.forEach(function (id) { if ((f[id] || 0) === v && s.pt >= c) { f[id] = v + 1; s.pt -= c; o.n++; o.paid += c; } });
+      } });
+      if (o.n && !dry) V.save(s); return o;
+    },
+    evenBtn: function () { var e = H.gear.even(true); return '<button type="button" class="ht-auto" data-even="gear"' + (e.n ? "" : " disabled") + ">⚡ 고루 강화<small>" + (e.n ? "명성 " + V.num(e.paid) + " → 강화 " + e.n + "번" : "지금 할 수 있는 강화 없음") + "</small></button>"; },
     // v강까지 올리는 데 든 명성 (실패한 몫은 빼고)
     paid: function (g, v) { var o = 0; for (var i = 0; i < v; i++) o += price(g, i); return o; },
     price: price,
@@ -148,7 +159,7 @@
           (w.length ? w.map(function (x) { return tint(x[0], (plus(s, k, x[0], x[1]) ? "+" + plus(s, k, x[0], x[1]) + " " : "") + title({ k: k, g: x[0], s: x[1] })); }).join(" · ") : "없음") + "<small>" + (w.length ? w.map(function (x) { return level({ g: x[0], s: x[1] }); }).join(" · ") + " · " : "") + K.desc + " " + (v ? K.sign : "") + v + K.u + "</small>" + (left.length ? "<small>" + left.join(" · ") + (Object.keys(cnt).length > 4 ? " …" : "") + "</small>" : "") + "<em>정보 보기 ›</em></span></button>" +
           '<button type="button" data-fuse="' + k + '"' + (p ? "" : " disabled") + ">합성<small>" + (p ? item(k, p).s + "단 5개" : most + "/5개") + "</small></button></div>";
       }
-      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에 모두 합성해요" : "똑같은 것이 5개 모이면 할 수 있어요") + "</small></button>" + '<button type="button" class="ht-stat ht-fbtn' + (H.gear.canForge(s) ? " on" : "") + '" data-info="weapon">🔥 무기 · 방어구 강화 · 명성 ' + V.num(s.pt) + '<small>' + power2(forged(s)) + "</small></button>" + h + '<p class="ht-tip">똑같은 것 5개로 합성 · 5단계 다음은 <b>다음 등급</b><br />성공 30% 1단 승격 · <b>대성공</b> 5% 2단 승격 · 1% 3단 승격<br />실패하면 재료 4개만 사라지고 본템 1개는 그대로 남아요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
+      return '<p class="ht-pt">' + (note || "가장 좋은 것을 저절로 껴요") + "</p>" + '<div class="ht-duo"><button type="button" class="ht-auto" data-fuse="all"' + (any ? "" : " disabled") + '>⚡ 자동 합성<small>' + (any ? "5개 모인 것을 한 번에" : "똑같은 것 5개부터") + "</small></button>" + H.gear.evenBtn() + "</div>" + '<button type="button" class="ht-stat ht-fbtn' + (H.gear.canForge(s) ? " on" : "") + '" data-info="weapon">🔥 무기 · 방어구 강화 · 명성 ' + V.num(s.pt) + '<small>' + power2(forged(s)) + "</small></button>" + h + '<p class="ht-tip">똑같은 것 5개로 합성 · 5단계 다음은 <b>다음 등급</b><br />성공 30% 1단 승격 · <b>대성공</b> 5% 2단 승격 · 1% 3단 승격<br />실패하면 재료 4개만 사라지고 본템 1개는 그대로 남아요<br />끼고 있는 것도 재료로 써요 (반지만 낀 둘은 빼고 5개)<br />' +
         GRADES.map(function (x, i) { return '<u style="color:rgb(' + x.c + ')">' + x.name + "</u> " + x.at + (GRADES[i + 1] ? "~" + (GRADES[i + 1].at - 1) : "~" + V.MAX) + "단"; }).join(" · ") + "</p>";
     },
     // 정보창: 지금 낀 것 + 그 부위의 1단계부터 끝까지

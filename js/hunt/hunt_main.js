@@ -72,8 +72,8 @@
     document.querySelectorAll(".ht-sbtn").forEach(function (b) { b.innerHTML = "능력치<small>환영내단 " + V.num(s.nd) + "</small>"; b.classList.toggle("on", s.nd >= V.DAN); });
     document.querySelectorAll(".ht-gbtn").forEach(function (b) { b.innerHTML = "장비 · 강화<small>명성 " + V.num(s.pt) + (can ? " · 합성 가능" : "") + "</small>"; b.classList.toggle("on", can || fo); });
   }
-  function stats() {
-    var s = V.load(), sp = V.spent(s).nd, h = '<p class="ht-pt">남은 환영내단 <b>' + V.num(s.nd) + "</b></p>" + (sp ? '<button type="button" class="ht-stat ht-reset" data-reset="nd" data-sum="' + sp + '">↺ 능력치에 쓴 내단 ' + V.num(sp) + " 모두 돌려받기</button>" : ""), k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
+  function stats(note) {
+    var s = V.load(), sp = V.spent(s).nd, h = '<p class="ht-pt">남은 환영내단 <b>' + V.num(s.nd) + "</b></p>" + (sp ? '<button type="button" class="ht-stat ht-reset" data-reset="nd" data-sum="' + sp + '">↺ 능력치에 쓴 내단 ' + V.num(sp) + " 모두 돌려받기</button>" : "") + '<button type="button" class="ht-auto" data-even="stat"' + (s.nd >= V.DAN ? "" : " disabled") + ">⚡ 고루 올리기<small>" + (note || (s.nd >= V.DAN ? "내단 " + V.num(Math.floor(s.nd / V.DAN) * V.DAN) + " → 공격에 절반, 나머지에 절반" : "내단 " + V.DAN + "부터 할 수 있어요")) + "</small></button>", k, gear = H.gear.bonus(s), me = V.body(s.up, gear), al = V.album();
     var now = { atk: (me.atk - 1) * 100, hp: X.HP + me.hp, def: (1 - me.hurt) * 100, beat: (me.beat - 1) * 100, spd: (me.spd - 1) * 100, crit: me.crit * 100, cd: me.cd * 100 }; // 능력치 + 장비를 합친 지금 값
     for (k in V.STATS) {
       var t = V.STATS[k], v = s.up[k] || 0, end = t.max && v >= t.max, z = +now[k].toFixed(1), q = gear[k];
@@ -91,6 +91,13 @@
     var pk = e.target.closest("[data-lv]"); if (pk) { lv = clampLv(+pk.dataset.lv); $("sheet").classList.add("hidden"); lobby(); music(); return; }
     var fg = e.target.closest("[data-forge]");
     if (fg) { if (fg.disabled) return; var fr = H.gear.forge(fg.dataset.forge, +fg.dataset.n), dice = fr.fail || /%|10번/.test(fg.textContent); if (fr.paid) { L.audio.unlock(); H.sfx[fr.up ? "level" : "miss"](); } this.innerHTML = H.gear.info(fg.dataset.forge.split(":")[0], dice ? (fr.up ? "✨ 성공 " + fr.up + "번" : "실패…") + (fr.up && fr.fail ? " · 실패 " + fr.fail + "번" : !fr.up && fr.fail > 1 ? " " + fr.fail + "번" : "") + " <small>명성 -" + V.num(fr.paid) + "</small>" : ""); this.scrollTop = top; data = V.load(); points(); return; }
+    var ev = e.target.closest("[data-even]");
+    if (ev) {
+      if (ev.disabled) return; L.audio.unlock(); H.sfx.level();
+      if (ev.dataset.even === "gear") { var eg = H.gear.even(); this.innerHTML = H.gear.sheet("강화 <b>" + eg.n + "번</b> 했어요 · 명성 -" + V.num(eg.paid)); }
+      else { var es = V.even(), et = []; for (var ek in es) et.push(V.STATS[ek].name + " +" + es[ek]); this.innerHTML = stats(et.join(" · ")); }
+      data = V.load(); this.scrollTop = 0; points(); return;
+    }
     if (f) { if (f.disabled) return; var note = H.gear.press(f.dataset.fuse); if (note) { L.audio.unlock(); H.sfx[note.big ? "win" : note.up ? "level" : "pick"](); } this.innerHTML = H.gear.sheet(note && note.text); this.scrollTop = f.dataset.fuse === "all" ? 0 : top; points(); return; }
     var rs = e.target.closest("[data-reset]");
     if (rs) {
@@ -163,6 +170,7 @@
     if (busy) return; busy = true; H.gear.settle(false); // 멈춤 화면에서 처음부터 다시 = 진 것
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
     var st = V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: party.map(unit), team: H.minion.team(foeAt(lv)), me: V.body(V.load().up, H.gear.bonus(V.load())) };
+    cfg.first = V.load().best < 1; // 첫 안내 (hunt_guide.js)
     if (TEST && lv > data.best + 1) cfg.me = V.ready(lv); // 시험으로 건너뛴 단은 필요한 장비와 점수를 다 갖춘 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
     (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
