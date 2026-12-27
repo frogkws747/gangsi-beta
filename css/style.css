@@ -557,7 +557,7 @@ html, body {
   color: #1e160d;
 }
 
-/* v9: 첫 화면 — 「이단 퇴마사」 만화 표지 */
+/* v9: 첫 화면 — 「이단 퇴마사」 표지: 수묵 태극 그림이 화면을 가득 채움 (세로 화면 cover_port · 가로 화면 cover_land) */
 .cover-screen {
   position: absolute;
   inset: 0;
@@ -565,20 +565,14 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: radial-gradient(circle at 50% 30%, #23305a 0%, #0d0b16 72%);
+  justify-content: flex-end;
+  background: #0b0d0f;
   cursor: pointer;
   outline: none;
   overflow: hidden;
   transition: transform 0.5s cubic-bezier(0.6, -0.2, 0.7, 0.4), opacity 0.5s ease;
 }
 
-/* 표지 양옆 빈자리: 같은 표지를 크게 흐리게 깔아 화면 가득 (표지 자체는 글자가 잘리지 않게 그대로) */
-.cover-screen::before {
-  content: ""; position: absolute; inset: -40px; z-index: 0; pointer-events: none;
-  background: url(../assets/ui/title_cover.webp?v=2) center / cover no-repeat;
-  filter: blur(22px) brightness(0.45) saturate(1.2);
-}
 .cover-screen > * { position: relative; z-index: 1; }
 
 .cover-screen.leaving {
@@ -586,23 +580,25 @@ html, body {
   opacity: 0;
 }
 
-.cover-art {
-  position: relative;
-  width: min(100%, calc((100dvh - 120px) * 0.811));
-  aspect-ratio: 1080 / 1331;
-  animation: cover-breathe 6s ease-in-out infinite;
-  -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 86%, transparent 100%);
+.cover-screen > .cover-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  animation: cover-breathe 8s ease-in-out infinite;
   overflow: hidden;
 }
 
+/* 비율이 다른 화면에서는 위 · 아래(또는 양옆)만 잘리고 제목과 태극은 늘 보이게 */
 .cover-art img {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: cover;
+  object-position: 50% 22%;
   user-select: none;
   -webkit-user-drag: none;
 }
+@media (max-aspect-ratio: 9/10) { .cover-art img { object-position: 50% 45%; } }
 
 /* 표지 위를 지나가는 빛줄기 */
 .cover-glint {
@@ -611,23 +607,26 @@ html, body {
   bottom: 0;
   width: 40%;
   left: -60%;
-  background: linear-gradient(100deg, transparent 0%, rgba(255, 240, 190, 0.28) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent, rgba(235, 240, 255, 0.04) 25%, rgba(235, 240, 255, 0.13) 50%, rgba(235, 240, 255, 0.04) 75%, transparent);
+  transform: skewX(-12deg);
   animation: cover-glint 4.2s ease-in-out infinite;
   pointer-events: none;
 }
 
 .cover-bottom {
-  margin-top: -6px;
-  padding: 0 16px max(18px, env(safe-area-inset-bottom));
+  width: 100%;
+  box-sizing: border-box;
+  padding: 60px 16px calc(clamp(14px, 5vh, 56px) + env(safe-area-inset-bottom));
   text-align: center;
+  background: linear-gradient(180deg, transparent, rgba(6, 8, 10, 0.72) 62%);
 }
 
 .cover-tagline {
   margin: 0 0 10px;
   font-size: 15px;
   font-weight: 900;
-  color: #ffe08a;
-  text-shadow: 0 2px 0 #7a1d16, 0 0 14px rgba(255, 200, 80, 0.55);
+  color: #f2cf8f;
+  text-shadow: 0 1px 3px #000, 0 0 14px rgba(255, 160, 60, 0.55);
 }
 
 .cover-touch {
