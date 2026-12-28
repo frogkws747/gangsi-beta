@@ -21,7 +21,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-28d";
+      var BUILD = "2026-12-28e";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -272,7 +272,7 @@
   <script src="./js/engine/song_select.js?v=12" defer></script>
   <script src="./js/engine/menu_bridge.js?v=13" defer></script>
   <script src="./js/engine/cover_screen.js?v=5" defer></script>
-  <script src="./js/engine/main_bgm.js?v=2" defer></script>
+  <script src="./js/engine/main_bgm.js?v=3" defer></script>
   <script src="./js/data/hero.js?v=1" defer></script>
   <script src="./js/engine/village_land.js?v=4" defer></script>
   <script src="./js/data/pet_growth.js?v=1" defer></script>
@@ -280,11 +280,11 @@
   <script src="./js/stage/disc_strings.js?v=1" defer></script>
   <script src="./js/stage/pet_bonus.js?v=11" defer></script>
   <script src="./js/engine/pet_info.js?v=6" defer></script>
-  <script src="./js/engine/village_menu.js?v=26" defer></script>
+  <script src="./js/engine/village_menu.js?v=27" defer></script>
   <script src="./js/engine/medit_guide.js?v=1" defer></script>
-  <script src="./js/data/village_tunes.js?v=1" defer></script>
-  <script src="./js/engine/chip_synth.js?v=1" defer></script>
-  <script src="./js/engine/village_bgm.js?v=1" defer></script>
+  <script src="./js/data/map_sounds.js?v=1" defer></script>
+  <script src="./js/engine/sound_kit.js?v=1" defer></script>
+  <script src="./js/engine/village_sound.js?v=1" defer></script>
   <script src="./js/engine/village_pad.js?v=1" defer></script>
 </body>
 </html>

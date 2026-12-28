@@ -5,7 +5,7 @@
  *   브라우저가 처음부터 소리를 허락하면 바로 흐르고, 터치 한 번에 시작
  * - 곡 고르기 미리듣기 · 예전 부적 모드 중에는 비켜 주고, 「소리 꺼짐」이거나 다른 앱으로 가면 멈춤
  * 소리 크기는 아이폰에서도 되게 Web Audio 로 조절 (cut_fx.js 와 같은 방식)
- * 설정의 「배경음 크기」(0~100, 처음 값 70 = 원래 크기)는 여기서 맡음: M.engine.bgmLevel.get() · set(n) · gain() — 마을 배경음(village_bgm.js)도 같이 씀
+ * 설정의 「배경음 크기」(0~100, 처음 값 70 = 원래 크기)는 여기서 맡음: M.engine.bgmLevel.get() · set(n) · gain() — 마을의 발소리 · 동네 소리(village_sound.js)도 같이 씀
  */
 (function () {
   var M = window.Moshan, VOL = 0.75, OUT = 1.4; // 크기 · 꺼질 때 걸리는 초

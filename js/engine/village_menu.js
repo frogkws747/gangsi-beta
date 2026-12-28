@@ -297,7 +297,7 @@
     return '<a class="vm-act" href="./battle.html">부적 대전 <small>강시 크루 배틀</small></a>' +
       '<a class="vm-act" href="./tutorial.html">리듬 연습 <small>튜토리얼 · 원반 누르는 법</small></a>';
   }
-  // 배경음 크기: 표지 · 마을 배경음 (노래 · 전투 · 효과음은 그대로)
+  // 배경음 크기: 표지 음악 · 마을의 발소리와 동네 소리 (노래 · 전투 · 효과음은 그대로)
   function bgmRow() {
     var B = M.engine.bgmLevel, v = B ? B.get() : 0;
     return B ? '<label class="vm-act vm-vol"><span>배경음 크기</span><input type="range" min="0" max="100" step="5" value="' + v + '" aria-label="배경음 크기" /><em>' + v + "</em></label>" : "";
@@ -305,7 +305,7 @@
   wrap.addEventListener("input", function (e) {
     var el = e.target.closest(".vm-vol input"); if (!el) return;
     M.engine.bgmLevel.set(el.value); el.nextElementSibling.textContent = el.value;
-    if (M.engine.villageBgm) M.engine.villageBgm.refresh();
+    if (M.engine.villageSound) M.engine.villageSound.refresh();
   });
   wrap.addEventListener("keydown", function (e) { if (e.target.closest(".vm-vol")) e.stopPropagation(); }); // 화살표로 크기를 바꿀 때 이단이 걷지 않게
   function setBody() {
