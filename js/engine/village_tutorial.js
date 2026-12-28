@@ -3,7 +3,7 @@
  * 1) 화면을 눌러 걷기 (2칸 이상 움직이면)  2) 오른쪽 아래 작은 지도 누르기 (전체 지도가 열리면)
  * 3) ! 영혼에게 말 걸기 (퀘스트 대화가 시작되면)  4) 정화 대결 · 리듬 연습 안내 → 끝
  * 첫 앨범(미미)이 아직 없으면: 3) 지도 표시 설명(알겠어)  4) 당산나무 아래 아기 강시(미미 퀘스트)에게 가 보기 (알겠어 · 리듬 연습 먼저)
- * 대화 · 메뉴 · 전체 지도가 열려 있으면 잠깐 숨김. 끝나거나 ✕ 를 누르면 localStorage "gangsi.tut.village" = 1.
+ * 대화 · 메뉴 · 전체 지도가 열려 있으면 잠깐 숨김. 한 번 걸었거나 ✕ 를 누르면 localStorage "gangsi.tut.village" = 1 → 다음에 마을에 올 때부터 안 나옴.
  * minimap.js · pet_quest.js 뒤에 불러온다.
  */
 (function () {
@@ -12,7 +12,8 @@
   var ui = document.getElementById("village-ui");
   if (!R || !ui) return;
   var KEY = "gangsi.tut.village";
-  try { if (localStorage.getItem(KEY) === "1" && !/[?&]tut=1\b/.test(location.search)) return; } catch (e) {}
+  var AGAIN = /[?&]tut=1\b/.test(location.search); // 주소에 ?tut=1 이면 언제든 다시 보기
+  try { if (localStorage.getItem(KEY) === "1" && !AGAIN) return; } catch (e) {}
 
   var box = document.createElement("div"); box.className = "vt-coach hidden";
   box.innerHTML = '<img class="vt-face" src="./assets/chars/kim_idan_portrait.webp?v=1" alt="김이단" />' +
@@ -61,8 +62,9 @@
     hinted = s.hint ? document.querySelector(s.hint) : null;
     if (hinted) hinted.classList.add("vt-hint");
   }
+  function seen() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
   function finish(keep) {
-    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+    seen();
     if (hinted) hinted.classList.remove("vt-hint");
     cur = 99; if (!keep) box.remove(); else box.classList.add("hidden");
   }
@@ -80,8 +82,9 @@
     acc = 0;
     try {
       var info = R.getInfo(), Q = M.engine.petQuest, mm = M.engine.minimap;
+      if (cur < 0 && !AGAIN && window.GangsiLab.rewards && window.GangsiLab.rewards.has("mimi")) { finish(); return; } // 첫 이야기를 이미 깬 사람
       if (cur < 0) { if (ui.classList.contains("hidden") || info.col < 0) return; start = { c: info.col, r: info.row }; show(0); }
-      if (cur === 0 && Math.abs(info.col - start.c) + Math.abs(info.row - start.r) >= 2) show(1);
+      if (cur === 0 && Math.abs(info.col - start.c) + Math.abs(info.row - start.r) >= 2) { seen(); show(1); }
       else if (cur === 1 && mm && mm.isOpen()) show(2);
       else if (cur === 2 && !first) {
         if (Q && Q.talking()) talked = true;

@@ -50,7 +50,7 @@
     { id: "dex", icon: "", name: "원귀 도감", sub: dexSub, body: dexBody },
     { id: "pet", icon: "", name: "동료", sub: petSub, body: petBody },
     { id: "go", icon: "", name: "바로가기", sub: function () { return "부적 대전 · 리듬 연습"; }, body: goBody },
-    { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 처음 화면"; }, body: setBody }
+    { id: "set", icon: "", name: "설정", sub: function () { return "소리 · 기록 백업"; }, body: setBody }
   ];
   // 명상수련: 누르면 바로 감 (정화한 원귀가 없으면 안내만 나옴)
   function meditSub() { var b = 0; try { b = (JSON.parse(window.localStorage.getItem("gangsi_medit_v1") || "null") || {}).best || 0; } catch (e) {} return Math.min(2000, b + 1) + "단부터 바로 시작 · 정화한 원귀 다스리기"; }
@@ -300,8 +300,6 @@
   function setBody() {
     var m = $("btn-mute");
     return '<button type="button" class="vm-act" data-act="mute">' + esc(m ? m.textContent : "소리") + "</button>" +
-      '<button type="button" class="vm-act" data-act="grid">격자 보기</button>' +
-      '<button type="button" class="vm-act" data-act="title">처음 화면 (예전 메뉴)</button>' +
       '<button type="button" class="vm-act" data-act="bk-out">기록 내보내기 <small>코드로 백업</small></button>' +
       '<button type="button" class="vm-act" data-act="bk-in">기록 불러오기 <small>백업 코드 붙여넣기</small></button>' +
       '<div class="vm-bk hidden"><textarea rows="4" spellcheck="false"></textarea><div><button type="button" class="vm-act" data-act="bk-go"></button></div><p class="vm-empty"></p></div>';
@@ -356,7 +354,5 @@
     } else if (act === "ghost") ghostDetail(id, el);
     else if (act === "skin") { L.rewards.toggleMimiSkin(); if (M.engine.refreshMenu) M.engine.refreshMenu(); }
     else if (act === "mute") { var m = $("btn-mute"); if (m) { m.click(); el.textContent = m.textContent; } }
-    else if (act === "grid") { var g = $("village-grid"); if (g) g.click(); close(); }
-    else if (act === "title") { close(); var x = $("village-exit"); if (x) x.click(); }
   }
 })();

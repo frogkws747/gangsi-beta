@@ -15,7 +15,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-28a";
+      var BUILD = "2026-12-28b";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -58,7 +58,7 @@
       <div class="rz-side">
         <div class="rz-extra">
           <p id="st-note" class="st-note hidden"></p>
-          <p class="how">시작 관문에서 누르고 가이드를 따라 이어 긋다가, <b>빨간 원이 닫힐 때 손 떼기</b>. 보라색 ♪ 꼭짓점은 그 박자에 지나가기.</p>
+          <p class="how">박자마다 생기는 <b>태극 원반</b>을 바깥 고리가 테두리에 닿는 순간 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.</p>
           <p class="rotate-tip">세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!</p>
         </div>
         <div id="st-tools" class="rz-box">
@@ -68,7 +68,7 @@
           <button id="btn-start" class="big-btn village-btn">▶ 시작</button>
           <p id="load-status" class="status">음악 불러오는 중…</p>
           <div class="links">
-            <a href="./battle.html">배틀 시험판</a>
+            <a href="./battle.html">부적 대전</a>
             <a href="./index.html?menu=1">← 메뉴</a>
           </div>
         </div>
@@ -139,11 +139,11 @@
   <script src="./js/stage/disc_bonus.js?v=18"></script>
   <script src="./js/stage/disc_strings.js?v=1"></script>
   <script src="./js/stage/disc_sfx.js?v=3"></script>
-  <script src="./js/stage/disc_game.js?v=16"></script>
+  <script src="./js/stage/disc_game.js?v=17"></script>
   <script src="./js/stage/stage_main.js?v=32"></script>
   <script src="./js/stage/stage_result.js?v=2"></script>
   <script src="./js/stage/pet_bonus.js?v=11"></script>
-  <script src="./js/stage/stage_disc.js?v=16"></script>
+  <script src="./js/stage/stage_disc.js?v=17"></script>
   <script src="./js/stage/stage_showfx.js?v=1"></script>
   <script src="./js/stage/stage_pause.js?v=2"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
@@ -152,6 +152,6 @@
   <script src="./js/stage/stage_guard.js?v=1"></script>
   <script src="./js/stage/stage_ending.js?v=3"></script>
   <script src="./js/stage/stage_play.js?v=11"></script>
-  <script src="./js/stage/stage_start.js?v=1"></script>
+  <script src="./js/stage/stage_start.js?v=2"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* 마을 메뉴 (☰) — js/engine/village_menu.js. 수묵 메뉴판 (한지 + 먹 붓질 + 태극, 고르면 붉은 먹 + 금빛 글자) */
 /* 메뉴 제목 글꼴: 동해 독도체 (SIL OFL 무료 글꼴, assets/fonts/EastSeaDokdo-OFL.txt) — 자주 쓰는 한글 2350자만 잘라 넣음 */
 @font-face { font-family: "EastSeaDokdo"; src: url(../assets/fonts/east_sea_dokdo.woff2) format("woff2"); font-display: swap; }
-#village-exit, #village-grid { display: none !important; } /* 둘 다 메뉴 안으로 옮김 */
+#village-exit, #village-grid { display: none !important; } /* 예전 메뉴로 나가기 · 격자(만들 때 쓰던 것)는 이제 안 보임 */
 .v-menu-btn { left: 10px; font-size: 13px; padding: 8px 14px; letter-spacing: 0.5px; }
 
 .vm { position: fixed; inset: 0; z-index: 40; pointer-events: none; }

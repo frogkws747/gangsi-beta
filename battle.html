@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#120d16" />
-  <title>이단 퇴마사 — 배틀 시험판</title>
+  <title>이단 퇴마사 — 부적 대전</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle.css?v=7" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
@@ -17,7 +17,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-28a";
+      var BUILD = "2026-12-28b";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -171,11 +171,11 @@
   <script src="./js/stage/disc_bonus.js?v=18"></script>
   <script src="./js/stage/disc_strings.js?v=1"></script>
   <script src="./js/stage/disc_sfx.js?v=3"></script>
-  <script src="./js/stage/disc_game.js?v=16"></script>
+  <script src="./js/stage/disc_game.js?v=17"></script>
   <script src="./js/stage/stage_main.js?v=32"></script>
   <script src="./js/stage/pet_bonus.js?v=11"></script>
   <script src="./js/engine/pet_info.js?v=6"></script>
-  <script src="./js/stage/stage_disc.js?v=16"></script>
+  <script src="./js/stage/stage_disc.js?v=17"></script>
   <script src="./js/stage/stage_pause.js?v=2"></script>
   <script src="./js/stage/stage_talisman.js?v=2"></script>
   <script src="./js/stage/stage_gauge.js?v=2"></script>

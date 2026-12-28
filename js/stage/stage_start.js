@@ -28,7 +28,7 @@
   function fill() {
     var rec = L.records && L.records.list().filter(function (r) { return r.id === song.id; })[0];
     var bpm = Math.round(song.bpm) + " BPM", len = "약 " + Math.max(1, Math.round(song.endSec / 60)) + "분";
-    var how = !S.disc ? [["방식", "붓 긋기"]] : song.discHow ? song.discHow.map(function (t, i) { return [i + 1 + "페이즈", t]; }) : [["1페이즈", "2박마다 원반 하나"], ["2페이즈부터", "박자마다 원반"]];
+    var how = !S.disc ? [["방식", "붓 긋기"]] : song.discHow ? song.discHow.map(function (t, i) { return [i + 1 + (song.discHow.length === 2 && i ? "페이즈부터" : "페이즈"), t]; }) : [["1페이즈", "2박마다 원반 하나"], ["2페이즈부터", "박자마다 원반"]];
     var rows = (how.length > 2 ? [["빠르기 · 길이", bpm + " · " + len]] : [["빠르기", bpm], ["길이", len]]).concat(how);
     if (S.disc) rows.push(["5콤보부터", "빨강 · 금색 보너스 원반"]);
     rows = rows.slice(0, 5).map(function (r, i) { return S.panelRow(i, r[0], r[1], "txt"); });

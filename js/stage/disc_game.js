@@ -8,7 +8,7 @@
  * - 키보드: Q W E / A S D / Z X C (숫자패드 7~9 / 4~6 / 1~3)
  * - 게임패드: 원반마다 A · B · X · Y 중 하나가 붙음 (판에 원반은 많아야 4개) → 그 버튼으로 치기 · 보너스는 꾹
  * 쓰기: var g = GangsiDiscGame.create(canvas, host)
- *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지),
+ *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지), half(박 번호) (없어도 됨: 그 박의 반 박 뒤에도 엇박 원반),
  *            faces() (구슬에 나올 강시 이름 목록), onHit(grade, errMs), onStep(grade), onMiss(), kick(p), burst(), missFx() }
  *   g.setBoard({x,y,w,h}) · g.update(dt) · g.draw(ctx, dt) · g.down(e) · g.reset() · g.results() · g.score()
  *   g.ready() · g.whenReady() → 그림을 다 받으면 풀리는 Promise (다 받기 전엔 어두운 판만 그림)
@@ -107,15 +107,16 @@
   var shake = 0, combo = 0, judges = [], curBpm = 120, cuePh = 0, lastMs = 0, results = [], power = 1;
   var sfx = window.GangsiDiscSfx.create(function () { try { return A.getContext(); } catch (e) { return null; } });
   // 박자 판정: 지금이 가장 가까운 박자에서 몇 초 어긋났는지 (+ 늦음 / - 빠름)
-  function beatOff() { var t = host.beatTime(), bl = 60 / curBpm; return (t / bl - Math.round(t / bl)) * bl; }
-  function beatErr() { return Math.abs(beatOff()); }
+  //   엇박 원반(off = 0.5)은 박자 사이 한가운데가 그 원반의 박자
+  function beatOff(off) { var bl = 60 / curBpm, q = host.beatTime() / bl - (off || 0); return (q - Math.round(q)) * bl; }
+  function beatErr(off) { return Math.abs(beatOff(off)); }
   var GRADES = [
     { name: "PERFECT", win: 0.07, mul: 1.5, c: "255,225,120" },
     { name: "GREAT", win: 0.13, mul: 1, c: "120,220,255" },
     { name: "GOOD", win: 0.2, mul: 0.6, c: "140,235,150" }
   ];
-  // 빠른 곡에서도 박자 사이 한가운데(엇박)만은 MISS 가 되게: 한 박의 40% 까지만
-  function grade() { var e = beatErr(), cap = 0.4 * 60 / curBpm; for (var i = 0; i < GRADES.length; i++) if (e <= Math.min(GRADES[i].win, cap)) return GRADES[i]; return null; }
+  // 빠른 곡에서도 그 원반의 박자 사이 한가운데만은 MISS 가 되게: 한 박의 40% 까지만
+  function grade(off) { var e = beatErr(off), cap = 0.4 * 60 / curBpm; for (var i = 0; i < GRADES.length; i++) if (e <= Math.min(GRADES[i].win, cap)) return GRADES[i]; return null; }
   // 벽 가까이에서 뜬 글씨가 판 밖으로 잘리지 않게
   function inX(x, m) { return Math.max(board.x + board.w * m, Math.min(board.x + board.w * (1 - m), x)); }
   function judge(x, y, name, c) { x = inX(x, 0.34); judges.push({ x: x, y: y, name: name, c: c, t: 0 }); }
@@ -181,7 +182,7 @@
     rest.forEach(function (r) { if (r.extra) hitExtra(r, g, str.mul()); else { r.pm = str.mul(); hitRec(r, g); } });
   }
   function minis() { return RECS.filter(function (r) { return r.mini && r.st === "draw"; }); }
-  function spawn() {
+  function spawn(off) {
     var used = {};
     RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || r.mini) used[r.cell] = 1; });
     var free = [];
@@ -193,7 +194,7 @@
     // 게임패드 버튼 (A B X Y) 하나씩 — 판에 원반은 많아야 4개라 겹치지 않음
     var usedB = {}; RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || (r.st === "draw" && !r.mini)) usedB[r.btn] = 1; });
     var freeB = [0, 1, 2, 3].filter(function (b) { return !usedB[b]; }), btn = freeB.length ? freeB[Math.floor(Math.random() * freeB.length)] : -1;
-    RECS.push({ btn: btn, cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
+    RECS.push({ off: off || 0, btn: btn, cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
     fx.appear(x, y, board.w * RR);
   }
   // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
@@ -201,7 +202,7 @@
   function hitRec(rc, forced) {
     var pull = !forced && tied(); // 인형 줄이 묶인 동안 손으로 친 것
     if (rc.extra && !forced && !pull) return;
-    var g = forced || grade();
+    var g = forced || grade(rc.off);
     if (rc.extra && g) {
       hitExtra(rc, g);
       if (pull) { judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c); if (g.name === "PERFECT") host.burst(); else host.kick(0.6); sfx.hit(g.name, 4); pullAll(rc, g); }
@@ -216,7 +217,7 @@
     combo++;
     rc.mul = g.mul; rc.grade = g;
     results.push({ result: { grade: g.name } });
-    host.onHit(g.name, forced ? 0 : Math.round(beatOff() * 1000));
+    host.onHit(g.name, forced ? 0 : Math.round(beatOff(rc.off) * 1000));
     if (g.name === "PERFECT") host.burst(); else host.kick(0.6);
     judge(rc.x, rc.y - rc.r * 1.2, g.name, g.c);
     sfx.hit(g.name, COLORS.indexOf(rc.col) < 0 ? 4 : COLORS.indexOf(rc.col));
@@ -422,7 +423,7 @@
   //   잘 보이게: 겉빛 번짐 + 흰 심지 + 고리를 따라 도는 혜성 4개 + 닿을 자리(원반 테두리) 점선 표적 + 닿기 직전 번쩍
   function drawCue(rc) {
     // 고리 크기는 원반이 '퐁' 하고 커지는 동안에도 원래 크기 기준 → 생길 때 고리가 밖으로 튀어나갔다 오므라드는(고리가 두 번처럼 보이는) 일이 없게
-    var ph = cuePh, base = rc.r / Math.max(0.01, rc.s), r = base * (1.02 + 0.75 * (1 - ph)), c = rc.col.c;
+    var ph = (cuePh + 1 - (rc.off || 0)) % 1, base = rc.r / Math.max(0.01, rc.s), r = base * (1.02 + 0.75 * (1 - ph)), c = rc.col.c;
     var a = (0.5 + 0.5 * ph) * rc.a * (rc.st === "in" ? Math.min(1, rc.t / 0.12) : 1), T = lastMs / 1000, i;
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -590,6 +591,7 @@
         // 홀수 칸(1·3·5·7)에 뜨고 바로 다음 칸에 터짐 → 그림 하나에 정확히 4번
         if (rc.bn.step % 2 === 1 && host.orbs) spawnExtra(host.orbs());
       });
+      if (hb % 2 === 1 && host.half && host.half(b)) spawn(0.5); // 엇박 원반 (난이도 HARD · EXPERT)
     }
   }
 
