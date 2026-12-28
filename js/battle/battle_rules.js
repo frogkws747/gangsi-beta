@@ -30,6 +30,7 @@
     { id: "riri_picture", title: "가질 수 없는 그림", genre: "그래피티 록 · 리리", song: "riri_picture", locked: true, needReward: "pet_riri" },
     { id: "yuna_top", title: "꼭대기까지", genre: "아이돌 · 유나", song: "yuna_top", locked: true, needReward: "yuna" }, // 유나를 얻으면 열림 (battle_main.js)
     { id: "sora_rail", title: "레일 위 올라타", genre: "스케이트 힙합 · 소라", song: "sora_rail", locked: true, needReward: "pet_sora" },
+    { id: "pangpang_floor", title: "바닥을 깨워", genre: "브레이크 힙합 · 팡팡", song: "pangpang_floor", locked: true, needReward: "pet_pangpang" },
     { id: "gaksital_smile", title: "웃지 않아도 돼", genre: "다크 왈츠 · 각시탈 하나", song: "gaksital_smile", locked: true, needReward: "pet_gaksital" }, // 각시탈 기억 찾기를 끝내면 열림
     { id: "mimi_song", title: "엄마의 노래", genre: "자장가 · 5년 전 미미", song: "mimi_mom", locked: true, needReward: "mimi" }, // 첫 퀘스트를 끝내면 열림
     { id: "wisp_song", title: "도깨비불 메탈", genre: "헤비메탈", locked: true },
@@ -52,7 +53,7 @@
     riri: { name: "리리", tag: "그래피티", atk: 4, theme: "riri_picture", kind: "sprite", spr: "riri", icon: "./assets/chars/riri_portrait.webp?v=2" }, // 리리 퀘스트 보상
     bong: { name: "봉", tag: "비트박서", atk: 4, theme: "ga", kind: "sprite", spr: "bong", icon: "./assets/chars/bong_portrait.webp?v=1" },
     sora: { name: "소라", tag: "스케이터", atk: 4, theme: "sora_rail", kind: "sprite", spr: "sora", ver: 2, icon: "./assets/chars/sora_portrait.webp?v=2" }, // 소라 퀘스트 보상 (새 그림)
-    pangpang: { name: "팡팡", tag: "비보이", atk: 4, theme: "ga", kind: "sprite", spr: "pangpang", icon: "./assets/chars/pangpang_portrait.webp?v=1" },
+    pangpang: { name: "팡팡", tag: "비보이 강시", atk: 4, theme: "pangpang_floor", kind: "sprite", spr: "pangpang", ver: 2, icon: "./assets/chars/pangpang_portrait.webp?v=2" }, // 팡팡 퀘스트 보상 (새 그림)
     dudu: { name: "두두", tag: "졸린 먹보", atk: 3, theme: "nabi_sunday", kind: "sprite", spr: "dudu", icon: "./assets/chars/dudu_portrait.webp?v=1", heal: 1 },
     kiki: { name: "키키", tag: "DJ", atk: 4, theme: "ga", kind: "sprite", spr: "kiki", icon: "./assets/chars/kiki_portrait.webp?v=1" },
     idan_paper: { name: "이단의 부적", atk: 0, theme: "", kind: "solo", icon: "./assets/ui/tal_b.webp", solo: true }, // 파티 빈자리: 동료 대신 이단이 직접 (공격력은 PAPER)

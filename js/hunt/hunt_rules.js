@@ -110,7 +110,7 @@
       return o;
     },
     // 동료마다 타고난 술법: 맨 앞(선봉) 동료의 술법을 가지고 시작 · 같은 술법 동료가 둘 이상이면 그 술법 피해 +40%
-    PET_ART: { mimi: "bead", yuna: "bolt", nabi: "ice", riri: "fire", sora: "bolt", hwarang: "fire",
+    PET_ART: { mimi: "bead", yuna: "bolt", nabi: "ice", riri: "fire", sora: "bolt", hwarang: "fire", pangpang: "bolt",
       lw_heukgwi: "bead", lw_garodeung: "bolt", lw_deombul: "bead", lw_geomi: "ice", lw_sigye: "bolt", lw_japangi: "fire", lw_agwi: "fire", lw_kkamagwi: "bolt", lw_jihasil: "ice", lw_hwajang: "ice", lw_dokkaebul: "fire", lw_mongdal: "fire",
       gaksital: "bead", dalgyal: "ice", mukkae: "fire", yageun: "ice", mulgwi: "ice", geuseun: "bead", jangsan: "bolt", gumiho: "fire", heukmu: "bead", dueoksini: "fire", bulgasal: "bolt", heuksaja: "ice" }
   };

@@ -34,7 +34,7 @@
   //   (예전 동료 고달배·원귀 둘·강시 크루 12명은 나중에 다시 넣을 수 있게 UNITS 에 남겨 둠)
   var G = window.GangsiSpirits;
   if (L.rewards) try { L.rewards.check(); } catch (e) {}
-  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"], ["hwarang", "pet_hwarang"]] // 퀘스트 동료 [이름, 보상]
+  var ROSTER = [["mimi", "mimi"], ["yuna", "yuna"], ["nabi", "pet_nabi"], ["riri", "pet_riri"], ["sora", "pet_sora"], ["hwarang", "pet_hwarang"], ["pangpang", "pet_pangpang"]] // 퀘스트 동료 [이름, 보상]
     .filter(function (q) { return L.rewards && L.rewards.has(q[1]); }).map(function (q) { return q[0]; });
   if (G) ROSTER = ROSTER.concat(G.won(), G.lowWon().map(function (id) { return "lw_" + id; }));
   B.TRACKS.forEach(function (tr) {

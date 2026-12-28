@@ -73,6 +73,7 @@
     // 화랑 퀘스트(quest_hwarang.js · 상업지구): 앨범 2장(기억을 잃기 전 · 지금)을 같이 얻음
     { id: "album_hwarang", title: "화랑의 앨범 · 그날", songs: ["hwarang_path"], needReward: "pet_hwarang" },
     { id: "album_hwarang2", title: "화랑의 앨범 · 지금", songs: ["hwarang_siren"], needReward: "pet_hwarang" },
+    { id: "album_pangpang", title: "팡팡의 앨범", songs: ["pangpang_floor"], needReward: "pet_pangpang" }, // 팡팡 퀘스트(quest_pangpang.js · 공장지대)
     { id: "album_gaksital", title: "하나의 앨범", songs: ["gaksital_smile"], needReward: "pet_gaksital" } // 각시탈 기억 찾기(quest_gaksital.js · 달빛동)
   ];
   L.REWARD_INFO = {
@@ -81,6 +82,7 @@
     pet_riri: { title: "새 앨범 획득!", name: "리리의 앨범", desc: "리리의 마음에서 읽어 낸 곡 「가질 수 없는 그림」이 곡 고르기에 열렸어요", img: "./assets/chars/riri_portrait.webp?v=2" },
     pet_sora: { title: "새 앨범 획득!", name: "소라의 앨범", desc: "소라의 마음에서 읽어 낸 곡 「레일 위 올라타」가 곡 고르기에 열렸어요", img: "./assets/chars/sora_portrait.webp?v=2" },
     pet_hwarang: { title: "앨범 2장 획득!", name: "화랑의 앨범", desc: "「좁은 길 끝에」(기억을 잃기 전) · 「도심의 사이렌」(지금)이 곡 고르기에 열렸어요", img: "./assets/chars/hwarang_portrait.webp?v=2" },
+    pet_pangpang: { title: "새 앨범 획득!", name: "팡팡의 앨범", desc: "팡팡의 마음에서 읽어 낸 곡 「바닥을 깨워」가 곡 고르기에 열렸어요", img: "./assets/chars/pangpang_portrait.webp?v=2" },
     pet_gaksital: { title: "새 앨범 획득!", name: "하나의 앨범", desc: "각시탈 인형귀 하나의 마음에서 읽어 낸 곡 「웃지 않아도 돼」가 곡 고르기에 열렸어요", img: "./assets/chars/ev_gaksital_portrait.webp?v=1" },
     pet_nabi: { title: "새 앨범 획득!", name: "나비의 앨범", desc: "나비의 마음에서 읽어 낸 곡이 곡 고르기에 열렸어요", img: "./assets/chars/nabi_portrait.webp?v=1" },
     mimi_gold: { title: "S랭크 달성!", name: "미미 황금 옷", desc: "미미가 반짝이는 황금 옷으로 갈아입어요 (마을 · 배틀)", img: "./assets/chars/mimi_gold_portrait.webp?v=1" }
@@ -111,7 +113,7 @@
     // 테스트 서버(js/test_mode.js)에서만 전곡 열림 · ?pet=all 이면 동료 전부 (본섭에는 없음)
     allSongs: function () {
       if (!window.GANGSI_TEST) return false;
-      if (/[?&]pet=all\b/.test(window.location.search)) ["yuna", "pet_nabi", "pet_riri", "pet_sora", "pet_hwarang", "pet_gaksital"].forEach(function (id) { if (!L.rewards.has(id)) L.rewards.give(id); });
+      if (/[?&]pet=all\b/.test(window.location.search)) ["yuna", "pet_nabi", "pet_riri", "pet_sora", "pet_hwarang", "pet_pangpang", "pet_gaksital"].forEach(function (id) { if (!L.rewards.has(id)) L.rewards.give(id); });
       return true;
     },
     songOpen: function (songId) {

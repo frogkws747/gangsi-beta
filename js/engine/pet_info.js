@@ -3,7 +3,7 @@
  * - 레벨과 레벨업 (필요한 정수 · 가진 정수), 올리면 무엇이 얼마나 좋아지는지
  * - 꾹 누르는 리듬 스킬: 빨강 · 금색 원반에서 그리는 그림을 실제 모양 그대로 움직여 보여줌
  * - 배틀: 공격형/마법형 · 공격력 · 시너지 곡
- * 쓰기: GangsiPetInfo.open(id, 바뀌면 부를 함수, 바로 아래에 펼칠 줄(없으면 창))   id = mimi · yuna · nabi · riri · sora · hwarang · lw_x · ev_x(대장, 배틀에선 x)
+ * 쓰기: GangsiPetInfo.open(id, 바뀌면 부를 함수, 바로 아래에 펼칠 줄(없으면 창))   id = mimi · yuna · nabi · riri · sora · hwarang · pangpang · lw_x · ev_x(대장, 배틀에선 x)
  * pet_growth.js · disc_bonus.js · pet_bonus.js · spirits.js 뒤에 불러온다.
  */
 (function () {
@@ -17,6 +17,7 @@
     riri: { name: "리리", tag: "그래피티 강시", atk: 4, role: "공격형", battle: true, song: "가질 수 없는 그림", v: 2 },
     sora: { name: "소라", tag: "스케이터 강시", atk: 4, role: "공격형", battle: true, song: "레일 위 올라타", v: 2 },
     hwarang: { name: "화랑", tag: "목검 강시", atk: 5, role: "공격형", battle: true, song: "도심의 사이렌", v: 2 },
+    pangpang: { name: "팡팡", tag: "비보이 강시", atk: 4, role: "공격형", battle: true, song: "바닥을 깨워", v: 2 },
     nabi: { name: "나비", tag: "고양이 집사 강시", atk: 3, role: "마법형", battle: true, song: "Sunday Morning Light", more: "릴 3칸이 모두 나비면 체력 +5" }
   };
   var ATK = " heukgwi deombul geomi japangi agwi sigye mukkae jangsan dueoksini bulgasal heuksaja geuseun ";
