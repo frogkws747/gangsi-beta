@@ -127,7 +127,7 @@
   function pop(x, y, text, c, big) { x = inX(x, 0.17); pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
   var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
   var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
-  var RR = 0.105; // 판 반지름 (판 너비 비율)
+  function rad() { return Math.min(board.w * 0.105, board.h * 0.118); } // 원반 반지름: 판 너비 기준, 판이 낮고 넓으면 높이 기준 (위아래 원반이 안 겹치게)
   var showKeys = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; // 컴퓨터면 글자 보이기
   function cellUV(c) { return [0.16 + (c % 3 + 0.5) * 0.68 / 3, 0.15 + (Math.floor(c / 3) + 0.5) * 0.7 / 3]; }
   // 그림 그리는 동안 펫 레벨만큼 더 뜨는 일반 구슬 (2업마다 1개 · pet_growth.js) — 바로 다음 칸에 그림과 같은 판정으로 터지며 점수 · 콤보 +
@@ -139,7 +139,7 @@
       c = free.splice(Math.floor(Math.random() * free.length), 1)[0];
       var uv = cellUV(c), x = board.x + uv[0] * board.w, y = board.y + uv[1] * board.h;
       RECS.push({ extra: 1, btn: -1, cell: c, u: uv[0], v: uv[1], x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
-      fx.appear(x, y, board.w * RR);
+      fx.appear(x, y, rad());
     }
   }
   // 더 뜬 구슬이 한꺼번에 터질 때의 타격감: 개수만큼 흔들림 · 진동 · 쿵
@@ -188,14 +188,22 @@
     var free = [];
     for (var c = 0; c < 9; c++) if (!used[c]) free.push(c);
     if (!free.length || RECS.filter(function (r) { return !r.extra && (r.st === "in" || r.st === "idle"); }).length >= MAX) return;
-    var cell = free[Math.floor(Math.random() * free.length)], uv = cellUV(cell);
-    var u = uv[0] + (Math.random() - 0.5) * 0.02, v = uv[1] + (Math.random() - 0.5) * 0.07; // 칸 안에서 살짝 어긋나게
-    var x = board.x + u * board.w, y = board.y + v * board.h;
+    // 자리: 기다리는 원반들과 고리까지 안 겹치는 칸 중에서 아무 데나 → 없으면 조금 더 가까운 칸 → 그래도 없으면 가장 먼 칸
+    var wait = RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; });
+    var spots = free.map(function (c) {
+      var q = cellUV(c), u = q[0] + (Math.random() - 0.5) * 0.02, v = q[1] + (Math.random() - 0.5) * 0.07, gap = 99; // 칸 안에서 살짝 어긋나게
+      wait.forEach(function (r) { gap = Math.min(gap, Math.hypot((u - r.u) * board.w, (v - r.v) * board.h) / rad()); });
+      return { c: c, u: u, v: v, gap: gap };
+    }).sort(function (a, b) { return b.gap - a.gap; });
+    var ok = [3.3, 2.8, 2.3].map(function (n) { return spots.filter(function (p) { return p.gap >= n; }); }).filter(function (l) { return l.length; })[0] || [spots[0]];
+    var calm = ok.filter(function (p) { return !RECS.some(function (r) { return r.st === "hit" && Math.hypot(p.u * board.w + board.x - r.x, p.v * board.h + board.y - r.y) < rad() * 2.4; }); }); // 될 수 있으면 방금 터지는 원반 옆도 피함
+    if (calm.length) ok = calm;
+    var at = ok[Math.floor(Math.random() * ok.length)], cell = at.c, u = at.u, v = at.v, x = board.x + u * board.w, y = board.y + v * board.h;
     // 게임패드 버튼 (A B X Y) 하나씩 — 판에 원반은 많아야 4개라 겹치지 않음
     var usedB = {}; RECS.forEach(function (r) { if (r.st === "in" || r.st === "idle" || (r.st === "draw" && !r.mini)) usedB[r.btn] = 1; });
     var freeB = [0, 1, 2, 3].filter(function (b) { return !usedB[b]; }), btn = freeB.length ? freeB[Math.floor(Math.random() * freeB.length)] : -1;
     RECS.push({ off: off || 0, btn: btn, cell: cell, u: u, v: v, x: x, y: y, face: FACES[Math.floor(Math.random() * FACES.length)], st: "in", t: 0, ang: Math.random() * 6.3, spin: 0, s: 0, a: 1, r: 0, col: pickColor() });
-    fx.appear(x, y, board.w * RR);
+    fx.appear(x, y, rad());
   }
   // 보너스 그림을 그리는 중이면 그 판정(GRADES 하나), 아니면 null
   function drawingGrade() { var d = mainDraw(); return d ? d.grade : null; }
@@ -281,7 +289,7 @@
   // 아직 안 누른 원반(top)은 효과 · 글씨보다 나중에 그림. 그 원반과 겹치는 글씨는 작고 흐리게 (o.k: 0 안 겹침 ~ 1 겹침)
   var top = [], total = {};
   function overlap(o, x, y, hw, hh, dt) {
-    var to = top.some(function (rc) { var dx = Math.max(0, Math.abs(rc.x - x) - hw), dy = Math.max(0, Math.abs(rc.y - y) - hh), r = board.w * RR; return dx * dx + dy * dy < r * r; }) ? 1 : 0;
+    var to = top.some(function (rc) { var dx = Math.max(0, Math.abs(rc.x - x) - hw), dy = Math.max(0, Math.abs(rc.y - y) - hh), r = rad(); return dx * dx + dy * dy < r * r; }) ? 1 : 0;
     o.k = o.k == null ? to : o.k + (to - o.k) * Math.min(1, dt * 14);
     return o.k;
   }
@@ -534,13 +542,9 @@
   function down(e) {
     if (e.clientX < board.x || e.clientX > board.x + board.w || e.clientY < board.y || e.clientY > board.y + board.h) return false;
     try { cv.setPointerCapture(e.pointerId); } catch (er) {}
-    var hitAny = false;
-    RECS.forEach(function (rc) {
-      if (hitAny || (rc.st !== "in" && rc.st !== "idle") || Math.hypot(e.clientX - rc.x, e.clientY - rc.y) > Math.max(rc.r, board.w * 0.09) * 1.15) return;
-      hitAny = true;
-      hitRec(rc);
-      if (rc.st === "draw" && !rc.mini) holdPtr = e.pointerId;
-    });
+    var hitAny = null, near = Math.max(1, rad()) * 1.15; // 손가락에서 가장 가까운 원반 하나
+    RECS.forEach(function (rc) { var d = Math.hypot(e.clientX - rc.x, e.clientY - rc.y); if ((rc.st === "in" || rc.st === "idle") && d <= near) { near = d; hitAny = rc; } });
+    if (hitAny) { hitRec(hitAny); if (hitAny.st === "draw" && !hitAny.mini) holdPtr = e.pointerId; }
     // 판 안 빈 곳을 누르면 MISS
     if (!hitAny && e.clientX > board.x + board.w * 0.1 && e.clientX < board.x + board.w * 0.9 && e.clientY > board.y + board.h * 0.08 && e.clientY < board.y + board.h * 0.92) missAt(e.clientX, e.clientY);
     return true;
@@ -574,7 +578,7 @@
         sfx.step(rc.bn.step, hb % 2 === 0);
         rc.bn.onPang = function (strong) { // 도착해서 팡! 할 때: 판이 흔들리고 테두리 물결 · 진동
           shake = Math.max(shake, rc.bn.zap ? 13 : strong ? 9 : 5);
-          if (rc.bn.zap) { sfx.zap(strong); fx.hit(rc.x, rc.y, board.w * RR * 0.8, rc.col.c); } // 번개가 벽에 쾅
+          if (rc.bn.zap) { sfx.zap(strong); fx.hit(rc.x, rc.y, rad() * 0.8, rc.col.c); } // 번개가 벽에 쾅
           rp.beat((strong ? 1.5 : 1) * power);
           if (navigator.vibrate) try { navigator.vibrate(strong ? 18 : 8); } catch (er) {}
         };
@@ -638,11 +642,11 @@
         }
       } else if (rc.st === "draw") {   // 보너스: 날아다니며 그림 그리기
         rc.s = rc.mini ? 0.42 : 1.05;
-        fx.spin(rc.x, rc.y, bw * RR * (rc.mini ? 0.4 : 1), rc.ang, rc.spin, dt, rc.col.c);
+        fx.spin(rc.x, rc.y, rad() * (rc.mini ? 0.4 : 1), rc.ang, rc.spin, dt, rc.col.c);
         var fr = bn.update(rc, dt);
         if (fr >= 0 && rc.mini) { // 작은 그림 완성
           var mp = Math.round(rc.col.pts * fr * (rc.grade || GRADES[1]).mul * (rc.bn.mul || 1) / 10) * 10;
-          score += mp; fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 0.8, rc.col.c); pop(rc.bn.cx, rc.bn.cy, "+" + mp, rc.col.c);
+          score += mp; fx.hit(rc.bn.cx, rc.bn.cy, rad() * 0.8, rc.col.c); pop(rc.bn.cx, rc.bn.cy, "+" + mp, rc.col.c);
           rc.mini = 0; rc.st = "hit"; rc.t = 0.36; rc.free = 1;
         } else if (fr >= 0) {                  // 끝 (다 그림 → 크게 터짐 · ×2 / 손 뗌 → 그린 만큼)
           var bonus = Math.round(rc.col.pts * (0.5 + 1.5 * fr) * (rc.mul || 1) * (rc.bn.mul || 1) / 10) * 10;
@@ -651,8 +655,8 @@
           RECS.filter(function (r) { return r.st === "in" || r.st === "idle"; }).forEach(function (r) { hitRec(r, rc.grade || GRADES[1]); });
           minis().forEach(bn.release); // 큰 그림이 끝나면 작은 그림도 함께 끝 (일찍 떼면 그린 만큼)
           score += bonus;
-          fx.hit(rc.x, rc.y, bw * RR * (fr >= 1 ? 1.8 : 1), rc.col.c);
-          if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, bw * RR * 2.4, rc.col.c);
+          fx.hit(rc.x, rc.y, rad() * (fr >= 1 ? 1.8 : 1), rc.col.c);
+          if (fr >= 1) fx.hit(rc.bn.cx, rc.bn.cy, rad() * 2.4, rc.col.c);
           pop(rc.bn.cx, rc.bn.cy, (fr >= 1 ? rc.bn.label + "! +" : "+") + bonus, rc.col.c, fr >= 1);
           if (holdRec === rc) holdRec = null;
           rc.st = "hit"; rc.t = 0; rc.free = 1; rc.spin = 30;
@@ -661,15 +665,15 @@
         var hq = Math.min(1, rc.t / 0.6);
         rc.s = hq < 0.2 ? 1 + hq * 0.9 : 1.18 * (1 - (hq - 0.2) / 0.8);
         rc.a = 1 - Math.max(0, hq - 0.55) / 0.45;
-        fx.spin(rc.x, rc.y, bw * RR * Math.max(0.05, rc.s), rc.ang, rc.spin, dt, rc.col.c);
-        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, bw * RR, rc.col.c); } // 퍽
+        fx.spin(rc.x, rc.y, rad() * Math.max(0.05, rc.s), rc.ang, rc.spin, dt, rc.col.c);
+        if (hq >= 0.8 && !rc.gone) { rc.gone = 1; fx.vanish(rc.x, rc.y, rad(), rc.col.c); } // 퍽
         if (hq >= 1) { RECS.splice(ri, 1); continue; }
       } else {                          // 안 누름: 오므라들며 흐려짐 (0.25초)
         var oq = Math.min(1, rc.t / 0.25);
         rc.s = 1 - oq; rc.a = 1 - oq;
         if (oq >= 1) { RECS.splice(ri, 1); continue; }
       }
-      rc.r = bw * RR * Math.max(0.01, rc.s);
+      rc.r = rad() * Math.max(0.01, rc.s);
       if (rc.st === "in" || rc.st === "idle") top.push(rc); else drawRecord(rc);
     }
     drawMiss(dt);
