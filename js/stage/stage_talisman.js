@@ -1,19 +1,20 @@
 /**
- * 결과 전 부적 연출 — 등급(C·B·A·S)마다 다른 부적이, 등급에 맞는 한지 테두리 안에 붓으로 실시간 그려진다
+ * 결과 전 부적 연출 — 등급(C·B·A·S)마다 다른 부적 그림이, 이단 레벨에 맞는 종이 테두리 안에 붓으로 실시간 그려진다
  * - 부를 때: window.GangsiTalisman.play("A")  (D 이하면 아무것도 안 함). 결과 화면 위를 덮었다가 끝나면 사라진다
  * - 그림: assets/ui/tal_c|b|a|s.webp (붉은 부적 글자, 투명 배경)
  *         assets/ui/tal_?_t.png (점마다 '몇 번째로 그려지는지' 0~254 — 위에서 아래로, 획마다 시작점에서 모양을 따라)
- * - 한지: C·B 고문서 한지 · A 태극 금황 · S 금박 용 (assets/ui/paper_1~3.webp)
+ * - 종이는 레벨로만 정해짐 (js/data/hero.js: Lv.20 고문서 한지 · 40 태극 금황 · 60 금박 용. 20 전에는 고문서 한지), 등급은 부적 그림과 도장으로만
  * - 화면을 누르면: 그리는 중이면 바로 완성, 완성됐으면 닫기
  * - 소리는 파일 없이 합성: 붓이 종이를 긁는 '스스슥' + 다 그리면 도장 '쿵'
  */
 (function () {
   var INFO = {
-    C: { paper: 1, dur: 1.8, name: "정화 부적", box: [0.13, 0.12, 0.87, 0.88] },
-    B: { paper: 1, dur: 2.2, name: "구사 부적", box: [0.13, 0.12, 0.87, 0.88] },
-    A: { paper: 2, dur: 2.6, name: "진사 부적", box: [0.17, 0.14, 0.83, 0.86] },
-    S: { paper: 3, dur: 3.0, name: "태상 정화 부적", box: [0.21, 0.23, 0.79, 0.83] }
+    C: { dur: 1.8, name: "정화 부적" },
+    B: { dur: 2.2, name: "구사 부적" },
+    A: { dur: 2.6, name: "진사 부적" },
+    S: { dur: 3.0, name: "태상 정화 부적" }
   };
+  var BOX = [null, [0.13, 0.12, 0.87, 0.88], [0.17, 0.14, 0.83, 0.86], [0.21, 0.23, 0.79, 0.83]]; // 종이마다 테두리 안쪽 칸
   var CSS =
     "#tal-ov{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;" +
     "background:radial-gradient(circle at 50% 45%,rgba(40,18,10,.88),rgba(4,3,6,.95));opacity:0;transition:opacity .35s;touch-action:none;cursor:pointer}" +
@@ -83,13 +84,12 @@
     if (!document.getElementById("tal-css")) {
       var st = document.createElement("style"); st.id = "tal-css"; st.textContent = CSS; document.head.appendChild(st);
     }
-    var low = rank.toLowerCase(), base = "./assets/ui/";
+    var low = rank.toLowerCase(), base = "./assets/ui/", paper = (window.GangsiHero && window.GangsiHero.paper()) || 1, b = BOX[paper];
     var ov = document.createElement("div");
     ov.id = "tal-ov";
-    ov.innerHTML = '<div class="tal-card" style="background-image:url(' + base + "paper_" + info.paper + '.webp)">' +
-      '<canvas></canvas><div class="tal-seal" style="right:' + ((1 - info.box[2]) * 100 + 3) + "%;bottom:" + ((1 - info.box[3]) * 100 + 2) + '%">' + rank + "</div></div>" +
+    ov.innerHTML = '<div class="tal-card" style="background-image:url(' + base + "paper_" + paper + '.webp)">' +
+      '<canvas></canvas><div class="tal-seal" style="right:' + ((1 - b[2]) * 100 + 3) + "%;bottom:" + ((1 - b[3]) * 100 + 2) + '%">' + rank + "</div></div>" +
       '<div class="tal-cap">' + rank + " 등급 · " + info.name + "</div>";
-    if (rank === "C") ov.querySelector(".tal-card").style.filter = "sepia(.25) brightness(.93)"; // C 는 조금 더 바랜 한지
     document.body.appendChild(ov);
     requestAnimationFrame(function () { ov.classList.add("on"); });
 
@@ -144,7 +144,7 @@
       img = pixels(r[0]); tm = pixels(r[1]); out = g.createImageData(img.width, img.height);
       cv.width = img.width; cv.height = img.height;
       // 한지 테두리 안 칸에 맞춰 놓기
-      var b = info.box, W = card.clientWidth, H = card.clientHeight, bw = (b[2] - b[0]) * W, bh = (b[3] - b[1]) * H;
+      var W = card.clientWidth, H = card.clientHeight, bw = (b[2] - b[0]) * W, bh = (b[3] - b[1]) * H;
       var s = Math.min(bw * 0.92 / img.width, bh * 0.92 / img.height), dw = img.width * s, dh = img.height * s;
       cv.style.cssText = "width:" + dw + "px;height:" + dh + "px;left:" + (b[0] * W + (bw - dw) / 2) + "px;top:" + (b[1] * H + (bh - dh) / 2) + "px";
       state = "draw";
