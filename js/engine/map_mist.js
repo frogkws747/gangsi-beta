@@ -55,7 +55,7 @@
       });
       ctx.restore();
     }
-    var mist = d.mist || (night ? 0.46 : 0), n = d.mist ? N : 5;
+    var mist = d.mist || (night && !M.engine.mapFx.lite() ? 0.5 : 0), n = d.mist ? N : 3; // 버벅이는 폰은 옅은 안개 없이
     veil += (mist - veil) * Math.min(1, dts * 1.2); // 밤이 되면 스르르 깔림
     if (veil > 0.02) {
       var im = cloudOf(), sw = W + CW * 2, sh = H + CH * 2;

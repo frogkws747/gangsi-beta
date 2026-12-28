@@ -430,6 +430,7 @@
   };
 
   M.engine.mapFx = {
+    lite: function () { return lite; }, // 폰이 버벅여서 가볍게 그리는 중인지
     // 0~1 하루 시각을 고정(null 이면 흐름)
     setTime: function (p) { fixed = p; },
     getTime: function () { return fixed != null ? fixed : clock / CYCLE; }
