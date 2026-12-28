@@ -31,10 +31,13 @@
     crit: { name: "치명타 확률", desc: "", per: 0.5, max: 200, sign: "+", u: "%" },
     cd: { name: "치명타 피해", desc: "", per: 1, max: 200, sign: "+", u: "%" }
   }, CAP = 760, CD = 50, DAN = 100, LONG = 120; // DAN = 능력치 하나에 드는 환영내단 · CAP = 공격 말고 나머지를 다 올리는 데 드는 점수 · CD = 치명타의 기본 추가 피해(%)
-  function hard(n) { return n < 2 ? 1.7 : n <= 20 ? 3.1 + (n - 2) * 0.06 : n < 400 ? Math.max(2, 3.3 - (n - 20) * 0.015) : Math.max(1.5, 2 - (n - 400) * 0.0008); } // 난이도: 원귀의 체력과 공격에 곱함. 2단부터 바로 어렵고 20단 커트라인에서 가장 조여짐 · 400단부터는 원귀의 버릇이 많아져서 조금씩 낮춤
+  function hard(n) { return n < 2 ? 1.7 : n <= 20 ? 3.1 + (n - 2) * 0.06 : n < 400 ? Math.max(2, 3.3 - (n - 20) * 0.015) : Math.max(1.5, 2 - (n - 400) * 0.0008); } // 난이도: 원귀의 체력과 공격에 곱함. 2단부터 바로 어렵고 20단 커트라인에서 가장 조여짐 · 21단부터는 아래 WALL 이 덧붙음
   // 원귀 체력만 더 올리는 배수 [단, 배]: 커트라인만큼 강화한 사람이 겨우 이기도록 모의로 맞춘 값. 사이는 고르게 이어짐
   var TOUGH = [[1, 1], [2, 1.12], [10, 1.03], [20, 1.02], [60, 1.1], [150, 1.05], [400, 1.4], [1000, 1.5], [2000, 1.5]];
   function tough(n) { for (var i = 1; i < TOUGH.length - 1 && TOUGH[i][0] < n; i++); var a = TOUGH[i - 1], b = TOUGH[i]; return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); }
+  // 21단부터 덧붙이는 난이도 [단, 체력 배, 공격 배] (20단까지는 1배). 처음부터 키운 사람으로 돌려 맞춘 값: 60 · 150 · 400단이 벽, 그 사이는 가끔 파밍이 필요할 만큼. 앞 단보다 약해지는 단이 없어야 함
+  var WALL = [[20, 1, 1], [21, 1.12, 1.25], [30, 1.12, 1.3], [45, 1.12, 1.32], [59, 1.15, 1.35], [60, 1.3, 1.5], [61, 1.15, 1.46], [80, 1.25, 1.55], [110, 1.3, 1.6], [149, 1.35, 1.6], [150, 1.6, 1.8], [151, 1.4, 1.75], [165, 1.4, 1.65], [300, 1.4, 1.6], [399, 1.25, 1.45], [400, 1.3, 1.45], [401, 1.18, 1.42], [418, 1.18, 1.42], [560, 1.18, 1.36], [1000, 1.2, 1.35], [2000, 1.2, 1.35]];
+  function wall(n, c) { for (var i = 1; i < WALL.length - 1 && WALL[i][0] < n; i++); var a = WALL[i - 1], b = WALL[i]; return a[c] + (b[c] - a[c]) * Math.max(0, n - a[0]) / (b[0] - a[0]); }
   function base(n) { return [19 + n, 99 + n]; }                                 // 다시 깬 판의 [명성, 환영내단]
   function first(n) { var m = n % 10 ? 2 : 5, b = base(n); return [b[0] * m, b[1] * m]; } // 처음 깬 판
   function sum(n, a) { var m = Math.floor(n / 10); return 2 * (a * n + n * (n + 1) / 2) + 3 * (a * m + 5 * m * (m + 1)); } // n단까지 처음 깨며 받는 것 (a = 19 명성 · 99 내단)
@@ -114,13 +117,13 @@
     },
     stage: function (n) {
       // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · syn = 동료 시너지를 갖춘 만큼 · m = 그 단의 장비를 다 모은 사람 → hp 는 그 사람의 공격과 치명타를, hurt 는 체력과 방어를 따라감
-      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, X2 = H.rules.LONGER, hp = hd * tough(n) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
+      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, X2 = H.rules.LONGER, hp = hd * tough(n) * wall(n, 1) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
       for (i = tier(n); i > 0; i--) if (TIERS[i].key) tr[TIERS[i].key] = true;
       return {
         n: n, tier: tier(n), tr: tr, c: TIERS[tier(n)].c,
         kill: [Math.round((76 + 64 * d) * HD * X2), Math.round((42 + 44 * d) * HD * 0.9 * X2)], // 1 · 2페이즈에서 잡아야 하는 수
         hp: hp * (1 + 1.3 * d), boss: 3150 * hp * (1 + 1.2 * d),
-        rush: Math.round(56 + 20 * d), rate: (2.8 + 2 * d) * HD, max: Math.round(68 + 24 * d), hurt: hd * (0.6 + 0.75 * d) * Math.pow((1 + m.hp / 100) / m.hurt, 0.98), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
+        rush: Math.round(56 + 20 * d), rate: (2.8 + 2 * d) * HD, max: Math.round(68 + 24 * d), hurt: hd * wall(n, 2) * (0.6 + 0.75 * d) * Math.pow((1 + m.hp / 100) / m.hurt, 0.98), fast: (1 + 0.35 * d) * (tr.haste ? 1.15 : 1), shots: Math.round(8 + 10 * d), cd: 2.8 - 1.2 * d
       };
     },
     // 깼을 때: 처음 깬 단이면 명성 + 환영내단 + 정수 + 경험치, 다시 깬 단이면 명성 + 환영내단 + 경험치 조금
