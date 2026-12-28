@@ -5,10 +5,18 @@
  *   브라우저가 처음부터 소리를 허락하면 바로 흐르고, 터치 한 번에 시작
  * - 곡 고르기 미리듣기 · 예전 부적 모드 중에는 비켜 주고, 「소리 꺼짐」이거나 다른 앱으로 가면 멈춤
  * 소리 크기는 아이폰에서도 되게 Web Audio 로 조절 (cut_fx.js 와 같은 방식)
+ * 설정의 「배경음 크기」(0~100, 처음 값 70 = 원래 크기)는 여기서 맡음: M.engine.bgmLevel.get() · set(n) · gain() — 마을 배경음(village_bgm.js)도 같이 씀
  */
 (function () {
   var M = window.Moshan, VOL = 0.75, OUT = 1.4; // 크기 · 꺼질 때 걸리는 초
   if (!M || !M.engine || !M.engine.audio) return;
+  var LKEY = "gangsi.bgm", level = 70;
+  try { var sv = parseInt(localStorage.getItem(LKEY), 10); if (sv >= 0 && sv <= 100) level = sv; } catch (e) {}
+  M.engine.bgmLevel = {
+    get: function () { return level; },
+    set: function (n) { level = Math.max(0, Math.min(100, Math.round(+n || 0))); try { localStorage.setItem(LKEY, String(level)); } catch (e) {} },
+    gain: function () { return Math.min(1.33, level <= 70 ? Math.pow(level / 70, 1.6) : 1 + (level - 70) / 30 * 0.33); } // 70 보다 크면 최대 1.33배
+  };
   var A = M.engine.audio, cover = document.getElementById("cover-screen"), label = cover && cover.querySelector(".cover-touch");
   var au = null, gain = null, ctx = null, target = -1, quietAt = 0, timer = 0;
 
@@ -27,7 +35,7 @@
     if (A.isMuted() || (M.state && M.state.muted)) return 0;
     if (!onCover() && M.state && M.state.phase !== "title") return 0; // 마을 · 예전 부적 모드
     var sel = document.querySelector(".song-select");
-    return sel && !sel.classList.contains("hidden") ? 0 : VOL;
+    return sel && !sel.classList.contains("hidden") ? 0 : VOL * M.engine.bgmLevel.gain();
   }
   function run() { var p = au.play(); if (p && p.catch) p.catch(function () {}); }
   function tick() {

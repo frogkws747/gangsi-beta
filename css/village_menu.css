@@ -148,6 +148,10 @@
 .vm-pet.locked b, .vm-pet.locked small { color: #c9c6c0; }
 .vm-act { display: flex; align-items: baseline; gap: 8px; width: 100%; margin-top: 4px; padding: 15px 30px 17px 18px; font-size: 15px; font-weight: 900; text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; text-shadow: 0 1px 2px #000; }
 .vm-act small { font-weight: 400; font-size: 11px; color: #ddd8cf; }
+.vm-vol { align-items: center; cursor: default; }
+.vm-vol input { flex: 1; min-width: 0; height: 30px; margin: -6px 0; accent-color: #d8232a; cursor: pointer; }
+.vm-vol em { font-style: normal; font-size: 13px; min-width: 26px; text-align: right; }
+.vm-vol:active { transform: none !important; }
 .vm-act:active { transform: scale(0.98); }
 /* 기록 백업 칸 */
 .vm-bk { margin-top: 6px; }
