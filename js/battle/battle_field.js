@@ -446,8 +446,12 @@
     }
     if (B.impactPost) B.impactPost(ctx, r);
     ctx.restore();
+    B.hud(ctx, t, r, bounce);
+  };
 
-    // 위쪽: 체력 · 속성 · 릴 (태블릿 · PC 에선 GangsiFit 배율만큼 크게)
+  // 위쪽: 체력 · 속성 · 릴 · 알림 (태블릿 · PC 에선 GangsiFit 배율만큼 크게). 도트 전장(battle_px.js)도 같이 씀
+  B.hud = function (ctx, t, r, bounce) {
+    var right = S.layout.hand() === "right";
     var ui = window.GangsiFit ? window.GangsiFit.k : 1;
     ctx.save();
     ctx.scale(ui, ui);

@@ -4,7 +4,7 @@
  * - 그림: assets/pixel/*.webp · 자리표: hunt_pxdata.js
  */
 (function () {
-  var H = window.GangsiHunt, D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=1", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
+  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=1", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
   var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false };
 
@@ -26,7 +26,7 @@
   function warm(cfg) { // 적의 밝힌 그림 · 번쩍임 그림을 싸우기 전에 만들어 둠 (싸우다 만들면 멈칫함)
     [sheetOf(cfg.foe)].concat(cfg.foe2 ? [sheetOf(cfg.foe2)] : [], (cfg.team || []).map(function (t) { return "lw_" + t.id + "_mini"; })).forEach(function (n) { lit(n); ["#fff", "#ffe7a0", "#7fdcff", "#ff7a30"].forEach(function (c) { sil(n, c); }); });
   }
-  P.img = img; P.sheetOf = sheetOf;
+  P.img = img; P.sheetOf = sheetOf; P.sil = sil; P.lit = lit;
   function cnv(w, h) { var k = document.createElement("canvas"); k.width = Math.max(1, w); k.height = Math.max(1, h); return k; }
   // 한 번 그려 두고 다시 쓰는 그림
   P.paint = function (key, w, h, fn) {

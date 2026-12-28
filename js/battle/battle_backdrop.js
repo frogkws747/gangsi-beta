@@ -174,5 +174,5 @@
     if (!CITY) reeds(ctx, r, o, o.frontCv, o.front.y, o.front.h, SWAY_FRONT, t + 0.6, 0.016);
   }
 
-  B.backdrop = { ready: ready, back: back, fore: fore };
+  B.backdrop = { ready: ready, back: back, fore: fore, theme: THEME };
 })();

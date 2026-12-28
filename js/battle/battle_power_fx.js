@@ -74,9 +74,10 @@
 
   function eat(G) {
     while (P.events.length) {
-      var e = P.events.shift(), foeY = G.gy - G.ih * 0.55;
+      var e = P.events.shift(), foeY = G.gy - G.ih * 0.55, px = B.px && B.px.on; // px = 도트 전장: 소리와 글씨만 여기서, 그림은 battle_px.js
+      if (px) B.px.power(e);
       if (e.type === "ready") { SND.ready(); tip("ready", "필살 준비! GREAT 이상이면 발동", "#ffd457"); rings.push({ x: G.mx, y: G.gy, c: "#ffd457", life: 0 }); }
-      else if (e.type === "ult") { SND.ult(); cut = { life: 0, name: e.name, el: e.el, dur: e.dur }; }
+      else if (e.type === "ult") { SND.ult(); if (!px) cut = { life: 0, name: e.name, el: e.el, dur: e.dur }; }
       else if (e.type === "strike") {
         var c = E[e.el].color;
         pillars.push({ x: G.ax + (e.i - 1.5) * G.ih * 0.22 * (G.right ? 1 : -1), el: e.el, life: 0, big: e.i === 3, seed: Math.random() * 9 });
@@ -158,12 +159,14 @@
   }
 
   // ---------- 강공격 예고: 붉은 기운 + 조여드는 고리 + 막은 수 ----------
-  function guardFx(ctx, r, G, t, ui) {
+  function guardFx(ctx, r, G, t, ui, lean) {
     var g = P.guard; if (!g) return;
     var pulse = 0.5 + 0.5 * Math.sin(t * 9), foeY = G.gy - G.ih * 0.55, left = Math.max(0, (g.until - t) / (g.until - g.from));
-    lit(ctx, "#ff2f2f", G.ax, foeY, G.ih * (0.75 + 0.12 * pulse), 0.55); ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,80,70,0.9)"; ctx.lineWidth = 3 * ui;
-    ctx.beginPath(); ctx.arc(G.ax, foeY, G.ih * (0.35 + left * 0.75), 0, TAU); ctx.stroke();
+    if (!lean) {
+      lit(ctx, "#ff2f2f", G.ax, foeY, G.ih * (0.75 + 0.12 * pulse), 0.55); ctx.globalAlpha = 1;
+      ctx.strokeStyle = "rgba(255,80,70,0.9)"; ctx.lineWidth = 3 * ui;
+      ctx.beginPath(); ctx.arc(G.ax, foeY, G.ih * (0.35 + left * 0.75), 0, TAU); ctx.stroke();
+    }
     // 위에 뜨는 안내: 강공격! ● ● ○
     var cy = r.y + r.h * 0.42 - 36 * ui, cx = r.x + r.w * (G.right ? 0.36 : 0.64), w = 184 * ui, h = 34 * ui, i;
     ctx.fillStyle = "rgba(40,6,8,0.86)"; ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
@@ -176,6 +179,7 @@
       ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
       if (got === "MISS") label(ctx, "✕", x, cy, 10 * ui, "#fff");
     }
+    if (lean) return;
     // 내 앞의 부적 방패: 막은 만큼 뚜렷해짐
     var ok = g.got.filter(function (x) { return x !== "MISS"; }).length;
     hex(ctx, G, 0.25 + 0.25 * ok + (shield > 0 ? 0.3 : 0), "#6fd0ff");
@@ -217,6 +221,15 @@
     ctx.restore();
   }
 
+  // 도트 전장: 붉은 테두리 · 막은 수 · 게이지만 (나머지는 battle_px.js 가 도트로)
+  function lean(ctx, t, r, bounce, G, dt, ui) {
+    pillars = []; bits = []; rings = []; tint = null; beam = shield = shieldBreak = 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+    if (warnT > 0) { warnT -= dt; ctx.globalAlpha = Math.abs(Math.sin(warnT * 7)) * 0.8; ctx.strokeStyle = "#ff3020"; ctx.lineWidth = 14 * ui; ctx.strokeRect(r.x, r.y, r.w, r.h); ctx.globalAlpha = 1; }
+    guardFx(ctx, r, G, t, ui, true); ctx.restore();
+    if (!B.result) gauge(ctx, r, G, t, ui, bounce);
+  }
+
   var base = B.draw;
   B.draw = function (ctx, t, r, bounce) {
     base(ctx, t, r, bounce);
@@ -224,6 +237,7 @@
     var now = performance.now(), dt = Math.min(0.05, Math.max(0, (now - last) / 1000)), ui = window.GangsiFit ? window.GangsiFit.k : 1, i;
     last = now;
     eat(G);
+    if (B.px && B.px.on) return lean(ctx, t, r, bounce, G, dt, ui);
     ctx.save();
     ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
     aura(ctx, G, bounce);
