@@ -46,7 +46,7 @@
     var big = Math.max(W, H, 860) * (2.1 + 0.07 * Math.sin(t * 0.7)); // 어디에 서 있어도 화면을 다 덮는 크기
     var px = info.px - info.camX, py = info.py - info.camY - 40;
     ctx.globalAlpha = k * (map.mist ? 0.55 : 1); ctx.drawImage(dark(), px - big / 2, py - big / 2, big, big); // 안개가 짙은 달빛동은 어둠을 덜
-    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = k * (map.mist ? 0.3 : 0.2); ctx.drawImage(lamp(), px - 190, py - 190, 380, 380); // 이단 둘레의 은은한 부적 불빛
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = k * (map.mist ? 0.36 : 0.34); ctx.drawImage(lamp(), px - 190, py - 190, 380, 380); // 이단 둘레의 은은한 부적 불빛
     ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
     while (wisps.length < 3) wisps.push({ x: info.camX + rnd(0, W), y: info.camY + rnd(0, H), a: 0, ph: rnd(0, 6), s: rnd(0.7, 1.15) });
     ctx.save(); ctx.globalCompositeOperation = "lighter";
