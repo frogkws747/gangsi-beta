@@ -18,14 +18,14 @@
   window.GangsiMapSounds = {
     mosanVillage: {
       beds: [ { k: "wind", v: 0.25 }, { k: "rustle", v: 0.8, at: [[11, 20], [14, 20], [16, 18], [12, 24], [5, 31], [13, 31]], r: 6 },
-        { k: "fall", v: 0.7, at: line(16, 1, 14, 9), r: 7 }, { k: "stream", v: 0.8, at: line(0, 28, 17, 26), r: 5 }, { k: "cricket", v: 0.6, t: "n" }, { k: "cricket", v: 0.3, t: "e" } ],
-      shots: DAYBIRD.concat(NIGHT, [ { k: "frog", v: 0.6, gap: [0.7, 2.6], at: [[12, 20], [16, 18], [16, 21]], r: 9, t: "en" }, { k: "bell", v: 0.35, gap: [6, 14], at: [[3, 5], [9, 3]], r: 6 },
+        { k: "fall", v: 0.7, at: line(16, 1, 14, 9), r: 7 }, { k: "stream", v: 0.8, at: line(0, 28, 17, 26), r: 5 }, { k: "cricket", v: 0.3, t: "ne" } ],
+      shots: DAYBIRD.concat(NIGHT, [ { k: "frog", v: 0.45, gap: [1.2, 5], at: [[12, 20], [16, 18], [16, 21]], r: 9, t: "en" }, { k: "bell", v: 0.35, gap: [6, 14], at: [[3, 5], [9, 3]], r: 6 },
         { k: "bubble", v: 0.5, gap: [0.5, 1.8], at: line(0, 28, 17, 26), r: 4 }, { k: "car", v: 0.35, gap: [25, 55], t: "moe" } ]),
       doors: [ { k: "store", v: 0.5, at: [12, 14], r: 1.6 } ] },
     mosanEdge: {
       beds: [ { k: "stream", v: 1, at: line(8.5, 0, 8.5, 31).concat(line(0, 13, 7, 12)), r: 7 }, { k: "wind", v: 0.2 }, { k: "rustle", v: 0.7, at: [[5, 5], [2, 7], [2, 10], [1, 19], [5, 19], [5, 23]], r: 5 },
-        { k: "traffic", v: 0.5, at: line(14, 0, 14, 31), r: 7 }, { k: "cricket", v: 0.55, at: line(2, 0, 2, 31), r: 12, t: "en" } ],
-      shots: DAYBIRD.concat(NIGHT, [ { k: "frog", v: 0.7, gap: [0.6, 2.2], at: [[5, 5], [2, 7], [1, 19], [5, 20], [5, 23]], r: 8, t: "en" }, { k: "bubble", v: 0.6, gap: [0.4, 1.4], at: line(8.5, 0, 8.5, 31), r: 5 },
+        { k: "traffic", v: 0.5, at: line(14, 0, 14, 31), r: 7 }, { k: "cricket", v: 0.35, at: line(2, 0, 2, 31), r: 12, t: "en" } ],
+      shots: DAYBIRD.concat(NIGHT, [ { k: "frog", v: 0.5, gap: [1.2, 4.5], at: [[5, 5], [2, 7], [1, 19], [5, 20], [5, 23]], r: 8, t: "en" }, { k: "bubble", v: 0.6, gap: [0.4, 1.4], at: line(8.5, 0, 8.5, 31), r: 5 },
         { k: "car", v: 0.5, gap: [8, 20], at: line(13, 15, 13, 16), r: 13, t: "moe" }, LATECAR ]),
       doors: [ { k: "store", v: 0.5, at: [11, 10], r: 1.6 } ] },
     mosanTown: {
@@ -53,7 +53,7 @@
         { k: "creak", v: 0.3, gap: [9, 20], at: [[4, 28]], r: 5 } ],
       doors: [ { k: "door", v: 0.5, at: [5, 24], r: 1.3 }, { k: "door", v: 0.5, at: [12, 24], r: 1.4 } ] },
     mountainMid: {
-      beds: [ { k: "fall", v: 1, at: [[16, 2], [14, 5], [14, 9], [14, 14], [11, 22]], r: 8 }, { k: "stream", v: 0.7, at: line(15, 4, 13, 17).concat(line(12, 19, 11, 25)), r: 5 }, { k: "wind", v: 0.4 }, { k: "rustle", v: 0.3 }, { k: "cricket", v: 0.6, t: "n" } ],
+      beds: [ { k: "fall", v: 1, at: [[16, 2], [14, 5], [14, 9], [14, 14], [11, 22]], r: 8 }, { k: "stream", v: 0.7, at: line(15, 4, 13, 17).concat(line(12, 19, 11, 25)), r: 5 }, { k: "wind", v: 0.4 }, { k: "rustle", v: 0.3 }, { k: "cricket", v: 0.3, t: "n" } ],
       shots: MOUNT.concat([ { k: "chime", v: 0.5, gap: [5, 12], at: [[6, 13], [11, 13]], r: 7 }, { k: "bubble", v: 0.5, gap: [0.6, 2], at: [[13, 8], [13, 17], [10, 25]], r: 4 } ]),
       doors: [] },
     mountainTop: {
@@ -72,5 +72,12 @@
     mountainMid: "........sg........|........dg........|........gd........|........ss........|........gd........|.......dsg........|......dsg.........|.dddd.ddd..ddwwgg.|.sdg..ssdddg...gg.|.dgsgggggggd...sg.|gdg...........ggg.|.gdd..........d...|..ss..........ddgg|..gsd..........gdg|...gd..........ssd|..gsgdddddgg....gd|..gggddddgg.....gd|......dddddd...gdg|......dd..dwwwwdgs|.....ss.......gdd.|....gs........gdg.|..gdd.........gdg.|gdddg.........dgd.|ggddg.........ggd.|gggddd.......ggdg.|.....sss.....ddgs.|......ddddgdddgg..|.......ddddg......|.......gddgg......|.......gdddg......|.......gdddg......|.......ddddg......",
     mountainTop: "..................|..................|..................|..................|..................|..................|..................|..................|..................|.....g..s.........|....gd..ddg...g...|...dggddddddsdwww.|..sggg.gddg..gwww.|..gg...ssss..dwww.|g.gd.gssssss.dd...|ddddggsssssssdgg..|gggddsssssss.ggd..|.......gggg...gs..|.....dddssggs.gg..|.....gddddddgg....|.......gdddg......|........dd........|........dd........|........dd........|........dd........|........ss........|........ss........|........ss........|........ss........|........dd........|.......gddd.......|.......dddd......."
   };
-  Object.keys(GROUND).forEach(function (k) { window.GangsiMapSounds[k].ground = GROUND[k].split("|"); });
+  // 밤에는 어디서나: 낮게 웅웅거리는 소리 · 틈새 바람 · 절 종 · 속삭임 · 흐느낌
+  var DARK = [ { k: "drone", v: 0.8, t: "n" }, { k: "ghost", v: 0.5, t: "n" } ];
+  var EERIE = [ { k: "gong", v: 0.4, gap: [26, 50], t: "n" }, { k: "whisper", v: 0.35, gap: [15, 34], t: "n" }, { k: "moan", v: 0.4, gap: [18, 40], t: "n" } ];
+  var MORE = { mosanVillage: "howl", mosanEdge: "howl", mountainMid: "howl", mosanTown: "knock", mosanShop: "knock", mosanMoon: "knock" };
+  Object.keys(GROUND).forEach(function (k) {
+    var d = window.GangsiMapSounds[k]; d.ground = GROUND[k].split("|");
+    d.beds = d.beds.concat(DARK); d.shots = d.shots.concat(EERIE, MORE[k] ? [{ k: MORE[k], v: 0.35, gap: [24, 52], t: "n" }] : []);
+  });
 })();

@@ -1,5 +1,5 @@
 /**
- * 안개와 고장 난 불빛 (map_mist) — 지도 데이터에 mist · flickers 가 있는 곳에서만 (달빛동 재개발구역)
+ * 안개와 고장 난 불빛 (map_mist) — 밤에는 어느 지도든 옅은 안개, mist · flickers 가 있는 곳(달빛동 재개발구역)은 낮에도
  * - mist: 0~1. 낮에도 옅게, 밤엔 짙게 천천히 흐르는 안개 뭉치 (미리 그려 둔 그림 한 장을 여러 번 찍음)
  * - flickers: [{ x, y, r, c }] 밤에 지직거리며 켜졌다 꺼졌다 하는 불빛
  * map_fx.js 뒤, map_travel.js 앞에 불러온다 (지도 건너갈 때 까만 막이 안개 위에 덮이도록)
@@ -8,7 +8,7 @@
   var M = window.Moshan;
   var R = M && M.engine && M.engine.mapRenderer;
   if (!R) return;
-  var cfg = M.config, t = 0, CW = 420, CH = 170, N = 8;
+  var cfg = M.config, t = 0, veil = 0, dts = 0, CW = 420, CH = 170, N = 8;
 
   function mk(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
   function hash(n) { var x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); }
@@ -55,15 +55,17 @@
       });
       ctx.restore();
     }
-    if (d.mist) {
+    var mist = d.mist || (night ? 0.46 : 0), n = d.mist ? N : 5;
+    veil += (mist - veil) * Math.min(1, dts * 1.2); // 밤이 되면 스르르 깔림
+    if (veil > 0.02) {
       var im = cloudOf(), sw = W + CW * 2, sh = H + CH * 2;
       ctx.save();
-      for (var i = 0; i < N; i++) {
+      for (var i = 0; i < n; i++) {
         var s = 1.1 + hash(i + 5) * 0.9, v = 9 + hash(i + 9) * 14;
         // 지도에 붙어 있는 것처럼 카메라를 따라 밀리고, 화면 밖으로 나가면 반대쪽에서 다시 들어온다
         var x2 = (((hash(i) * sw + t * v - info.camX) % sw) + sw) % sw - CW * 1.5;
         var y2 = (((hash(i + 20) * sh + Math.sin(t * 0.2 + i) * 14 - info.camY) % sh) + sh) % sh - CH * 1.5;
-        ctx.globalAlpha = d.mist * (night ? 0.62 : 0.55) * (0.7 + 0.3 * Math.sin(t * 0.3 + i * 2));
+        ctx.globalAlpha = veil * (night ? (d.mist ? 0.45 : 0.62) : 0.55) * (0.7 + 0.3 * Math.sin(t * 0.3 + i * 2));
         ctx.drawImage(im, x2, y2, CW * s, CH * s);
       }
       ctx.restore();
@@ -73,10 +75,10 @@
   var baseRender = R.render;
   R.render = function (ctx, dt) {
     baseRender(ctx, dt);
-    t += dt || 0.016;
+    dts = dt || 0.016; t += dts;
     try {
       var info = R.getInfo(), d = M.data.maps[info.mapId];
-      if (d && (d.mist || d.flickers) && (info.baseLoaded || info.baseFail)) draw(ctx, info, d);
+      if (d && (info.baseLoaded || info.baseFail)) draw(ctx, info, d);
     } catch (e) {} // 효과에 문제가 생겨도 이동은 계속
   };
 })();

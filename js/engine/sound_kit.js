@@ -55,8 +55,8 @@ window.GangsiSounds = function (ac, out) {
     p: function (g, t, k) { FEET.a(g, t, k); hiss(g, t + 0.015, "bandpass", 3600 * k, 0.6, 0.26, 0.015, 0.1, 6200); tone(g, t + 0.05, "sine", 520 * k, 0.05, 0.005, 0.04, [[0.04, 980]]); }, // 젖은 길: 찰박
     w: function (g, t, k) { tone(g, t, "triangle", 215 * k, 0.42, 0.002, 0.075, [[0.07, 150]]); tone(g, t, "sine", 520 * k, 0.4, 0.002, 0.06, [[0.06, 440]]); hiss(g, t, "bandpass", 1000, 1, 0.7, 0.002, 0.03); } // 나무다리: 통
   };
-  function foot(kind, v) {
-    side = -side; var g = pan(side * 0.12); g.gain.value = (v || 1) * 0.42 * R(0.8, 1);
+  function foot(kind, v, dark) { // dark: 밤에는 발소리가 골목에 울림
+    side = -side; var g = pan(side * 0.12); g.gain.value = (v || 1) * 0.42 * R(0.8, 1); if (dark) g.connect(echo);
     (FEET[kind] || FEET.d)(g, ac.currentTime + 0.005, R(0.9, 1.1)); drop(g, 0.6);
   }
 
@@ -100,7 +100,13 @@ window.GangsiSounds = function (ac, out) {
       o.connect(x); x.connect(env(g, t, 0.6, 0.25, 0.75)); o.start(t); o.stop(t + 1.1); return 1.4;
     }
   };
-  var FAR = { warbler: 1, tit: 1, cuckoo: 1, scops: 1, owl: 1, crow: 1, horn: 1, station: 1, clank: 1, train: 1, creak: 1 }; // 울림을 섞는 먼 소리
+  // 밤의 음산한 소리
+  SHOTS.gong = function (g, t) { [[1, 0.6, 7], [2.02, 0.7, 6], [2.74, 0.6, 5], [4.1, 0.34, 3], [5.43, 0.2, 1.8]].forEach(function (p) { tone(g, t, "sine", 146 * p[0], 0.3 * p[1], 0.012, p[2]); tone(g, t, "sine", 147.3 * p[0], 0.18 * p[1], 0.012, p[2]); }); return 8; }; // 멀리 절 종: 데엥— (살짝 어긋난 두 소리가 웅웅)
+  SHOTS.whisper = function (g, t) { for (var n = 0, k = 4 + (Math.random() * 4 | 0); n < k; n++) { var l = R(0.07, 0.17); hiss(g, t, "bandpass", R(1300, 3300), 4, R(0.4, 0.8), l * 0.4, l, R(1300, 3000)); t += l + R(0.03, 0.12); } return 3; }; // 속삭임: 스스… 슷
+  SHOTS.howl = function (g, t) { var f = R(390, 450); [["sine", 0.26], ["triangle", 0.05]].forEach(function (p) { call(g, t, p[0], f, p[1], 2.6, [[0.5, f * 1.55], [1.5, f * 1.5], [2.6, f * 0.95]]); }); return 4; }; // 멀리 개 우는 소리: 아우—
+  SHOTS.moan = function (g, t) { var f = R(255, 300), x = filt("bandpass", 760, 1.5); x.connect(g); call(x, t, "sawtooth", f, 0.3, 2.4, [[0.8, f * 1.19], [1.6, f * 1.12], [2.4, f * 0.84]]); hiss(g, t, "bandpass", 900, 3, 0.12, 0.9, 1.5, 620); return 4; }; // 흐느끼는 바람: 흐으으
+  SHOTS.knock = function (g, t) { for (var n = 0; n < 3; n++) { tone(g, t + n * 0.42, "triangle", 230, 0.4, 0.002, 0.08, [[0.08, 160]]); hiss(g, t + n * 0.42, "bandpass", 800, 1, 0.5, 0.002, 0.04); } return 3; }; // 빈집 문: 똑 똑 똑
+  var FAR = { gong: 1, whisper: 1, howl: 1, moan: 1, knock: 1, warbler: 1, tit: 1, cuckoo: 1, scops: 1, owl: 1, crow: 1, horn: 1, station: 1, clank: 1, train: 1, creak: 1 }; // 울림을 섞는 먼 소리
   function drop(g, sec) { setTimeout(function () { g.disconnect(); if (g.sp) g.sp.disconnect(); }, sec * 1000 + 300); }
   function shot(kind, v, p) {
     var g = pan(p); g.gain.value = v; if (FAR[kind]) g.connect(echo);
@@ -124,8 +130,9 @@ window.GangsiSounds = function (ac, out) {
     fountain: [["bandpass", 2900, 0.6, 0.09, 2.1, 0.3], ["bandpass", 1100, 0.8, 0.07, 1.3, 0.25]],
     traffic: [["lowpass", 420, 0.5, 0.2, 0.09, 0.4], ["bandpass", 850, 0.8, 0.05, 0.14, 0.5]],
     hum: [["lowpass", 300, 0.7, 0.16, 0.2, 0.2], ["bandpass", 1100, 2, 0.07, 0.5, 0.5]],
-    neon: []
-  }, TONES = { hum: [["sawtooth", 58, 0.035], ["sine", 116, 0.04], ["sine", 174, 0.035]], neon: [["sawtooth", 120, 0.018], ["square", 240, 0.006]] };
+    ghost: [["bandpass", 620, 9, 0.5, 0.13, 0.85], ["bandpass", 930, 12, 0.3, 0.19, 0.9]], // 틈새로 새는 바람: 휘이—
+    drone: [["bandpass", 240, 5, 0.12, 0.07, 0.6]], neon: []
+  }, TONES = { hum: [["sawtooth", 58, 0.035], ["sine", 116, 0.04], ["sine", 174, 0.035]], drone: [["sine", 110, 0.05], ["sine", 116.6, 0.045], ["sine", 220, 0.022], ["sine", 311, 0.018], ["sine", 313.5, 0.016], ["sine", 440, 0.012], ["sine", 466, 0.011]],  neon: [["sawtooth", 120, 0.018], ["square", 240, 0.006]] };
   function bed(kind) {
     var g = pan(0), live = []; g.gain.value = 0;
     function run(src, to, v, rate, deep) {

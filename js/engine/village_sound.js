@@ -9,7 +9,7 @@
   var RD = M && M.engine && M.engine.mapRenderer;
   if (!RD || !DATA || !window.GangsiSounds || !ui || !M.engine.bgmLevel) return;
   var A = M.engine.audio, LOUD = 1.8, SLOT = { morning: "m", noon: "o", evening: "e", night: "n" };
-  var ctx = null, gain = null, kit = null, vol = -1, here = "", beds = [], due = [], inDoor = {}, last = null, gone = 0, count = { foot: 0, shot: 0, last: "" };
+  var ctx = null, gain = null, kit = null, vol = -1, here = "", beds = [], due = [], inDoor = {}, last = null, gone = 0, dark = false, count = { foot: 0, shot: 0, last: "" };
 
   function want() {
     if (ui.classList.contains("hidden") || A.isMuted() || (M.state && M.state.muted)) return 0;
@@ -41,8 +41,9 @@
     if (v !== vol) { gain.gain.cancelScheduledValues(now); gain.gain.setTargetAtTime(v, now, 0.2); vol = v; }
     if (!v) { if (here && ++gone > 7) { clear(); here = ""; } return; }
     gone = 0;
-    var inf = RD.getInfo(), MT = M.engine.mapTime, tm = SLOT[MT ? MT.slot() : "noon"], x = inf.px / 85 - 0.5, y = inf.py / 85 - 0.62; // [칸, 줄] 로 (px·py 는 발 밑 점)
+    var inf = RD.getInfo(), MT = M.engine.mapTime, tm = SLOT[MT ? MT.slot() : "noon"],  x = inf.px / 85 - 0.5, y = inf.py / 85 - 0.62; // [칸, 줄] 로 (px·py 는 발 밑 점)
     if (inf.mapId !== here) enter(inf.mapId);
+    dark = tm === "n";
     beds.forEach(function (b) {
       var h = hear(b.o, x, y), on = !b.o.t || b.o.t.indexOf(tm) >= 0, g = on ? b.o.v * h.v : 0;
       if (g > 0.01 && !b.n) b.n = kit.bed(b.o.k);
@@ -75,7 +76,7 @@
     last.d -= 85;
     if (!kit || !vol || ctx.state !== "running") return;
     g = ((DATA[i.mapId] || {}).ground || [])[Math.floor(i.py / 85)]; g = g ? g.charAt(Math.floor(i.px / 85)) : "";
-    kit.foot(g && g !== "." ? g : "d", 1); count.foot++; count.ground = g;
+    kit.foot(g && g !== "." ? g : "d", 1, dark); count.foot++; count.ground = g;
   }
   var base = RD.render;
   RD.render = function (c, dt) { base(c, dt); if (kit) feet(); };

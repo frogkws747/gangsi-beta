@@ -192,7 +192,7 @@
       var a = on;
       var rgb = L.c;
       if (L.k === "lantern") a *= 0.8 + 0.2 * Math.sin(t * 9 + i) * hash(Math.floor(t * 8) + i);
-      if (L.k === "lamp") a *= hash(Math.floor(t * 12) + i) > 0.985 ? 0.4 : 1; // 가끔 깜빡
+      if (L.k === "lamp") a *= hash(Math.floor(t * 0.35) + i * 3) > 0.72 && hash(Math.floor(t * 13) + i) > 0.55 ? 0.25 : 1; // 가끔 한참 지직거림
       if (L.k === "paper") a *= 0.55 + 0.25 * Math.sin(t * 2 + i);
       if (L.k === "signal") rgb = (t % 8) < 4 ? "255,60,50" : "60,255,120";
       if (L.k === "win") a *= 0.85;
@@ -228,7 +228,7 @@
       if (night > 0.3) {
         // 반딧불: 연두빛, 깜빡깜빡
         var blink = 0.5 + 0.5 * Math.sin(m.ph * 2.2);
-        ctx.globalAlpha = fade * blink * night;
+        ctx.globalAlpha = fade * blink * night * 0.45; // 반딧불은 드문드문 (도깨비불은 map_night.js)
         ctx.drawImage(glowOf("190,255,120"), sx - 9, sy - 9, 18, 18);
       }
       if (night < 0.7) {
@@ -280,8 +280,8 @@
       ctx.fillRect(0, 0, W, H);
     }
     if (s.night > 0.01) {
-      ctx.globalAlpha = s.night * 0.78;
-      ctx.fillStyle = "rgb(55,70,135)";
+      ctx.globalAlpha = s.night * 0.9; // 음산하게: 푸른빛을 빼고 차고 어두운 청록으로
+      ctx.fillStyle = "rgb(40,60,92)";
       ctx.fillRect(0, 0, W, H);
     }
     if (s.dawn > 0.01) {
@@ -336,7 +336,7 @@
       sg.drawImage(mid, 0, 0, small.width, small.height);
       makeBand(hw, hh, dof);
       bandDark(dark, hw, hh);
-      makeGlow(dark, hw, hh, 0.14 + 0.2 * s.night + 0.1 * s.dusk);
+      makeGlow(dark, hw, hh, 0.14 + 0.08 * s.night + 0.1 * s.dusk);
     }
 
     ctx.save();
