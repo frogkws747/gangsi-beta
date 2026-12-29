@@ -56,7 +56,7 @@
       ],
       // 도트 뮤직비디오: 암전 속 붐박스 스피커 반쪽씩 → 조명이 모이고 등장 → 탑락 · 업락 → 비보이 무브 레퍼토리 (stage_mv.js)
       mv: {
-        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=2", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
+        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=3", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
         windows: [
           { from: 0, to: 12, shots: [["peek", 6, { side: 0 }], ["peek", 6, { side: 1 }], ["lights", 10], ["enter", 4], ["panel", 3], ["name", 3],
             ["dance", 16, { after: "bst", moves: [["top", 8, 2], ["upr", 8, 2]] }]] },

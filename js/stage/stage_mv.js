@@ -9,7 +9,7 @@
  *     enter  등진 팡팡이 돌아서서 팔짱
  *     panel  사선 세 칸 클로즈업 (한 박에 하나씩)
  *     name   상반신 + 이름
- *     dance  춤 (moves: [[동작, 박 수, 바퀴 수], ...]) — 동작과 동작 사이는 "a>b" 세 컷으로 이음
+ *     dance  춤 (moves: [[동작, 박 수, 바퀴 수], ...]) — 동작과 동작 사이는 "a>b" 컷들로 이음
  * - 낮은 해상도 캔버스에 그린 뒤 큰 점으로 늘려 붙임. 자리표: js/data/mv_pangpang.js
  * stage_scenery.js 전에 불러온다.
  */
@@ -164,7 +164,7 @@
       scene(b, b, 0); shadow(44);
       ring(b, 1.2, "#fff0c0", 20, W * 0.6);
       if (post < 0) spr("trn", Math.min(n - 1, Math.floor(u * n)), W / 2, FY);
-      else if (post < 0.24) spr("tn1>bst", Math.min(2, Math.floor(post / 0.08)), W / 2, FY);
+      else if (post < 0.24) spr("tn1>bst", Math.min(D["tn1>bst"].length - 1, Math.floor(post / 0.24 * D["tn1>bst"].length)), W / 2, FY);
       else spr("bst", Math.floor(b * 2) % D.bst.length, W / 2, FY);
       if (u > 0 && post < 0.1) for (var q = 1; q < 3; q++) { var i = Math.floor(u * n) - q; if (i >= 0) tint("trn", Math.min(n - 1, i), "#ff9a3c", 0.22 / q, -q * 7, 0); }
       ring(post - 0.1, 0.9, "#ffd98a", 20, W * 0.6); dust(b, 26);
@@ -203,7 +203,7 @@
     // ── 춤 ──
     var SPIN = { win: 1, flr: 1, air: 1, hed: 1, nin: 1, bak: 1, swp: 1 }, HOLD = { frz: 1, hol: 1, shf: 1 };
     function frame(m, b) { // 이 순간의 [그림 이름, 번호]
-      if (b < m.j) return [m.join, Math.min(2, Math.floor(b / m.j * 3))];
+      if (b < m.j) return [m.join, Math.min(D[m.join].length - 1, Math.floor(b / m.j * D[m.join].length))];
       var n = D[m.id].length, u = (b - m.j) / (m.n - m.j) * m.turns;
       if (HOLD[m.id]) return [Math.floor(b * 2) % 2 ? m.id + "2" : m.id, 0];
       return [m.id, Math.floor(u * n + 0.001) % n];
