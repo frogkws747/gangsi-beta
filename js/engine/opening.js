@@ -2,7 +2,7 @@
  * 시작 이야기 (opening) — 원래 스토리 《이단 강시 사무소》 프롤로그 「파문과 대참사」 도트 컷신(60초). 표지를 처음 넘길 때 한 번만 나오고, 그다음부터는 바로 마을
  * - 그림 opening_scenes.js · 소리 opening_sfx.js · 그림표 opening_data.js · 같이 쓰는 도구 js/stage/ending_draw.js, ending_sfx.js
  * - "건너뛰기" 를 누르면 바로 마을 (이때도 본 것으로 침). 그림을 못 불러오면 바로 마을로, 본 것으로 치지 않음
- * - 테스트 서버에서만: index.html?opening=1 → 화면을 한 번 누르면 언제든 다시 봄
+ * - 테스트 서버에서만: index.html?opening=1 → "본 기록" 을 지워서, 표지를 누르면 처음처럼 다시 나옴
  */
 (function () {
   var E = window.GangsiEnding, M = window.Moshan, KEY = "gangsi_opening_v2";
@@ -55,13 +55,7 @@
   document.addEventListener("visibilitychange", function () { if (document.hidden) close(); }); // 다른 앱으로 가면 끝냄 (소리만 남지 않게)
 
   window.GangsiOpening = { first: function () { if (!seen()) play(); }, play: play, close: close, isPlaying: function () { return playing; } };
+  if (window.GANGSI_TEST && /[?&]opening=1/.test(window.location.search)) try { window.localStorage.removeItem(KEY); } catch (e) {} // 테스트 서버: 다시 보기
   var cover = document.getElementById("cover-screen");
   if (!seen() && cover && !/[?&](menu|village)=1/.test(window.location.search)) window.setTimeout(E.load, 600); // 표지를 보는 동안 미리 받아 둠
-
-  if (window.GANGSI_TEST && /[?&]opening=1/.test(window.location.search)) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = "▶ 눌러서 시작 이야기 보기";
-    b.style.cssText = "position:fixed;inset:0;z-index:8999;border:0;background:#05060c;color:#ffe58a;font:800 20px sans-serif";
-    b.addEventListener("click", function (e) { e.stopPropagation(); var A = M && M.engine && M.engine.audio; if (A) A.unlock(); if (cover) cover.classList.add("hidden"); window.setTimeout(function () { play(); b.remove(); }, 150); });
-    document.body.appendChild(b); E.load();
-  }
 })();
