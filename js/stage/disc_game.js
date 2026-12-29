@@ -1,7 +1,7 @@
 /**
  * 태극 원반 리듬 (disc_game) — 부적판 자리에 놓는 얼굴 태극 원반 놀이 (frame_test.html 에서 다듬은 것)
  * - 박자마다 판 위 빈 칸(3×3)에 원반이 작게 생겨 커짐 → 박자에 맞춰 누르기 (바깥 고리가 테두리에 닿는 순간)
- * - 판정: PERFECT ±70ms · GREAT ±130ms · GOOD ±200ms(한 박의 40%까지) · 그 밖 · 빈 곳 · 놓침 = MISS
+ * - 판정: PERFECT ±70ms · GREAT ±130ms · GOOD ±200ms(한 박의 40%까지) · 그 밖 · 놓침 = MISS (빈 곳을 건드린 건 괜찮음 · 키보드 · 패드로 없는 원반을 누르면 MISS)
  * - 색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300 · 금색 500 (빨강 · 금색 = 보너스, 콤보가 높을수록 자주: 5콤보 1% ~ 100콤보 25%)
  * - 보너스: 누르고 있으면 반 박자마다 한 칸씩 팡! 하며 그림(별 · 달 · 원 · ∞)을 그림 (disc_bonus.js)
  *   그리는 박자마다 판에 있는 원반을 전부 같은 판정으로 터뜨림 · 끝나면 남은 원반도 모두
@@ -547,8 +547,7 @@
     var hitAny = null, near = Math.max(1, rad()) * 1.15; // 손가락에서 가장 가까운 원반 하나
     RECS.forEach(function (rc) { var d = Math.hypot(e.clientX - rc.x, e.clientY - rc.y); if ((rc.st === "in" || rc.st === "idle") && d <= near) { near = d; hitAny = rc; } });
     if (hitAny) { hitRec(hitAny); if (hitAny.st === "draw" && !hitAny.mini) holdPtr = e.pointerId; }
-    // 판 안 빈 곳을 누르면 MISS
-    if (!hitAny && e.clientX > board.x + board.w * 0.1 && e.clientX < board.x + board.w * 0.9 && e.clientY > board.y + board.h * 0.08 && e.clientY < board.y + board.h * 0.92) missAt(e.clientX, e.clientY);
+    // 판 안 빈 곳은 눌러도 아무 일 없음 (태블릿 · 펼친 폰에서 두 손을 얹고 쳐도 콤보가 안 끊기게)
     return true;
   }
 
