@@ -3,7 +3,7 @@
  * - 그림 도구 ending_draw.js · 장면과 시간표 ending_scenes.js · 효과음 ending_sfx.js (파일 없이 합성)
  * - 종이는 이단 레벨, 부적 글씨와 도장은 이번 판 등급 (D 는 C 글씨에 도장 없음). 예전 등급 부적 화면(stage_talisman.js)은 컷신이 나오면 겹치지 않게 안 나옴
  * - "건너뛰기" 를 눌러야만 바로 결과 화면 (곡 끝에 획 긋던 손가락이 화면에 닿아 끊기던 문제 → 화면 터치로는 안 닫힘)
- * - 곡 안에 이미 기럭 영상 구간이 있는 곡(Gravity Anchor)은 건너뜀. 그림을 못 불러오면 바로 결과 화면
+ * - 모든 곡에서 나옴. 그림을 못 불러오면 예전 등급 부적을 보여 주고 결과 화면
  */
 (function () {
   var L = window.GangsiLab, S = L.stage, E = window.GangsiEnding;
@@ -25,11 +25,6 @@
   // 그림은 노래하는 동안 미리 받아 둠
   document.getElementById("btn-start").addEventListener("click", function () { setTimeout(E.load, 4000); });
 
-  function hasOwnEnding() {
-    var secs = (S.SONG && S.SONG.sections) || [];
-    for (var i = 0; i < secs.length; i++) if (secs[i].clip === "gireok") return true;
-    return false;
-  }
   function fit() { if (playing) E.fit(box.clientWidth || window.innerWidth, box.clientHeight || window.innerHeight); }
 
   function close() {
@@ -84,7 +79,7 @@
     if (screen.classList.contains("hidden")) { done = false; return; }
     if (done) return;
     done = true;
-    if (!hasOwnEnding()) play(rank);
+    play(rank);
   }).observe(screen, { attributes: true, attributeFilter: ["class"] });
 
   // 테스트 서버에서만: play.html?ending=s (s·a·b·c·d) → 화면을 한 번 누르면 컷신만 바로 봄
@@ -98,5 +93,5 @@
     E.load();
   }
 
-  S.ending = { on: function () { return !hasOwnEnding(); }, play: play, close: close, isPlaying: function () { return playing; } };
+  S.ending = { on: function () { return true; }, play: play, close: close, isPlaying: function () { return playing; } };
 })();

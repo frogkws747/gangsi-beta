@@ -17,7 +17,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2026-12-29b";
+      var BUILD = "2026-12-29c";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -81,7 +81,7 @@
   <!-- 일반 스크립트 순서 로드 (ES 모듈 아님) -->
   <script src="./js/lab/lab_core.js?v=10"></script>
   <script src="./js/lab/lab_audio.js?v=6"></script>
-  <script src="./js/stage/stage_chart.js?v=14"></script>
+  <script src="./js/stage/stage_chart.js?v=15"></script>
   <script src="./js/stage/stage_song_mimi.js?v=2"></script>
   <script src="./js/stage/stage_song_nabi.js?v=11"></script>
   <script src="./js/stage/stage_song_yuna.js?v=7"></script>

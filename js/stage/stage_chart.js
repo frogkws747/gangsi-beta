@@ -8,6 +8,10 @@
   var L = window.GangsiLab;
   var S = (L.stage = L.stage || {});
 
+  // 곡 끝: 노래는 잦아드는 여운(80~85마디)까지 연주하고 끝 → 완주 컷신(stage_ending.js).
+  // 원귀 배틀은 절정(80마디)까지만: 서로의 공격 횟수(= 채보 수)가 예전과 같게. 명상수련은 배경음악이라 곡 전체
+  var PAGE = /battle/.test(location.pathname) ? "battle" : /hunt/.test(location.pathname) ? "hunt" : "play";
+
   S.SONG = {
     id: "gravity_anchor",
     title: "Gravity Anchor",
@@ -26,13 +30,12 @@
     // 영상 클립(소리 없음). fit: cover = 화면 꽉 / contain = 가로 영상을 잘리지 않게
     clips: {
       solo: { src: "./assets/stage/jiangshi_solo.mp4?v=2", fit: "cover" },
-      dance: { src: "./assets/stage/jiangshi_dance.mp4?v=2", fit: "cover" },
-      gireok: { src: "./assets/stage/gireok_finale.mp4?v=3", fit: "contain", once: true, audio: "./assets/stage/gireok_finale.mp3?v=2" }
+      dance: { src: "./assets/stage/jiangshi_dance.mp4?v=2", fit: "cover" }
     },
     bpm: 120,
     firstBeatSec: 0.11,
     beatsPerBar: 4,
-    endSec: 180.3,
+    endSec: { play: 173.1, battle: 162.1, hunt: 180.3 }[PAGE],
     sections: [
       { type: "play", phase: 1, name: "초기", fromBar: 0, toBar: 14, pattern: "p1", leadBeats: 4 },
       { type: "dance", name: "강시가… 박자를 탄다?!", fromBar: 14, toBar: 16, clip: "solo", startAt: 1.5 },
@@ -41,8 +44,7 @@
       { type: "play", phase: 2, name: "중기 후반", fromBar: 48, toBar: 57, pattern: "p2b", leadBeats: 2 },
       { type: "dance", name: "강시 들썩들썩!", fromBar: 57, toBar: 60, clip: "solo", startAt: 4 },
       { type: "play", phase: 3, name: "절정", fromBar: 60, toBar: 80, pattern: "p3", leadBeats: 2 },
-      // 마지막 클라이맥스: 김기럭 도사가 박자 타며 부적 완성 → 날리기 (20초, 곡 끝까지. 영상 소리는 따로 떼어 오디오 시계로 재생, 그동안 곡은 줄임)
-      { type: "dance", name: "기럭 도사의 부적!", fromBar: 80, toBar: 90, clip: "gireok", startAt: 0, duck: 0.3 }
+      PAGE === "battle" ? { type: "dance", name: "마지막 판정!", fromBar: 80, toBar: 81 } : { type: "play", phase: 2, name: "여운", fromBar: 80, toBar: 85, pattern: "p2", leadBeats: 2 }
     ]
   };
 
