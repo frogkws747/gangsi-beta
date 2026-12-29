@@ -1,43 +1,53 @@
 /**
  * 시작 이야기 소리 (opening_sfx) — 파일 없이 합성. 소리 도구는 js/stage/ending_sfx.js 의 E.kit
- * 낮은 바람 → 나한테만 들리는 웅웅거림 → 딸깍(잠깐 조용) → 착! 착! 착! → 우는 가락 → 쿵 → 비 → 같은 가락이 노래가 됨 → 비트 → 제목
+ * 굿판 덩덕쿵 → 국수 → 힙합 비트 → 사부의 호통 → 뻥 → 사무소 → 쫘악 → 쾅 → 우다다다 → 퇴사 불가 · 짤랑 → 딸깍 → 추격 비트 → 제목
  */
 (function () {
   var E = window.GangsiEnding, T = E.T, K = E.kit;
   var P = { D: 293.7, F: 349.2, G: 392, A: 440, C: 523.3, d: 587.3, f: 698.5, g: 784 }; // 단조 다섯 음
-  var SONG = [["A", 0], ["C", 0.6], ["d", 0.9], ["C", 1.5], ["A", 1.8], ["G", 2.4], ["F", 2.7], ["G", 3.3], ["A", 3.6]]; // 이 이야기의 가락: 우는 소리 = 나중에 노래
-  function pad(t, f, d, v) { K.tone(t, f, f, d * 0.6, v, "triangle", d * 0.4); K.tone(t, f * 1.503, f * 1.503, d * 0.6, v * 0.5, "sine", d * 0.45); }
-  function noise(t, d, v) { for (var i = 0; i < d / 0.14; i++) { var f = 180 + Math.random() * 420; K.tone(t + i * 0.14, f, f * (0.7 + Math.random() * 0.7), 0.2, v * (0.5 + Math.random() * 0.5), "sawtooth", 0.03); } K.hiss(t, 300, 900, d * 0.8, v * 0.9, 3, "bandpass", 0.2); }
-  function sing(t, v, oct, n) { SONG.slice(0, n || 9).forEach(function (s) { var f = P[s[0]] * oct; K.tone(t + s[1], f * 1.02, f * 0.985, 0.75, v, "sine", 0.08); K.tone(t + s[1], f * 2, f * 1.98, 0.4, v * 0.16, "sine", 0.05); }); }
-
+  function pop(t) { K.tone(t, 520, 980, 0.05, 0.16, "triangle"); } // 말풍선
+  function flip(t) { K.hiss(t, 1200, 4200, 0.13, 0.42, 0.8); K.wood(t + 0.14, 0.7); K.drum(t + 0.14, 0.4); } // 만화 칸이 넘어와 탁
+  function talk(t, n, f, v) { for (var i = 0; i < n; i++) K.tone(t + i * 0.085, f * (0.9 + Math.random() * 0.25), f * 0.92, 0.05, v || 0.09, "square"); } // 도트 게임식 말소리
+  function coin(t, v) { K.tone(t, 1976, 1976, 0.06, 0.12 * v, "square"); K.tone(t + 0.07, 2637, 2637, 0.32, 0.12 * v, "square"); }
+  function squeak(t, f, v) { K.tone(t, f, f * 1.7, 0.07, v || 0.07, "sine"); } // 강시 통통
+  // 힙합: 한 박 0.5초. 쿵 - 탁 - 쿵쿵 - 탁, 가야금 가락과 낮은 줄
+  var LINE = [["D", 0], ["A", 1.5], ["G", 2], ["F", 2.5], ["D", 3.5], ["F", 4], ["G", 5.5], ["A", 6], ["C", 6.5], ["d", 7]];
+  function hiphop(t, beats, v) {
+    for (var b = 0; b < beats; b++) {
+      var z = t + b * 0.5; if (b % 2) { K.hiss(z, 1900, 900, 0.13, 0.62 * v, 0.8); K.wood(z, 0.5 * v); } else { K.drum(z, v); K.tone(z, 58, 44, 0.32, 0.4 * v); } if (b % 4 === 2) K.drum(z + 0.25, 0.7 * v);
+      K.hiss(z, 8200, 7800, 0.03, 0.2 * v, 1, "highpass"); K.hiss(z + 0.25, 8200, 7800, 0.05, 0.26 * v, 1, "highpass"); K.tone(z, [73.4, 73.4, 87.3, 98][Math.floor(b / 2) % 4], [73.4, 73.4, 87.3, 98][Math.floor(b / 2) % 4], 0.3, 0.3 * v, "triangle");
+    }
+    for (var r = 0; r < beats; r += 8) LINE.forEach(function (n) { if (r + n[1] < beats) K.pluck(t + (r + n[1]) * 0.5, P[n[0]], 0.42 * v); });
+  }
   E.score = function (z) {
-    var i, b;
-    // 옥상 · 도시의 밤바람
-    K.hiss(z, 160, 420, 3.2, 0.2, 0.7, "bandpass", 0.8); pad(z + 0.2, 73.4, 3.6, 0.22); [["D", 0.8], ["A", 1.5], ["F", 2.2], ["G", 2.7]].forEach(function (n) { K.pluck(z + n[1], P[n[0]], 0.3); });
-    // 거리: 발소리만 → 점점 웅웅
-    for (i = 0; i < 9; i++) K.hiss(z + T.crowd + i * 0.36, 700, 260, 0.06, 0.16, 1.2); pad(z + T.crowd, 65.4, 5, 0.2); noise(z + T.crowd + 1.8, 1.7, 0.05);
-    K.boom(z + T.only, 0.45); noise(z + T.only, 1.8, 0.09); K.heart(z + T.only + 0.5, 0.6); K.heart(z + T.only + 1.2, 0.6);
-    noise(z + T.ears, T.click - T.ears, 0.13); K.heart(z + T.ears + 0.3, 0.7); K.heart(z + T.ears + 0.9, 0.8);
-    K.wood(z + T.click, 1); K.hiss(z + T.click + 0.02, 4000, 2500, 0.03, 0.4, 2); noise(z + T.click + 0.85, 0.8, 0.12); // 딸깍 → 잠깐 조용 → 다시
-    // 대문
-    pad(z + T.gate, 73.4, 3.4, 0.26); K.gong(z + T.gate + 0.1, 0.45); for (i = 0; i < 7; i++) K.wood(z + T.gate + 0.3 + i * 0.294, 0.28); K.hiss(z + T.open, 120, 260, 0.9, 0.7, 2, "bandpass", 0.2); K.gong(z + T.open + 0.3, 0.7); [0, 1, 2, 3].forEach(function (n) { K.pluck(z + T.open + 0.3 + n * 0.09, [P.D, P.G, P.A, P.d][n], 0.34); });
-    // 착! 착! 착! 한 칸씩 조용해짐
-    noise(z + T.train, 1.9, 0.08); E.SLAP.forEach(function (s, n) { K.hiss(z + T.train + s, 3200, 900, 0.09, 0.8, 0.7); K.drum(z + T.train + s, 0.85 + n * 0.1); K.wood(z + T.train + s + 0.02, 0.9); K.pluck(z + T.train + s, [P.D, P.F, P.A][n], 0.3); }); K.tone(z + T.train + 2.2, 1175, 1175, 0.9, 0.04);
-    // 그날 밤
-    K.boom(z + T.night, 0.6); pad(z + T.night, 61.7, 2.4, 0.3); K.hiss(z + T.night, 200, 700, 2, 0.22, 0.8, "bandpass", 0.4); noise(z + T.night + 0.4, 1.7, 0.07);
-    noise(z + T.face, 0.9, 0.08); K.heart(z + T.face + 0.2, 0.7); K.heart(z + T.face + 0.9, 0.6); sing(z + T.face + 0.9, 0.085, 1, 3); // 소음이 가락으로
-    pad(z + T.cry, 73.4, 3, 0.18); sing(z + T.cry, 0.1, 1, 6); for (i = 0; i < 4; i++) { K.tone(z + T.cry + 1.1 + i * 0.42, 820, 1700, 0.08, 0.1); }
-    // 마지막 한 획
-    for (i = 0; i < 11; i++) K.cut(z + T.last + i * 0.045, 0.2, i); K.metal(z + T.last + 0.6, 1.1, 0.8); K.heart(z + T.last + 0.6, 0.8); K.heart(z + T.last + 1.2, 0.85); K.hiss(z + T.fade, 5000, 700, 0.8, 0.3, 0.7); K.tone(z + T.fade, 880, 220, 1.1, 0.1, "triangle"); // 빛이 꺼짐
-    // 쫓겨남
-    K.boom(z + T.judge, 0.8); K.gong(z + T.judge, 0.8); for (i = 0; i < 4; i++) K.drum(z + T.judge + 0.6 + i * 0.5, 0.45 + i * 0.12); K.boom(z + T.stamp, 1.1); K.drum(z + T.stamp, 1); K.wood(z + T.stamp, 1); K.gong(z + T.stamp, 0.7);
-    K.boom(z + T.out + 0.1, 0.9); K.wood(z + T.out + 0.12, 0.9); K.hiss(z + T.out, 2600, 3400, 3.6, 0.085, 0.4, "highpass", 0.15); for (i = 0; i < 4; i++) K.hiss(z + T.out + 0.15 + i * 0.27, 500, 200, 0.07, 0.24, 1); // 비 · 발소리
-    K.wood(z + T.sign, 1.2); K.drum(z + T.sign, 0.6); [0, 1, 2].forEach(function (n) { K.tone(z + T.sign + 0.45 + n * 0.2, 1046, 1046, 0.05, 0.1, "triangle"); }); K.tone(z + T.sign + 1.5, 233, 175, 0.5, 0.12, "triangle", 0.02); // 톡 톡 톡 … 뿌웅
-    // 지금: 같은 가락이 노래가 된다
-    pad(z + T.now, 73.4, 2.6, 0.24); pad(z + T.listen, 87.3, 2.4, 0.26); sing(z + T.now + 0.3, 0.07, 1); SONG.forEach(function (s) { K.pluck(z + T.now + 0.3 + s[1], P[s[0]] / 2, 0.36); }); K.hiss(z + T.drop - 1.1, 400, 7000, 1.0, 0.28, 1, "bandpass", 0.9); for (i = 0; i < 6; i++) K.drum(z + T.drop - 0.6 + i * 0.1, 0.25 + i * 0.1);
-    // 비트 (한 박 0.6초)
-    for (b = 0; b < 4; b++) { var t = z + T.drop + b * 0.6; K.boom(t, 0.75); K.drum(t, 1); K.cut(t + 0.05, 0.75, b); K.hiss(t + 0.3, 1900, 900, 0.12, 0.6, 0.8); K.wood(t + 0.3, 0.6); K.drum(t + 0.45, 0.5); for (i = 0; i < 4; i++) K.hiss(t + i * 0.15, 8200, 7800, 0.03, 0.22, 1, "highpass"); [["D", "A"], ["F", "C"], ["G", "d"], ["A", "f"]][b].forEach(function (n, k) { K.pluck(t + k * 0.3, P[n], 0.45); K.tone(t + k * 0.3, P[n] / 4, P[n] / 4, 0.26, 0.3, "triangle"); }); }
-    K.boom(z + T.title, 1.1); K.gong(z + T.title, 1); K.drum(z + T.title, 1); K.hiss(z + T.title, 2600, 7000, 0.8, 0.22, 0.7); ["D", "A", "d", "f"].forEach(function (n, k) { K.pluck(z + T.title + 0.06 * k, P[n], 0.42); }); K.tone(z + T.title + 0.95, 2637, 2637, 0.9, 0.09); pad(z + T.title, 73.4, 3.4, 0.26);
-    [["A", 1.2], ["C", 1.8], ["d", 2.1]].forEach(function (n) { K.pluck(z + T.title + n[1], P[n[0]], 0.32); });
+    var i, t;
+    // 굿판: 덩 덕 쿵덕 (장구와 징)
+    flip(z); K.gong(z + 0.1, 0.5); for (i = 0; i < 9; i++) { t = z + T.gut + 0.2 + i * 0.5; K.drum(t, i % 2 ? 0.5 : 0.85); K.wood(t + 0.25, 0.6); if (i % 2) K.wood(t + 0.375, 0.45); } pop(z + 2.7); talk(z + 2.75, 7, 520, 0.08); K.tone(z + 3.4, 700, 260, 0.5, 0.08, "triangle", 0.03);
+    // 국수
+    flip(z + T.noodle); for (i = 0; i < 6; i++) K.pluck(z + T.noodle + 0.4 + i * 0.36, [P.D, P.G, P.A, P.G, P.F, P.D][i], 0.34); K.hiss(z + T.noodle + 2.9, 700, 3400, 0.7, 0.34, 3, "bandpass", 0.25); K.tone(z + T.noodle + 3.55, 900, 1700, 0.07, 0.1); K.tone(z + T.noodle + 4.1, 233, 175, 0.4, 0.1, "triangle", 0.02);
+    // 달밤의 비트
+    flip(z + T.yard); hiphop(z + T.yard + 0.4, 8, 0.8); for (i = 0; i < 8; i++) squeak(z + T.yard + 0.65 + i * 0.5, 760 + (i % 3) * 120); pop(z + T.yard + 2);
+    // 사부: 비트가 끊기고 → 그래서 넌 → 이름부터가 → 이단이다!!
+    K.boom(z + T.rage, 0.9); K.gong(z + T.rage, 0.9); K.hiss(z + T.rage + 0.1, 3000, 5200, 1.6, 0.14, 2, "bandpass", 0.6); K.drum(z + T.rage + 0.35, 0.9); K.wood(z + T.rage + 0.35, 0.8); K.drum(z + T.rage + 1.15, 1); K.wood(z + T.rage + 1.15, 0.9); K.boom(z + T.name, 1.2); K.drum(z + T.name, 1.1); K.gong(z + T.name, 1); K.hiss(z + T.name, 5200, 1200, 0.5, 0.5, 0.6); for (i = 1; i < 4; i++) K.boom(z + T.name + i * 0.28, 0.4 / i);
+    // 뻥!!
+    flip(z + T.kick); K.hiss(z + T.kick + 0.42, 500, 3000, 0.16, 0.4, 1); t = z + T.kick + 0.6; K.boom(t, 1.1); K.drum(t, 1.1); K.wood(t, 1.1); K.tone(z + T.fly, 1400, 300, 1.4, 0.1, "sine", 0.04); K.hiss(z + T.fly, 900, 2600, 1.6, 0.2, 0.7, "bandpass", 0.2); ["D", "F", "A", "C"].forEach(function (n, k) { K.pluck(z + T.fly + 0.12 + k * 0.03, P[n] * 0.97, 0.3); }); pop(z + T.fly + 0.6);
+    K.wood(z + T.sign, 1.2); K.drum(z + T.sign, 0.7); K.tone(z + T.sign + 0.8, 311, 294, 0.24, 0.1, "triangle"); K.tone(z + T.sign + 1.15, 233, 170, 0.55, 0.12, "triangle", 0.02);
+    // 지금, 사무소: 네온이 지직거림
+    flip(z + T.office); for (i = 0; i < 4; i++) K.tone(z + T.office + 0.4 + i * 0.17, 118, 122, 0.09, 0.07, "sawtooth"); [["D", 0.6], ["A", 1.1], ["G", 1.6], ["F", 2.1]].forEach(function (n) { K.pluck(z + T.office + n[1], P[n[0]] / 2, 0.36); }); K.wood(z + T.office + 1.75, 0.6);
+    flip(z + T.point - 0.2); K.drum(z + T.point, 0.8); talk(z + T.point + 0.1, 11, 190, 0.1); pop(z + T.yes); talk(z + T.yes + 0.05, 5, 380, 0.08);
+    // 봉인을 돈으로 착각
+    flip(z + T.door); for (i = 0; i < 4; i++) K.hiss(z + T.door + 0.25 + i * 0.22, 400 - i * 50, 200, 0.06, 0.2 - i * 0.035, 1); [0.5, 1, 1.4].forEach(function (s) { K.tone(z + T.door + s, 2637, 2637, 0.4, 0.05); }); flip(z + T.tear - 0.2); pop(z + T.tear + 0.1); talk(z + T.tear + 0.15, 8, 420, 0.08); for (i = 0; i < 4; i++) coin(z + T.tear + 0.9 + i * 0.32, 0.6);
+    K.hiss(z + T.rip, 2200, 6400, 0.4, 0.9, 0.8); K.hiss(z + T.rip + 0.04, 900, 3000, 0.3, 0.5, 1.4); K.tone(z + T.rip + 0.5, 90, 60, 0.4, 0.3);
+    // 쾅!!!
+    K.boom(z + T.boom, 1.3); K.drum(z + T.boom, 1.2); K.gong(z + T.boom, 0.6); K.hiss(z + T.boom, 4200, 300, 0.9, 0.7, 0.5); for (i = 0; i < 24; i++) squeak(z + T.boom + 0.45 + i * 0.12, 640 + Math.random() * 600, 0.06); for (i = 0; i < 6; i++) { K.drum(z + T.boom + 0.5 + i * 0.5, 0.6); K.wood(z + T.boom + 0.75 + i * 0.5, 0.5); }
+    // 탈주
+    flip(z + T.spill); for (i = 0; i < 22; i++) { K.wood(z + T.spill + 0.4 + i * 0.125, 0.24 + (i % 2) * 0.14); if (i % 3 === 0) squeak(z + T.spill + 0.4 + i * 0.125, 700 + Math.random() * 500, 0.05); } K.tone(z + T.spill + 2.3, 180, 120, 0.7, 0.16, "triangle", 0.02); pop(z + T.spill + 2.3);
+    // 족쇄
+    flip(z + T.grab); pop(z + T.grab + 0.15); talk(z + T.grab + 0.2, 5, 200, 0.1); K.boom(z + T.grab + 0.7, 1); K.drum(z + T.grab + 0.7, 1); K.wood(z + T.grab + 0.7, 0.9); for (i = 0; i < 3; i++) K.tone(z + T.grab + 1.1 + i * 0.24, 820, 520, 0.16, 0.08, "triangle"); // 엉엉
+    pop(z + T.cash); talk(z + T.cash + 0.05, 6, 200, 0.09); K.drum(z + T.cash + 0.6, 0.9); for (i = 0; i < 7; i++) coin(z + T.cash + 0.6 + i * 0.13, 0.9); coin(z + T.sob, 1.2); talk(z + T.sob + 0.1, 6, 460, 0.08); coin(z + T.sob + 0.9, 0.8);
+    // 딸깍 → 비트가 돌아옴
+    flip(z + T.set); K.wood(z + T.click, 1.2); K.hiss(z + T.click + 0.02, 4000, 2500, 0.03, 0.4, 2); K.boom(z + T.click + 0.05, 0.6); K.hiss(z + T.click + 0.1, 300, 1600, 0.6, 0.2, 1, "bandpass", 0.4); hiphop(z + T.set + 1.3, 5, 0.6); pop(z + T.broom + 0.3); K.hiss(z + T.chase - 0.6, 500, 7000, 0.55, 0.3, 1, "bandpass", 0.5); for (i = 0; i < 4; i++) K.drum(z + T.chase - 0.4 + i * 0.1, 0.4 + i * 0.12);
+    // 추격 · 제목
+    K.boom(z + T.chase, 0.9); hiphop(z + T.chase, 14, 0.95); for (i = 0; i < 10; i++) squeak(z + T.chase + 0.25 + i * 0.3, 760 + (i % 4) * 110, 0.05); K.boom(z + T.title, 1); K.gong(z + T.title, 1); K.hiss(z + T.title, 2600, 7000, 0.8, 0.22, 0.7); ["D", "A", "d", "f"].forEach(function (n, k) { K.pluck(z + T.title + 0.06 * k, P[n], 0.4); }); K.tone(z + T.title + 1.05, 2637, 2637, 0.9, 0.08); K.boom(z + T.chase + 7, 0.8); K.pluck(z + T.chase + 7, P.D, 0.45); K.pluck(z + T.chase + 7, P.A, 0.4);
   };
 })();

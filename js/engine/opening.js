@@ -1,11 +1,11 @@
 /**
- * 시작 이야기 (opening) — 「이단은 왜 도사가 됐나」 도트 컷신(48초). 표지를 처음 넘길 때 한 번만 나오고, 그다음부터는 바로 마을
+ * 시작 이야기 (opening) — 원래 스토리 《이단 강시 사무소》 프롤로그 「파문과 대참사」 도트 컷신(60초). 표지를 처음 넘길 때 한 번만 나오고, 그다음부터는 바로 마을
  * - 그림 opening_scenes.js · 소리 opening_sfx.js · 그림표 opening_data.js · 같이 쓰는 도구 js/stage/ending_draw.js, ending_sfx.js
  * - "건너뛰기" 를 누르면 바로 마을 (이때도 본 것으로 침). 그림을 못 불러오면 바로 마을로, 본 것으로 치지 않음
  * - 테스트 서버에서만: index.html?opening=1 → 화면을 한 번 누르면 언제든 다시 봄
  */
 (function () {
-  var E = window.GangsiEnding, M = window.Moshan, KEY = "gangsi_opening_v1";
+  var E = window.GangsiEnding, M = window.Moshan, KEY = "gangsi_opening_v2";
   if (!E || !E.draw) return;
   var box = null, playing = false, raf = 0, ac = null, z = 0, base = 0, last = 0;
 
@@ -41,7 +41,7 @@
   }
   function begin() {
     if (!playing) return;
-    fit(); E.talReady("b", 1, E.STROKES); mark();
+    fit(); mark();
     var A = M && M.engine && M.engine.audio; ac = A && A.getContext ? A.getContext() : null; last = 0; base = performance.now() + 60;
     if (ac && ac.state === "running") { z = ac.currentTime + 0.06; try { if (!(A.isMuted && A.isMuted()) && !(M.state && M.state.muted)) E.sfx.start(ac, z); } catch (e) {} } else ac = null; // 소리가 막힌 폰: 화면 시계로 끝까지
     raf = requestAnimationFrame(frame);
