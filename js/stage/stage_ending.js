@@ -60,7 +60,7 @@
     if (ac) {
       if (ac.state === "suspended" && ac.resume) ac.resume();
       z = ac.currentTime + 0.06;
-      if (ac.state === "running") { try { E.sfx.start(ac, z); } catch (e) {} } else ac = null; // 소리가 막힌 폰: 화면 시계로 끝까지
+      if (ac.state === "running") { try { if (!(L.audio.isMuted && L.audio.isMuted())) E.sfx.start(ac, z); } catch (e) {} } else ac = null; // 소리가 막힌 폰: 화면 시계로 끝까지
     }
     raf = requestAnimationFrame(frame);
   }
