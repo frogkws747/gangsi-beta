@@ -56,12 +56,12 @@
       ],
       // 도트 뮤직비디오: 암전 속 붐박스 스피커 반쪽씩 → 조명이 모이고 등장 → 탑락 · 업락 → 비보이 무브 레퍼토리 (stage_mv.js)
       mv: {
-        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=1", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
+        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=2", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
         windows: [
           { from: 0, to: 12, shots: [["peek", 6, { side: 0 }], ["peek", 6, { side: 1 }], ["lights", 10], ["enter", 4], ["panel", 3], ["name", 3],
             ["dance", 16, { after: "bst", moves: [["top", 8, 2], ["upr", 8, 2]] }]] },
           { from: 22, to: 25.5, shots: [["spk", 1, { side: 0 }], ["dance", 13, { after: "top", moves: [["swp", 4.5, 2], ["bak", 3.5, 2], ["win", 5, 2]] }]] },
-          { from: 30, to: 34, shots: [["spk", 1, { side: 1 }], ["dance", 15, { after: "bak", moves: [["win", 5, 2], ["flr", 6, 3], ["shf", 4, 1]] }]] },
+          { from: 30, to: 34, shots: [["spk", 1, { side: 1 }], ["dance", 15, { after: "bak", moves: [["win", 5, 2], ["flr", 6, 2], ["shf", 4, 1]] }]] },
           { from: 48, to: 52, shots: [["spk", 1, { side: 0 }], ["spk", 1, { side: 1 }], ["dance", 14, { after: "bst", moves: [["top", 4, 1], ["swp", 3.5, 1], ["hed", 6.5, 5]] }]] },
           { from: 56.5, to: 62.5, shots: [["wide", 2], ["dance", 22, { after: "win", moves: [["flr", 4.5, 2], ["air", 4.5, 2], ["win", 4.5, 2], ["hed", 5, 4], ["nin", 3.5, 2]] }]] },
           { from: 65, to: 70.5, shots: [["spk", 1, { side: 1 }], ["dance", 21, { after: "swp", moves: [["hed", 4.5, 4], ["nin", 4.5, 3], ["frz", 3, 1], ["upr", 4, 1], ["top", 5, 1]] }]] },
