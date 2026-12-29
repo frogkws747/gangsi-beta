@@ -55,6 +55,7 @@
       cover.classList.add("hidden");
       dropVideo();
     }, 520);
+    if (window.GangsiOpening) window.GangsiOpening.first(); // 처음 켠 사람에게 한 번: 시작 이야기 (opening.js)
   }
 
   // ---- 움직이는 표지: 그림 위에 영상을 얹고, 실제로 돌기 시작하면 스르르 보이게 ----

@@ -1,6 +1,6 @@
 /**
  * 완주 컷신 도트 도구 (ending_draw) — 작은 화면에 도트 한 칸 = 1 로 그리고 통째로 키움. 장면은 ending_scenes.js
- * - 그림: assets/pixel/ending.webp (자리표 ending_data.js)
+ * - 그림: assets/pixel/ending.webp (자리표 ending_data.js). 시작 이야기(js/engine/opening_*.js)도 이 도구를 씀 → 그때는 E.src 의 그림
  * - 여기 있는 것: 화면 크기 · 그림 찍기 · 도트 다각형/선/고리 · 태극 · 팔괘 마법진 · 빛 칼 · 베기 자국 · 부적(획마다 새겨짐) · 불꽃 조각
  */
 (function () {
@@ -9,7 +9,7 @@
   E.w = 0; E.h = 0; E.cv = document.createElement("canvas"); E.g = g = E.cv.getContext("2d");
   E.load = function () {
     if (E.wait) return E.wait;
-    return (E.wait = new Promise(function (ok) { IMG.onload = function () { (IMG.decode ? IMG.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(true); }); }; IMG.onerror = function () { E.wait = null; ok(false); }; IMG.src = "./assets/pixel/ending.webp?v=1"; }));
+    return (E.wait = new Promise(function (ok) { IMG.onload = function () { (IMG.decode ? IMG.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(true); }); }; IMG.onerror = function () { E.wait = null; ok(false); }; IMG.src = E.src || "./assets/pixel/ending.webp?v=1"; }));
   };
   E.ok = function () { return !!(IMG.complete && IMG.naturalWidth); };
 

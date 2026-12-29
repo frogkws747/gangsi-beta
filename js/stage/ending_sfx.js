@@ -43,9 +43,10 @@
     boom(z + T.gold, 1); gong(z + T.gold, 1); hiss(z + T.gold, 2600, 7000, 0.8, 0.22, 0.7); [0, 2, 4, 5, 7, 9].forEach(function (n, i) { pluck(z + T.gold + 0.08 + i * 0.055, S[n], 0.4); tone(z + T.gold + 0.08 + i * 0.055, S[n] * 4, S[n] * 4, 0.6, 0.05); });
     drum(z + T.done, 0.9); wood(z + T.done, 0.9); hiss(z + T.grin, 900, 3000, 0.14, 0.3, 1); tone(z + T.grin + 0.32, 2637, 2637, 0.9, 0.15); tone(z + T.grin + 0.32, 3951, 3951, 0.7, 0.07); // 팅!
   }
+  E.kit = { tone: tone, hiss: hiss, pluck: pluck, drum: drum, wood: wood, heart: heart, boom: boom, gong: gong, metal: metal, cut: cut }; // 시작 이야기(opening_sfx.js)도 같은 소리 도구를 씀
   E.sfx = {
     start: function (ctx, z) {
-      ac = ctx; if (out) E.sfx.stop(); out = ac.createGain(); out.gain.value = 0.85; var c = ac.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 6; out.connect(c); c.connect(ac.destination); out.tail = c; score(z);
+      ac = ctx; if (out) E.sfx.stop(); out = ac.createGain(); out.gain.value = E.score ? 0.72 : 0.85; var c = ac.createDynamicsCompressor(); c.threshold.value = -10; c.ratio.value = 6; if (E.score) { c.threshold.value = -16; c.ratio.value = 14; c.attack.value = 0.001; } out.connect(c); c.connect(ac.destination); out.tail = c; (E.score || score)(z);
     },
     stop: function () { if (!out) return; var o = out; out = null; try { o.gain.setTargetAtTime(0, ac.currentTime, 0.05); } catch (e) {} setTimeout(function () { try { o.disconnect(); o.tail.disconnect(); } catch (e) {} }, 400); }
   };

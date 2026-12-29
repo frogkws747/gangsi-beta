@@ -33,6 +33,7 @@
   }
   function want() {
     if (A.isMuted() || (M.state && M.state.muted)) return 0;
+    if (window.GangsiOpening && window.GangsiOpening.isPlaying()) return 0; // 시작 이야기가 나오는 동안
     if (!onCover() && M.state && M.state.phase !== "title") return 0; // 마을 · 예전 부적 모드
     var sel = document.querySelector(".song-select");
     return sel && !sel.classList.contains("hidden") ? 0 : VOL * M.engine.bgmLevel.gain();

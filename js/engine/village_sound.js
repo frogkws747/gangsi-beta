@@ -12,6 +12,7 @@
   var ctx = null, gain = null, kit = null, vol = -1, here = "", beds = [], due = [], inDoor = {}, last = null, gone = 0, dark = false, count = { foot: 0, shot: 0, last: "" };
 
   function want() {
+    if (window.GangsiOpening && window.GangsiOpening.isPlaying()) return 0; // 시작 이야기가 나오는 동안
     if (ui.classList.contains("hidden") || A.isMuted() || (M.state && M.state.muted)) return 0;
     var sel = document.querySelector(".song-select"), CF = M.engine.cutFx && M.engine.cutFx.state(), Q = M.engine.petQuest;
     if (sel && !sel.classList.contains("hidden")) return 0;
