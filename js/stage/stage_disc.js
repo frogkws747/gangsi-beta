@@ -5,7 +5,8 @@
  * - 붓 긋기는 보류: 주소에 ?mode=stroke 를 붙이면 예전 붓 긋기로
  * - 원반은 1페이즈 2박마다 · 2페이즈부터 1박마다, 춤(영상) 구간엔 안 나옴
  * - 화면은 반반 (가로 = 좌우, 세로 = 위아래 · 배틀도) · 원반판이 반 칸을 꽉 채움 (여백 없이, 칸 비율로 늘림)
- * - 난이도(S.DIFF · 노래만, 배틀은 그대로): EASY = 늘 2박마다 · NORMAL = 위와 같음 · HARD = 처음부터 박자마다 + 2페이즈부터 엇박 조금 · EXPERT = 처음부터 엇박, 3페이즈엔 쏟아짐
+ * - 난이도(S.DIFF · 노래만, 배틀은 그대로): EASY = 늘 2박마다 · NORMAL = 위와 같음 · HARD = 처음부터 박자마다 + 2페이즈부터 반 박 원반 조금 · EXPERT = 처음부터 반 박 원반, 3페이즈엔 쏟아짐
+ *   (둘 다 고리는 판 전체가 반 박마다 함께 닫힘 → 정박 · 반 박을 가리지 않고 아무 원반이나)
  * - 배틀: 공격 횟수가 붓 긋기 때와 같도록 원래 붓 획이 나오던 박자에만 (획 판정 박 1박 전에 생김)
  * stage_main.js 다음에 불러온다 (board_ripple · lp_fx · disc_bonus · disc_sfx · disc_game 먼저).
  */
@@ -14,15 +15,15 @@
   if (!P || !window.GangsiDiscGame || /[?&]mode=stroke\b/.test(window.location.search)) return;
   var song = S.SONG, cv = document.getElementById("stage-canvas"), lastDt = 0.016, noteBeats = {};
 
-  // 난이도마다 페이즈별로 원반이 나오는 박 (on = 박자 · half = 그 박의 반 박 뒤 엇박). NORMAL 은 없음 = 원래대로
-  var WALTZ = !!song.discBeats, FAST = song.bpm > 125 ? "0101" : song.bpm > 105 ? "0111" : "1111"; // 빠른 곡일수록 3페이즈 엇박을 줄여 손이 따라올 수 있게
+  // 난이도마다 페이즈별로 원반이 나오는 박 (on = 박자 · half = 그 박의 반 박 뒤에도 뜸). NORMAL 은 없음 = 원래대로
+  var WALTZ = !!song.discBeats, FAST = song.bpm > 125 ? "0101" : song.bpm > 105 ? "0111" : "1111"; // 빠른 곡일수록 3페이즈 반 박 원반을 줄여 손이 따라올 수 있게
   var PLAN = { // 왈츠(각시탈)는 한 마디 6박
     easy: WALTZ ? { on: ["100100", "100100", "101101"], how: ["6박에 원반 둘 (쿵 · 짝)", "6박에 원반 둘", "6박에 원반 넷"] }
       : { on: ["10", "10", "10"], how: ["2박마다 원반 하나", "2박마다 원반 하나"] },
-    hard: WALTZ ? { on: ["101101", "1", "1"], half: ["0", "0", "000001"], how: ["6박에 원반 넷", "박자마다 원반", "박자마다 + 엇박 원반"] }
-      : { on: ["1", "1", "1"], half: ["0", "0001", "0101"], how: ["박자마다 원반", "박자마다 + 엇박 원반"] },
-    expert: WALTZ ? { on: ["1", "1", "1"], half: ["0", "000001", "010101"], how: ["박자마다 원반", "박자마다 + 엇박 원반", "엇박 원반이 쏟아짐"] }
-      : { on: ["1", "1", "1"], half: ["0001", "0101", FAST], how: ["박자마다 + 엇박 원반", "엇박 원반 더 많이", "엇박 원반이 쏟아짐"] }
+    hard: WALTZ ? { on: ["101101", "1", "1"], half: ["0", "0", "000001"], how: ["6박에 원반 넷", "박자마다 원반", "박자마다 + 반 박 원반"] }
+      : { on: ["1", "1", "1"], half: ["0", "0001", "0101"], how: ["박자마다 원반", "박자마다 + 반 박 원반"] },
+    expert: WALTZ ? { on: ["1", "1", "1"], half: ["0", "000001", "010101"], how: ["박자마다 원반", "박자마다 + 반 박 원반", "반 박 원반이 쏟아짐"] }
+      : { on: ["1", "1", "1"], half: ["0001", "0101", FAST], how: ["박자마다 + 반 박 원반", "반 박 원반 더 많이", "반 박 원반이 쏟아짐"] }
   }[S.DIFF];
   if (S.arena) PLAN = null;
   if (PLAN) song.discHow = PLAN.how; // 시작 화면의 설명 (stage_start.js)
@@ -41,6 +42,7 @@
       var m = song.discBeats && song.discBeats[s.phase]; // 왈츠처럼 원반이 나오는 박을 곡이 정한 경우
       return !m || m.charAt(b % m.length) === "1";
     },
+    step: PLAN && PLAN.half ? 0.5 : 1, // HARD · EXPERT: 고리가 쿵에도 따에도 (반 박마다) 모두 함께 닫힘
     every: function () { var s = P.section(); return S.arena || PLAN || song.discBeats || (s && s.phase >= 2) ? 1 : 2; },
     half: function (b) { var s = P.section(); return !!(PLAN && PLAN.half && s && s.type === "play" && beatOn(PLAN.half, s, b)); },
     onHit: function (g, errMs) { P.discHit(g, errMs); },
@@ -94,6 +96,7 @@
   var rot = document.querySelector(".rotate-tip");
   if (rot) rot.innerHTML = "세로는 위 영상 · 아래 원반판, <b>가로로</b> 돌리면 좌우로 나뉘어요!";
   if (how) how.innerHTML = "박자마다 생기는 <b>태극 원반</b>을 바깥 고리가 테두리에 닿는 순간 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.";
+  if (how && PLAN && PLAN.half) how.innerHTML = "모든 고리가 <b>다 함께</b> 줄어들어요. 닫히는 순간 <b>아무 원반이나</b> 누르기! 빨강·금색 원반은 <b>꾹 누르고 있으면</b> 그림을 그려요.";
 
   // 리듬 연습(tutorial.html)을 아직 안 했으면: 시작 버튼 위에 연습판 안내 (끝나면 이 화면으로 돌아옴)
   var done = false; try { done = localStorage.getItem("gangsi.tut.rhythm") === "1"; } catch (e) {}
