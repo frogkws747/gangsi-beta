@@ -41,7 +41,7 @@
     var ew = v.clientWidth || 1, eh = v.clientHeight || 1, vw = v.videoWidth || 16, vh = v.videoHeight || 9;
     var k = v.classList.contains("contain") ? Math.min(ew / vw, eh / vh) : Math.max(ew / vw, eh / vh);
     var cw = vw * k, ch = vh * k;
-    return (50 + (h.fx - 0.5) * cw / ew * 100).toFixed(1) + "% " + (50 + (h.fy - 0.5) * ch / eh * 100).toFixed(1) + "%";
+    return [50 + (h.fx - 0.5) * cw / ew * 100, 50 + (h.fy - 0.5) * ch / eh * 100]; // %
   }
   function stepHolds(v, meta, s, t) {
     var r = holdAt(meta.holds, Math.max(0, t - s.t0 + s.startAt), s.t1 - s.t0 + s.startAt);
@@ -51,12 +51,15 @@
       var p = r.p, ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // 천천히 → 빨라졌다 → 천천히
       var z = 1 + ((r.h.zoom || 1.3) - 1) * ease;
       var drift = Math.sin(p * Math.PI) * 0.6; // 살짝 흔들리듯 움직여 사진이 아니라 영상처럼
-      v.style.transformOrigin = origin(v, r.h);
+      var o = origin(v, r.h), q = 1 - 1 / z;
+      v.style.transformOrigin = o[0].toFixed(1) + "% " + o[1].toFixed(1) + "%";
       v.style.transform = "scale(" + z.toFixed(4) + ") translate(" + drift.toFixed(2) + "%," + (-drift * 0.5).toFixed(2) + "%)";
+      // 커진 만큼 네 변을 잘라 영상 칸 안에서만 보이게 (안 그러면 원반판 위로 넘침)
+      v.style.clipPath = "inset(" + [o[1] * q + drift * 0.5, (100 - o[0]) * q + drift, (100 - o[1]) * q - drift * 0.5, o[0] * q - drift].map(function (n) { return n.toFixed(3) + "%"; }).join(" ") + ")";
       var flash = Math.max(0, 1 - r.e / 0.18); // 멈추는 순간 '찰칵' 번쩍
       v.style.filter = flash > 0 ? "brightness(" + (1 + 0.9 * flash).toFixed(3) + ")" : "";
     } else {
-      if (v.style.transform) { v.style.transform = ""; v.style.filter = ""; } // 다음 장면으로 넘어가는 컷에 맞춰 원래 크기로
+      if (v.style.transform) { v.style.transform = ""; v.style.filter = ""; v.style.clipPath = ""; } // 다음 장면으로 넘어가는 컷에 맞춰 원래 크기로
       if (Math.abs(v.currentTime - r.vt) > 0.3) try { v.currentTime = r.vt; } catch (e) {}
       if (v.paused && !meta.failed) try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
     }
