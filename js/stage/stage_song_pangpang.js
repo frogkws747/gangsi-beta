@@ -4,6 +4,7 @@
  * - 분석값: 141 BPM, 첫 마디 0.4465초, 1마디 = 1.702초, 소리는 135.9초까지
  * - 흐름: 빈 바닥(0~4) → 북이 들어옴(4~7) → 1절(8~14) → 숨(14~16) → 1절 뒤(16~22) → 숨(22~26) → 후렴(26~38)
  *         → 2절(40~53) → 멈칫(54) → 후렴(55~62) → 멈칫(62) → 마지막 후렴(63~70) → 멈칫(70) → 끝까지(71~77) → 뚝(77)
+ * - 도트 뮤직비디오(지금의 팡팡): 0~12 · 22 · 30 · 48 · 56 · 65 · 72마디. 그 사이는 기억을 잃기 전 그림
  * - 배경: 기억을 잃기 전 컷 다섯 장. 텔레비전(별) → 연습실 문(음표) → 거울 앞 연습(먼지) → 다친 채 웃기(별) → 모두 앞에서(불꽃 + 쾅)
  * - 팡팡 퀘스트(js/data/quest_pangpang.js · 공장지대)의 정화의 부적 곡
  * stage_chart.js 다음에 불러온다 (play.html?song=pangpang_floor)
@@ -39,24 +40,35 @@
       dancer: "./assets/chars/pangpang_action.webp?v=2",
       scenes: [
         tv(0, { fx: "star" }),
-        tv(bar(4), { fx: "star", beat: "bounce" }),
-        door(bar(8), { cut: "slash", fx: "note", beat: "bounce" }),
-        drill(bar(16), { cut: "slash", fx: "dust", beat: "bounce" }),
+        tv(bar(12), { cut: "slash", fx: "star", beat: "bounce" }),
+        door(bar(14), { cut: "slash", fx: "note", beat: "bounce" }),
+        drill(bar(16), { fx: "dust", beat: "bounce" }),
         drill(bar(22), { fx: "dust" }),
         stage(bar(26), { fx: "spark", beat: "pop", kick: 0.05 }),
-        door(bar(30), { cut: "slash", fx: "note", beat: "bounce" }),
         stage(bar(34), { cut: "slash", fx: "speed", beat: "pop" }),
         laugh(bar(38), { fade: 0.8, fx: "star", beat: "bounce" }),
         drill(bar(44), { cut: "slash", fx: "dust", beat: "bounce" }),
-        tv(bar(48), { cut: "slash", fx: "star", beat: "bounce" }),
-        laugh(bar(52), { fade: 0.8, fx: "star" }),
+        laugh(bar(52), { cut: "slash", fx: "star" }),
         stage(bar(55), { fx: "spark", beat: "pop", kick: 0.05 }),
-        drill(bar(59), { cut: "slash", fx: "speed", beat: "pop" }),
         stage(bar(63), { fx: "spark", beat: "pop", kick: 0.05 }),
-        door(bar(67), { cut: "slash", fx: "note", beat: "pop" }),
         stage(bar(71), { fx: "spark", beat: "pop", kick: 0.05 }),
-        laugh(bar(77), { fade: 0.6, fx: "star" })
-      ]
+        laugh(bar(77), { fade: 0, fx: "star" })
+      ],
+      // 도트 뮤직비디오: 암전 속 붐박스 스피커 반쪽씩 → 조명이 모이고 등장 → 탑락 · 업락 → 비보이 무브 레퍼토리 (stage_mv.js)
+      mv: {
+        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=1", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
+        windows: [
+          { from: 0, to: 12, shots: [["peek", 6, { side: 0 }], ["peek", 6, { side: 1 }], ["lights", 10], ["enter", 4], ["panel", 3], ["name", 3],
+            ["dance", 16, { after: "bst", moves: [["top", 8, 2], ["upr", 8, 2]] }]] },
+          { from: 22, to: 25.5, shots: [["spk", 1, { side: 0 }], ["dance", 13, { after: "top", moves: [["swp", 4.5, 2], ["bak", 3.5, 2], ["win", 5, 2]] }]] },
+          { from: 30, to: 34, shots: [["spk", 1, { side: 1 }], ["dance", 15, { after: "bak", moves: [["win", 5, 2], ["flr", 6, 3], ["shf", 4, 1]] }]] },
+          { from: 48, to: 52, shots: [["spk", 1, { side: 0 }], ["spk", 1, { side: 1 }], ["dance", 14, { after: "bst", moves: [["top", 4, 1], ["swp", 3.5, 1], ["hed", 6.5, 5]] }]] },
+          { from: 56.5, to: 62.5, shots: [["wide", 2], ["dance", 22, { after: "win", moves: [["flr", 4.5, 2], ["air", 4.5, 2], ["win", 4.5, 2], ["hed", 5, 4], ["nin", 3.5, 2]] }]] },
+          { from: 65, to: 70.5, shots: [["spk", 1, { side: 1 }], ["dance", 21, { after: "swp", moves: [["hed", 4.5, 4], ["nin", 4.5, 3], ["frz", 3, 1], ["upr", 4, 1], ["top", 5, 1]] }]] },
+          // 마지막: 소리가 뚝 멎는 77마디에 딱 프리즈
+          { from: 72, to: 78.6, shots: [["dance", 26.4, { stop: 1, after: "bak", moves: [["win", 4, 2], ["flr", 4.5, 2], ["air", 6, 3], ["nin", 5, 4], ["hol", 6.9, 1]] }]] }
+        ]
+      }
     },
     bpm: BPM,
     firstBeatSec: F0,

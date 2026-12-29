@@ -112,6 +112,8 @@
   }
   var cuts = S.cutFx ? S.cutFx(SC, scenes, beatSec, function (im, sc, t, x0, w, h, zoom) { var e = eyeAt(sc, t); return place(im, e[0], e[1], x0, w, h, zoom, sc.face); }) : null;
 
+  var mv = SC.mv && S.makeMV ? S.makeMV(SC.mv, song) : null, mvWas = false; // 중간중간 나오는 도트 장면 (stage_mv.js)
+
   // 만화 한 쪽: 컷이 차례로 미끄러져 들어와 세로로 쌓임
   function comicPage(ctx, sc, e, x0, w, h, bounce) {
     ctx.globalAlpha = 1;
@@ -398,6 +400,8 @@
       var zoom = 1.02 + (INK ? 0.03 : 0.012) * bounce + ((t - cur.from) % 60) * 0.0004;
       if (cur.beat === "bounce" || cur.beat === "pop") zoom += cur.kick * beatKick; // 박자마다 그림이 통
       zoom += 0.13 * imp.punch; // 컷이 쾅 맞붙는 순간 확 다가왔다 돌아감
+      var mvOn = !!mv && mv.on(t), mvFull = mvOn && mv.full(t), mvPre = !!mv && mv.early(t);
+      if (mv && mvOn !== mvWas) { mvWas = mvOn; var lb = document.getElementById("dance-label"); if (lb) lb.style.visibility = mvOn ? "hidden" : ""; } // 구간 이름이 기술 이름을 가리지 않게
       var VW = ctx.canvas.clientWidth || window.innerWidth;
       var sideOn = VW - w > 40, ox = x0 > 0 ? 0 : x0 + w, ow = VW - w;
       // 가로 화면: 부적판 쪽에도 같은 그림을 어둡게 깔아 화면이 이어지게
@@ -408,6 +412,7 @@
         ctx.clip();
         if (prev && mix < 1) drawScene(ctx, prev, t, ox, ow, h, zoom, 1, bounce, true);
         drawScene(ctx, cur, t, ox, ow, h, zoom, prev ? mix : 1, bounce, true);
+        if (mvFull) mv.side(ctx, ox, ow, h);
         ctx.globalAlpha = 1;
         ctx.fillStyle = "rgba(18,13,22,0.55)";
         ctx.fillRect(ox, 0, ow, h);
@@ -420,8 +425,11 @@
       bleed = cuts && imp.shake > 0.02 ? imp.shake * Math.min(w, h) * 0.016 : 0;
       if (imp.shake > 0.02) { var sk = imp.shake * Math.min(w, h) * 0.03; ctx.translate((Math.random() - 0.5) * sk, (Math.random() - 0.5) * sk); }
       var full = function () {
+        if (mvPre) { ctx.fillStyle = "#04020a"; ctx.fillRect(x0 - 20, -20, w + 40, h + 40); return; }
+        if (mvFull) { mv.draw(ctx, t, x0, w, h, bleed); return; }
         if (prev && mix < 1) drawScene(ctx, prev, t, x0, w, h, zoom, 1, bounce, false);
         drawScene(ctx, cur, t, x0, w, h, zoom, prev ? mix : 1, bounce, false);
+        if (mvOn) mv.draw(ctx, t, x0, w, h, bleed);
       };
       if (cuts) cuts.draw(ctx, t, x0, w, h, zoom, full); else full();
       bleed = 0;
@@ -458,7 +466,7 @@
         ctx.globalCompositeOperation = "source-over";
       }
       // 만화 집중선 '쾅': 가운데로 모이는 하얀 선 + 노란 별 번쩍
-      pops.forEach(function (q) {
+      if (!mvOn) pops.forEach(function (q) {
         var k = q.life / 0.45, a = 1 - k, cx = x0 + w * 0.5, cy = h * 0.55, R = Math.max(w, h) * 0.75;
         ctx.save();
         ctx.globalAlpha = a * 0.85;
@@ -512,8 +520,8 @@
       ctx.globalAlpha = 1;
 
       drawThreads(ctx, t, x0, w, h);
-      // 날리는 것들
-      parts.forEach(function (p) { drawPart(ctx, p, t, x0, w, h); });
+      // 날리는 것들 (도트 장면에서는 쉼)
+      if (!mvOn && !mvPre) parts.forEach(function (p) { drawPart(ctx, p, t, x0, w, h); });
       ctx.globalAlpha = 1;
       // 별똥별: 오른쪽 위에서 왼쪽 아래로 긴 꼬리
       stars.forEach(function (s) {
