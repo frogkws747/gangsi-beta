@@ -267,7 +267,7 @@
     });
     if (S.showResult) S.showResult({ rank: rank, acc: acc, counts: counts, combo: maxCombo, avg: avg, stats: phaseStats }); else $("result-body").innerHTML = html;
     $("result-screen").classList.remove("hidden");
-    if (window.GangsiTalisman) window.GangsiTalisman.play(rank); // 결과 전 등급 부적 (stage_talisman.js)
+    if (window.GangsiTalisman && !(S.ending && S.ending.on())) window.GangsiTalisman.play(rank); // 결과 전 등급 부적 (stage_talisman.js). 도트 컷신이 나오면 그 안에서 같은 부적을 그리므로 겹치지 않게 건너뜀
     S.last = { acc: acc, rank: rank, fullCombo: counts.MISS === 0 };
     if (S.onFinish) S.onFinish(S.last); if (S.fitResult) S.fitResult(); // stage_result.js
   }
