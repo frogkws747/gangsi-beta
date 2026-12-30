@@ -54,19 +54,19 @@
         stage(bar(71), { fx: "spark", beat: "pop", kick: 0.05 }),
         laugh(bar(77), { fade: 0, fx: "star" })
       ],
-      // 도트 뮤직비디오: 암전 속 붐박스 스피커 반쪽씩 → 조명이 모이고 등장 → 8등신 팡팡의 탑락 (stage_mv.js · 동작 이름: js/data/mv_pangpang.js)
+      // 도트 뮤직비디오: 암전 속 붐박스 스피커 반쪽씩 → 조명이 모이고 등장 → 8등신 팡팡의 탑락 · 후렴은 에어트랙 여섯 바퀴 (stage_mv.js · 동작 이름: js/data/mv_pangpang.js, mv_pangpang_air.js)
       mv: {
-        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=4", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
+        who: "pangpang", sheet: "./assets/pixel/mv_pangpang.webp?v=4", sheet2: "./assets/pixel/mv_pangpang_air.webp?v=1", stage: "./assets/pixel/mv_pangpang_stage.webp?v=1",
         windows: [
           { from: 0, to: 12, shots: [["peek", 6, { side: 0 }], ["peek", 6, { side: 1 }], ["lights", 10], ["enter", 4], ["panel", 3], ["name", 3],
             ["dance", 16, { moves: [["a", 4], ["b", 4], ["d", 2], ["hol", 1], ["e", 1], ["a-", 4]] }]] },
           { from: 22, to: 25.5, shots: [["spk", 1, { side: 0 }], ["dance", 13, { moves: [["b-", 4], ["c-", 3], ["a", 4], ["d", 2]] }]] },
-          { from: 30, to: 34, shots: [["spk", 1, { side: 1 }], ["dance", 15, { moves: [["a", 4], ["b", 4], ["j", 0.5], ["frz", 1], ["k", 2.5], ["c-", 3]] }]] },
+          { from: 30, to: 35, shots: [["spk", 1, { side: 1 }], ["dance", 19, { moves: [["air", 17], ["af", 2]] }]] },
           { from: 48, to: 52, shots: [["spk", 1, { side: 0 }], ["spk", 1, { side: 1 }], ["dance", 14, { moves: [["b", 4], ["d", 2], ["hol", 1], ["e", 1], ["d-", 2], ["hol-", 3], ["e-", 1]] }]] },
-          { from: 56.5, to: 62.5, shots: [["wide", 2], ["dance", 22, { moves: [["a", 4], ["b", 4], ["c", 3], ["a-", 4], ["b-", 4], ["c-", 3]] }]] },
+          { from: 56.5, to: 62.5, shots: [["wide", 2], ["dance", 22, { moves: [["c", 3], ["air-", 17], ["af-", 2]] }]] },
           { from: 65, to: 70.5, shots: [["spk", 1, { side: 1 }], ["dance", 21, { moves: [["b", 4], ["d", 2], ["hol", 1], ["e", 1], ["a-", 4], ["b-", 4], ["j-", 0.5], ["frz-", 2], ["k-", 2.5]] }]] },
-          // 마지막: 소리가 뚝 멎는 77마디(20박 뒤)에 하이킥으로 딱 멈춤
-          { from: 72, to: 78.6, shots: [["dance", 26.4, { stop: 1, moves: [["a", 4], ["b", 4], ["c", 3], ["b-", 4], ["c-", 3], ["d", 2], ["hol", 6.4]] }]] }
+          // 마지막: 소리가 뚝 멎는 77마디(20박 뒤)에 물구나무 프리즈로 딱 멈춤
+          { from: 72, to: 78.6, shots: [["dance", 26.4, { stop: 1, moves: [["c", 3], ["air", 17], ["af", 6.4]] }]] }
         ]
       }
     },

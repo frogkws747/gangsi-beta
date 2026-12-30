@@ -10,7 +10,8 @@
  *     panel  사선 세 칸 클로즈업 (한 박에 하나씩)
  *     name   상반신 + 이름
  *     dance  춤 (moves: [[동작, 박 수, 바퀴 수], ...]) — 동작 이름 끝에 - 를 붙이면 좌우를 뒤집음. frz · hol = 멈추는 순간
- * - 낮은 해상도 캔버스에 그린 뒤 큰 점으로 늘려 붙임. 자리표: js/data/mv_pangpang.js
+ * - 자리를 옮기는 춤(에어트랙): 동작이름_p 표에 컷마다 무대 위 자리가 있음 → 카메라가 따라가고 손은 바닥에 붙어 있음. 동작이름_l = 손을 짚는 박(바닥 고리)
+ * - 낮은 해상도 캔버스에 그린 뒤 큰 점으로 늘려 붙임. 자리표: js/data/mv_pangpang.js · mv_pangpang_air.js
  * stage_scenery.js 전에 불러온다.
  */
 (function () {
@@ -46,7 +47,8 @@
     var cv = document.createElement("canvas"), c = cv.getContext("2d"), tv = document.createElement("canvas"), tc = tv.getContext("2d");
     var W = 0, H = 0, FY = 0, HZ = 0, s = 1, GW, GH;
     Z = K.z || 1; GW = K.stage[0]; GH = K.stage[1]; tv.width = tv.height = Math.round(340 * Z); tc.setTransform(Z, 0, 0, Z, 0, 0);
-    var A = load(mv.sheet), G = load(mv.stage);
+    var A = load(mv.sheet), G = load(mv.stage), A2 = mv.sheet2 ? load(mv.sheet2) : A; // sheet2 = 자리표 일곱째 칸이 1 인 그림
+    function ready() { return A.ok && G.ok && A2.ok; }
     function px(x, y, w, h) { c.fillRect(R(x), R(y), Math.max(1 / Z, R(w)), Math.max(1 / Z, R(h))); }
 
     function size(ctx, w, h) { // 점 하나의 크기 = 되도록 기기 픽셀 정수배. 몸이 잘리거나 무대가 모자라면 딱 맞는 크기로
@@ -62,7 +64,7 @@
     function spr(k, i, x, y, g, flip) {
       var f = D[k][i || 0]; g = g || c;
       if (flip) { g.save(); g.translate(R(x), 0); g.scale(-1, 1); x = 0; }
-      g.drawImage(A.im, f[0], f[1], f[2], f[3], R(x - f[4] / Z), R(y - f[5] / Z), f[2] / Z, f[3] / Z);
+      g.drawImage((f[6] ? A2 : A).im, f[0], f[1], f[2], f[3], R(x - f[4] / Z), R(y - f[5] / Z), f[2] / Z, f[3] / Z);
       if (flip) g.restore();
     }
     function thump(b, off) { var d = (b - (off || 0)) % 1, n = Math.floor(b); if (d < 0) d += 1; return Math.exp(-d * 5.5) * (n % 2 ? 0.72 : 1); }
@@ -70,14 +72,19 @@
     function poly(p, f) { c.fillStyle = f; c.beginPath(); p.forEach(function (v, i) { c[i ? "lineTo" : "moveTo"](R(v[0]), R(v[1])); }); c.closePath(); c.fill(); }
 
     // ── 무대 ──
-    function backdrop(b) {
-      var q = Math.max(1, W / GW), e = Math.round(thump(b) * 3); // 칸이 무대보다 넓으면 무대를 키움
+    var EG = 20; // 무대 그림 가장자리에서 벽만 있는 폭
+    function backdrop(b, cam) { // cam = 카메라가 옆으로 간 만큼
+      var q = Math.max(1, W / GW), e = Math.round(thump(b) * 3), x0 = R((W - GW * q) / 2 - (cam || 0)), n, i; // 칸이 무대보다 넓으면 무대를 키움
       c.fillStyle = "#1a1030"; px(0, 0, W, H);
-      c.save(); c.translate(R((W - GW * q) / 2), R(HZ - K.stage[2] * q)); c.scale(q, q);
+      c.save(); c.translate(x0, R(HZ - K.stage[2] * q)); c.scale(q, q);
       c.drawImage(G.im, 0, 0, GW, GH);
+      if (cam) for (n = 0; n < 12; n++) for (i = 0; i < 2; i++) { // 무대 그림 밖: 가장자리 벽을 번갈아 뒤집어 이어 붙임
+        var ex = i ? GW + n * EG : -(n + 1) * EG; if (x0 + ex * q > W || x0 + (ex + EG) * q < 0) continue;
+        c.save(); c.translate(ex + (n % 2 ? 0 : EG), 0); c.scale(n % 2 ? 1 : -1, 1); c.drawImage(G.im, i ? G.width - EG * Z : 0, 0, EG * Z, G.height, 0, 0, EG, GH); c.restore();
+      }
       if (e) K.spk.forEach(function (p) { spr("conS", e, K.boxS[0] + p[0] * K.ks, K.boxS[1] + p[1] * K.ks); });
       // 소리 세기 불빛 (가운데 까만 줄)
-      for (var i = 0; i < 9; i++) { var on = i < 2 + thump(b) * 7 * (0.6 + 0.4 * rnd(Math.floor(b * 4) + i)); c.fillStyle = on ? (i > 6 ? "#ff5a4a" : i > 4 ? "#ffd25a" : "#5fd6cc") : "#2a2438"; px(K.boxS[0] + 248 * K.ks + i * 4.7, K.boxS[1] + 132 * K.ks, 3, 3); }
+      for (i = 0; i < 9; i++) { var on = i < 2 + thump(b) * 7 * (0.6 + 0.4 * rnd(Math.floor(b * 4) + i)); c.fillStyle = on ? (i > 6 ? "#ff5a4a" : i > 4 ? "#ffd25a" : "#5fd6cc") : "#2a2438"; px(K.boxS[0] + 248 * K.ks + i * 4.7, K.boxS[1] + 132 * K.ks, 3, 3); }
       c.restore();
     }
     // 조명 한 줄기: 위의 등에서 바닥 한 점으로. 세 겹으로 계단지게
@@ -157,11 +164,11 @@
       tc.globalCompositeOperation = "source-atop"; tc.fillStyle = col; tc.fillRect(0, 0, 340, 340);
       c.globalAlpha = a; c.drawImage(tv, R(W / 2 - 170 + (dx || 0)), R(FY - 300 + (dy || 0)), 340, 340); c.globalAlpha = 1;
     }
-    function scene(b, abs, seed) { // 춤추는 동안의 무대: 가운데 조명 + 박자마다 색이 바뀌는 옆 조명
-      backdrop(abs); dark(0.34);
+    function scene(b, abs, seed, cam, ox) { // 춤추는 동안의 무대: 가운데 조명(춤추는 자리 ox 를 따라감) + 박자마다 색이 바뀌는 옆 조명
+      backdrop(abs, cam); dark(0.34);
       var n = Math.floor(abs), k = 0.35 + 0.65 * thump(abs);
       beam(W * 0.08, W * (0.2 + 0.12 * Math.sin(abs * 0.8 + seed)), BC[(n + seed) % 5], 0.6 * k, 26); beam(W * 0.92, W * (0.8 + 0.12 * Math.sin(abs * 0.8 + 2 + seed)), BC[(n + seed + 2) % 5], 0.6 * k, 26);
-      beam(W * 0.5, W * 0.5, "255,240,205", 0.8, W * 0.4);
+      beam(W * 0.5, W * 0.5 + (ox || 0), "255,240,205", 0.8, W * 0.4);
     }
     function shadow(w) { c.fillStyle = "rgba(10,4,22,0.55)"; c.beginPath(); c.ellipse(R(W / 2), FY, w, w * 0.17, 0, 0, 6.3); c.fill(); }
     function enter(sh, b) {
@@ -203,19 +210,28 @@
 
     // ── 춤 ──
     var CUT = 12; // 한 박에 넘기는 컷 수
-    var KICK = { c: 1, d: 1, e: 1, j: 1, k: 1 }, HOLD = { frz: 1, hol: 1 }; // 크게 차고 뛰는 동작(잔상) · 멈추는 순간
+    var KICK = { c: 1, d: 1, e: 1, j: 1, k: 1 }, HOLD = { frz: 1, hol: 1, af: 1 }; // 크게 차고 뛰는 동작(잔상) · 멈추는 순간
     function frame(m, b) { // 이 순간의 [그림 이름, 번호]
       if (HOLD[m.id]) return [Math.floor(b * 2) % 2 ? m.id + "2" : m.id, 0];
       var n = D[m.id].length; return [m.id, Math.floor(b / m.n * m.turns * n + 0.001) % n];
     }
+    // 자리를 옮기는 춤: 이 순간의 [화면 옆 자리, 앞뒤 자리, 카메라]. 칸이 넓으면 몸이 직접 가고, 좁으면 카메라가 따라감
+    function spot(m, i) {
+      var P = D[m.id + "_p"]; if (!P) return [0, 0, 0];
+      var p = P[Math.min(i, P.length - 1)], g = m.flip ? -1 : 1, cam = p[2] * (1 - clamp((W - 236) / 2 / 150));
+      return [(p[0] - cam) * g, p[1], cam * g];
+    }
     function dance(sh, b, abs) {
       var m = sh.list[0], i; for (i = 0; i < sh.list.length; i++) if (b >= sh.list[i].b0) m = sh.list[i];
-      var q = b - m.b0, f = frame(m, q), e = q, hold = HOLD[m.id], still = sh.o.stop && hold && e > 0;
-      if (still) { backdrop(0); dark(0.72, "6,3,16"); beam(W / 2, W / 2, "255,240,205", 1, W * 0.36); } else scene(b, abs, Math.round(sh.b0) % 5);
+      var q = b - m.b0, f = frame(m, q), e = q, hold = HOLD[m.id], still = sh.o.stop && hold && e > 0, o = spot(m, f[1]);
+      if (still) { backdrop(0, o[2]); dark(0.72, "6,3,16"); beam(W / 2, W / 2 + o[0], "255,240,205", 1, W * 0.36); } else scene(b, abs, Math.round(sh.b0) % 5, o[2], o[0]);
       if (hold && e > 0 && e < 0.9) burst(e);
+      c.save(); c.translate(R(o[0]), R(o[1]));
       shadow(46);
+      (D[m.id + "_l"] || []).forEach(function (l) { ring(q - l, 0.7, "#ffd98a", 16, 104); });
       if (KICK[m.id]) for (var g = 2; g > 0; g--) if (q - g * 0.1 > 0) { var p = frame(m, q - g * 0.1); if (p[1] !== f[1]) tint(p[0], p[1], g > 1 ? "#2fa3a4" : "#ff9a3c", g > 1 ? 0.16 : 0.26, 0, 0, m.flip); } // 잔상
       spr(f[0], f[1], W / 2, FY, c, m.flip);
+      c.restore();
       ring(e, 0.8, hold ? "#ffffff" : "#ffd98a", 24, W * (hold ? 0.7 : 0.5));
       if (hold && e > 0.12) ring(e - 0.12, 1, "#5fd6cc", 24, W * 0.7);
       dust(abs, still ? 40 : 18, still);
@@ -229,9 +245,9 @@
     function find(t) { for (var i = 0; i < wins.length; i++) if (t >= wins[i].t0 && t < wins[i].t1) return wins[i]; return null; }
     var EDGE = 0.22; // 그림 ↔ 도트: 큰 네모들이 차례로 덮음 (초)
     return {
-      on: function (t) { return !!(A.ok && G.ok && find(t)); },
-      full: function (t) { var w = A.ok && G.ok && find(t); return !!w && (w.t0 < song.firstBeatSec + 0.01 || t - w.t0 > EDGE) && w.t1 - t > EDGE; },
-      early: function (t) { return A.ok && G.ok && wins[0].t0 <= song.firstBeatSec + 0.01 && t < wins[0].t0; }, // 첫 박 전 = 암전
+      on: function (t) { return !!(ready() && find(t)); },
+      full: function (t) { var w = ready() && find(t); return !!w && (w.t0 < song.firstBeatSec + 0.01 || t - w.t0 > EDGE) && w.t1 - t > EDGE; },
+      early: function (t) { return ready() && wins[0].t0 <= song.firstBeatSec + 0.01 && t < wins[0].t0; }, // 첫 박 전 = 암전
       draw: function (ctx, t, x0, w, h, bleed) {
         var win = find(t); if (!win) return;
         size(ctx, w, h);
