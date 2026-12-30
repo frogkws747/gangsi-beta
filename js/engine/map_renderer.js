@@ -15,7 +15,7 @@
   var VEC = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   var KEYMAP = {
     ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
-    w: "up", a: "left", s: "down", d: "right", W: "up", A: "left", S: "down", D: "right"
+    w: "up", a: "left", s: "down", d: "right", W: "up", A: "left", S: "down", D: "right", KeyW: "up", KeyA: "left", KeyS: "down", KeyD: "right" // Key* = 한글 자판이어도 그 자리
   };
   // 장소·NPC 안내 대사 (탭/접촉 시 토스트)
   var LINES = {
@@ -647,7 +647,7 @@
       if (window.Moshan.state.phase !== "village") return;
       var tag = e.target && e.target.tagName;
       if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
-      var d = KEYMAP[e.key];
+      var d = (KEYMAP[e.key] || KEYMAP[e.code]);
       if (!d) return;
       e.preventDefault();
       // 짧은 탭도 놓치지 않게 프레임을 기다리지 않고 즉시 한 칸 시도
@@ -656,7 +656,7 @@
       repeatWait = REPEAT_SEC;
     });
     window.addEventListener("keyup", function (e) {
-      var d = KEYMAP[e.key];
+      var d = (KEYMAP[e.key] || KEYMAP[e.code]);
       if (d && keyDir === d) keyDir = null;
     });
     window.addEventListener("blur", function () { keyDir = null; });

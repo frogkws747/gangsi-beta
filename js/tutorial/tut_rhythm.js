@@ -138,6 +138,7 @@
     c2d.clearRect(0, 0, cv.width, cv.height); // 뒤 그림은 css/practice_neon.css
     c2d.setTransform(k, 0, 0, k, 0, 0);
     game.setBoard(boardRect());
+    if (window.GangsiKeys) window.GangsiKeys.wait = !!(st && beatTime() < 0); // 3 · 2 · 1 을 세는 동안엔 자리 숫자를 숨김 (겹쳐 보이지 않게)
     game.update(dt);
     game.draw(c2d, dt);
     if (playing && st && beatTime() < 0) { // 시작 전 3 · 2 · 1

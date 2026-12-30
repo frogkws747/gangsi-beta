@@ -18,6 +18,15 @@ body.hunt :is(#_, .ht-up button, .ht-gear button:not(.ht-open), .ht-item button,
 body.hunt :is(#_, .ht-card) { --p: 4px; background: repeating-conic-gradient(rgba(150, 130, 255, 0.08) 0 25%, transparent 0 50%) 0 0 / 8px 8px, linear-gradient(100deg, #12363f 0 34%, #1e1a3c 34% 68%, #3a1634 68%); }
 body.hunt :is(#_, .ht-card.g) { --a: rgb(var(--g)); --b: rgba(var(--g), 0.62); box-shadow: 0 -4px 0 0 var(--a), -4px 0 0 0 var(--a), 0 4px 0 0 var(--b), 4px 0 0 0 var(--b), inset 8px 0 0 0 rgba(var(--g), 0.85), inset 0 4px 0 0 var(--hi), inset 0 -4px 0 0 var(--lo); padding-left: 22px; }
 body.hunt :is(#_, .ht-card.evo) { --a: #fff6cc; --b: #ffb52e; --hi: rgba(255, 255, 255, 0.4); background: linear-gradient(180deg, #b8791c 0 40%, #97502c 40% 74%, #743050 74%); }
+/* 키보드로 카드 고르기: 번호 · 짚은 카드 (키보드가 있는 기기에서만 보임) */
+#card-keys, .ht-card u { display: none; } .has-keys #card-keys { display: block; margin: -8px 0 12px; font-size: 14px; line-height: 1.4; color: #cfc3dc; }
+.has-keys .ht-card u { display: inline-block; min-width: 26px; margin-right: 9px; padding: 1px 0; text-align: center; text-decoration: none; background: #f2f0fa; color: #14102a; font-size: 17px; line-height: 24px; vertical-align: 1px; }
+/* 고를 스킬이 쌓였다는 작은 표시 (hunt_pick.js) — 싸움을 가리지 않게 레벨 글자 바로 밑 */
+.hunt-chip { position: fixed; left: calc(11px * var(--k, 1)); top: calc(51px * var(--k, 1) + env(safe-area-inset-top)); z-index: 5; height: calc(26px * var(--k, 1)); padding: 0 calc(8px * var(--k, 1)); border: 0; background: rgba(16, 38, 60, 0.82); box-shadow: inset 0 0 0 2px #6fc6e8; color: #dff4ff; font: 800 calc(13px * var(--k, 1)) / 1 sans-serif; white-space: nowrap; }
+.hunt-chip.hidden { display: none; } .hunt-chip::after { content: ""; position: absolute; inset: -9px -14px; } .hunt-chip b { color: #ffd457; } .hunt-chip.new { animation: chipnew 0.5s steps(4); } @keyframes chipnew { 50% { filter: brightness(1.9); } }
+kbd { display: none; } .has-keys kbd { display: inline-block; margin-right: 6px; padding: 2px 5px; background: #f2f0fa; color: #14102a; font: 900 0.9em / 1 sans-serif; } .has-keys #btn-later kbd { margin: 0 0 0 8px; }
+#btn-later { margin-top: 18px; } .has-keys #btn-later { margin-top: 12px; padding: 9px; font-size: 16px; }
+body.hunt .ht-card.on { filter: brightness(1.45); outline: 4px solid #fff; outline-offset: 6px; }
 body.hunt #card-list { gap: 17px; } body.hunt .ht-lv { gap: 9px; } body.hunt .ht-up { gap: 11px; } body.hunt .hl .big-btn { margin-top: 5px; } #pause-screen .ht-wrap { gap: 13px; } body.hunt .ht-build { gap: 10px; } body.hunt .ht-two, body.hunt .ht-songs { gap: 12px; } body.hunt .ht-pets { gap: 12px; padding: 4px 4px 8px; }
 /* 누르면 한 칸 내려감 */
 body.hunt :is(#_, .big-btn, .ht-stat, .ht-lv button, .ht-songs button, .ht-pets button, .ht-up button, .ht-gear button:not(.ht-open), .ht-pick button, .ht-item button, .ht-auto, .ht-tabs button, .ht-card):not(:disabled):active { transform: translateY(var(--p)); filter: brightness(1.15); }

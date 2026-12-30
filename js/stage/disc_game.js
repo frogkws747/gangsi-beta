@@ -5,7 +5,7 @@
  * - 색 = 점수: 파랑 100 · 초록 150 · 보라 200 · 빨강 300 · 금색 500 (빨강 · 금색 = 보너스, 콤보가 높을수록 자주: 5콤보 1% ~ 100콤보 25%)
  * - 보너스: 누르고 있으면 반 박자마다 한 칸씩 팡! 하며 그림(별 · 달 · 원 · ∞)을 그림 (disc_bonus.js)
  *   그리는 박자마다 판에 있는 원반을 전부 같은 판정으로 터뜨림 · 끝나면 남은 원반도 모두
- * - 키보드: Q W E / A S D / Z X C (숫자패드 7~9 / 4~6 / 1~3)
+ * - 키보드: 숫자패드 7~9 / 4~6 / 1~3 (또는 Q W E / A S D / Z X C)
  * - 게임패드: 원반마다 A · B · X · Y 중 하나가 붙음 (판에 원반은 많아야 4개) → 그 버튼으로 치기 · 보너스는 꾹
  * 쓰기: var g = GangsiDiscGame.create(canvas, host)
  *   host = { playing(), beatTime() (첫 박부터 초 · 지연 보정 뺀 것), bpm(), barBeats(), canSpawn(박 번호), every() (몇 박마다 생길지), half(박 번호) (없어도 됨: 그 박의 반 박 뒤에도 원반이 뜸), step (없으면 1 · 0.5 = 모든 고리가 반 박마다 함께 닫힘),
@@ -126,7 +126,7 @@
     results.push({ result: { grade: "MISS" } }); host.onMiss();
   }
   function pop(x, y, text, c, big) { x = inX(x, 0.17); pops.push({ x: x, y: y, text: text, c: c, t: 0, big: big }); }
-  var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"];
+  var KEYS = ["Q", "W", "E", "A", "S", "D", "Z", "X", "C"], NUM = ["7", "8", "9", "4", "5", "6", "1", "2", "3"], byNum = true; // byNum = 숫자패드로 치는 중 (글자 키로 치면 글자로 보여 줌)
   var PAD = ["Numpad7", "Numpad8", "Numpad9", "Numpad4", "Numpad5", "Numpad6", "Numpad1", "Numpad2", "Numpad3"];
   function rad() { return Math.min(board.w * 0.105, board.h * 0.118); } // 원반 반지름: 판 너비 기준, 판이 낮고 넓으면 높이 기준 (위아래 원반이 안 겹치게)
   var showKeys = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches; // 컴퓨터면 글자 보이기
@@ -417,7 +417,7 @@
   }
   function drawKey(rc) {
     if (padOn) { drawPadKey(rc); return; }
-    var k = KEYS[rc.cell], fs = Math.max(11, rc.r * 0.42), y = rc.y + rc.r * 1.05 + fs * 0.2, w = fs * 1.5, h = fs * 1.25;
+    var k = (byNum ? NUM : KEYS)[rc.cell], fs = Math.max(11, rc.r * 0.42), y = rc.y + rc.r * 1.05 + fs * 0.2, w = fs * 1.5, h = fs * 1.25;
     ctx.save();
     ctx.globalAlpha = Math.min(1, rc.s) * rc.a;
     ctx.fillStyle = "rgba(18,14,20,0.82)"; ctx.strokeStyle = "#c9a45a"; ctx.lineWidth = 1.5;
@@ -503,7 +503,7 @@
     if (c < 0 && /^Key[A-Z]$/.test(e.code)) c = KEYS.indexOf(e.code.slice(3)); // 한글 자판이어도 자리로
     if (c < 0) return;
     e.preventDefault();
-    if (!showKeys) showKeys = true; // 키보드를 쓰면 글자 보이기
+    showKeys = true; byNum = PAD.indexOf(e.code) >= 0; // 키보드를 쓰면 글자 보이기
     var rc = RECS.filter(function (r) { return r.cell === c && (r.st === "in" || r.st === "idle"); })[0];
     if (rc) { hitRec(rc); if (rc.st === "draw" && !rc.mini) holdKey = c; }
     else { missCell = c; missT = 0.25; var uv = cellUV(c); missAt(board.x + uv[0] * board.w, board.y + uv[1] * board.h); }
@@ -619,6 +619,7 @@
     if (shake > 0.3) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= Math.exp(-dt * 14); } else shake = 0; // 팡! 흔들림
     ctx.fillStyle = "rgba(20,14,24,0.92)"; ctx.fillRect(bx + bw * 0.04, by + bh * 0.03, bw * 0.92, bh * 0.94);
     ctx.fillStyle = "rgba(240,232,214,0.08)"; ctx.fillRect(bx + bw * 0.08, by + bh * 0.06, bw * 0.84, bh * 0.88);
+    if (window.GangsiKeys && !padOn) window.GangsiKeys.board(ctx, board, cellUV, byNum ? NUM : KEYS, results.length, rad());
     bn.draw(ctx, dt, RECS); // 보너스 그림(네온 먹물 자국)
     var knot = tied(); // 인형 줄이 묶인 동안엔 덤으로 뜬 구슬도 칠 수 있음
     if (str) str.draw(ctx, board, RECS, beatNow(), dt);

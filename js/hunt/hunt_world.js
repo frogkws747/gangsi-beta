@@ -17,7 +17,7 @@
       foes: [], shots: [], bad: [], gems: [], loot: [], got: [], fx: [], pets: [], trail: [], up: {},
       lv: 1, xp: 0, kills: 0, combo: 0, best: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, MISS: 0 }, dmg: 0,
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null,
-      due: 0, cardAt: -99, lead: -1e9 // due = 아직 안 고른 카드 수 · cardAt = 마지막으로 고른 박 · lead = 이 박까지는 음악만 (멈췄다 이을 때)
+      due: 0, hand: null, lead: -1e9 // due = 아직 안 고른 깨달음 수 · hand = 뽑아 둔 카드 세 장 (hunt_pick.js) · lead = 이 박까지는 음악만 (멈췄다 이을 때)
     };
     H.fx.reset(); H.arts.reset(W); H.minion.reset(W); H.multi.reset(W); H.rush.reset(W); W.txt = 0;
     W.atk = cfg.party.length ? cfg.party.reduce(function (s, p) { return s + p.atk; }, 0) / cfg.party.length : 4; // 술법의 세기 = 동료 평균
@@ -320,16 +320,12 @@
     });
     if (W.gems.length > 120) W.gems[1].v += W.gems.shift().v; // 너무 많으면 오래된 것끼리 합침
     ease(dt);
-    if (!W.over && W.xp >= X.need(W.lv)) { W.xp -= X.need(W.lv); W.lv++; W.due++; H.sfx.level(); W.fx.push({ k: "text", x: W.x, y: W.y - 96, text: "깨달음!", c: "159,228,255", t: 0, max: 0.9, pop: 1, big: 1 }); }
-    if (W.due && !W.over && H.onLevel && quiet(b, bn, ph)) { W.cardAt = b; H.onLevel(more()); }
+    if (!W.over && W.xp >= X.need(W.lv)) { W.xp -= X.need(W.lv); W.lv++; W.due++; H.sfx.level(); }
   }
-  // 카드를 열어도 되는 때: 그림 그리는 혼구슬(누르는 중 · 나와 있음)이 아니고, 마지막 카드에서 CARD_GAP 박이 지났고, 마디 끝에서 박과 박 사이
-  function quiet(b, bn, ph) { return !W.chain && !W.fin && !W.rush && !(X.ORBS[W.orb.id].hold && W.orb.born < 4) && b - W.cardAt >= X.CARD_GAP && bn % 4 === 3 && ph > 0.42 && ph < 0.7; }
-  function more() { if (!W.due) return null; W.due--; return H.arts.cards(); } // 모아 둔 카드 하나 꺼내기
   function ease(dt) { W.txt = 0; W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } if (p.num) W.txt++; return p.t < p.max; }); }
   // 곡이 바뀌면 박자를 새로 셈. 그리던 그림은 남은 박만큼 그대로 이어짐
-  H.onSong = function () { if (!W) return; W.pressed = 0; W.cardAt = -99; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; };
+  H.onSong = function () { if (!W) return; W.pressed = 0; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; };
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
-  H.world = { more: more, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
+  H.world = { sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
 })();

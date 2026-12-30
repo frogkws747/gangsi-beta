@@ -214,7 +214,7 @@
   });
 
   window.addEventListener("keydown", function (e) {
-    var k = "1234".indexOf(e.key);
+    var m = /^Digit([1-4])$/.exec(e.code), k = m ? m[1] - 1 : -1; // 글자판 위쪽 숫자만 (숫자패드 1~4 는 원반을 치는 글쇠)
     if (k >= 0) { centerOn(FEELS[k], true); queue(FEELS[k]); }
   });
 
