@@ -40,7 +40,8 @@
       id: "mimi", name: "미미", unknown: "당산나무 아래 아기 강시", sprite: "mimi", h: 70, reward: "mimi", tune: "mimi_mom",
       album: { title: "미미의 앨범 2장", song: "mimi_mom", got: "5년 전 「엄마의 노래」 · 5년 후 「Gravity Anchor」 두 곡이 열렸어요" },
       face: "./assets/chars/mimi_portrait.webp?v=1",
-      npc: { map: "mosanVillage", col: 2, row: 6, facing: "right" }, // 마을 왼쪽 위 당산나무 아래
+      npcSprite: "mimi_sit", sitH: 46, // 만나기 전에는 앉아 있는 그림
+      npc: { map: "mosanVillage", col: 2, row: 6, dx: -22, dy: 40, facing: "down" }, // 마을 왼쪽 위 당산나무 아래: 왼쪽 앞뿌리에 등을 기댄 자리 (주인공이 와서 서는 칸에 안 가려짐)
       steps: [
         {
           at: "npc",
@@ -565,7 +566,7 @@
       if (p.id === "yuna" && M.engine.addSpriteSet) M.engine.addSpriteSet("yuna", "yuna_", ["front", "back", "left", "right", "action"]);
       if (p.story && M.engine.addSpriteSet) M.engine.addSpriteSet(p.sprite, p.sprite + "_", ["front", "back", "left", "right", "action"]);
       npcObj[p.id] = { id: "pet_npc_" + p.id, name: p.name, sprite: p.npcSprite || p.sprite, col: p.npc.col, row: p.npc.row,
-        px: p.npc.col * TILE + TILE / 2 + (p.npc.dx || 0), py: p.npc.row * TILE + TILE * 0.62 + (p.npc.dy || 0), facing: p.npc.facing || "down", near: false, h: p.h };
+        px: p.npc.col * TILE + TILE / 2 + (p.npc.dx || 0), py: p.npc.row * TILE + TILE * 0.62 + (p.npc.dy || 0), facing: p.npc.facing || "down", near: false, h: p.sitH || p.h, lift: p.sitH ? 0 : null }; // 앉은 아이는 콩콩 뛰지 않음
     }
     return npcObj[p.id];
   }
@@ -580,6 +581,7 @@
         if (stepOf(p) === 0 && follows(p)) continue; // 아직 시작 전이고 따라다니는 중이면 옆에 있으니 따로 세우지 않음
         var o = npcOf(p);
         o.near = Math.abs(info.col - o.col) <= 1 && Math.abs(info.row - o.row) <= 1;
+        if (p.sitH) { var t = performance.now() / 1000; o.pose = o.near ? "action" : t % 4.6 < 0.16 ? "blink" : t % 2.4 < 1.2 ? "front" : "breath"; } // 훌쩍훌쩍 · 가까이 가면 고개를 듦
         items.push({ kind: "npc", y: o.py, obj: o });
       }
       baseAdd(items, player, follower, dt);
@@ -635,7 +637,7 @@
         var at = p.steps[s].at;
         if (here(p, info)) {
           var o = npcOf(p);
-          bubble(ctx, o.px - info.camX, o.py - info.camY - p.h - 8, at === "npc" ? (s === 0 ? "!" : "?") : "…", time);
+          bubble(ctx, o.px - info.camX, o.py - info.camY - o.h - 8, at === "npc" ? (s === 0 ? "!" : "?") : "…", time);
         }
         if (at !== "npc" && info.mapId === at.map) sparkle(ctx, at.col * TILE + TILE / 2 - info.camX, at.row * TILE + TILE * 0.62 - info.camY, time);
       }

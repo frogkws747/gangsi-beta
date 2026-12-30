@@ -72,7 +72,8 @@
   M.engine.mimiSprites = makeSet("mimi_", ["front", "back", "left", "right", "dance", "sleepy", "portrait", "full"]);
   M.engine.mimiGoldSprites = makeSet("mimi_gold_", ["front", "back", "left", "right", "dance", "sleepy", "portrait", "full"]); // S랭크 황금 옷
   M.engine.mimiSprites.has("front");
-  var SETS = { go: "goSprites", mimi: "mimiSprites", mimi_gold: "mimiGoldSprites", baek: "baekSprites" };
+  M.engine.mimiSitSprites = makeSet("mimi_sit_", ["front", "breath", "blink", "action"]); // 당산나무 아래 무릎 안고 앉은 아기 미미 (도트 · pet_quest.js)
+  var SETS = { go: "goSprites", mimi: "mimiSprites", mimi_gold: "mimiGoldSprites", mimi_sit: "mimiSitSprites", baek: "baekSprites" };
   // 라이벌 백도사: front back left right slash(목검) cast(부적) portrait full
   M.engine.baekSprites = makeSet("baek_", ["front", "back", "left", "right", "slash", "cast", "portrait", "full"]);
   // 모산리 주민 9명: front back left right action(가까이 가면 하는 동작) portrait full
