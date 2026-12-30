@@ -34,7 +34,7 @@
   var time = 0, gridOn = false, secretFound = false, secretTimer = 0, toastTimer = 0, bound = false;
   var cam = { x: 0, y: 0 };
   var player = null, follower = null, rival = null, npcs = [], trail = [];
-  var keyDir = null, repeatWait = 0, drag = null, guide = null;
+  var keyDir = null, held = [], repeatWait = 0, drag = null, guide = null;
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function tileX(col) { return col * TILE + TILE * 0.5; }
   function tileY(row) { return row * TILE + TILE * 0.62; }
@@ -102,7 +102,7 @@
     trail = [{ col: player.col, row: player.row }];
     secretFound = false;
     secretTimer = 0;
-    keyDir = null;
+    stopKeys();
     drag = null;
     guide = null;
     setCamImmediate();
@@ -141,7 +141,7 @@
     var sv = saved[next.id] || {}, fr = r + (face === "down" ? -1 : 1);
     map = next; rival = sv.rival || null; secretFound = !!sv.secret; npcs = sv.npcs || (map.npcs || []).map(mkNpc);
     var ok = nearestWalkable(c, r); c = ok[0]; r = ok[1]; fr = r + (face === "down" ? -1 : 1);
-    baseImg = overlayImg = lowImg = null; baseFail = overlayFail = false; guide = null; keyDir = null;
+    baseImg = overlayImg = lowImg = null; baseFail = overlayFail = false; guide = null; stopKeys();
     player.col = c; player.row = r; player.px = tileX(c); player.py = tileY(r); player.step = null; player.path = []; player.facing = face || "up";
     if (!walkable(c, fr)) fr = r; if (follower) { follower.col = c; follower.row = fr; follower.px = tileX(c); follower.py = tileY(fr); follower.step = null; follower.facing = player.facing; }
     trail = [{ col: c, row: fr }, { col: c, row: r }]; setCamImmediate(); loadLayers(); showToast(map.enterLine || map.name);
@@ -174,6 +174,7 @@
     obj.step = null;
     return true;
   }
+  function stopKeys() { keyDir = null; held = []; }
   function updatePlayer(dt) {
     if (!player.step && !walkable(player.col, player.row)) unstick();
     if (player.step) {
@@ -191,7 +192,7 @@
       if (startStep(player, next.col - player.col, next.row - player.row)) player.path.shift();
       return;
     }
-    if (keyDir && repeatWait <= 0) {
+    if (keyDir && repeatWait <= 0 && !(window.GangsiNav && window.GangsiNav.open())) { // 창이 뜨면 누르고 있어도 멈춤
       startStep(player, VEC[keyDir][0], VEC[keyDir][1]);
       repeatWait = REPEAT_SEC;
     }
@@ -650,16 +651,17 @@
       var d = (KEYMAP[e.key] || KEYMAP[e.code]);
       if (!d) return;
       e.preventDefault();
-      // 짧은 탭도 놓치지 않게 프레임을 기다리지 않고 즉시 한 칸 시도
-      if (!e.repeat) nudge(d);
-      keyDir = d;
-      repeatWait = REPEAT_SEC;
+      if (held.indexOf(d) < 0) held.unshift(d); // 누르고 있는 방향들 (나중에 누른 것이 앞)
+      keyDir = held[0];
+      if (e.repeat) return; // 누르고 있는 동안 계속 들어오는 신호: 걸음 간격을 되돌리지 않게
+      repeatWait = player.step ? 0 : REPEAT_SEC;
+      nudge(d); // 짧은 탭도 놓치지 않게 즉시 한 칸
     });
     window.addEventListener("keyup", function (e) {
       var d = (KEYMAP[e.key] || KEYMAP[e.code]);
-      if (d && keyDir === d) keyDir = null;
+      if (d) { held = held.filter(function (h) { return h !== d; }); keyDir = held[0] || null; }
     });
-    window.addEventListener("blur", function () { keyDir = null; });
+    window.addEventListener("blur", function () { stopKeys(); });
   }
 
   function rivalBeaten() { try { return window.localStorage.getItem("gangsi_rival_cleared") === "1"; } catch (e) { return false; } } // 한 번 이긴 백도사는 다시 도전 안 함
@@ -672,7 +674,7 @@
       el.ui.classList.toggle("hidden", !visible);
       if (visible) setCamImmediate();
       else { closeDialog(); hideToast(); }
-      keyDir = null;
+      stopKeys();
       drag = null;
     },
     finishRival: finishRival, clearRival: function () { if (rival) { rival.cleared = true; rival.alert = false; } },

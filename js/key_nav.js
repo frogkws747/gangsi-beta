@@ -45,6 +45,7 @@
   }
   function press(sel) { var b = document.querySelector(sel); if (vis(b)) { b.click(); return true; } return false; }
 
+  window.GangsiNav = { open: function () { var t = top(); return !!t && !t.o.walk; } }; // 걸음을 막는 창이 떠 있나 (map_renderer.js)
   window.addEventListener("keydown", function (e) {
     root.classList.add("has-keys");
     if (!e.isTrusted || e.ctrlKey || e.metaKey || e.altKey) return; // 게임패드가 흉내 낸 글쇠는 그대로 지나감

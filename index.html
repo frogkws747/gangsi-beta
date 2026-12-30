@@ -17,12 +17,12 @@
   <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
   <link rel="stylesheet" href="./css/ui_fit.css?v=3" />
   <script src="./js/ui_fit.js?v=1"></script>
-  <script src="./js/key_nav.js?v=1"></script>
+  <script src="./js/key_nav.js?v=2"></script>
   <script src="./js/test_mode.js?v=3"></script>
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침 (폰 브라우저가 옛 화면을 붙잡는 문제)
     (function () {
-      var BUILD = "2026-12-30c";
+      var BUILD = "2026-12-30d";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -222,7 +222,7 @@
   <script src="./js/engine/stage_renderer.js?v=11" defer></script>
   <script src="./js/engine/map_path.js?v=1" defer></script>
   <script src="./js/engine/map_loading.js?v=1" defer></script>
-  <script src="./js/engine/map_renderer.js?v=28" defer></script>
+  <script src="./js/engine/map_renderer.js?v=29" defer></script>
   <script src="./js/data/spirits.js?v=13" defer></script>
   <script src="./js/engine/mimi_pet.js?v=12" defer></script>
   <script src="./js/engine/map_depth.js?v=5" defer></script>
