@@ -23,13 +23,15 @@
     var R = X.RUSH, r = W.rush; if (W.phase > 2) { W.rush = null; return; }
     if (!r) {
       if (W.t < W.rushAt) return; W.rushAt += R.every;
-      W.rush = { k: 0, at: Math.ceil((b + 4) / 4) * 4, beat: Math.floor(b), kind: Math.floor(Math.random() * 3) }; W.rushes++;
+      W.rush = { k: 0, at: Math.ceil((b + 4) / 4) * 4, beat: Math.floor(b), b: b, kind: Math.floor(Math.random() * 3) }; W.rushes++;
       H.sfx.rush(); H.fx.frame("line", W.st.c); H.fx.shake(8); H.buzz([40, 60, 40]); if (H.banner) H.banner("사념체 떼거지가 몰려온다!", "#ff7a5a"); return;
     }
-    if (Math.floor(b) !== r.beat) { r.beat = Math.floor(b); H.sfx.drum(r.beat % 2 === 0); if (r.k < 1) H.fx.shake(4); }
+    r.b = b; if (Math.floor(b) !== r.beat) { r.beat = Math.floor(b); H.sfx.drum(r.beat % 2 === 0); if (r.k < 1) H.fx.shake(4); }
     if (b < r.at) return;
     wave(r.kind + r.k, Math.round(W.st.rush / R.waves)); r.k++; r.at += 2; H.fx.shake(9); H.fx.punch(0.03);
     if (r.k >= R.waves) W.rush = null;
   }
-  H.rush = { reset: function (w) { W = w; W.rush = null; W.rushAt = X.RUSH.every; W.rushes = 0; }, step: step, on: function () { return !!(W.rush && W.rush.k); } };
+  H.rush = { reset: function (w) { W = w; W.rush = null; W.rushAt = X.RUSH.every; W.rushes = 0; }, step: step,
+    song: function (b) { var r = W.rush; if (r) { r.at = Math.ceil((b + Math.max(0, r.at - r.b)) / 2) * 2; r.b = b; r.beat = Math.floor(b); } }, // 노래가 바뀌면 남은 박만큼 이어서
+    on: function () { return !!(W.rush && W.rush.k); } };
 })();

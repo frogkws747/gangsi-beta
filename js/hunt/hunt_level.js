@@ -37,6 +37,7 @@
   function tough(n) { for (var i = 1; i < TOUGH.length - 1 && TOUGH[i][0] < n; i++); var a = TOUGH[i - 1], b = TOUGH[i]; return a[1] + (b[1] - a[1]) * (n - a[0]) / (b[0] - a[0]); }
   // 21단부터 덧붙이는 난이도 [단, 체력 배, 공격 배] (20단까지는 1배). 처음부터 키운 사람으로 돌려 맞춘 값: 60 · 150 · 400단이 벽, 그 사이는 가끔 파밍이 필요할 만큼. 앞 단보다 약해지는 단이 없어야 함
   var WALL = [[20, 1, 1], [21, 1.12, 1.25], [30, 1.12, 1.3], [45, 1.12, 1.32], [59, 1.15, 1.35], [60, 1.3, 1.5], [61, 1.15, 1.46], [80, 1.25, 1.55], [110, 1.3, 1.6], [149, 1.35, 1.6], [150, 1.6, 1.8], [151, 1.4, 1.75], [165, 1.4, 1.65], [300, 1.4, 1.6], [399, 1.25, 1.45], [400, 1.3, 1.45], [401, 1.18, 1.42], [418, 1.18, 1.42], [560, 1.18, 1.36], [1000, 1.2, 1.35], [2000, 1.2, 1.35]];
+  function held(n) { return n < 2 ? 1.1 : 1.2 + 0.1 * Math.max(0, Math.min(1, (n - 150) / 250)); } // 꾹 누르기와 주인 강시 레벨만큼 세진 만큼 원귀 체력을 더함 (전과 같은 난이도가 되게 모의로 맞춘 값)
   function wall(n, c) { for (var i = 1; i < WALL.length - 1 && WALL[i][0] < n; i++); var a = WALL[i - 1], b = WALL[i]; return a[c] + (b[c] - a[c]) * Math.max(0, n - a[0]) / (b[0] - a[0]); }
   function base(n) { return [19 + n, 99 + n]; }                                 // 다시 깬 판의 [명성, 환영내단]
   function first(n) { var m = n % 10 ? 2 : 5, b = base(n); return [b[0] * m, b[1] * m]; } // 처음 깬 판
@@ -117,7 +118,7 @@
     },
     stage: function (n) {
       // d = 0→1 로 차츰 (250단쯤 63%) · e = 처음 60단 동안 동료가 자라는 만큼 · syn = 동료 시너지를 갖춘 만큼 · m = 그 단의 장비를 다 모은 사람 → hp 는 그 사람의 공격과 치명타를, hurt 는 체력과 방어를 따라감
-      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, X2 = H.rules.LONGER, hp = hd * tough(n) * wall(n, 1) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
+      var g = n - 1, d = 1 - Math.exp(-g / 250), e = Math.min(1, g / 60), m = H.level.ready(n), hd = hard(n), syn = 1 + 0.3 * Math.min(1, g / 30), HD = H.rules.HORDE, X2 = H.rules.LONGER, hp = hd * held(n) * tough(n) * wall(n, 1) * syn * m.atk * (1 + m.crit * m.cd) * (1 + 0.8 * e), tr = {}, i;
       for (i = tier(n); i > 0; i--) if (TIERS[i].key) tr[TIERS[i].key] = true;
       return {
         n: n, tier: tier(n), tr: tr, c: TIERS[tier(n)].c,

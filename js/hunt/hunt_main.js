@@ -19,7 +19,7 @@
   function foeAt(n) { return one || POOL[(n - 1) % POOL.length]; }
 
   // 노래: 연 곡만. 고르지 않았으면 단마다 돌아가며, 그 원귀의 곡을 얻었으면 둘째 곡으로
-  var SONGS = B.TRACKS.filter(function (t) { return t.song && S.SONGS[t.song] && (!t.locked || R.allSongs() || (t.needReward && R.has(t.needReward))); }).map(function (t) { return t.song; });
+  var SONGS = B.TRACKS.filter(function (t) { return t.song && S.SONGS[t.song] && (!t.locked || R.allSongs() || (t.needReward && R.has(t.needReward))); }).map(function (t) { return t.song; }); H.songs = SONGS;
   function two() {
     var s = (data.songs || []).filter(function (x) { return SONGS.indexOf(x) >= 0; }); if (s.length === 2 && s[0] !== s[1]) return s;
     var f = foeAt(lv), b = f.song && R.has("pet_" + f.id) && SONGS.indexOf(f.song) >= 0 ? f.song : SONGS[lv % SONGS.length], a = SONGS[(lv - 1) % SONGS.length];
@@ -52,7 +52,7 @@
     var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv), pn = V.pets(lv), plv = party.length ? Math.floor(party.reduce(function (a, id) { return a + window.GangsiGrowth.lv(id); }, 0) / party.length * 10) / 10 : 0; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강" + "<br />" : "") + (pn[0] ? (party.length >= pn[0] && plv >= pn[1] ? "✅" : "❌") + " 동료 " + party.length + "마리" + (pn[1] > 1 ? " 평균 Lv." + plv : "") + " / 필요 " + pn[0] + "마리" + (pn[1] > 1 ? " Lv." + pn[1] : "") + "<br />" : "") + (function (z) { var c = H.gear.canForge(z), t = (c ? ["명성 " + V.num(z.pt)] : []).concat(z.nd >= V.DAN ? ["내단 " + V.num(z.nd)] : []); return t.length ? "❌ 안 씀: " + t.join(" · ") : "✅ 재화 다 씀"; })(V.load()) + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
     $("song-pick").innerHTML = ""; $("pet-pick").innerHTML = "";
     s.forEach(function (id, i) {
-      var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + "</small>♪ " + S.SONGS[id].title;
+      var b = document.createElement("button"); b.innerHTML = "<small>" + (i ? "둘째 곡 · 본체" : "첫 곡 · 사념체") + " · " + H.song.tempo(id).name + "</small>♪ " + S.SONGS[id].title;
       b.onclick = function () { var k = SONGS.indexOf(id); do { k = (k + 1) % SONGS.length; } while (SONGS[k] === s[1 - i]); s[i] = SONGS[k]; data = V.load(); data.songs = s; V.save(data); lobby(); music(); };
       $("song-pick").appendChild(b);
     });
@@ -136,7 +136,7 @@
   function sheet(kind) {
     var h = "", k;
     function rec(a, b, c) { return '<div class="ht-rec">' + a + " → <b>" + b + "</b><small>" + c + "</small></div>"; }
-    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성<br />손을 떼면 닿았던 적 모두에게 다단히트! 오래 튕길수록 여러 번 때려요</small></div><div class="ht-rec"><b>떼거지</b> 본체가 나오기 전까지 30초마다 사념체가 떼로 몰려와요<small>뿔피리와 북소리가 들리면 준비하세요</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>스킬 고르기</b> 깨달음은 쌓이기만 하고 싸움은 안 멈춰요. 왼쪽 위 <b>「스킬」 표시</b>를 누르면 멈추고 골라요<small>컴퓨터: Q 로 열고 닫기 · 1 · 2 · 3 으로 고르기 · 나중에 골라도 사라지지 않아요</small></div><div class="ht-rec"><b>카드</b> 공격 스킬 5개와 패시브 5개를 골라 키워요. 공격 10단계 + 짝 패시브 = <b>진화!</b><small>카드마다 힘 · 넓이 · 개수 · 빠르기 가운데 오르는 것이 달라요. 레어 · 유니크 · 전설일수록 크게 오르고 단계도 더 올라요. 5개가 차면 그 5개만 나와요</small></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
+    if (kind === "how") h = '<div class="ht-rec"><b>왼쪽</b> 끌어서 움직이기<small>컴퓨터: WASD · 방향키</small></div><div class="ht-rec"><b>오른쪽 혼구슬</b> 고리가 버튼에 닿는 박자에 톡!<small>컴퓨터: 스페이스 · 정확할수록 세요</small></div><div class="ht-rec"><b>빨강 · 금색 구슬</b> 박자에 누른 채 있으면 적 사이를 튕겨 다녀요<small>빨강은 불, 금색은 번개 속성<br />손을 떼면 닿았던 적 모두에게 다단히트! 오래 튕길수록 여러 번 때려요<br />튕긴 한 대, 터진 한 대가 모두 박자 한 번으로 쳐져서 「3박마다」 같은 스킬도 그만큼 다 나가요</small></div><div class="ht-rec"><b>앨범 바꾸기</b> 위쪽 <b>LP</b>를 누르면 싸우는 도중에도 노래가 바뀌어요<small>컴퓨터: E · 누를 때마다 다음 앨범<br />느린 곡: 한 방이 세고 스킬이 넓어요. 주인 강시가 렙업할 때마다 범위와 범위 피해가 커져요<br />빠른 곡: 부적이 맞은 자리에 다단히트(연타). 주인 강시가 렙업할 때마다 세지고, 3레벨마다 한 번 더 때려요</small></div><div class="ht-rec"><b>떼거지</b> 본체가 나오기 전까지 30초마다 사념체가 떼로 몰려와요<small>뿔피리와 북소리가 들리면 준비하세요</small></div><div class="ht-rec"><b>무아지경</b> PERFECT 를 이어 가면 공격이 40%까지 세지고 덜 아파요<small>20번 이으면 가득 · GREAT 는 반으로 줄고, GOOD · MISS 는 풀려요</small></div><div class="ht-rec"><b>부하 원귀</b> 대장마다 근거리 · 원거리 · 방해하는 하급 원귀가 섞여 나와요<small>붉은 길과 동그라미가 보이면 피하세요</small></div><div class="ht-rec"><b>스킬 고르기</b> 깨달음은 쌓이기만 하고 싸움은 안 멈춰요. 왼쪽 위 <b>「스킬」 표시</b>를 누르면 멈추고 골라요<small>컴퓨터: Q 로 열고 닫기 · 1 · 2 · 3 으로 고르기 · 나중에 골라도 사라지지 않아요</small></div><div class="ht-rec"><b>카드</b> 공격 스킬 5개와 패시브 5개를 골라 키워요. 공격 10단계 + 짝 패시브 = <b>진화!</b><small>카드마다 힘 · 넓이 · 개수 · 빠르기 가운데 오르는 것이 달라요. 레어 · 유니크 · 전설일수록 크게 오르고 단계도 더 올라요. 5개가 차면 그 5개만 나와요</small></div><div class="ht-rec"><b>한 판 = 두 곡</b> 첫 곡에 작은 · 큰 사념체, 둘째 곡에 본체<small>싸우다 노래를 바꿨으면 본체가 나와도 그 노래 그대로예요. 깰 때마다 명성과 환영내단을 받아요. 명성으로 무기와 방어구를 강화하고, 환영내단으로 능력치를 올려요. 처음 깬 단은 정수도 얻어요. 앨범에서 노래를 좋은 등급으로 깨 두면 둘 다 더 받아요</small></div><div class="ht-rec"><b>장비</b> 원귀를 잡으면 가끔 떨어져요. 다가가면 주워요<small>똑같은 것 5개를 합성하면 확률로 승격해요. 5단계 다음은 다음 등급이에요. 장비를 누르면 이름과 효과를 모두 볼 수 있어요. 이번에 주운 것은 판이 끝나야 내 것이 돼요. 지거나 도중에 나가면 5개마다 3개를 반납해요 (좋은 것부터 남아요). 다음 단이 어려우면 단 숫자를 눌러 이전 단에서 파밍해 보세요</small></div>';
     else if (kind === "pick") h = picks();
     else if (kind === "stat") h = stats();
     else if (kind === "gear") h = H.gear.sheet();
@@ -165,7 +165,7 @@
     if (mid > 21 && fi < 3) { before = mid; fi++; H.draw.quality(FINE[fi]); }
   }
   H.state = "lobby";
-  function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); if (id) H.pick.hide(); }
+  function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); if (id) { H.pick.hide(); H.song.hide(); } }
   function begin(gate) { // gate = 준비 화면에서 시작: 이계의 문 연출부터
     if (busy) return; busy = true; H.gear.settle(false); // 멈춤 화면에서 처음부터 다시 = 진 것
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
@@ -173,10 +173,10 @@
     cfg.first = V.load().best < 1; // 첫 안내 (hunt_guide.js)
     if (TEST && lv > data.best + 1) cfg.me = V.ready(lv); // 시험으로 건너뛴 단은 필요한 장비와 점수를 다 갖춘 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
-    (H.music.ready() ? Promise.resolve() : loading || music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
+    (H.music.ready() ? Promise.resolve() : music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
       var fight = function () {
-      H.input.clear(); H.world.start(cfg); H.music.start(); last = 0; H.state = "play"; screen("");
+      H.input.clear(); H.song.reset(); H.music.start(); H.world.start(cfg); last = 0; H.state = "play"; screen("");
       var t = V.TIERS[st.tier]; H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
       };
       if (show) { H.state = "gate"; H.music.second(); last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
@@ -218,7 +218,7 @@
     // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로
     if (L.audio.getContext().state !== "running") { mute += dt; L.audio.getContext().resume(); if (mute > 1.2) { mute = 0; pause(); return; } } else mute = 0;
     H.world.step(H.fx.time(dt)); H.draw.frame(H.W, dt);
-    H.pick.chip();
+    H.pick.chip(); H.song.show();
     if (H.W.over && H.W.endT > (H.W.over === "lose" ? 2.2 : 2) && H.state === "play") finish();
   }
   function toLobby() { H.state = "lobby"; screen("start-screen"); lobby(); music(); }

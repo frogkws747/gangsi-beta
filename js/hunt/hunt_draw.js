@@ -220,7 +220,6 @@
       bar(x, y + 22 * K, bw, 13 * K, hp / mx, foe.color);
     }
     for (i = 0; i < 3; i++) { g.beginPath(); g.arc(w / 2 + (i - 1) * 18 * K, y + 44 * K, 4.5 * K, 0, TAU); g.fillStyle = i < W.phase ? foe.color : "rgba(255,255,255,0.25)"; g.fill(); }
-    text("♪ " + H.music.title, w / 2, y + 62 * K, 11 * K, "#cfc3dc");
     text(W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv, 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
     var own = H.arts.list(), at = [0, 0]; own.forEach(function (q) { // 가진 술법(윗줄) · 수행(아랫줄)
       var row = q[4] ? 0 : 1, col = at[row]++, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
@@ -254,7 +253,7 @@
     g.globalCompositeOperation = "lighter"; g.fillStyle = "rgba(" + c + ",0.16)"; g.fillRect(o.x - r, o.y - r, r * 2, r * 2); g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(o.x - r * 0.25, o.y - r * 0.66, r * 0.42, r * 0.17, -0.35, 0, TAU); g.fill();
     g.restore();
     g.strokeStyle = "rgb(" + c + ")"; g.lineWidth = 4 * K; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.stroke();
-    if (W.chain) { var left = Math.max(0, (W.chain.end - b) / (k.hold + 2 * H.world.level("chain"))); g.strokeStyle = "#fff"; g.lineWidth = 7 * K; g.beginPath(); g.arc(o.x, o.y, r + 7 * K, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke(); }
+    if (W.chain) { var left = Math.max(0, (W.chain.end - H.music.beat()) / (k.hold + 2 * H.world.level("chain"))); g.strokeStyle = "#fff"; g.lineWidth = 7 * K; g.beginPath(); g.arc(o.x, o.y, r + 7 * K, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke(); }
     if (hot) text(W.chain ? "꾹~ " + W.chain.n : "꾹 눌러!", o.x, o.y - o.r * 1.42, 19 * K, "rgb(" + c + ")");
     g.lineCap = "round"; orbSp.forEach(function (p) { var q = 1 - p.t / p.max, d = o.r * (0.9 + (1 - q * q) * p.d), e = d + o.r * 0.34 * q; g.strokeStyle = "rgba(" + p.c + "," + q + ")"; g.lineWidth = p.w * K * q + 0.5; g.beginPath(); g.moveTo(o.x + Math.cos(p.a) * d, o.y + Math.sin(p.a) * d); g.lineTo(o.x + Math.cos(p.a) * e, o.y + Math.sin(p.a) * e); g.stroke(); });
     if (orbPop > 0.75) { g.globalAlpha = (orbPop - 0.75) * 3; g.fillStyle = "#fff"; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.fill(); g.globalAlpha = 1; }

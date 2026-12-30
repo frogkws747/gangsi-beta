@@ -58,14 +58,14 @@
     }
     if ((S = stat("wind")).L && due("wind", S, 4)) { // 회오리: 가까운 적 쪽으로, 여러 개면 부채꼴로
       F = near(400); t = 1 + S.num + (S.evo ? 2 : 0); a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
-      for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: S.evo ? 3.2 : 2.3, hit: 0, k: (S.evo ? 0.5 : 0.42) * S.dmg }); }
+      for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: S.evo ? 3.2 : 2.3, hit: 0, k: (S.evo ? 0.5 : 0.42) * S.dmg * (W.soft || 1) }); }
     }
     if ((S = stat("bell")).L && due("bell", S, S.evo ? 4 : 8)) {
       R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7, evo: S.evo }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
       F.forEach(function (o) { if (!o.boss) { o.vx *= 3; o.vy *= 3; o.stun = Math.max(o.stun || 0, 0.5); } });
       if (S.evo) W.bad = W.bad.filter(function (b) { return Math.hypot(b.x - W.x, b.y - W.y) > R; });
     }
-    if ((S = stat("seal")).L && !S.evo && due("seal", S, 8)) { F = near(260); f = F[0] || W; Z.push({ x: f.x, y: f.y, r: 84 * S.size, t: 0, max: 4, hit: 0, k: 0.6 * S.dmg }); if (Z.length > 3) Z.shift(); H.sfx.art("seal"); }
+    if ((S = stat("seal")).L && !S.evo && due("seal", S, 8)) { F = near(260); f = F[0] || W; Z.push({ x: f.x, y: f.y, r: 84 * S.size, t: 0, max: 4, hit: 0, k: 0.6 * S.dmg * (W.soft || 1) }); if (Z.length > 3) Z.shift(); H.sfx.art("seal"); }
   }
 
   function step(dt) {

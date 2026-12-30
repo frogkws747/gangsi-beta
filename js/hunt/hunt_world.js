@@ -19,7 +19,7 @@
       orb: null, chain: null, since: 0, pressed: -9, who: 0, spawnT: 0.6, bosses: [], phase: 1, left: st.kill[0], over: "", endT: 0, judge: null,
       due: 0, hand: null, lead: -1e9 // due = 아직 안 고른 깨달음 수 · hand = 뽑아 둔 카드 세 장 (hunt_pick.js) · lead = 이 박까지는 음악만 (멈췄다 이을 때)
     };
-    H.fx.reset(); H.arts.reset(W); H.minion.reset(W); H.multi.reset(W); H.rush.reset(W); W.txt = 0;
+    W.tempo = H.song.tempo(); W.echo = []; H.fx.reset(); H.arts.reset(W); H.minion.reset(W); H.multi.reset(W); H.rush.reset(W); W.txt = 0;
     W.atk = cfg.party.length ? cfg.party.reduce(function (s, p) { return s + p.atk; }, 0) / cfg.party.length : 4; // 술법의 세기 = 동료 평균
     cfg.party.forEach(function (p, i) { W.pets.push({ p: p, x: -20 - i * 16, y: 12, face: "right", hop: 0 }); });
     nextOrb();
@@ -35,7 +35,8 @@
     W.orb = { id: id, pet: W.pets[W.who] || null, born: 0 };
   }
   function flow() { return Math.min(1, W.flow / X.FLOW); }
-  function power(pet) { return (H.minion.has("weak") ? 0.7 : 1) * (1 + X.FLOW_ATK * flow()) * W.syn.all * X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
+  function pace() { return X.PACE ? Math.pow(H.music.bl / X.PACE, X.LIFT) : 1; } // 느린 곡일수록 한 방이 세게
+  function power(pet) { return (W.soft || 1) * (H.minion.has("weak") ? 0.7 : 1) * (1 + X.FLOW_ATK * flow()) * W.syn.all * X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
   function nearest(from, max, skip) {
     var b = null, bd = max;
     W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
@@ -59,7 +60,8 @@
     W.flow = !g || g.name === "GOOD" ? 0 : g.name === "GREAT" ? Math.floor(W.flow / 2) : W.flow + 1;
     if (!g) { W.combo = 0; W.n.MISS++; W.judge = { name: "MISS", c: "190,170,180", t: 0 }; H.sfx.miss(); return; }
     W.n[g.name]++; W.combo++; W.best = Math.max(W.best, W.combo); W.judge = { name: g.name, c: g.c, t: 0 };
-    var o = W.orb, k = X.ORBS[o.id], from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.stat(o.id);
+    var o = W.orb, k = X.ORBS[o.id]; W.soft = pace();
+    var from = o.pet || W, d = power(o.pet) * g.mul * (g.name === "PERFECT" ? (1 + 0.2 * lvOf("sense")) * W.cfg.me.beat : 1), AL = H.arts.stat(o.id);
     W.cast = 0.28;
     if (o.pet) { o.pet.hop = 1; var hl = g.name === "PERFECT" && o.pet.p.heal; if (hl && W.hp < W.max) { W.hp = Math.min(W.max, W.hp + hl); W.fx.push({ k: "text", x: W.x, y: W.y - 88, text: "+" + hl, c: "130,240,150", t: 0, max: 0.7, pop: 1 }); } }
     W.power = g.name === "PERFECT" ? 1.25 : g.name === "GREAT" ? 1 : 0.8; W.fresh = true; // fresh = 이번에 던진 부적의 첫 명중은 더 크게
@@ -68,7 +70,7 @@
     if (k.hold) { // 특수: 누르고 있는 동안 튕겨 다님
       W.chain = { id: o.id, c: k.c, x: from.x, y: from.y - 18, px: from.x, py: from.y - 18, tx: from.x, ty: from.y - 18, k: 1, dmg: d * k.dmg, now: b, end: b + k.hold + 2 * lvOf("chain"), half: Math.floor(b * 2), seen: [], all: [], path: [[from.x, from.y - 18, 0]], n: 0 };
       ki(k.c, [nearest(W, 420)].filter(Boolean), true); H.sfx.chainOn(o.id === "gold"); H.fx.frame("heavy", k.c); H.fx.stop(0.1); H.fx.punch(0.07); H.fx.shake(9); if (o.pet || !H.px.on) H.fx.burst(from.x, from.y - 30, k.c, 1.9); H.buzz([25, 20, 40]);
-      return;
+      W.soft = 1; return;
     }
     var t = nearest(from, 420), a = t ? Math.atan2(t.y - (t.h || 30) * 0.4 - from.y + 18, t.x - from.x) : W.face === "left" ? Math.PI : W.face === "right" ? 0 : W.face === "up" ? -Math.PI / 2 : Math.PI / 2, j;
     ki(k.c, o.pet ? [nearest(W, 420) || t].filter(Boolean) : t ? [t] : []); if (o.pet) H.fx.burst(from.x + Math.cos(a) * 24, from.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); else if (!H.px.on) H.fx.burst(W.x + Math.cos(a) * 24, W.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); // 도트 이단은 손 앞에 파란 기 (hunt_pxki.js)
@@ -77,7 +79,7 @@
     if (o.id === "blue") { if (AL.evo) for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.24, d * 2, { pierce: 99, c: "255,225,130", r: 30 * AL.size, max: 1.5 }); else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
     else if (o.id === "green") { n = (AL.evo ? 8 : 3) + AL.num; for (j = 0; j < n; j++) shoot(from, AL.evo ? a + j / n * TAU : a + (j - (n - 1) / 2) * 0.27, d * (AL.evo ? 1.05 : 0.85), AL.evo ? { c: "170,255,140", r: 13 * AL.size, boom: 52 * AL.size, max: 0.8 } : { c: k.c, r: 11 * AL.size }); }
     else { n = (AL.evo ? 7 : 2) + AL.num; for (j = 0; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.8, d * (AL.evo ? 0.9 : 1), AL.evo ? { home: 1, pierce: 2, max: 2.6, c: "225,150,255", r: 13 * AL.size } : { home: 1, max: 1.5, c: k.c, r: 11 * AL.size }); }
-    H.arts.beat(g.name === "PERFECT");
+    H.arts.beat(g.name === "PERFECT"); W.soft = 1;
     nextOrb();
   };
   H.release = function () { if (W && W.chain) endChain(); };
@@ -87,6 +89,7 @@
     if (c.n) { H.fx.burst(c.x, c.y, c.c, 1.7); H.multi.start(c); } // 닿았던 적에게 다단히트 (hunt_multi.js)
     nextOrb();
   }
+  function skill() { W.soft = pace() * X.HOLD.art; H.arts.beat(true); W.soft = 1; } // 꾹 누르기 가운데 한 대 = 박자를 맞힌 한 번
   // 반 박마다 다음 적에게로: 방금 맞은 적은 빼고 가장 가까운 적. 하나뿐이면 이단에게 돌아왔다 다시
   function stepChain(b, dt) {
     var c = W.chain, h = Math.floor(b * 2); c.now = b;
@@ -96,6 +99,7 @@
       var t = nearest(c, 300, H.multi.skip(c)) || nearest(c, 300, c.seen.slice(-3)) || nearest(c, 300, c.seen.slice(-1)), home = !t || Math.hypot(t.x - W.x, t.y - W.y) > 460;
       c.px = c.x; c.py = c.y; c.k = 0; c.to = home ? null : t;
       if (home) { c.tx = W.x; c.ty = W.y - 30; c.seen = []; } else c.seen.push(t);
+      if (W.foes.length && (X.HOLD.all || h % 2 === 0)) skill(); // 튕길 때마다 한 번으로 세어, n번마다 나가는 스킬이 그 수만큼 나감
     }
     if (c.k < 1) {
       if (c.to) { c.tx = c.to.x; c.ty = c.to.y - c.to.h * 0.45; }
@@ -104,8 +108,7 @@
       var pl = c.path[c.path.length - 1]; if (!pl || c.k >= 1 || Math.hypot(c.x - pl[0], c.y - pl[1]) > 14) c.path.push([c.x, c.y, W.t]);
       if (c.k >= 1 && c.to) {
         c.n++; W.combo++; W.best = Math.max(W.best, W.combo);
-        ki(c.c, [c.to], false, true); H.multi.bind(c, c.to); c.to.stop = 0.08; hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
-        if (h % 2 === 0) H.arts.beat(true); // 튕기는 동안에도 박자마다 술법이 나감
+        ki(c.c, [c.to], false, true); H.multi.bind(c, c.to); c.to.stop = 0.08; hurt(c.to, c.dmg, c.c, c.x - c.px, c.y - c.py); echo(c.to, c.dmg, c.c); splash(c.x, c.y, c.dmg, c.to, c.c); H.arts.mark(c.to, X.ORBS[c.id].el, c.dmg);
         var gold = c.id === "gold", ca = Math.atan2(c.y - c.py, c.x - c.px);
         H.sfx.chain(c.n, gold); H.fx.kick(Math.cos(ca), Math.sin(ca), gold ? 13 : 10); H.fx.punch(gold ? 0.05 : 0.035); H.fx.shake(gold ? 7 : 5); H.fx.frame("line", c.c); H.fx.burst(c.x, c.y, c.c, gold ? 1.7 : 1.35, ca); H.buzz(gold ? 22 : 16);
       }
@@ -114,16 +117,16 @@
   }
 
   // ---------- 피해 ----------
-  // soft = 술법 · 반응의 피해 (멈칫 없이 가볍게) · "dot" = 타는 피해 · "multi" "end" = 누르기 마무리 (불꽃과 소리는 hunt_multi.js 가)
+  // soft = 술법 · 반응의 피해 (멈칫 없이 가볍게) · "dot" = 타는 피해 · "multi" "end" = 누르기 마무리 (불꽃과 소리는 hunt_multi.js 가) · "echo" = 빠른 곡의 다단히트
   function hurt(f, d, c, kx, ky, soft) {
     if (f.dead || W.over) return;
     var crit = soft !== "dot" && Math.random() < W.cfg.me.crit; if (crit) d *= 1 + W.cfg.me.cd; // 치명타
-    f.hp -= d; f.flash = soft === "dot" || soft === "multi" ? 0.05 : 0.12; W.dmg += d;
+    f.hp -= d; f.flash = soft === "dot" || soft === "multi" || soft === "echo" ? 0.05 : 0.12; W.dmg += d;
     // 밀려남: 한 번에 옮기지 않고 확 밀렸다 서서히 멈춤. 밀리는 동안은 못 다가옴
     var m = Math.hypot(kx, ky) || 1, kb = (f.boss ? 25 : f.kind === "big" ? 120 : 235) * (soft === "end" ? 1.5 : soft === "multi" ? 0 : soft ? 0.45 : 1), ux = kx / m, uy = ky / m;
-    if (soft !== "dot") { f.vx = ux * kb; f.vy = uy * kb; if (!f.boss) f.stun = Math.max(f.stun || 0, 0.1); }
+    if (soft !== "dot" && soft !== "echo") { f.vx = ux * kb; f.vy = uy * kb; if (!f.boss) f.stun = Math.max(f.stun || 0, 0.1); }
     if (soft === "end" || soft === "multi") { if (soft === "end" && !f.boss) f.stun = 0.5; }
-    else if (soft) { if (soft !== "dot") { H.fx.burst(f.x, f.y - f.h * 0.45, c, 0.5); H.sfx.hit(0.5); } }
+    else if (soft) { if (soft !== "dot" && soft !== "echo") { H.fx.burst(f.x, f.y - f.h * 0.45, c, 0.5); H.sfx.hit(0.5); } }
     else if (!W.chain) { // 부적 명중 (튕기기는 stepChain 이 따로 더 크게)
       var pw = W.power || 1, one = W.fresh; W.fresh = false;
       H.fx.burst(f.x - ux * 6, f.y - f.h * 0.45, c, (one ? 1 : 0.7) * pw * (f.kind === "small" ? 0.85 : 1.15), Math.atan2(uy, ux)); H.sfx.hit((one ? 1.15 : 0.7) * pw);
@@ -134,8 +137,16 @@
     if (f.hp <= 0 && f.bind && !f.boss) { f.hp = 0.01; return; } // 부적이 붙은 적은 마무리까지 버팀
     if (f.hp <= 0) die(f, c, ux, uy);
   }
+  // 빠른 곡: 맞은 자리에 타 타 타 (노래 주인 강시의 레벨만큼 여러 번. 횟수로 세는 스킬에는 안 들어감)
+  function echo(f, d, c) { var m = W.tempo.multi; if (m && !f.dead && W.echo.length < X.TEMPO.multi.cap) W.echo.push({ f: f, d: d * m.k / m.n, c: c, n: m.n, at: W.t + X.TEMPO.multi.gap }); }
+  function stepEcho() {
+    W.echo = W.echo.filter(function (e) {
+      var f = e.f; if (f.dead || W.over) return false; if (W.t < e.at) return true;
+      e.at = W.t + X.TEMPO.multi.gap; var a = Math.random() * TAU; H.fx.burst(f.x + Math.cos(a) * f.r * 0.5, f.y - f.h * 0.45 + Math.sin(a) * f.r * 0.5, e.c, 0.45); H.sfx.hit(0.35); hurt(f, e.d, e.c, 0, 0, "echo"); return --e.n > 0;
+    });
+  }
   function splash(x, y, d, not, c, boom) {
-    var n = lvOf("burst"), R = Math.max(boom || 0, n ? 34 + n * 14 : 0); if (!R) return;
+    var n = lvOf("burst"), R = Math.max(boom || 0, n ? 34 + n * 14 : 0); if (!R) return; R *= W.tempo.wide; d *= W.tempo.area;
     W.fx.push({ k: "ring", x: x, y: y, r: R, c: c, t: 0, max: boom && H.px && H.px.on ? 0.42 : 0.25, boom: !!boom });
     W.foes.slice().forEach(function (f) { if (f !== not && !f.dead && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < R + f.r) hurt(f, d * (boom ? 0.6 : 0.4), c, f.x - x, f.y - y, true); });
   }
@@ -209,7 +220,7 @@
       b.x = W.x + (n > 1 ? (i ? 1 : -1) * 90 : 0); b.y = W.y - H.view.h * 0.4; b.cd = 2.2 + i * 1.3; b.act = ""; b.actT = 0;
     }
     if (H.banner) H.banner(foe.name + (n > 1 ? " 쌍혼!" : " 본체!"), foe.color);
-    H.music.next(); // 둘째 곡
+    H.music.next(); // 둘째 곡 (싸우다 내가 노래를 바꿨으면 그 노래 그대로)
   }
   function rest(f) { f.two = W.st.tr.twice && !f.two; f.cd = f.two ? 0.3 : W.st.cd; } // 업화: 기술을 이어서 한 번 더
   // 우두머리 기술 둘: 0 = 사방으로 퍼지는 원혼탄 · 1 = 붉은 길을 보여 준 뒤 돌진
@@ -296,7 +307,7 @@
       for (var j = 0; j < F.length; j++) {
         var f = F[j]; if (f.dead || s.hits.indexOf(f) >= 0) continue;
         if (Math.hypot(f.x - s.x, f.y - f.h * 0.42 - s.y) < Math.max(f.r, f.h * 0.42) + s.r) {
-          s.hits.push(f); hurt(f, s.dmg, s.c, s.vx, s.vy); splash(s.x, s.y, s.dmg, f, s.c, s.boom);
+          s.hits.push(f); hurt(f, s.dmg, s.c, s.vx, s.vy); echo(f, s.dmg, s.c); splash(s.x, s.y, s.dmg, f, s.c, s.boom);
           if (f.kind === "small" && s.thru-- > 0) continue; // 작은 것은 덤으로 꿰뚫고 지나감
           if (s.pierce-- <= 0) return false;
           if (W.over) return false;
@@ -306,7 +317,7 @@
     });
     H.arts.step(dt); H.minion.zones(dt);
     if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
-    if (W.chain) stepChain(b, dt); H.multi.step(b);
+    if (W.chain) stepChain(b, dt); H.multi.step(b); if (W.echo.length) stepEcho();
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8, !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });
     W.foes = W.foes.filter(function (f) { return !f.dead; });
     stepLoot(dt);
@@ -324,8 +335,8 @@
   }
   function ease(dt) { W.txt = 0; W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } if (p.num) W.txt++; return p.t < p.max; }); }
   // 곡이 바뀌면 박자를 새로 셈. 그리던 그림은 남은 박만큼 그대로 이어짐
-  H.onSong = function () { if (!W) return; W.pressed = 0; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; };
+  H.onSong = function () { if (!W) return; W.tempo = H.song.tempo(); W.pressed = 0; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; H.rush.song(H.music.beat()); };
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
-  H.world = { sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
+  H.world = { skill: skill, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
 })();

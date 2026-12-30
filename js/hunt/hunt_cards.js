@@ -14,7 +14,7 @@
   function ways() { return Object.keys(X.WAYS).filter(way).length; }
   function mod(id) { return W.mod[id] || (W.mod[id] = { dmg: 0, size: 0, num: 0, spd: 0 }); }
   // 지금 세기: L 단계 · evo 진화했나 · dmg · size · spd 는 곱하는 값 · num 은 더하는 수
-  function stat(id) { var m = mod(id); return { L: lv(id), evo: !!W.evo[id], dmg: 1 + m.dmg, size: (1 + m.size) * (1 + 0.03 * way("wide")), num: m.num, spd: 1 + m.spd }; }
+  function stat(id) { var m = mod(id); var T = W.tempo, A = H.rules.ARTS[id], orb = !A || A.orb; return { L: lv(id), evo: !!W.evo[id], dmg: (1 + m.dmg) * (orb ? 1 : T.area), size: (1 + m.size) * T.wide * (1 + 0.03 * way("wide")), num: m.num, spd: 1 + m.spd }; }
 
   function weigh(list) { var s = 0, r, i; list.forEach(function (c) { s += c[0]; }); r = Math.random() * s; for (i = 0; i < list.length - 1; i++) { r -= list[i][0]; if (r < 0) break; } return i; }
   function grade() { var k = way("luck"); return weigh(X.CARD.map(function (c) { return [c.w + c.luck * k]; })); }
