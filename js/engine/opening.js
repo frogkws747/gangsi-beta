@@ -1,11 +1,11 @@
 /**
- * 시작 이야기 (opening) — 원래 스토리 《이단 강시 사무소》 프롤로그 「파문과 대참사」 도트 컷신(60초). 표지를 처음 넘길 때 한 번만 나오고, 그다음부터는 바로 마을
- * - 그림 opening_scenes.js · 소리 opening_sfx.js · 그림표 opening_data.js · 같이 쓰는 도구 js/stage/ending_draw.js, ending_sfx.js
+ * 시작 이야기 (opening) — 원래 스토리 《이단 강시 사무소》 1부 「이단은 어쩌다 쫓겨났나」 도트 컷신(약 55초). 표지를 처음 넘길 때 한 번만 나오고, 그다음부터는 바로 마을
+ * - 장면 story_scenes.js · 소리 story_sfx.js · 그림표 story_data.js · 같이 쓰는 도구 js/stage/ending_draw.js, ending_sfx.js
  * - "건너뛰기" 를 누르면 바로 마을 (이때도 본 것으로 침). 그림을 못 불러오면 바로 마을로, 본 것으로 치지 않음
  * - 테스트 서버에서만: index.html?opening=1 → "본 기록" 을 지워서, 표지를 누르면 처음처럼 다시 나옴
  */
 (function () {
-  var E = window.GangsiEnding, M = window.Moshan, KEY = "gangsi_opening_v2";
+  var E = window.GangsiEnding, M = window.Moshan, KEY = "gangsi_opening_v3";
   if (!E || !E.draw) return;
   var box = null, playing = false, raf = 0, ac = null, z = 0, base = 0, last = 0;
 
