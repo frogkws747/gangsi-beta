@@ -4,7 +4,7 @@
  * - 그림: assets/pixel/*.webp · 자리표: hunt_pxdata.js
  */
 (function () {
-  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=3", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
+  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=4", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
   var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false };
 
