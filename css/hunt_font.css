@@ -1,6 +1,6 @@
 /* 명상수련(이계) 글씨는 전부 도트: 한글 · 숫자 = Galmuri11 (SIL OFL 1.1, assets/fonts/Galmuri-OFL.txt) · 그림 글자 = 직접 찍은 12×12 도트 (tools/dot_font.py) */
 @font-face { font-family: "HuntDot"; font-weight: 100 600; src: url(../assets/fonts/dot_regular.woff2?v=1) format("woff2"); font-display: swap; size-adjust: 96%; }
-@font-face { font-family: "HuntDot"; font-weight: 700 900; src: url(../assets/fonts/dot_bold.woff2?v=1) format("woff2"); font-display: swap; size-adjust: 96%; }
+@font-face { font-family: "HuntDot"; font-weight: 700 900; src: url(../assets/fonts/dot_bold.woff2?v=2) format("woff2"); font-display: swap; size-adjust: 96%; }
 @font-face { font-family: "HuntIcon"; src: url(../assets/fonts/dot_icon.woff2?v=1) format("woff2"); font-display: swap; }
 body.hunt, body.hunt *, body.hunt *::before, body.hunt *::after { font-family: "HuntIcon", "HuntDot", sans-serif !important; }
 /* 붓글씨 자리였던 큰 제목은 굵은 도트로 · 낱말 가운데에서 줄이 안 끊기게 */

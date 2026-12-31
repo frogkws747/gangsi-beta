@@ -29,7 +29,7 @@
     var g = grade(), B = a.mix.filter(function (m) { return X.MIX[m].v[g] && (!not || not.indexOf(id + m) < 0); }); if (!B.length) return null;
     var m = B[Math.floor(Math.random() * B.length)], v = X.MIX[m].v[g], up = Math.min(X.CARD[g].up, X.TOP - lv(id)), add = {}, d;
     if (m === "both") { add.dmg = v[0]; add.size = v[1]; d = "피해 +" + pct(v[0]) + " · " + a.size + " +" + pct(v[1]); }
-    else if (m === "num") { add.num = v; d = a.num.replace("#", v); }
+    else if (m === "num") { add.num = v; d = a.num.replace("#", v); if (X.MIX.num.dmg[g]) { add.dmg = X.MIX.num.dmg[g]; d += " · 피해 +" + pct(add.dmg); } }
     else { add[m] = v; d = (m === "dmg" ? "피해" : m === "size" ? a.size : "나가는 빠르기") + " +" + pct(v); }
     return { kind: "art", id: id, name: a.name + " · " + X.MIX[m].name, ic: a.ic, g: g, mix: m, up: up, add: add, desc: d, tag: X.CARD[g].name + " · " + lv(id) + " → " + (lv(id) + up) + "단계", hint: hint };
   }
