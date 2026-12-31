@@ -220,7 +220,6 @@
       b.x = W.x + (n > 1 ? (i ? 1 : -1) * 90 : 0); b.y = W.y - H.view.h * 0.4; b.cd = 2.2 + i * 1.3; b.act = ""; b.actT = 0;
     }
     if (H.banner) H.banner(foe.name + (n > 1 ? " 쌍혼!" : " 본체!"), foe.color);
-    H.music.next(); // 둘째 곡 (싸우다 내가 노래를 바꿨으면 그 노래 그대로)
   }
   function rest(f) { f.two = W.st.tr.twice && !f.two; f.cd = f.two ? 0.3 : W.st.cd; } // 업화: 기술을 이어서 한 번 더
   // 우두머리 기술 둘: 0 = 사방으로 퍼지는 원혼탄 · 1 = 붉은 길을 보여 준 뒤 돌진
@@ -335,7 +334,7 @@
   }
   function ease(dt) { W.txt = 0; W.fx = W.fx.filter(function (p) { p.t += dt; if (p.vx && p.k === "soul") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-dt * 6); p.vy *= Math.exp(-dt * 6); } if (p.k === "dot") { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 4; p.vy *= 1 - dt * 4; } if (p.num) W.txt++; return p.t < p.max; }); }
   // 곡이 바뀌면 박자를 새로 셈. 그리던 그림은 남은 박만큼 그대로 이어짐
-  H.onSong = function () { if (!W) return; W.tempo = H.song.tempo(); W.pressed = 0; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; H.rush.song(H.music.beat()); };
+  H.onSong = function (end) { if (!W) return; W.tempo = H.song.tempo(); W.pressed = 0; W.lead = -1e9; var c = W.chain, b; if (c) { b = H.music.beat(); c.end = b + Math.max(0, c.end - c.now); c.now = b; c.half = Math.floor(b * 2); } if (W.fin) W.fin.q = null; H.rush.song(H.music.beat()); if (end && H.banner && H.state === "play" && !W.over) H.banner("♪ " + H.music.title, W.tempo.slow ? "#9fe4ff" : "#ffd457", true); };
   // 결과 화면으로 넘어가기 전에: 이겼는데 아직 날아오는 중인 것까지 챙김
   function sweep() { if (W.over === "win") while (W.loot.length) take(W.loot.pop()); }
   H.world = { skill: skill, sweep: sweep, ouch: ouch, flow: flow, start: start, step: step, level: lvOf, power: power, hurt: hurt, put: put, ki: ki };
