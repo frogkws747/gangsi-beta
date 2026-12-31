@@ -81,6 +81,14 @@
       else if (el === "seal") { [440, 660, 990].forEach(function (f, i) { tone(o, "sine", f, 0, t + i * 0.05, 0.01, 0.13, 0.4); }); thump(o, t, 0.4, 80, 0.2); }
       else { hiss(o, t, 0.001, 0.5, 0.05, "highpass", 3000); tone(o, "sawtooth", 1900, 90, t, 0.001, 0.26, 0.1, true); }
     },
+    sword: function (k, i) { // 이기어검: 나타남 · 다 모임 · 날아감 · 벰 (나무 검이라 쇳소리 대신 딱 + 벼락)
+      var o = on(); if (!o) return; var t = o.c.currentTime;
+      if (k === "born") { hiss(o, t, 0.001, 0.8, 0.09, "highpass", 2600); tone(o, "sawtooth", 1500 + i * 150, 80, t, 0.001, 0.3, 0.14, true); thump(o, t, 0.9, 120 + i * 14, 0.18); tone(o, "triangle", PENTA[i * 2], 0, t + 0.03, 0.002, 0.24, 0.5); }
+      else if (k === "all") { H.music.duck(0.4, 0.35); S.heavy(); gong(o, t, 0.4, 147); [0, 2, 4, 7, 9].forEach(function (n, j) { tone(o, "triangle", PENTA[n], 0, t + 0.04 + j * 0.03, 0.003, 0.18, 0.7); }); hiss(o, t, 0.002, 0.7, 0.4, "bandpass", 3200, 300, 0.7, true); }
+      else if (full(o, 26) || rare("sw" + k, k === "go" ? 0.12 : 0.03)) return;
+      else if (k === "go") hiss(o, t, 0.03, 0.42, 0.1, "bandpass", 900, 4200, 1.3);
+      else { hiss(o, t, 0.001, 0.42, 0.045, "bandpass", 4200, 1100, 1); tone(o, "triangle", 620 + i * 70, 240, t, 0.001, 0.26, 0.05); }
+    },
     react: function (key) { // 속성 반응
       var o = on(); if (!o || full(o, 26) || rare("react", 0.12)) return; var t = o.c.currentTime; H.music.duck(0.72, 0.1); thump(o, t, 1.1, 140, 0.26);
       if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }

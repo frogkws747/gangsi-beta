@@ -22,7 +22,7 @@
 
   // ---------- 카드 만들기 ----------
   function pairOf(id) { for (var k in X.EVO) if (X.EVO[k].way === id) return k; }
-  function evoCard(id) { var a = X.ARTS[id], e = X.EVO[id]; return { kind: "evo", id: id, name: e.name, ic: a.ic, desc: e.desc, tag: "진화!", hint: a.name + " 10단계 + " + X.WAYS[e.way].name }; }
+  function evoCard(id) { var a = X.ARTS[id], e = X.EVO[id]; return { kind: "evo", id: id, name: e.name, ic: e.ic || a.ic, art: e.art, desc: e.desc, tag: "진화!", hint: a.name + " 10단계 + " + X.WAYS[e.way].name }; }
   function artCard(id, not) {
     var a = X.ARTS[id], e = X.EVO[id], hint = "진화: 10단계 + " + X.WAYS[e.way].name + (way(e.way) ? " ✓" : "") + " → " + e.name;
     if (!lv(id)) return { kind: "art", id: id, name: a.name, ic: a.ic, g: 0, fresh: true, up: 1, add: {}, desc: a.desc, tag: "새 공격 스킬", hint: hint };
@@ -75,7 +75,7 @@
   // 칸을 쓰는 것 [글자, 단계, 진화?, 이름, 공격이면 1, 키운 내용]
   function list() {
     var o = [], id, m, t;
-    for (id in X.ARTS) if (mine(id)) { m = mod(id); t = []; if (m.dmg) t.push("피해 +" + pct(m.dmg)); if (m.size) t.push("범위 +" + pct(m.size)); if (m.num) t.push("개수 +" + m.num); if (m.spd) t.push("빠르기 +" + pct(m.spd)); o.push([X.ARTS[id].ic, lv(id), !!W.evo[id], W.evo[id] ? X.EVO[id].name : X.ARTS[id].name, 1, t.join(" · ")]); }
+    for (id in X.ARTS) if (mine(id)) { m = mod(id); t = []; if (m.dmg) t.push("피해 +" + pct(m.dmg)); if (m.size) t.push("범위 +" + pct(m.size)); if (m.num) t.push("개수 +" + m.num); if (m.spd) t.push("빠르기 +" + pct(m.spd)); o.push([W.evo[id] && X.EVO[id].ic || X.ARTS[id].ic, lv(id), !!W.evo[id], W.evo[id] ? X.EVO[id].name : X.ARTS[id].name, 1, t.join(" · ")]); }
     for (id in X.WAYS) if (way(id)) o.push([X.WAYS[id].ic, way(id), false, X.WAYS[id].name, 0, X.WAYS[id].desc.replace("#", Math.round(X.WAYS[id].per * way(id) * 10) / 10)]);
     return o;
   }

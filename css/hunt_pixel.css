@@ -60,3 +60,7 @@ body.hunt .rs-btns .big-btn#btn-retry { aspect-ratio: auto; box-shadow: 0 -3px 0
 body.hunt { --nm-bg: #111 url(../assets/pixel/hunt_bg.webp?v=1) center / cover no-repeat; image-rendering: pixelated; } body.hunt .screen.rz { background-image: url(../assets/pixel/hunt_bg.webp?v=1); }
 body.hunt .pz, body.hunt #sheet-body, body.hunt .nm-frame { border-image-source: url(../assets/pixel/ui_frame.webp?v=1); }
 body.hunt .nm-title, body.hunt .pz h2, body.hunt .ht-cards h1 { background-image: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/pixel/res_title_dim.webp?v=1); }
+/* 완성 카드의 큰 그림 (이기어검의 검 다섯 자루): 점 하나 = 1px 그대로. 낮은 화면에서는 칼날만 카드 아래에서 솟은 것처럼 */
+body.hunt .ht-cardart { display: block; width: 260px; height: 104px; margin: 10px auto 2px; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
+@media (max-height: 800px) { body.hunt .ht-card.evo:has(.ht-cardart) { padding-bottom: 0; } body.hunt .ht-cardart { height: 56px; margin: 4px auto 0; } }
+@media (max-height: 620px) { body.hunt .ht-cardart { height: 38px; margin-top: 0; } }
