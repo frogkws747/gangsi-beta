@@ -3,7 +3,7 @@
  * - 원래 스토리 만화 컷의 인물을 도트 동작으로 옮긴 것. s_: 자막 · w_: 큰 글씨 · cd: 촛불
  * - 배경은 story_land / story_sq / story_port.webp (한 장에 여섯: 불 꺼진 마당 · 불 켜진 마당 · 굿판 / 산문 · 산길 · 방)
  */
-window.GangsiEnding = { src: "./assets/pixel/story.webp?v=4" }; // 그림 도구(js/stage/ending_draw.js)에 그림 주소와 자리표를 먼저 알려 줌
+window.GangsiEnding = { src: "./assets/pixel/story.webp?v=5" }; // 그림 도구(js/stage/ending_draw.js)에 그림 주소와 자리표를 먼저 알려 줌
 window.GangsiStoryData = {
   bg: {"land": [464, 262], "sq": [352, 372], "port": [240, 506]},
   sp: {
