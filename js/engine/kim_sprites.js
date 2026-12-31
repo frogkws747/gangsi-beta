@@ -3,6 +3,7 @@
  * 마을(map_renderer)과 예전 부적 모드(stage_renderer)가 쓴다.
  * 그림을 받는 중이면 아무것도 안 그리고(발밑 그림자만), 받기에 실패했을 때만 draw() 가 false → 부르는 쪽이 예전 네모 그림을 그린다.
  *   front 앞 · back 뒤 · left 왼쪽 · right 오른쪽 · cast 부적 던지기 · portrait 얼굴 · full 전신
+ *   walk_right_0~16 오른쪽 걷기 두 걸음 고리(17장, 왼쪽은 뒤집어 씀)
  * 알바생 고달배도 같은 방식으로 불러 마을 NPC 로 그린다 (M.engine.goSprites, M.engine.drawSpriteNpc).
  *   고달배: front back left right snap(폰 찍기) panic(당황해서 뛰기) portrait full
  *   백도사(라이벌) · 모산리 주민 9명(박영감 민우 지수 한사장 강반장 순자할매 철수삼촌 하린 태호)
@@ -56,7 +57,11 @@
     };
   }
 
-  M.engine.kimSprites = makeSet("kim_idan_", ["front", "back", "left", "right", "cast", "portrait", "full"]); // 마을에서 뛰는 그림은 kim_run.js
+  var KIM_WALK_FRAMES = 17;
+  M.engine.kimSprites = makeSet("kim_idan_", ["front", "back", "left", "right", "cast", "portrait", "full"].concat(
+    // 오른쪽 걷기 17장(두 걸음 고리). 받은 걷기 GIF 에서 tools/gif_walk/extract_gif.py 로 잘라 냄.
+    Array.apply(null, Array(KIM_WALK_FRAMES)).map(function (_, i) { return "walk_right_" + i; })));
+  M.engine.kimSprites.walkFrames = KIM_WALK_FRAMES;
   ["front", "right", "left", "back"].forEach(M.engine.kimSprites.has); // 주인공은 맨 먼저
 
 
