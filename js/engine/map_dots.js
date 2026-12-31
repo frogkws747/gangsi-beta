@@ -91,5 +91,5 @@
     ctx.imageSmoothingEnabled = false; if (!b && !v) { ctx.drawImage(c, x, -h); return; }
     ctx.drawImage(c, 0, hip, w, h - hip, x, hip - h, w, h - hip); ctx.drawImage(c, 0, neck, w, hip - neck, x, neck - h + b, w, hip - neck); ctx.drawImage(c, 0, 0, w, neck, x + v, b - h, w, neck);
   }
-  M.engine.dots = { idle: idle, put: put, tall: function (id, pose) { return TALL[id + " " + pose] || 1; }, idan: idan, person: person, map: map, src: function (p) { return p.replace("assets/maps/", "assets/pixel/maps/"); } };
+  M.engine.dots = { idle: idle, put: put, tall: function (id, pose) { return TALL[id + " " + pose] || 1; }, idan: idan, person: person, map: map, src: function (p) { return p.replace("assets/maps/", "assets/pixel/maps/") + (p.indexOf("?") < 0 ? "?" : "&") + "d=2"; } }; // d = 점 지도를 다시 만들 때마다 올림
 })();

@@ -3,10 +3,18 @@
 import os, sys, glob, numpy as np
 from PIL import Image, ImageFilter
 S, O = "assets/maps/", "assets/pixel/maps/"
+def palette(d):
+    # 전체에서 134색 + 색깔(12방향)마다 10색: 넓은 도로 · 풀밭이 색을 다 가져가서 간판 · 표지판 색이 죽는 것을 막는다
+    a = np.array(d); p = a.reshape(-1, 3); pick = lambda x, k: Image.fromarray(x.reshape(1, -1, 3)).quantize(k, Image.MEDIANCUT, kmeans=3).getpalette()[: k * 3]
+    out = pick(a[::3, ::3].reshape(-1, 3), 134); hsv = np.array(d.convert("HSV")).reshape(-1, 3); vivid = p.max(1).astype(int) - p.min(1) > 38
+    for i in range(12):
+        x = p[vivid & (((hsv[:, 0].astype(int) + 11) // 21.34 % 12) == i)]
+        if len(x) > 60: out += pick(x[:: max(1, len(x) // 40000)], 10)
+    P = Image.new("P", (1, 1)); P.putpalette((out + out[:3] * 256)[:768]); return P
 def one(n):
     im = Image.open(S + n + "_base.webp").convert("RGB"); W, H = im.size; w, h = W // 2, H // 2
     d = im.resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.2, 85, 2))
-    pal = d.resize((w // 3, h // 3), Image.NEAREST).quantize(112, Image.MEDIANCUT, kmeans=3)
+    pal = palette(d)
     q = d.quantize(palette=pal, dither=0); q.save(O + n + "_base.webp", lossless=True, quality=100, method=5); B = np.array(q.convert("RGB")).astype(int)
     f = S + n + "_overlay.webp"; r = n + " " + str(os.path.getsize(O + n + "_base.webp") // 1024) + "KB"
     if os.path.exists(f):
