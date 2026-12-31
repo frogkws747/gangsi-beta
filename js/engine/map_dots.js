@@ -1,18 +1,18 @@
 /**
  * 마을 도트 — 마을 사람과 지도를 점 그림으로 그린다. 순수 Canvas 2D
  * - person(im, 키) : 사람 그림을 그 키에 맞는 점 그림으로 한 번만 바꿔 두고 계속 씀 (원래 그림 파일은 그대로 두고, 새로 지어내는 것 없음)
- *                    색 44가지를 고르고 → 점마다 가장 많은 색 하나 → 테두리 한 점 진하게. 사람은 지도 한 칸 = 점 하나 (더 굵으면 눈 · 입이 뭉개짐)
+ *                    색 120가지를 고르고 (44가지면 이가 청록색, 모자 띠가 사라짐) → 점마다 가장 많은 색 하나 → 테두리 한 점 진하게. 사람은 지도 한 칸 = 점 하나 (더 굵으면 눈 · 입이 뭉개짐)
  * - map(ctx, …)    : 미리 점으로 바꿔 둔 지도 (지도 두 칸 = 점 하나). 만드는 도구: tools/map_dots.py
  */
 (function () {
   var M = window.Moshan || (window.Moshan = {}); M.engine = M.engine || {};
-  var Z = 2, N = 44, SHARP = 0.8, FAR = 0.012, made = new WeakMap(), pals = {}, last = 0;
+  var Z = 2, N = 120, SHARP = 1.0, FAR = 0.012, made = new WeakMap(), pals = {}, last = 0;
 
   function read(im) { var c = document.createElement("canvas"); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; var g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height); }
   // 점 하나에 들어갈 색: 평균을 내면 눈 · 입이 뭉개지고, 많은 색만 고르면 가는 선이 끊김 → 칸 가운데를 더 세게 보고, 또렷하게 만든 평균색에 가까운 색을 고른다
   function shrink(src, w, h, P) {
-    var sw = src.width, sh = src.height, d = src.data, o = new Uint8Array(w * h).fill(255), kx = sw / w, ky = sh / h, idx = new Uint8Array(sw * sh).fill(255), i, j, x, y, k, q, memo = {};
-    for (i = 0; i < idx.length; i++) if (d[i * 4 + 3] > 110) { q = i * 4; var m = (d[q] >> 2) << 12 | (d[q + 1] >> 2) << 6 | d[q + 2] >> 2; idx[i] = memo[m] === undefined ? memo[m] = near(P, d[q], d[q + 1], d[q + 2]) : memo[m]; }
+    var sw = src.width, sh = src.height, d = src.data, o = new Uint8Array(w * h).fill(255), kx = sw / w, ky = sh / h, idx = new Uint8Array(sw * sh).fill(255), i, j, x, y, k, q, memo = new Uint8Array(262144).fill(255);
+    for (i = 0; i < idx.length; i++) if (d[i * 4 + 3] > 110) { q = i * 4; var m = (d[q] >> 2) << 12 | (d[q + 1] >> 2) << 6 | d[q + 2] >> 2; idx[i] = memo[m] === 255 ? memo[m] = near(P, d[q], d[q + 1], d[q + 2]) : memo[m]; }
     var avg = new Float32Array(w * h * 3), votes = [], at, n;
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
       var mx = (x + 0.5) * kx, my = (y + 0.5) * ky, vote = {}, on = 0, all = 0; at = y * w + x; votes[at] = null;
@@ -31,12 +31,14 @@
   }
   // 색 고르기: 색 상자를 가장 넓은 쪽으로 반씩 나눔
   function pick(px, n) {
-    var box = [px];
-    while (box.length < n) {
-      var bi = -1, best = 0, ax = 0;
-      box.forEach(function (b, i) { if (b.length < 2) return; for (var e = 0; e < 3; e++) { var lo = 255, hi = 0; for (var k = 0; k < b.length; k++) { var v = b[k][e]; if (v < lo) lo = v; if (v > hi) hi = v; } var s = (hi - lo) * Math.pow(b.length, 0.35); if (s > best) { best = s; bi = i; ax = e; } } });
-      if (bi < 0) break; var t = box[bi].sort(function (a, b) { return a[ax] - b[ax]; }), m = t.length >> 1; box.splice(bi, 1, t.slice(0, m), t.slice(m));
+    // 상자마다 넓이를 한 번만 재 둔다 (나눌 때마다 전부 다시 재면 색을 늘렸을 때 폰에서 느림)
+    function wide(b) { var r = { b: b, s: 0, e: 0 }; if (b.length < 2) return r; for (var e = 0; e < 3; e++) { var lo = 255, hi = 0; for (var k = 0; k < b.length; k++) { var v = b[k][e]; if (v < lo) lo = v; if (v > hi) hi = v; } var s = (hi - lo) * Math.pow(b.length, 0.35); if (s > r.s) { r.s = s; r.e = e; } } return r; }
+    var all = [wide(px)], box;
+    while (all.length < n) {
+      var bi = 0; for (var i = 1; i < all.length; i++) if (all[i].s > all[bi].s) bi = i;
+      if (!all[bi].s) break; var ax = all[bi].e, t = all[bi].b.sort(function (a, b) { return a[ax] - b[ax]; }), m = t.length >> 1; all.splice(bi, 1, wide(t.slice(0, m)), wide(t.slice(m)));
     }
+    box = all.map(function (r) { return r.b; });
     return box.map(function (b) { var s = [0, 0, 0]; b.forEach(function (c) { s[0] += c[0]; s[1] += c[1]; s[2] += c[2]; }); return s.map(function (v) { return Math.round(v / b.length); }); });
   }
   function near(P, r, g, b) { var k = 0, m = 1e9; for (var i = 0; i < P.length; i++) { var x = P[i][0] - r, y = P[i][1] - g, z = P[i][2] - b, d = x * x * 0.3 + y * y * 0.59 + z * z * 0.2; if (d < m) { m = d; k = i; } } return k; }
