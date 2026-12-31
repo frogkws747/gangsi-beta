@@ -53,7 +53,10 @@
   function person(im, height) {
     var h = Math.max(4, Math.round(height)), m = made.get(im); if (!m) made.set(im, m = {});
     if (m[h] === undefined && performance.now() - last < 40) return null; // 한꺼번에 여러 명이 나와도 한 장면에 한 명씩만 바꿈 (그동안은 원래 그림)
-    if (m[h] === undefined) try { m[h] = make(im, h); } catch (e) { m[h] = null; } last = performance.now(); // 못 읽으면 원래 그림으로
+    if (m[h] === undefined) {
+      try { m[h] = make(im, h); } catch (e) { m[h] = null; } // 못 읽으면 원래 그림으로
+      last = performance.now(); // 새로 바꿨을 때만 시간을 적는다 (매번 적으면 다음 사람 차례가 안 옴)
+    }
     return m[h];
   }
   // 미리 점으로 바꿔 둔 지도(assets/pixel/maps)는 가로 세로 절반 크기 → 두 배로, 번지지 않게 그림. 옛 그림(점 지도를 못 받았을 때)은 1:1
