@@ -138,12 +138,12 @@
     var s = E.back(seg(u, 1.0, 1.35)); d = D.sp[sb]; if (u > 1) { var X = E.w - (KIND === "port" ? 88 : 104) + (1 - s) * 220; put(sb, X, E.h - bar + 2, { rim: "#8ce8c8" }); if (u > 1.4) for (i = 0; i < 5; i++) { var a = -2.4 + i * 0.4; E.line(X - 8 + Math.cos(a) * 118, E.h - bar - 104 + Math.sin(a) * 110, X - 8 + Math.cos(a) * 130, E.h - bar - 104 + Math.sin(a) * 122, 2, "#ffffff"); } }
     say("s_ghost", t, T.spy + 1.3, T.rage);
   }
-  function rage(t) { // 그래서 넌 / 이름부터가 / 이단이다!!
+  function rage(t) { // 네 이놈!! / 이런 이단을 봤나! / 당장 나가!!
     var stop = t >= T.name && t < T.name + 0.16, tt = stop ? T.name : t, k = Math.floor(tt * 12), cx = E.w / 2, cy = E.h * 0.45, hot = t >= T.name, on = seg(t, T.rage, T.rage + 0.18); shake(t, T.w1, 4, 0.25); shake(t, T.w2, 5, 0.25); shake(t, T.name + 0.16, 10, 0.7);
     E.fill(stop ? "#fff6e0" : hot ? "#a8121c" : "#4a0c1c"); E.rays(cx, cy, 40, k, 26, stop ? "#160a12" : hot ? "#e8402c" : "#7c1622", 0.05); E.rays(cx, cy, 80, k + 40, 18, stop ? "#160a12" : hot ? "#ffb038" : "#1c0812", 0.022);
     put("sabL" + Math.floor(tt * 14) % 4, cx + (KIND === "land" ? 92 : 0), E.h + (1 - on) * 70 + { land: 34, sq: 56, port: 6 }[KIND], { c: stop ? "#160a12" : null, rim: stop ? null : "#ffd070" });
     var L = KIND === "land", px = L ? E.w * 0.27 : cx, H = E.h; ink(3, px, L ? H * 0.2 : H * 0.12, t - T.w1, 14, 90, ["#120810", "#2c1018"]); ink(60, px, L ? H * 0.42 : H * 0.22, t - T.w2, 16, 100, ["#120810", "#2c1018"]); if (!stop) ink(99, px, L ? H * 0.72 : H * 0.34, t - T.name - 0.16, 46, 260, ["#120810", "#120810", "#ffdc60", "#5a0c14"]);
-    word("w_s1", px, L ? H * 0.17 : KIND === "sq" ? 28 : H * 0.13, t - T.w1, 9); word("w_s2", px, L ? H * 0.38 : KIND === "sq" ? 66 : H * 0.13 + 44, t - T.w2, 9); word("w_s3", px + (L ? 6 : 0), L ? H * 0.66 : KIND === "sq" ? H * 0.86 : H * 0.13 + 96, t - T.name, 9);
+    word("w_s1", px, L ? H * 0.17 : KIND === "sq" ? 27 : H * 0.13 - 2, t - T.w1, 9); word("w_s2", px, L ? H * 0.4 : KIND === "sq" ? 74 : H * 0.13 + 48, t - T.w2, 9); word("w_s3", px + (L ? 6 : 0), L ? H * 0.66 : KIND === "sq" ? H * 0.86 : H * 0.13 + 100, t - T.name, 9);
     veil("#05050b", 1 - seg(t, T.rage, T.rage + 0.1));
   }
 
