@@ -76,7 +76,7 @@
     var KS = window.Moshan.engine.kimSprites;
     if (KS && KS.has("cast")) {
       var b = Math.abs(Math.sin(time * 5)) * 5; // 비트 타며 통통
-      KS.draw(ctx, "cast", x, y + 44 - b, 132, { squash: 1 - b * 0.006 });
+      KS.draw(ctx, "cast", x, y + 44 - b, 132, { squash: 1 - b * 0.006, dot: false });
       ctx.save();
       ctx.fillStyle = "#ffe999";
       ctx.font = "800 13px sans-serif";

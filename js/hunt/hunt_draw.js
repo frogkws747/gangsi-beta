@@ -155,7 +155,7 @@
     var t = tile.getContext("2d", { alpha: false }); t.imageSmoothingQuality = "high"; t.drawImage(floor, 0, 0, n, n); return tile;
   }
   // 이계(도트)일 때의 글자: 피해 숫자 · 상태 이름은 또렷한 글씨로
-  function ills(W) { var ILL = H.minion.ILL, ix = 0; for (var id in ILL) if (H.minion.has(id)) { g.fillStyle = "rgb(" + ILL[id].c + ")"; g.fillRect(W.x - 24 + ix * 17, W.y + 17, 15, 15); g.font = "900 11px sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText({ slow: "느", weak: "약", root: "묶" }[id], W.x - 16.5 + ix * 17, W.y + 28.5); ix++; } }
+  function ills(W) { var ILL = H.minion.ILL, ix = 0; for (var id in ILL) if (H.minion.has(id)) { g.fillStyle = "rgb(" + ILL[id].c + ")"; g.fillRect(W.x - 24 + ix * 17, W.y + 17, 15, 15); g.font = "900 11px HuntIcon, HuntDot, sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText({ slow: "느", weak: "약", root: "묶" }[id], W.x - 16.5 + ix * 17, W.y + 28.5); ix++; } }
   function word(p) { var a = 1 - p.t / p.max; g.globalAlpha = Math.min(1, a * 2.5); var z = p.pop ? (p.big ? 24 : 17) * (1 + Math.max(0, 0.12 - p.t) * 9) : 22, c = p.pop && p.t < 0.06 ? "#fff" : "rgb(" + p.c + ")", y = p.y - p.t * 34; if (p.num) H.text.num(g, p.text, p.x, y, z, c, S * dpr); else H.text.put(g, p.text, p.x, y, z, c, "", S * dpr, 24); g.globalAlpha = 1; }
   function words(W) { ills(W); W.fx.forEach(function (p) { if (p.k === "text") word(p); }); }
   function world(W) {
@@ -224,7 +224,7 @@
     var own = H.arts.list(), at = [0, 0]; own.forEach(function (q) { // 가진 술법(윗줄) · 수행(아랫줄)
       var row = q[4] ? 0 : 1, col = at[row]++, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
       g.fillStyle = q[2] ? "#ffd457" : row ? "rgba(40,52,80,0.85)" : "rgba(90,36,30,0.88)"; g.fillRect(bx, by, z, z); g.strokeStyle = q[2] ? "#fff" : "rgba(246,226,176,0.5)"; g.lineWidth = 1; g.strokeRect(bx, by, z, z);
-      g.font = "900 " + 11 * K + "px sans-serif"; g.textAlign = "center"; g.fillStyle = q[2] ? "#3a1a08" : "#f6e2b0"; g.fillText(q[0], bx + z / 2, by + z * 0.62);
+      g.font = "900 " + 11 * K + "px HuntIcon, HuntDot, sans-serif"; g.textAlign = "center"; g.fillStyle = q[2] ? "#3a1a08" : "#f6e2b0"; g.fillText(q[0], bx + z / 2, by + z * 0.62);
       if (!q[2]) { g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(bx + 2 * K, by + z - 5 * K, z - 4 * K, 3 * K); g.fillStyle = "#ffd457"; g.fillRect(bx + 2 * K, by + z - 5 * K, (z - 4 * K) * q[1] / 10, 3 * K); }
     });
     if (W.combo > 1) text(W.combo + " 콤보", w - 12 * K, y + 74 * K, 17 * K, W.combo >= 20 ? "#ffd457" : "#fff", "right");

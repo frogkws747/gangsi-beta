@@ -10,22 +10,24 @@
     make(k); BAG.set(key, k); return k;
   }
   function pen(k, w, h, q, px, c) {
-    k.cv.width = Math.ceil(w * q); k.cv.height = Math.ceil(h * q); var g = k.cv.getContext("2d"); g.setTransform(q, 0, 0, q, 0, 0); g.font = "900 " + px + "px sans-serif"; g.lineWidth = px / 5; g.lineJoin = "round"; g.strokeStyle = "rgba(12,6,20,0.85)"; g.fillStyle = c; g.textAlign = "left"; return g;
+    k.cv.width = Math.ceil(w * q); k.cv.height = Math.ceil(h * q); var g = k.cv.getContext("2d"); g.setTransform(q, 0, 0, q, 0, 0); g.font = "900 " + px + "px HuntIcon, HuntDot, sans-serif"; g.lineWidth = px / 5; g.lineJoin = "round"; g.strokeStyle = "rgba(12,6,20,0.85)"; g.fillStyle = c; g.textAlign = "left"; return g;
   }
   // 말 하나: 왼쪽 아래 글씨 줄이 (pad, up) 에 오게
   function word(t, px, c, q) {
     return cut(t + "|" + px.toFixed(1) + "|" + c + "|" + q.toFixed(2), function (k) {
-      rule.font = "900 " + px + "px sans-serif"; k.tw = rule.measureText(t).width; k.pad = px * 0.2; k.up = px * 1.15; k.w = k.tw + k.pad * 2; k.h = px * 1.55;
+      rule.font = "900 " + px + "px HuntIcon, HuntDot, sans-serif"; k.tw = rule.measureText(t).width; k.pad = px * 0.2; k.up = px * 1.15; k.w = k.tw + k.pad * 2; k.h = px * 1.55;
       var g = pen(k, k.w, k.h, q, px, c); g.strokeText(t, k.pad, k.up); g.fillText(t, k.pad, k.up);
     });
   }
   function strip(c, q) {
     return cut("#|" + c + "|" + q.toFixed(2), function (k) {
-      rule.font = "900 " + BASE + "px sans-serif"; k.at = []; var x = 0, i, w; k.pad = BASE * 0.2; k.up = BASE * 1.15; k.h = BASE * 1.55;
+      rule.font = "900 " + BASE + "px HuntIcon, HuntDot, sans-serif"; k.at = []; var x = 0, i, w; k.pad = BASE * 0.2; k.up = BASE * 1.15; k.h = BASE * 1.55;
       for (i = 0; i < DIGITS.length; i++) { w = rule.measureText(DIGITS[i]).width; k.at.push([x, w]); x += Math.ceil(w + k.pad * 2) + 1; }
       var g = pen(k, x, k.h, q, BASE, c); for (i = 0; i < DIGITS.length; i++) { g.strokeText(DIGITS[i], k.at[i][0] + k.pad, k.up); g.fillText(DIGITS[i], k.at[i][0] + k.pad, k.up); }
     });
   }
+  // 도트 글씨(css/hunt_font.css)를 다 받으면 그 전에 써 둔 글씨를 버리고 다시 씀
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("900 24px HuntDot", "가0"), document.fonts.load("400 24px HuntDot", "가0"), document.fonts.load("24px HuntIcon", "✓")]).then(function () { BAG.clear(); if (H.fontReady) H.fontReady(); }, function () {});
   H.text = {
     clear: function () { BAG.clear(); },
     // q = 한 칸이 화면 점 몇 개인지 · base = 커졌다 작아지는 글씨는 이 크기로 한 번만 그려 두고 늘려 씀 (없으면 px 그대로, 화면 점에 딱 맞게)

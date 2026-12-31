@@ -7,7 +7,7 @@
   var H = window.GangsiHunt, P = H.px, X = H.rules, W = 200, HT = 104, TXT = {}, run = 0;
   function word(s, win) { // 글씨도 도트로: 작게 쓴 뒤 켜짐 · 꺼짐 둘로만 나눔
     if (TXT[s]) return TXT[s]; var w = 104, h = 30, k = document.createElement("canvas"), g, d, I, x, y, on, m = P.ramp(win ? "255,200,70" : "150,160,205"); k.width = w; k.height = h; g = k.getContext("2d");
-    g.font = "900 25px sans-serif"; g.textBaseline = "alphabetic"; g.fillStyle = "#fff"; g.fillText(s, 3, 23); I = g.getImageData(0, 0, w, h); d = new Uint8Array(w * h); for (x = 0; x < w * h; x++) d[x] = I.data[x * 4 + 3] > 120 ? 1 : 0;
+    g.font = "900 24px HuntDot, sans-serif"; g.textBaseline = "alphabetic"; g.fillStyle = "#fff"; g.fillText(s, 3, 23); I = g.getImageData(0, 0, w, h); d = new Uint8Array(w * h); for (x = 0; x < w * h; x++) d[x] = I.data[x * 4 + 3] > 120 ? 1 : 0;
     on = function (x, y) { return x >= 0 && y >= 0 && x < w && y < h && d[y * w + x]; }; g.clearRect(0, 0, w, h);
     for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
       if (on(x, y)) g.fillStyle = !on(x, y - 1) || !on(x - 1, y) ? m[6] : y < 12 ? m[5] : y < 18 ? m[4] : m[3];

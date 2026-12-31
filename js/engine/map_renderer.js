@@ -53,7 +53,6 @@
     if (w > 7 && h > 7) { ctx.strokeStyle = "rgba(26,17,10,0.5)"; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
   }
   function doc(id) { return document.getElementById(id); }
-
   // ── 에셋 로딩 (webp 1순위, 실패 시 png 폴백, 둘 다 없으면 안전 렌더) ──
   function loadImage(path, ok, fail) {
     var img = new Image();
@@ -68,11 +67,13 @@
     if (/_base\.webp/.test(a.baseImage || "")) loadImage(a.baseImage.replace(/_base\.webp(\?.*)?$/, "_base_low.webp?v=1"), function (img) { if (map === want) lowImg = img; }, function () {});
     // 늦게 온 그림은 그 지도일 때만 쓴다 (마을 그림이 산 정상으로 넘어간 뒤에 도착해 덮어쓰던 버그)
     function mine(f) { return function (img) { if (map === want) f(img); }; }
-    loadImage(a.baseImage, mine(function (img) { baseImg = img; }), mine(function () {
+    var dot = window.Moshan.engine.dots.src; // 점 지도(assets/pixel/maps) 먼저, 못 받으면 원래 지도
+    function first(path, ok, fail) { loadImage(dot(path || ""), ok, function () { loadImage(path, ok, fail); }); }
+    first(a.baseImage, mine(function (img) { baseImg = img; }), mine(function () {
       if (!a.baseFallbackPng) { baseFail = true; return; }
       loadImage(a.baseFallbackPng, mine(function (img) { baseImg = img; }), mine(function () { baseFail = true; }));
     }));
-    loadImage(a.overlayImage, mine(function (img) { overlayImg = img; }), mine(function () {
+    first(a.overlayImage, mine(function (img) { overlayImg = img; }), mine(function () {
       if (!a.overlayFallbackPng) { overlayFail = true; return; }
       loadImage(a.overlayFallbackPng, mine(function (img) { overlayImg = img; }), mine(function () { overlayFail = true; }));
     }));
@@ -314,6 +315,7 @@
   }
   var WALK_CYCLE_PX = 85; // 걷기 그림 한 바퀴(두 걸음)에 걷는 거리(논리 픽셀) = 한 칸. 보폭에 맞춰 발이 덜 미끄러지게
   function drawKim(ctx, sx, sy, facing, moving) {
+    if (window.Moshan.engine.dots.idan(ctx, sx, sy + 5, facing, moving, (player.walk / WALK_CYCLE_PX) % 1)) return; // 명상수련의 도트 이단
     var KS = window.Moshan.engine.kimSprites;
     if (KS && moving && (facing === "right" || facing === "left")) {
       var n = KS.walkFrames;
@@ -509,7 +511,7 @@
 
     var cx = Math.round(cam.x), cy = Math.round(cam.y);
     ctx.clearRect(0, 0, W, H);
-    if (baseImg) ctx.drawImage(baseImg, cx, cy, W, H, 0, 0, W, H);
+    if (baseImg) window.Moshan.engine.dots.map(ctx, baseImg, cx, cy, W, H, map.width);
     else drawLoadingGround(ctx, cx, cy);
 
     drawRipples(ctx, cx, cy);
@@ -532,7 +534,7 @@
       else drawNpc(ctx, sx, sy, it.obj);
     }
 
-    if (overlayImg) ctx.drawImage(overlayImg, cx, cy, W, H, 0, 0, W, H);
+    if (overlayImg) window.Moshan.engine.dots.map(ctx, overlayImg, cx, cy, W, H, map.width);
 
     drawGuide(ctx, cx, cy);
     if (rival && rival.alert) drawAlertBubble(ctx, rival.px - cx, rival.py - cy - 120);

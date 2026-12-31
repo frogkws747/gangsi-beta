@@ -27,7 +27,7 @@
   function img(id) {
     var w = WORLD[id];
     if (!w) return null;
-    if (!imgs[id]) { imgs[id] = new Image(); imgs[id].src = "./assets/maps/mini_" + w.img + ".webp?v=1"; }
+    if (!imgs[id]) { imgs[id] = new Image(); imgs[id].src = "./assets/pixel/maps/mini_" + w.img + ".webp?v=1"; }
     return imgs[id];
   }
   function ok(im) { return im && im.complete && im.naturalWidth; }

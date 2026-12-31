@@ -41,16 +41,16 @@
       var im = img[name];
       if (!im) { ask(name); return names.indexOf(name) >= 0 && !lost[name]; }
       opt = opt || {};
-      var h = height;
-      var w = (im.width / im.height) * h;
-      var sy = opt.squash || 1; // 걸을 때 살짝 눌렸다 펴짐
+      var D = M.engine.dots, dot = D && opt.dot !== false ? D.person(im, height) : null; // 마을은 점 그림으로 (map_dots.js)
+      var h = dot ? dot.height : height;
+      var w = dot ? dot.width : (im.width / im.height) * h;
+      var sy = dot ? 1 : opt.squash || 1; // 걸을 때 살짝 눌렸다 펴짐 (점 그림은 늘리면 점이 깨져서 그대로)
       ctx.save();
       ctx.translate(Math.round(x), Math.round(footY));
       if (opt.tilt) ctx.rotate(opt.tilt);
       if (opt.flip) ctx.scale(-1, 1); // 오른쪽 그림을 뒤집어 왼쪽으로
       ctx.scale(2 - sy, sy);
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(im, -w / 2, -h, w, h);
+      if (dot) D.put(ctx, dot, opt); else { ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -w / 2, -h, w, h); }
       ctx.restore();
       return true;
     }
@@ -109,11 +109,13 @@
     var set = M.engine[SETS[npc.sprite]];
     if (!set) return false;
     var t = performance.now() / 1000;
-    var name = npc.pose && set.has(npc.pose) ? npc.pose : npc.near && set.has("snap") ? "snap" : npc.near && set.has("action") ? "action" : set.byFacing(npc.facing);
+    var D = M.engine.dots, idle = D && !npc.pose && !npc.near && npc.lift == null ? D.idle(npc, t) : null; // 가만히 서 있을 때 (map_dots.js)
+    var name = npc.pose && set.has(npc.pose) ? npc.pose : npc.near && set.has("snap") ? "snap" : npc.near && set.has("action") ? "action" : idle && idle.pose && set.has(idle.pose) ? idle.pose : set.byFacing(npc.facing);
     var bob = npc.lift != null ? npc.lift : npc.near ? Math.abs(Math.sin(t * 9)) * 2 : Math.sin(t * 2.1 + npc.col) * 0.8;
     if (npc.fade != null) { ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, npc.fade)); } // 스르르 나타나기·사라지기 (map_haunt.js)
-    var ok = set.draw(ctx, name, sx, sy + 4 - bob, npc.h || (npc.near ? 100 : 98),
-      { squash: npc.squash || 1 + Math.sin(t * 2.1) * 0.006, tilt: npc.tilt || 0 });
+    if (idle) bob = 0; // 발은 땅에 붙이고 윗몸만 숨쉬게
+    var ok = set.draw(ctx, name, sx, sy + 4 - bob, (npc.h || (npc.near && !D ? 100 : 98)) * (D ? D.tall(npc.sprite, name) : 1),
+      { squash: npc.squash || 1 + Math.sin(t * 2.1) * 0.006, tilt: npc.tilt || 0, breath: idle ? idle.breath : 0, turn: idle ? idle.turn : 0, neck: /^city_/.test(npc.sprite) ? 0.36 : 0.46 });
     if (npc.fade != null) ctx.restore();
     if (ok && npc.near && npc.sprite === "go") { // 찰칵 플래시
       var f = (t * 1.3) % 1;

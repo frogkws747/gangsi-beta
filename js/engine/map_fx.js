@@ -363,6 +363,7 @@
     var bg = band.getContext("2d");
     bg.globalCompositeOperation = "source-over";
     bg.clearRect(0, 0, cw, ch);
+    if (M.engine.dots) return; // 점 지도는 위아래를 흐리면 점이 뭉개져서 흐림 띠 없음 (가장자리 어둠만)
     bg.imageSmoothingEnabled = true;
     bg.drawImage(mid, 0, 0, cw, ch);
     bg.globalCompositeOperation = "destination-in";
