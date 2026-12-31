@@ -35,7 +35,7 @@
   H.result = {
     // 결과 화면에 넣을 칸
     html: function (w, win, how) {
-      if (!P.on) return '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + w.cfg.foe.img("portrait") + '" alt=""><div class="rs-res">' + (win ? "CLEAR" : "FAIL") + '</div><div class="rs-how">' + how + "</div></div>";
+      if (!P.on) return '<div class="rs-plaque ' + (win ? "win" : "lose") + '"><img class="rs-pface" src="' + w.cfg.foe.img("portrait").replace("/chars/", "/pixel/chars/") + '" alt=""><div class="rs-res">' + (win ? "CLEAR" : "FAIL") + '</div><div class="rs-how">' + how + "</div></div>";
       return '<div class="nm-box rs-scene"><canvas id="rs-cv" width="' + W + '" height="' + HT + '"></canvas></div><p class="rs-say">' + how + "</p>";
     },
     // 화면이 보이는 동안만 천천히 움직임 (1초에 15장)

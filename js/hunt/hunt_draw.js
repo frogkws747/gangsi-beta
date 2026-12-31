@@ -237,7 +237,7 @@
     g.globalAlpha = s ? 0.95 : 0.45;
     g.fillStyle = "rgba(20,14,34,0.55)"; g.strokeStyle = "rgba(246,226,176,0.75)"; g.lineWidth = 2.5 * K;
     g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
-    var im = pic("./assets/ui/disc_taeguk.webp?v=1"), q = r * 0.46;
+    var im = pic("./assets/pixel/disc_taeguk.webp?v=1"), q = r * 0.46;
     if (im) g.drawImage(im, x + dx - q, y + dy - q, q * 2, q * 2); else { g.fillStyle = "#f6e2b0"; g.beginPath(); g.arc(x + dx, y + dy, q, 0, TAU); g.fill(); }
     g.globalAlpha = 1;
   }
@@ -249,7 +249,7 @@
     g.save(); g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.clip();
     var bg = g.createRadialGradient(o.x - r * 0.3, o.y - r * 0.4, r * 0.1, o.x, o.y, r); bg.addColorStop(0, "rgba(" + c + ",0.95)"); bg.addColorStop(1, "rgba(18,8,34,0.95)"); g.fillStyle = bg; g.fillRect(o.x - r, o.y - r, r * 2, r * 2);
     // 구슬 안: 이번에 쏠 동료 얼굴 (없으면 이단)
-    var pt = W.orb.pet, im = pic(pt ? pt.p.icon : chr("kim_idan_portrait")); if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = r * 1.75 / Math.max(iw, ih); g.globalAlpha = 0.92; g.drawImage(im, o.x - iw * z / 2, o.y - ih * z / 2 + r * 0.08, iw * z, ih * z); g.globalAlpha = 1; }
+    var pt = W.orb.pet, im = pic(pt ? pt.p.icon : "./assets/pixel/chars/kim_idan_portrait.webp?v=1"); if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = r * 1.75 / Math.max(iw, ih); g.globalAlpha = 0.92; g.drawImage(im, o.x - iw * z / 2, o.y - ih * z / 2 + r * 0.08, iw * z, ih * z); g.globalAlpha = 1; }
     g.globalCompositeOperation = "lighter"; g.fillStyle = "rgba(" + c + ",0.16)"; g.fillRect(o.x - r, o.y - r, r * 2, r * 2); g.fillStyle = "rgba(255,255,255,0.3)"; g.beginPath(); g.ellipse(o.x - r * 0.25, o.y - r * 0.66, r * 0.42, r * 0.17, -0.35, 0, TAU); g.fill();
     g.restore();
     g.strokeStyle = "rgb(" + c + ")"; g.lineWidth = 4 * K; g.beginPath(); g.arc(o.x, o.y, r, 0, TAU); g.stroke();
@@ -264,7 +264,7 @@
   H.banner = function (t, c, small) { note = { text: t, c: c || "#ffd457", t: 0, max: small ? 1.1 : 2, small: small }; };
   H.onOrb = function (c, p) { orbPop = 1; for (var i = 0, n = p > 1.1 ? 16 : 9; i < n; i++) orbSp.push({ a: (i + Math.random() * 0.7) / n * TAU, d: 0.5 + Math.random() * 0.7 * p, w: 3 + Math.random() * 4, c: i % 3 ? c : "255,255,255", t: 0, max: 0.2 + Math.random() * 0.14 }); };
   function load(cfg) {
-    var a = [chr("kim_idan_portrait"), "./assets/ui/disc_taeguk.webp?v=1"].concat(cfg.party.map(function (p) { return p.icon; }));
+    var a = ["./assets/pixel/chars/kim_idan_portrait.webp?v=1", "./assets/pixel/disc_taeguk.webp?v=1"].concat(cfg.party.map(function (p) { return p.icon; }));
     if (!(H.px && H.px.on)) { // 도트 그림을 못 불러왔을 때만 예전 그림으로
       floor = makeFloor(rgb(cfg.foe.color));
       var poses = ["front", "back", "left", "right", "action", "action2"]; a = a.concat(poses.map(cfg.foe.img), cfg.foe2 ? poses.map(cfg.foe2.img) : [], [].concat.apply([], (cfg.team || []).map(function (t) { return poses.slice(0, 5).map(t.img); })), X.THOUGHT[cfg.foe.id] && !cfg.foe.low ? X.POSES.map(function (p) { return thought(cfg.foe.id, p); }) : [], ["front", "back", "left", "right", "cast"].map(function (p) { return chr("kim_idan_" + p); }));

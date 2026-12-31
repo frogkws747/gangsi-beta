@@ -40,7 +40,7 @@ body.hunt :is(#_, .big-btn, .ht-stat, .ht-lv button, .ht-songs button, .ht-pets 
 body.hunt #result-screen.rs { background: var(--nm-bg); }
 body.hunt .rs-head { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
 body.hunt #result-title { display: grid; place-items: center; width: 330px; max-width: 100%; height: 66px; margin: 0; font: 400 38px/1 "MenuBrush", sans-serif; white-space: nowrap; text-shadow: none; -webkit-text-fill-color: transparent;
-  background: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/ui/res_title.webp?v=1) center / 320px auto no-repeat; -webkit-background-clip: text, border-box; background-clip: text, border-box; }
+  background: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/pixel/res_title.webp?v=1) center / 320px auto no-repeat; -webkit-background-clip: text, border-box; background-clip: text, border-box; }
 body.hunt #result-hero { width: 100%; }
 .rs-scene { --h: 25vh; width: 100%; max-width: min(400px, calc(var(--h) * 1.923 + 24px)); margin: 0 auto; } .rs-scene canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .rs-say { margin: 5px 0 0; font-size: 14px; color: #ffe3a0; text-align: center; }
@@ -56,3 +56,7 @@ body.hunt .rs-btns .big-btn#btn-retry { aspect-ratio: auto; box-shadow: 0 -3px 0
 @media (orientation: portrait) and (min-aspect-ratio: 3/4) { .rs-scene { --h: 16vh; } body.hunt #result-title { height: 54px; font-size: 34px; background-size: auto, 280px auto; } body.hunt .rs-head { gap: 4px; } }
 /* 장비 화면: 자동 합성 · 고루 강화 나란히 */
 .ht-duo { display: flex; gap: 10px; margin: 0 0 10px; } .ht-duo .ht-auto { flex: 1; min-width: 0; margin: 0; }
+/* 이계는 그림도 전부 도트: 배경 · 얼굴 · 틀 (그림은 assets/pixel) */
+body.hunt { --nm-bg: #111 url(../assets/pixel/hunt_bg.webp?v=1) center / cover no-repeat; image-rendering: pixelated; } body.hunt .screen.rz { background-image: url(../assets/pixel/hunt_bg.webp?v=1); }
+body.hunt .pz, body.hunt #sheet-body, body.hunt .nm-frame { border-image-source: url(../assets/pixel/ui_frame.webp?v=1); }
+body.hunt .nm-title, body.hunt .pz h2, body.hunt .ht-cards h1 { background-image: linear-gradient(100deg, #7ff2ff 12%, #fff 42%, #fff 58%, #ff8fc0 88%), url(../assets/pixel/res_title.webp?v=1); }

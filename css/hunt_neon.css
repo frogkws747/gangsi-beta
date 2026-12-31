@@ -11,7 +11,7 @@
 /* ---------- 준비 화면 ---------- */
 #lobby { gap: 9px; }
 .hl { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-.nm-box { box-sizing: border-box; border: 12px solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 22px / 5px stretch; }
+.nm-box { box-sizing: border-box; border: 12px solid transparent; border-image: url(../assets/pixel/res_box.webp?v=1) 40 fill / 22px / 5px stretch; }
 .ht-lv b { font: 900 40px/1.1 sans-serif; background: linear-gradient(100deg, #7ff2ff 8%, #fff 42%, #fff 58%, #ff8fc0 92%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .ht-lv small, .ht-lv div[data-open] small { font-size: 13px; color: #8fe8f6; }
 .ht-lv button, .ht-songs button, .ht-pets button { border-color: rgba(143, 232, 246, 0.55); background: rgba(20, 16, 40, 0.7); color: #f2f0fa; }
@@ -37,7 +37,7 @@
 .ht-item button { border-color: #ffd0b0; background: linear-gradient(180deg, #ffb27a, #f0743c); }
 .ht-up button:disabled, .ht-gear button:not(.ht-open):disabled, .ht-item button:disabled { border-color: rgba(140, 130, 220, 0.4); background: rgba(40, 34, 66, 0.9); color: #a39dbd; }
 .ht-pick button.on { outline: 0; border-color: #aef4ff; background: var(--nm-sub); color: #fff; box-shadow: 0 0 10px rgba(127, 242, 255, 0.55); }
-.ht-now { border: 12px solid transparent; border-image: url(../assets/ui/res_box.webp?v=1) 40 fill / 22px / 4px stretch; padding: 0; background: none; margin: 4px 0 8px; }
+.ht-now { border: 12px solid transparent; border-image: url(../assets/pixel/res_box.webp?v=1) 40 fill / 22px / 4px stretch; padding: 0; background: none; margin: 4px 0 8px; }
 .ht-tabs button { border-color: rgba(143, 232, 246, 0.5); background: rgba(20, 16, 40, 0.7); color: #f2f0fa; } .ht-tabs button.on { border-color: #fff1c4; background: var(--nm-main); color: #2a1a06; }
 .ht-auto { border: 1.5px solid #fff1c4; background: var(--nm-main); } .ht-note { background: rgba(38, 26, 62, 0.97); }
 .ht-tip { color: #d9d2e6; } .ht-pt b, .ht-tip b { color: #ffe3a0; }

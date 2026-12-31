@@ -31,7 +31,7 @@
     var u = B.UNITS[id], lo = id.indexOf("lw_") === 0 && G.lowById(id.slice(3)), bo = !u && !lo && G.byId(id), GR = window.GangsiGrowth, tr = u && B.track(u.theme);
     var spr = u ? u.spr : lo ? id : "ev_" + id, ver = (u && u.ver) || 1, atk = u ? u.atk : 5, theme = u ? tr && tr.song : bo && bo.song && R.has("pet_" + id) ? bo.song : "gravity_anchor"; // 시너지 곡 (정보창과 같은 규칙)
     if (id === "mimi" && R.mimiSkin) spr = R.mimiSkin();
-    return { id: id, name: (u || lo || bo).name, art: X.PET_ART[id], theme: theme, atk: atk * GR.atkAt(GR.lv(id)), icon: "./assets/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
+    return { id: id, name: (u || lo || bo).name, art: X.PET_ART[id], theme: theme, atk: atk * GR.atkAt(GR.lv(id)), icon: "./assets/pixel/chars/" + spr + "_portrait.webp?v=" + ver, pose: function (d) { return "./assets/chars/" + spr + "_" + d + ".webp?v=" + ver; } };
   }
   function ok(id, i, a) { return ROSTER.indexOf(id) >= 0 && a.indexOf(id) === i; }
   var party = (data.party || []).filter(ok).slice(0, MAX);
@@ -46,7 +46,7 @@
     var f = foeAt(lv), t = V.TIERS[V.tier(lv)], s = two(), nx = V.TIERS[V.tier(lv) + 1];
     $("lv-num").textContent = lv + "단"; $("lv-tier").textContent = t.name + " · " + t.desc; $("lv-tier").style.color = "rgb(" + t.c + ")";
     document.querySelectorAll("[data-go]").forEach(function (b) { b.disabled = clampLv(lv + +b.dataset.go) === lv; });
-    $("foe-face").src = f.img("portrait"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
+    $("foe-face").src = f.img("portrait").replace("/chars/", "/pixel/chars/"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
     $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치 · 장비로 해 봐요" : lv <= data.best ? "파밍: 명성 +" + V.num(V.base(lv)[0]) + " · 내단 +" + V.num(V.base(lv)[1]) : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화") + " · " + H.gear.drops(lv);
     var team = H.minion.team(f); $("foe-sub").textContent += " · 부하 " + team.map(function (t) { return t.name.replace(" 원귀", ""); }).join(" · ");
     var need = H.gear.need(lv), mine = H.gear.mean(V.load()), fc = H.gear.forgeCheck(lv), pn = V.pets(lv), plv = party.length ? Math.floor(party.reduce(function (a, id) { return a + window.GangsiGrowth.lv(id); }, 0) / party.length * 10) / 10 : 0; var sy = X.syn(party.map(function (id) { return X.PET_ART[id]; })); $("foe-need").innerHTML = (Math.round(mine) >= Math.round(need) ? "✅" : "❌") + " 장비 " + H.gear.label(mine) + " / 필요 " + H.gear.label(need) + "<br />" + (fc ? (fc.have >= fc.need ? "✅" : "❌") + " 강화 " + H.gear.GRADES[fc.g].name + " 평균 " + fc.have + "강 / 필요 " + fc.need + "강" + "<br />" : "") + (pn[0] ? (party.length >= pn[0] && plv >= pn[1] ? "✅" : "❌") + " 동료 " + party.length + "마리" + (pn[1] > 1 ? " 평균 Lv." + plv : "") + " / 필요 " + pn[0] + "마리" + (pn[1] > 1 ? " Lv." + pn[1] : "") + "<br />" : "") + (function (z) { var c = H.gear.canForge(z), t = (c ? ["명성 " + V.num(z.pt)] : []).concat(z.nd >= V.DAN ? ["내단 " + V.num(z.nd)] : []); return t.length ? "❌ 안 씀: " + t.join(" · ") : "✅ 재화 다 씀"; })(V.load()) + " · " + (sy.pair || sy.trio ? "✅ 동료 시너지" : "❌ 동료 시너지"); points();
