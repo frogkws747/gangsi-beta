@@ -15,10 +15,10 @@
   function good(n) { var i = IM[n]; return !!(i && i.complete && i.naturalWidth); }
   // 이번 판에 필요한 그림을 부름. 하나라도 없으면 예전 그림으로 (P.on = false)
   P.ready = function (cfg) {
-    var a = ["fx", "floor", "land", "sword", "idan", "idan_ki", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
+    var a = ["fx", "floor", "land", "sword", "parade", "idan", "idan_ki", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
     (cfg.team || []).forEach(function (t) { a.push("lw_" + t.id + "_mini"); }); cfg.party.forEach(function (p) { p.px = petOf(p); a.push(p.px); });
     SIL = {}; BAG.clear(); P.on = false;
-    if (P.off || a.some(function (n) { return ["fx", "floor", "land", "sword"].indexOf(n) < 0 && !D.chars[n]; })) return Promise.resolve();
+    if (P.off || a.some(function (n) { return ["fx", "floor", "land", "sword", "parade"].indexOf(n) < 0 && !D.chars[n]; })) return Promise.resolve();
     return Promise.all(a.map(function (n) { var m = img(n); return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () {
       return Promise.all(a.map(function (n) { return good(n) && IM[n].decode ? IM[n].decode().catch(function () {}) : 0; }));
     }).then(function () { P.on = a.every(good); if (P.on) { warm(cfg); P.land.warm(); } a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });

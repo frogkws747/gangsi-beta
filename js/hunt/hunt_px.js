@@ -100,9 +100,9 @@
     P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, L = [], q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
     P.land.ground(W); P.land.stand(W, L); P.light("255,196,120", ax(W.x), ay(W.y - 10), 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    ring(W); A.under(W); loot(W);
+    ring(W); A.under(W); H.parade.under(); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { drawFoe(W, f); }]); else if (!f.px) f.px = pick(W, f); });
-    W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L); H.sword.stand(W, L);
+    W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
     W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y));
     if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);

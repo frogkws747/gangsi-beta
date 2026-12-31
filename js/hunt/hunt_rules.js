@@ -97,7 +97,7 @@
     EVO: {
       blue: { way: "power", name: "천장부", desc: "화면 끝까지 꿰뚫는 커다란 부적" },
       green: { way: "burst", name: "이기어검", ic: "검", art: "sword_big", desc: "벼락 맞은 나무 검 다섯 자루가 등 뒤에 떠서, 박자를 맞힐 때마다 날아가 벰 · 초록 구슬은 벼락까지" },
-      purple: { way: "magnet", name: "백귀행", desc: "혼 일곱이 끝까지 쫓아가 여러 번 맞힘" },
+      purple: { way: "magnet", name: "백귀행", ic: "행", art: "parade_big", desc: "강시 일곱이 줄지어, 박자를 맞힐 때마다 콩 뛰어 적을 밟음 · 보라 구슬은 더 높이 · 동료가 된 강시는 제 색으로" },
       fire: { way: "speed", name: "업화륜", desc: "훨씬 넓은 불길이 2박마다" },
       ice: { way: "chain", name: "설화만개", desc: "둘레의 적을 모두 얼림" },
       bolt: { way: "sense", name: "천뢰", desc: "박자마다 벼락 · PERFECT 면 3번 더" },
@@ -108,6 +108,8 @@
     },
     // 이기어검 (hunt_sword.js): k = 한 자루의 힘 · same = 같은 적을 또 벨 때 · line = 지나가는 길의 적 · big = 초록 구슬 · reach = 닿는 거리 · gather = 다 모일 때 밀어내는 넓이
     SWORD: { k: 0.55, same: 0.55, line: 0.4, big: 2, reach: 330, gather: 150 },
+    // 백귀행 (hunt_parade.js): n = 강시 수 · k = 한 번 밟는 힘 · side = 둘레의 적 · same = 같은 박자에 또 밟힌 적 · big = 보라 구슬 · r = 밟는 넓이 · reach = 이단에게서 닿는 거리
+    PARADE: { n: 7, k: 0.6, side: 0.45, same: 0.5, big: 2, r: 36, reach: 300 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

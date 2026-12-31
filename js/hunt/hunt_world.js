@@ -78,7 +78,8 @@
     d *= AL.dmg;
     if (o.id === "blue") { if (AL.evo) for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.24, d * 2, { pierce: 99, c: "255,225,130", r: 30 * AL.size, max: 1.5 }); else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
     else if (o.id === "green") { if (AL.evo) W.thunder = true; else for (j = 0, n = 3 + AL.num; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.27, d * 0.85, { c: k.c, r: 11 * AL.size }); } // 완성되면 부적 대신 검 다섯 자루 (hunt_sword.js)
-    else { n = (AL.evo ? 7 : 2) + AL.num; for (j = 0; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.8, d * (AL.evo ? 0.9 : 1), AL.evo ? { home: 1, pierce: 2, max: 2.6, c: "225,150,255", r: 13 * AL.size } : { home: 1, max: 1.5, c: k.c, r: 11 * AL.size }); }
+    else if (AL.evo) W.march = true; // 완성되면 부적 대신 강시 행렬 (hunt_parade.js)
+    else { n = 2 + AL.num; for (j = 0; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.8, d, { home: 1, max: 1.5, c: k.c, r: 11 * AL.size }); }
     H.arts.beat(g.name === "PERFECT"); W.soft = 1;
     nextOrb();
   };
@@ -314,7 +315,7 @@
       }
       return s.t < s.max;
     });
-    H.arts.step(dt); H.sword.step(dt); H.minion.zones(dt);
+    H.arts.step(dt); H.sword.step(dt); H.parade.step(dt); H.minion.zones(dt);
     if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
     if (W.chain) stepChain(b, dt); H.multi.step(b); if (W.echo.length) stepEcho();
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8, !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });

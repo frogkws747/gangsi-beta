@@ -89,6 +89,15 @@
       else if (k === "go") hiss(o, t, 0.03, 0.42, 0.1, "bandpass", 900, 4200, 1.3);
       else { hiss(o, t, 0.001, 0.42, 0.045, "bandpass", 4200, 1100, 1); tone(o, "triangle", 620 + i * 70, 240, t, 0.001, 0.26, 0.05); }
     },
+    parade: function (k, i, big) { // 백귀행: 솟아남 · 다 모임 · 방울(뛰어오름) · 콩(밟음)
+      var o = on(); if (!o) return; var t = o.c.currentTime, bell = function (at, p) { [2093, 3136, 4699].forEach(function (f, j) { tone(o, "sine", f, 0, t + at, 0.002, p / (j + 1), 0.22 - j * 0.05); }); };
+      if (k === "born") { thump(o, t, 1, 92 + i * 9, 0.16); hiss(o, t, 0.01, 0.3, 0.12, "bandpass", 500, 1600, 1.2); tone(o, "triangle", PENTA[i % 5] / 2, 0, t + 0.02, 0.004, 0.2, 0.4); }
+      else if (k === "all") { H.music.duck(0.4, 0.35); S.heavy(); gong(o, t, 0.42, 110); bell(0, 0.14); bell(0.09, 0.12); bell(0.18, 0.1); }
+      else if (full(o, 26) || k !== "land" && rare("pr" + k, 0.12)) return;
+      else if (k === "hop") { bell(0, 0.06); bell(0.055, 0.045); }
+      else if (k === "big") { bell(0, 0.1); bell(0.06, 0.09); bell(0.12, 0.08); hiss(o, t, 0.05, 0.3, 0.12, "bandpass", 600, 2600, 1.1); }
+      else if (!i || i === 3) { thump(o, t, big ? 1.3 : 0.75, big ? 78 : 118, big ? 0.24 : 0.11); tone(o, "triangle", 420 + i * 60, 150, t, 0.001, big ? 0.3 : 0.2, 0.05); if (big) hiss(o, t, 0.002, 0.4, 0.16, "lowpass", 900); }
+    },
     react: function (key) { // 속성 반응
       var o = on(); if (!o || full(o, 26) || rare("react", 0.12)) return; var t = o.c.currentTime; H.music.duck(0.72, 0.1); thump(o, t, 1.1, 140, 0.26);
       if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }
