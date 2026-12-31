@@ -16,7 +16,7 @@
     box.style.cssText = "position:fixed;inset:0;z-index:9000;background:#05060c;overflow:hidden;touch-action:none;transition:opacity .3s";
     E.cv.style.cssText = "position:absolute;left:0;top:0;image-rendering:pixelated";
     var b = document.createElement("button"); b.type = "button"; b.textContent = "건너뛰기 ▶";
-    b.style.cssText = "position:absolute;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));min-height:44px;padding:8px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:14px";
+    b.style.cssText = "position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));min-height:44px;padding:8px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font-size:14px";
     b.addEventListener("click", function (e) { e.stopPropagation(); close(); });
     box.appendChild(E.cv); box.appendChild(b); document.body.appendChild(box);
     ["pointerdown", "pointerup", "click", "keydown"].forEach(function (n) { box.addEventListener(n, function (e) { e.stopPropagation(); }); }); // 뒤에 있는 마을이 눌리지 않게
@@ -29,7 +29,7 @@
   function close() {
     if (!playing) return;
     playing = false; cancelAnimationFrame(raf); E.sfx.stop(); hold(false);
-    var old = box; box = null; old.style.opacity = "0"; window.setTimeout(function () { old.remove(); }, 320);
+    var old = box; box = null; old.style.pointerEvents = "none"; old.style.opacity = "0"; window.setTimeout(function () { old.remove(); }, 320);
   }
   function clock() { return ac && ac.state === "running" ? ac.currentTime - z : (performance.now() - base) / 1000; } // 소리가 나면 소리 시계에 맞춤
   function frame() {

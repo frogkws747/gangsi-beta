@@ -12,7 +12,7 @@
   function want() { var r = window.innerWidth / window.innerHeight; return r >= 1.1 ? "land" : r >= 0.62 ? "sq" : "port"; }
   E.bg = function () { // 지금 화면에 맞는 배경 (화면을 돌리면 다른 벌을 불러옴)
     var k = want(); if (BG[k]) return BG[k].wait;
-    var im = new Image(), o = (BG[k] = { im: im, ok: false }); return (o.wait = new Promise(function (ok) { im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { o.ok = true; KIND = k; ok(true); }); }; im.onerror = function () { delete BG[k]; ok(false); }; im.src = "./assets/pixel/story_" + k + ".webp?v=1"; }));
+    var im = new Image(), o = (BG[k] = { im: im, ok: false }); return (o.wait = new Promise(function (ok) { im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { o.ok = true; KIND = k; ok(true); }); }; im.onerror = function () { delete BG[k]; ok(false); }; im.src = "./assets/pixel/story_" + k + ".webp?v=2"; }));
   };
   var g = E.g, R = Math.round, T = E.T, seg = E.seg, mix = E.mix, rnd = E.rnd, cl = E.cl, TAU = Math.PI * 2, ox = 0, oy = 0, bar = 0, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], PAT = {};
   var PLACE = { off: [0, 0], on: [1, 0], gut: [2, 0], gate: [0, 1], road: [1, 1], room: [2, 1] };
@@ -91,8 +91,8 @@
     var A = AT[KIND].room, z = plate("room", A[1]), cx = ox + A[0] * z, fy = oy + A[1] * z, u = t - T.room, top = oy + { land: 168, sq: 246, port: 344 }[KIND] * z, i, wy = top - 32;
     // 창호문에 비친 강시들의 그림자
     var s = seg(t, T.who - 1.2, T.who + 0.4); if (s > 0) { g.save(); g.beginPath(); for (i = -5; i < 5; i++) g.rect(R(cx + (i * 62 + 5) * z), R(top - 150 * z), R(52 * z), R(118 * z)); g.clip(); [["k1s", -112, 0], ["k0s", -58, 1], ["k3s", 64, 0], ["k2s", 116, 1]].forEach(function (k, j) { var hop = Math.abs(Math.sin(t * 2.4 + j)) * 3; put(k[0], cx + k[1] * (KIND === "port" ? 0.72 : 1) + (1 - s) * (k[1] < 0 ? -90 : 90), wy + 16 - hop, { c: "#1c1a38", f: k[2], a: 0.88 }); }); g.restore(); }
-    var CD = [[104, -14], [82, 6]]; function candles(j) { [-1, 1].forEach(function (sd) { var x = cx + sd * (CD[j][0] + 4), y = fy + CD[j][1] - 6, f = (Math.floor(t * 9) + j + (sd > 0 ? 2 : 0)) & 3; if (KIND === "port" && j === 0) x = cx + sd * 98; put("cd" + f, x, y); light(x, y - 38, 26 + (Math.floor(t * 7 + j) & 1) * 3, "#7a3c0c", 0.2); }); }
-    candles(0); var br = Math.floor(u * 3) % 6, look = t > T.who + 0.3; put((look ? "sito" : "sit") + br, cx, fy - 6); candles(1); light(cx, fy - 70, 88, "#4a2408", 0.10);
+    var CD = [[92, -14], [74, 5]]; function candles(j) { [-1, 1].forEach(function (sd) { var x = cx + sd * (CD[j][0] + 4), y = fy + CD[j][1] - 6, f = (Math.floor(t * 9) + j + (sd > 0 ? 2 : 0)) & 3; put("cd" + f, x, y); light(x, y - 38, 26 + (Math.floor(t * 7 + j) & 1) * 3, "#7a3c0c", 0.2); }); }
+    candles(0); var br = Math.round(Math.sin(u * 2.6) * 0.9), look = t > T.who + 0.3; put(look ? "med1" : "med0", cx, fy - 5 + br); candles(1); light(cx, fy - 54, 78, "#4a2408", 0.10);
     motes(t, 14, "#e8b060", 0.12);
     veil("#05050b", Math.max(1 - seg(u, 0, 0.7), seg(t, T.yard - 0.4, T.yard))); say("s_med", t, T.room + 0.4, T.who - 0.2); say("s_who", t, T.who + 0.3, T.you - 0.1); say("s_you", t, T.you, T.yard - 0.2);
   }
@@ -149,10 +149,10 @@
 
   // ---------- 6. 뻥 ----------
   function kick(t) {
-    var A = AT[KIND].gate, u = t - T.hit, stop = u >= 0 && u < 0.14, z, x, y, L = KIND === "land"; shake(t, T.hit + 0.14, 9, 0.5); z = plate("gate", A[1] + (L ? 6 : 4)); x = ox + (L ? 112 : KIND === "sq" ? 96 : 66) * z; y = oy + A[1] * z; if (KIND === "port") x = R(E.w * 0.3);
-var P0 = KIND === "port" ? 104 : 134, hx = x + 92, hy = y - 66, v = Math.max(0, u - 0.14), fx = x + P0 + v * (L ? 460 : 330), fy = y - 74 - v * 210 + v * v * 60, pre = u < 0;
+    var A = AT[KIND].gate, u = t - T.hit, stop = u >= 0 && u < 0.14, z, x, y, L = KIND === "land"; shake(t, T.hit + 0.14, 9, 0.5); z = plate("gate", A[1] + (L ? 6 : 4)); x = ox + (L ? 112 : KIND === "sq" ? 96 : 66) * z; y = oy + A[1] * z; if (KIND === "port") x = R(E.w * 0.2);
+var P0 = KIND === "port" ? 112 : 156, hx = x + 92, hy = y - 66, v = Math.max(0, u - 0.14), fx = x + P0 + v * (L ? 460 : 330), fy = y - 116 - v * 210 + v * v * 60, pre = u < 0;
     if (stop) { E.fill("#fff2c0"); E.rays(hx, hy, 14, 3, 24, "#180c14", 0.05); } shadow(x, y, 42); var n = pre ? (t < T.hit - 0.16 ? "kic0" : "kic1") : "kic2";
-    put("fly" + Math.floor(t * 12) % 8, pre ? x + P0 + 8 + R(Math.sin(t * 50)) * (t > T.hit - 0.3 ? 1 : 0) : fx, pre ? y - 74 : fy, { c: stop ? "#180c14" : null });
+    put("fly" + Math.floor(t * 12) % 8, pre ? x + P0 + 8 + R(Math.sin(t * 50)) * (t > T.hit - 0.3 ? 1 : 0) : fx, pre ? y - 116 : fy, { c: stop ? "#180c14" : null });
     put(n, x - (t < T.hit - 0.16 ? 10 : 0), y, { c: stop ? "#180c14" : null });
     if (u > 0.14) { ink(7, hx, hy, u - 0.14, 26, 170, ["#fff4c0", "#ffc84c", "#e8582c", "#3a1420"]); E.burst(11, x + 40, y, u - 0.14, 26, 120, 0.7, ["#f0e4c0", "#c8b48c", "#8c9c60"], 40, 5); if (u < 0.5) E.star(hx, hy, 26 * (1 - seg(u, 0.14, 0.5)) + 1, "#fff4c0"); E.streaks(5, 16, t, 900, L ? -0.42 : -0.7, "#ffffff", 46); }
     word("w_bbeong", L ? x + 150 : E.w * 0.56, y - (L ? 158 : 188), u, 3); veil("#05050b", 1 - seg(t, T.kick, T.kick + 0.14));
