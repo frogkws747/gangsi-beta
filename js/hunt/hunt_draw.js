@@ -189,7 +189,7 @@
     });
     W.bad.forEach(function (s) { var r = 17 + Math.sin(W.t * 14) * 2; g.drawImage(glow(s.c || "255,60,90"), s.x - r, s.y - r, r * 2, r * 2); });
     if (W.chain) { var c = W.chain; trail(c.path, c.c, 1, W.t); g.globalCompositeOperation = "lighter"; g.drawImage(glow(c.c), c.x - 34, c.y - 34, 68, 68); g.globalCompositeOperation = "source-over"; }
-    H.arts.over(g, glow); H.sword.plain(g); H.parade.plain(g); H.storm.plain(g); H.fx.world(g);
+    H.arts.over(g, glow); H.sword.plain(g); H.parade.plain(g); H.cage.plain(g); H.storm.plain(g); H.fx.world(g);
     W.fx.forEach(function (p) {
       var a = 1 - p.t / p.max;
       if (p.k === "dot") { g.fillStyle = "rgba(" + p.c + "," + a + ")"; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }

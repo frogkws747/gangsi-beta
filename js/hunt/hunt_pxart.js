@@ -4,7 +4,7 @@
  */
 (function () {
   var H = window.GangsiHunt, X = H.rules, P = H.px, TAU = Math.PI * 2, HUE = {};
-  var PAL = { seal: "165,95,240", diamond: "255,202,72", ice: "108,198,245", gold: "242,179,52" };
+  var PAL = { seal: "165,95,240", ice: "108,198,245", gold: "242,179,52" };
   function ax(x) { return Math.round(x / P.U) + P.ox; }
   function ay(y) { return Math.round(y / P.U) + P.oy; }
   function px(v) { return v / P.U; }
@@ -26,10 +26,10 @@
     else { R = Math.max(3, Math.round(R / 3) * 3); u = (Math.floor(u * 10) + 0.5) / 10; w = R + 2; h = Math.ceil(R * sy) + 2; k = P.paint("wave" + R + c + sy + (gua ? "g" : "") + u, w * 2, h * 2, function (q) { band(q, w, h, R, u, c, sy, gua); }); g.drawImage(k, x - w, y - h); }
     g.globalAlpha = 1;
   }
-  function sealArt(R, own, i) { // 결계 한 장면 (여덟 장면이 이어짐)
+  function sealArt(R, i) { // 결계 한 장면 (여덟 장면이 이어짐)
     R = Math.max(18, Math.round(R)); var sy = 0.82, w = R * 2 + 26, h = Math.ceil(R * sy) * 2 + 26;
-    return P.paint("seal" + R + (own ? "d" : "s") + i, w, h, function (g) {
-      var m = P.ramp(own ? PAL.diamond : PAL.seal), cx = w >> 1, cy = h >> 1, rot = i / 8 * TAU / 8, k, q, V = [], x, y, D = Math.ceil(R * sy);
+    return P.paint("seal" + R + "s" + i, w, h, function (g) {
+      var m = P.ramp(PAL.seal), cx = w >> 1, cy = h >> 1, rot = i / 8 * TAU / 8, k, q, V = [], x, y, D = Math.ceil(R * sy);
       g.fillStyle = m[1]; for (y = -D; y < D; y += 2) for (x = -R + (y & 2); x < R; x += 4) if (x * x + y * y / sy / sy < R * R) g.fillRect(cx + x, cy + y, 1, 1);
       g.fillStyle = m[2]; P.ring(g, cx, cy, R - 1.6, R + 1.6, sy); P.ring(g, cx, cy, R * 0.8 - 0.7, R * 0.8 + 0.7, sy); g.fillStyle = m[4]; P.ring(g, cx, cy, R - 1, R + 0.4, sy);
       for (k = 0; k < 8; k++) V.push([cx + Math.cos(k / 8 * TAU + rot) * R * 0.78, cy + Math.sin(k / 8 * TAU + rot) * R * 0.78 * sy]);
@@ -51,7 +51,7 @@
   art.under = function (W) {
     var s = H.arts.state(), g = P.q, x = ax(W.x), y = ay(W.y - 8) - Math.round(W.z);
     s.Z.forEach(lifted(function (z) { // 결계
-      var k = sealArt(px(z.r), z.own, Math.floor(W.t * 10) % 8), a = z.own ? 0.62 : Math.min(1, z.t * 5, (z.max - z.t) * 3); g.globalAlpha = Math.ceil(a * 4) / 4 * (z.own ? 0.85 : 1); g.drawImage(k, ax(z.x) - (k.width >> 1), ay(z.y) - (k.height >> 1)); g.globalAlpha = 1;
+      var k = sealArt(px(z.r), Math.floor(W.t * 10) % 8), a = Math.min(1, z.t * 5, (z.max - z.t) * 3); g.globalAlpha = Math.ceil(a * 4) / 4; g.drawImage(k, ax(z.x) - (k.width >> 1), ay(z.y) - (k.height >> 1)); g.globalAlpha = 1;
     }));
     s.A.forEach(lifted(function (a) {
       var u = a.t / a.max;

@@ -25,7 +25,7 @@
     var v = room(), F = W.foes.filter(function (f) { return !f.dead && f.born > 0.2 && Math.abs(f.x - W.x) < v[0] && f.y - W.y < v[1] * 0.8 && W.y - f.y < v[1] * 0.6 && !taken.some(function (q) { return Math.hypot(q.x - f.x, (q.y - f.y) * 1.2) < 96; }); }), best = null, bs = 0;
     F.forEach(function (f) {
       var c = f.boss ? 6 : f.kind === "small" ? 1 : 2; F.forEach(function (o) { if (o !== f && Math.abs(o.x - f.x) < 64 && Math.abs(o.y - f.y) < 52) c++; });
-      c /= Math.hypot(f.x - s.x, f.y - s.y) + 110; if (c > bs) { bs = c; best = f; }
+      c *= H.cage.holds(f) ? 6 : 1; c /= Math.hypot(f.x - s.x, f.y - s.y) + 110; if (c > bs) { bs = c; best = f; }
     });
     return best;
   }
@@ -66,7 +66,7 @@
     var n = 0, k; s.m = "on"; s.sq = 1; s.lit = s.big ? 0.2 : 0.1; RING.push({ x: s.x, y: s.y, r: s.R, t: 0, big: s.big && !s.i }); if (RING.length > 16) RING.shift();
     W.foes.slice().forEach(function (f) { // 도는 쪽으로 밀려남
       if (!alive(f)) return; var dx = f.x - s.x, dy = f.y - s.y; if (Math.hypot(dx, dy * 1.2) > s.R + f.r) return;
-      n++; k = f.boss ? X.STORM.boss : 1; H.world.hurt(f, s.d * k, C, -dy * 0.9 - dx * 0.3, dx * 0.9 - dy * 0.3 || 1, true); if (s.big && light(f)) f.fly = Math.max(f.fly || 0, 30 + (f.ph * 0.618 % 1) * 34);
+      n++; k = f.boss ? X.STORM.boss : H.cage.holds(f) ? X.CAGE.storm : 1; H.world.hurt(f, s.d * k, C, -dy * 0.9 - dx * 0.3, dx * 0.9 - dy * 0.3 || 1, true); if (s.big && light(f)) f.fly = Math.max(f.fly || 0, 30 + (f.ph * 0.618 % 1) * 34);
       if (s.big && !s.i && n < 4 && !W.over) bolt(f.x, f.y);
     });
     if (s.i) return; H.fx.shake(s.big ? 9 : n ? 3.5 : 1.5); if (s.big) { H.fx.kick(0, 1, 6); H.fx.punch(0.03); if (n) H.fx.stop(0.045); } H.sfx.storm("hit", n, s.big);
@@ -90,7 +90,8 @@
     for (i = 0; i < F.length; i++) { var o = F[i]; if (o.air > (o.fly || 0)) o.fly = (o.fly || 0) + Math.min(o.air - (o.fly || 0), 150 * dt); else if (o.fly) o.fly = Math.max(o.air, o.fly - 130 * dt); } // 떠오름 · 내려옴 (그림만)
   }
   function gather(s, f, R, dt) { // 한곳으로 빨아들임: 멀리서는 곧장 끌려오고, 가까이 오면 저마다 다른 거리와 높이에서 돎. 박자를 놓치면 힘이 빠짐
-    if (f.dead || !light(f) || f.bind || f.born < 0.2) return; var dx = s.x - f.x, dy = s.y - f.y, m = Math.hypot(dx, dy * 1.2) || 1; if (m > R) return;
+    var caged = H.cage.holds(f); if (f.dead || !light(f) || f.bind && !caged || f.born < 0.2) return; // 금강결계에 묶인 적은 벽 안에서 같이 돎
+    var dx = s.x - f.x, dy = s.y - f.y, m = Math.hypot(dx, dy * 1.2) || 1; if (m > R) return;
     var sm = f.kind === "small", u = (f.ph * 0.618 + 0.31) % 1, p = s.i ? 20 + u * 18 : (sm ? 26 : 36) + u * 52, near = Math.max(0, 1 - (m - p) / 90), e = (sm ? 1 : 0.6) * (1 + s.sq * 0.9) * Math.max(0.2, Math.min(1, 1.9 - ST.beat * 1.3)), pull = Math.max(-1, Math.min(1, (m - p) / 24)) * (X.STORM.suck + 60 * Math.min(1, near)) * (1 - 0.45 * m / R) * e, turn = (30 + 170 * Math.min(1, near)) * e;
     var vx = dx / m * pull + dy / m * turn, vy = (dy / m * pull - dx / m * turn) * 0.85, qx = f.x - W.x, qy = f.y - W.y, q = Math.hypot(qx, qy) || 1, c;
     if (q < 56) { vx *= X.STORM.cling; vy *= X.STORM.cling; } // 이미 이단에게 붙은 적은 덜 끌려감 (서 있기만 해도 안전해지지 않게)

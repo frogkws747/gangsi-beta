@@ -38,9 +38,9 @@
   function pace() { return X.PACE ? Math.pow(H.music.bl / X.PACE, X.LIFT) : 1; } // 느린 곡일수록 한 방이 세게
   function power(pet) { return (W.soft || 1) * (H.shrine.on("blue") ? 1.3 : 1) * (H.minion.has("weak") ? 0.7 : 1) * (1 + X.FLOW_ATK * flow()) * W.syn.all * X.SHOT * (pet ? pet.p.atk * (pet.p.theme === H.music.id ? 1.2 : 1) : W.atk) * W.cfg.me.atk * (1 + 0.2 * lvOf("power")) * (1 + Math.min(0.3, W.combo * 0.004)); }
   function nearest(from, max, skip) {
-    var b = null, bd = max;
-    W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (d < bd) { bd = d; b = f; } });
-    return b;
+    var b = null, bd = max, c = null, cd = max; // c = 금강결계 안에서 다 죽어 가는 적: 다른 적이 없을 때만 겨눔 (부적이 헛되이 안 가게)
+    W.foes.forEach(function (f) { if (f.dead || skip && skip.indexOf(f) >= 0) return; var d = dist(from, f) - f.r; if (f.hp < 0.02 && H.cage.holds(f)) { if (d < cd) { cd = d; c = f; } } else if (d < bd) { bd = d; b = f; } });
+    return b || c;
   }
   function shoot(o, ang, dmg, more) { W.shots.push(Object.assign({ x: o.x, y: o.y - 18, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430, dmg: dmg, r: 11, t: 0, max: 0.95, hits: [], pierce: 0, thru: X.THRU, lift: o === W ? 25 : 0, c: "255,255,255" }, more)); }
 
@@ -188,7 +188,7 @@
   }
   function ouch(d, soft) { // soft = 작은 탄 · 뿌리: 화면 전체를 붉게 덮지 않음
     if (W.safe > 0 || W.over) return;
-    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")) * H.arts.ward() * (H.shrine.on("black") ? 0.65 : 1) * (H.shrine.now() ? 0.75 : 1); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
+    W.hp -= d * W.st.hurt * W.cfg.me.hurt * (1 - X.FLOW_DEF * flow()) * (1 - 0.15 * lvOf("guard")) * (H.shrine.on("black") ? 0.65 : 1) * (H.shrine.now() ? 0.75 : 1); if (W.st.tr.cut) W.combo = 0; W.safe = X.SAFE; W.hit = 1; H.sfx.ouch(); H.buzz(soft ? 25 : [40, 20, 40]); H.fx.shake(soft ? 6 : 13); if (!soft) { H.fx.frame("red"); H.fx.stop(0.08); H.fx.punch(0.04); }
     if (W.hp <= 0) { W.hp = 0; W.over = "lose"; W.endT = 0; W.chain = W.fin = null; H.fx.stop(0.14); H.fx.punch(0.12); H.fx.shake(14); H.sfx.lose(); H.buzz([70, 40, 30]); }
   }
 
@@ -251,7 +251,7 @@
     var hopSp = 0.45 + 1.3 * Math.pow(1 - ph, 2), F = W.foes, cell = {}, key;
     for (i = 0; i < F.length; i++) {
       var f = F[i]; f.flash -= dt; f.born += dt;
-      if (f.bind && !f.boss) continue; // 부적이 붙어 굳음 (hunt_multi.js)
+      if (f.bind && !f.boss || f.boss && H.cage.jailed(f)) continue; // 부적이 붙어 굳음 (hunt_multi.js) · 금강결계에 갇힌 본체 (hunt_cage.js 가 움직임)
       if (f.stop > 0) { f.stop -= dt; continue; }
       if (f.vx || f.vy) { f.x += f.vx * dt; f.y += f.vy * dt; var fr = Math.exp(-dt * 9); f.vx *= fr; f.vy *= fr; if (Math.abs(f.vx) + Math.abs(f.vy) < 3) f.vx = f.vy = 0; }
       if (f.stun > 0) { f.stun -= dt; continue; }
@@ -290,7 +290,7 @@
       }
       return s.t < s.max;
     });
-    H.arts.step(dt); H.sword.step(dt); H.parade.step(dt); H.storm.step(dt); H.minion.zones(dt); H.hill.step(dt); H.shrine.step(dt); H.room.step(dt);
+    H.arts.step(dt); H.sword.step(dt); H.parade.step(dt); H.storm.step(dt); H.cage.step(dt); H.minion.zones(dt); H.hill.step(dt); H.shrine.step(dt); H.room.step(dt);
     if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
     if (W.chain) stepChain(b, dt); H.multi.step(b); if (W.echo.length) stepEcho();
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8 * (s.up || 1), !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });

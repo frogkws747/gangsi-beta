@@ -106,7 +106,7 @@
       bead: { way: "guard", name: "백팔염주", desc: "염주 4알 더 · 12번 맞힐 때마다 체력 +1" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
       bell: { way: "luck", name: "구천대종", desc: "4박마다 울리고 날아오는 탄을 지움" },
-      seal: { way: "breath", name: "금강결계", desc: "결계가 늘 따라다님 · 안에서는 받는 피해 -20%" }
+      seal: { way: "breath", name: "금강결계", art: "cage_big", desc: "부적 벽이 적을 묶고 탄을 막음 · 금빛이 다 붉어지면 터짐 · 천풍에 더 아프게 맞음" }
     },
     // 이기어검 (hunt_sword.js): k = 한 자루의 힘 · same = 같은 적을 또 벨 때 · line = 지나가는 길의 적 · big = 초록 구슬 · reach = 닿는 거리 · gather = 다 모일 때 밀어내는 넓이
     SWORD: { k: 0.55, same: 0.55, line: 0.4, big: 2, reach: 330, gather: 150 },
@@ -114,6 +114,9 @@
     PARADE: { n: 7, k: 0.6, side: 0.45, same: 0.5, big: 2, r: 36, reach: 300 },
     // 천풍 (hunt_storm.js): k = 한 번 치는 힘 · big = 네 번째 박자 · boss = 본체에게 · r = 닿는 넓이 · small = 새끼 회오리의 넓이 · child = 새끼의 힘 · most = 새끼 수 · pull = 끌어들이는 넓이(배) · suck = 끌어들이는 빠르기 · cling = 이단에게 붙은 적이 끌려가는 만큼 · reach = 이단에게서 닿는 거리
     STORM: { k: 0.7, big: 2, boss: 1, r: 74, small: 40, child: 0.5, most: 4, pull: 3.2, suck: 120, cling: 0.45, reach: 300 },
+    // 금강결계 (hunt_cage.js): r = 넓이 · hold = 묶어 두는 박 · rest = 터진 뒤 다시 깔릴 때까지 맞힐 박 · dot = 한 박마다의 피해 · blast = 터지는 힘 · more = 묶은 동안 맞힌 박마다 더 세짐 · storm = 묶인 적이 천풍에 맞는 피해(배)
+    //   boss = 본체가 벽을 깨뜨릴 때까지 (hold 의 몇 배) · shard = 깨진 조각의 피해 (blast 의 몇 배) · hurt = 깨진 뒤 더 기다릴 박
+    CAGE: { r: 165, hold: 8, rest: 6, dot: 0.2, blast: 2, more: 0.06, storm: 1.5, boss: 0.5, shard: 0.5, hurt: 4 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

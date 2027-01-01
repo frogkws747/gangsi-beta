@@ -89,6 +89,18 @@
       else if (k === "go") hiss(o, t, 0.03, 0.42, 0.1, "bandpass", 900, 4200, 1.3);
       else { hiss(o, t, 0.001, 0.42, 0.045, "bandpass", 4200, 1100, 1); tone(o, "triangle", 620 + i * 70, 240, t, 0.001, 0.26, 0.05); }
     },
+    cage: function (k, n) { // 금강결계: 부적이 날아감 · 벽이 닫힘 · 박자마다 한 음씩 위로 · 터지기 한 박 전 · 터짐 · 탄이 벽에 부딪힘
+      var o = on(); if (!o) return; var t = o.c.currentTime;
+      if (k === "lay") { hiss(o, t, 0.05, 0.4, 0.34, "bandpass", 700, 3400, 1.2); [0, 2, 4].forEach(function (j, i) { tone(o, "triangle", PENTA[j], 0, t + i * 0.07, 0.003, 0.14, 0.4); }); }
+      else if (k === "shut") { H.music.duck(0.55, 0.2); thump(o, t, 1.1, 92, 0.22); gong(o, t, 0.34, 196); hiss(o, t, 0.001, 0.4, 0.08, "highpass", 3800); }
+      else if (k === "last") { tone(o, "sawtooth", 140, 760, t, 0.3, 0.16, 0.16, true); hiss(o, t, 0.34, 0.34, 0.12, "bandpass", 500, 3600, 1.1); }
+      else if (k === "blast") { H.music.duck(0.36, 0.3); last.heavy = null; S.heavy(); gong(o, t, 0.4, 73); tone(o, "sine", 110, 26, t, 0.002, 1, 0.6); hiss(o, t, 0.002, 0.85, 0.5, "bandpass", 2400, 180, 0.6, true); }
+      else if (k === "crack") { H.music.duck(0.6, 0.12); thump(o, t, 1.1, 96, 0.16); hiss(o, t, 0.001, 0.75, 0.07, "highpass", 3000); [2794, 3520, 4699].forEach(function (f, i) { tone(o, "triangle", f * (1 + n * 0.06), f * 0.8, t + 0.015 + i * 0.022, 0.001, 0.13, 0.09); }); }
+      else if (k === "smash") { H.music.duck(0.34, 0.35); last.heavy = null; S.heavy(); hiss(o, t, 0.001, 1, 0.3, "highpass", 2600); hiss(o, t + 0.05, 0.01, 0.5, 0.7, "bandpass", 5200, 2600, 0.8); for (var i = 0; i < 12; i++) tone(o, "triangle", 2200 + (i * 977 % 3100), 1700 + (i * 631 % 1500), t + 0.02 + i * 0.043, 0.001, 0.15 * (1 - i / 16), 0.16); }
+      else if (full(o, 26) || rare("cg" + k, 0.07)) return;
+      else if (k === "tick") { tone(o, "triangle", PENTA[Math.min(9, n)], 0, t, 0.003, 0.15, 0.24); tone(o, "sine", PENTA[Math.min(9, n)] * 2, 0, t, 0.002, 0.06, 0.3); }
+      else { tone(o, "triangle", 2350, 1700, t, 0.001, 0.13, 0.07); hiss(o, t, 0.001, 0.22, 0.04, "highpass", 4200); }
+    },
     storm: function (k, n, big) { // 천풍: 먹구름이 모임 · 땅에 닿음(천둥) · 밀고 감 · 때림 (노래를 덮지 않게 낮은 바람 소리로)
       var o = on(); if (!o) return; var t = o.c.currentTime;
       if (k === "born") { hiss(o, t, 0.5, 0.55, 0.3, "bandpass", 180, 1100, 1.1); tone(o, "sine", 46, 92, t, 0.5, 0.5, 0.2); }

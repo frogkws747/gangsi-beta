@@ -35,7 +35,7 @@
   function pick(W, f) { // 어떤 그림을 쓰나: [장, 이름, 뒤집기]
     var foe = f.foe, th = foe.low ? null : X.THOUGHT[foe.id], half = f.kind === "big" && f.hp < f.max * 0.5, pre = f.kind === "big" ? "g_" : "s_";
     if (f.mob) return H.seal.look(f);
-    if (f.boss) return [P.sheetOf(foe), "b_" + (f.act ? (f.skill ? "action2" : "action") : f.face || "front"), false];
+    if (f.boss) return [P.sheetOf(foe), "b_" + (H.cage.ram(f) ? "action2" : f.act ? (f.skill ? "action2" : "action") : f.face || "front"), false];
     if (f.mini) return ["lw_" + foe.id + "_mini", f.act ? "action" : f.face || "front", false];
     if (th) return [P.sheetOf(foe), pre + (half ? "rage" : f.near ? "attack" : W.phaseBeat < 0.45 ? "move" : "float"), !!f.right];
     return [P.sheetOf(foe), pre + (f.near || half ? "action" : f.face || "front"), false];
@@ -43,7 +43,7 @@
   function drawFoe(W, f) {
     var k = f.px = pick(W, f), g = P.q, x = ax(f.x), y = ay(f.y), wisp = !f.boss && !f.mini, c = f.mini ? rgb(f.foe.color) : W.st.tier ? W.st.c : X.THOUGHT[f.foe.id] && wisp ? X.THOUGHT[f.foe.id] : rgb(f.foe.color); f.foe.rgb = rgb(f.foe.color);
     var lift = Math.round((wisp ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14) / P.U) + Math.round(f.fly || 0), hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), sq = W.pulse * 0.07, o = { flip: k[2], sx: f.flash > 0 ? 1 + hu : 1 - sq, sy: f.flash > 0 ? 1 - hu * 0.7 : 1 + sq };
-    if (f.bind || f.stop > 0) x += Math.floor(W.t * 40 + f.ph) % 2 ? 1 : -1; // 굳은 채 부르르
+    if (H.cage.holds(f)) x += H.cage.wave(f); else if (f.bind || f.stop > 0) x += Math.floor(W.t * 40 + f.ph) % 2 ? 1 : -1; // 굳은 채 부르르
     P.shadow(x, y, Math.round(f.r * 0.85 / P.U)); P.light(c, x, ay(f.y - f.h * 0.45), f.h * (f.boss ? 0.8 : 0.66) / P.U, (f.boss ? 0.42 : 0.36) + W.st.tier * 0.02);
     if (f.mob) H.seal.aura(f, x, y);
     if (f.born < 0.34) { g.globalAlpha = f.born < 0.12 ? 0.35 : f.born < 0.24 ? 0.65 : 0.85; }
@@ -60,7 +60,7 @@
   }
   function tag(W, f, x, y) { // 누르는 동안 닿은 적에게 붙는 부적
     var z = f.boss ? 2 : 1, k = P.paint("tag", 11, 17, function (g) { [["#3a1a08", 0, 0, 11, 17], ["#ffd86a", 1, 1, 9, 15], ["#fff2b8", 1, 1, 9, 2], ["#e0a83a", 1, 14, 9, 2], ["#c2281f", 5, 3, 1, 11], ["#c2281f", 3, 4, 5, 1], ["#c2281f", 3, 7, 5, 1], ["#c2281f", 2, 10, 7, 1], ["#c2281f", 3, 12, 1, 2], ["#c2281f", 7, 12, 1, 2]].forEach(function (r) { g.fillStyle = r[0]; g.fillRect(r[1], r[2], r[3], r[4]); }); });
-    P.light(f.bind.c, x, y, 16 * z, 0.45 + 0.25 * Math.sin(W.t * 20)); P.q.drawImage(k, x - 5 * z, y - 8 * z, 11 * z, 17 * z);
+    if (!f.bind.cage) P.light(f.bind.c, x, y, 16 * z, 0.45 + 0.25 * Math.sin(W.t * 20)); P.q.drawImage(k, x - 5 * z, y - 8 * z, 11 * z, 17 * z);
   }
   function bar(x, y, w, p, c) { var g = P.q; p = Math.max(0, Math.min(1, p)); g.fillStyle = "#0c0814"; g.fillRect(x - w / 2 - 1, y - 1, w + 2, 5); g.fillStyle = "#2c2240"; g.fillRect(x - w / 2, y, w, 3); g.fillStyle = c; g.fillRect(x - w / 2, y, Math.round(w * p), 3); g.fillStyle = "rgba(255,255,255,0.4)"; g.fillRect(x - w / 2, y, Math.round(w * p), 1); }
   function drawMe(W) {
@@ -109,11 +109,11 @@
     P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U + H.room.cam(), L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
     if (W.room) { H.room.ground(); H.room.stand(L); } else { P.land.ground(W); P.land.stand(W, L); H.room.door(L); H.shrine.under(); } P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    H.hill.up(me, function () { ring(W); }); A.under(W); H.boss.under(); H.parade.under(); H.storm.under(); loot(W);
+    H.hill.up(me, function () { ring(W); }); A.under(W); H.cage.under(); H.boss.under(); H.parade.under(); H.storm.under(); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { B(f.x, f.y, f.hz || 0, Math.round(f.h * 0.5 / P.U) + 6, function () { drawFoe(W, f); }, function () { ghostFoe(f); }); }]); else if (!f.px) f.px = pick(W, f); });
-    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L); H.storm.stand(W, L);
+    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L); H.storm.stand(W, L); H.cage.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
+    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); H.cage.over(); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
     H.room.cover(); if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();
