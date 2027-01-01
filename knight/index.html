@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#14141f" />
+<title>기사 대 고블린</title>
+<link rel="stylesheet" href="./style.css?v=1" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud" hidden>
+    <div id="life"><span>기사</span><i><b id="lag"></b><b id="hp"></b></i></div>
+    <div id="wave"></div>
+    <div id="combo"><b></b><span>연타</span></div>
+    <button id="snd" aria-label="소리 켜고 끄기">소리 켬</button>
+  </div>
+  <div id="pad" hidden>
+    <button id="l" aria-label="왼쪽으로"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z" /></svg></button>
+    <button id="r" aria-label="오른쪽으로"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8z" /></svg></button>
+    <button id="a">주먹<small>꾹 누르면<br />내려찍기</small></button>
+  </div>
+  <div id="big"></div>
+  <div id="menu">
+    <div id="head"><h1 id="ttl">기사 대 고블린</h1><p id="sub"></p></div>
+    <div id="foot"><dl id="how">
+      <div><dt>◀ ▶</dt><dd>움직이기</dd></div>
+      <div><dt>주먹</dt><dd>누를 때마다 오른손 → 왼손 → 발차기</dd></div>
+      <div><dt>꾹</dt><dd>빛이 번쩍하면 떼기 → 두 손 내려찍기</dd></div>
+      <div><dt>반격</dt><dd>고블린이 도끼를 들 때 먼저 때리기</dd></div>
+    </dl>
+    <button id="go" disabled>불러오는 중</button>
+    <p id="key">키보드: 방향키 · 스페이스</p></div>
+  </div>
+  <script src="./atlas.js?v=1"></script>
+  <script src="./sound.js?v=1"></script>
+  <script src="./draw.js?v=1"></script>
+  <script src="./main.js?v=1"></script>
+</body>
+</html>
