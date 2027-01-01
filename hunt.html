@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2027-01-01b";
+      var BUILD = "2027-01-01c";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -117,7 +117,7 @@
   <script src="./js/hunt/hunt_pxlib.js?v=14"></script>
   <script src="./js/hunt/hunt_pxart.js?v=4"></script>
   <script src="./js/hunt/hunt_pxland.js?v=2"></script>
-  <script src="./js/hunt/hunt_hill.js?v=2"></script>
+  <script src="./js/hunt/hunt_hill.js?v=3"></script>
   <script src="./js/hunt/hunt_shrine.js?v=2"></script>
   <script src="./js/hunt/hunt_seal.js?v=1"></script>
   <script src="./js/hunt/hunt_pxsoul.js?v=1"></script>

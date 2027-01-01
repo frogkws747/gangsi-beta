@@ -75,7 +75,11 @@
           if (k === 1) { // 계단: 양옆은 소맷돌, 가운데는 넓은 디딤돌
             c = Math.floor((X + v * 7) / 23) !== Math.floor((X + 1 + v * 7) / 23); if (ed < 6) flat(x, r, 134, 125, 172, ed === 0 || ed === 5 ? 0.42 : 0.92); else flat(x, r, 98, 88, 134, (c ? 0.5 : 0.8) + (hash(X >> 1, Y >> 1, 6) - 0.5) * 0.1);
           }
-          else { c = k === 2 ? Math.min(1, v / 24) : 1; top(x, r, X, Y, 1 + 0.42 * c, 7 * c); }
+          else if (k === 2) { // 비탈: 계단과 같은 돌을 옆으로 비스듬히 깐 길 + 앞뒤 소맷돌
+            var e2 = 99, b = (((X - s.slope[0][1]) % 11) + 11) % 11; s.slope.forEach(function (q) { e2 = Math.min(e2, Y - q[3], q[4] - 1 - Y); });
+            if (e2 < 4) flat(x, r, 134, 125, 172, e2 === 0 || e2 === 3 ? 0.42 : 0.9); else flat(x, r, 98, 88, 134, b === 0 ? 0.4 : b === 1 ? 1.06 : 0.84 - b * 0.016 + (hash(X >> 1, Y >> 1, 6) - 0.5) * 0.08 - (((Y + (Math.floor((X - s.slope[0][1]) / 11) & 1) * 11) % 22 + 22) % 22 === 0 ? 0.3 : 0));
+          }
+          else top(x, r, X, Y, 1.42, 7);
           if (q(x, y - 1) < v - 6) flat(x, r, 104, 97, 138, 0.9); else if (q(x - 1, y) < v - 6) flat(x, r, 104, 97, 138, 0.8); else if (q(x + 1, y) < v - 6) flat(x, r, 14, 9, 28, 1);
           if (ao > 0) { var o = (r * w + x) * 4, z = 1 - ao * 0.09; D[o] *= z; D[o + 1] *= z; D[o + 2] *= z; ao--; }
         }
