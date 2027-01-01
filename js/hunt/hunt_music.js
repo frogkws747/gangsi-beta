@@ -24,7 +24,7 @@
     if (!has(n)) { n = cur; for (k in BUF) if (k !== cur && has(k)) n = k; }
     swap(n, true);
   }
-  function other() { return cur === ids[0] ? ids[1] || cur : ids[0]; }
+  function other() { return ids[(ids.indexOf(cur) + 1) % ids.length] || cur; } // 고른 곡들을 차례로 돌아가며
   function tail(b) { var d = b.getChannelData(0), i = d.length - 1; while (i > 0 && Math.abs(d[i]) < 0.004) i -= 5; return Math.min(b.duration, i / b.sampleRate + 0.25); } // 소리가 정말 끝나는 곳
   function every(id) { var b = 60 / S.SONGS[id].bpm; return b < 0.4 ? b * 2 : b > 0.8 ? b / 2 : b; } // 누르는 간격(초)
   function has(id) { return !!(BUF[id] && BUF[id].buf); }
@@ -54,7 +54,7 @@
   }
   H.music = {
     bl: 0.5, id: "", title: "", every: every,
-    set: function (two) { ids = two.slice(0, 2); want = ""; if (on || held) { keep(cur, cur === ids[0] ? ids[1] : ids[0]); return; } cur = ids[0]; keep(ids[0], ids[1]); tune(); }, // 아직 나오는 곡이 있으면 그 곡은 그대로
+    set: function (two) { ids = two.slice(); want = ""; if (on || held) { keep(cur, other()); return; } cur = ids[0]; keep(ids[0], ids[1]); tune(); }, // 아직 나오는 곡이 있으면 그 곡은 그대로
     load: function () { return load(ids[0]); },
     second: function () { ahead(); }, // 이어질 곡은 이계의 문이 열리는 동안 미리 (싸우는 중에 풀면 폰이 버벅임)
     ready: function () { return on || held || has(ids[0]); },

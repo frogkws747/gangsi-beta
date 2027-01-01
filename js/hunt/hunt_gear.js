@@ -95,14 +95,14 @@
 
   H.gear = {
     GRADES: GRADES, KINDS: KINDS, NEED: NEED, zone: zone, roll: roll, worn: worn, all: all, plan: plan, fuse: fuse, name: name, title: title, add: add, rank: rank,
-    chance: function (f, n) { return f.kind === "boss" ? 1 : RATE[f.kind] * often(n); },
+    chance: function (f, n) { return f.kind === "boss" ? 1 : H.W && H.W.st.drop ? H.W.st.drop[f.kind] || 0 : RATE[f.kind] * often(n); },
     best: best, often: often,
     drops: function (n) { var c = best(n); return GRADES[zone(n)].name + " " + (c > 1 ? "1~" : "") + c + "단계 장비"; },
     // 주움 → 그 판이 끝날 때까지 맡아 둠 (저장의 hold. 도중에 나가거나 꺼져도 다음에 열 때 진 것으로 정산). 지금 낀 것보다 좋으면 true
     take: function (it) { var s = V.load(), w = worn(s, it.k), b = w.length < (KINDS[it.k].n || 1) || rank(it.g, it.s) > rank(w[w.length - 1][0], w[w.length - 1][1]); (s.hold || (s.hold = [])).push([it.k, it.g, it.s]); V.save(s); return b; },
     // 맡아 둔 것 정산: 이기면 모두, 지면 5개마다 3개 반납 (좋은 것부터 남김). 돌려주는 값 = { all: 주운 수, kept: 남은 것들 }
-    settle: function (win) {
-      var s = V.load(), l = (s.hold || []).sort(function (a, b) { return rank(b[1], b[2]) - rank(a[1], a[2]); }), kept = win ? l : l.slice(0, l.length - Math.floor(l.length * 3 / 5));
+    settle: function (win, back) { // back = 지면 5개마다 몇 개를 반납하나 (보통 3)
+      var s = V.load(), l = (s.hold || []).sort(function (a, b) { return rank(b[1], b[2]) - rank(a[1], a[2]); }), kept = win ? l : l.slice(0, l.length - Math.floor(l.length * (back === undefined ? 3 : back) / 5));
       if (!s.hold) return { all: 0, kept: [] }; kept.forEach(function (x) { add(s, x[0], x[1], x[2], 1); }); delete s.hold; V.save(s); return { all: l.length, kept: kept };
     },
     forged: forged,

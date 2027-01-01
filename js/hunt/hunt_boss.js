@@ -15,7 +15,7 @@
   function enter() { // 본체가 하늘에서 내려옴
     var foe = W.cfg.foe, n = W.st.tr.twin ? 2 : 1, i, b, R = W.room;
     for (i = 0; i < n; i++) {
-      b = H.world.put("boss"); W.bosses.push(b); if (i) b.foe = W.cfg.foe2 || foe; b.turn = i * 2; b.cd = 1.6 + i * 1.3; b.hp *= X.ROOM.hp; b.max = b.hp; b.up = X.ROOM.hurt * (n > 1 ? X.ROOM.twin : 1); b.hurt *= b.up; b.sp *= X.ROOM.speed;
+      b = H.world.put("boss"); W.bosses.push(b); if (i) b.foe = W.cfg.foe2 || foe; b.turn = i * 2; b.cd = 1.6 + i * 1.3; b.hp *= X.ROOM.hp; b.max = b.hp; b.up = (W.st.sting || 1) * X.ROOM.hurt * (n > 1 ? X.ROOM.twin : 1); b.hurt *= b.up; b.sp *= X.ROOM.speed;
       b.x = (R ? R.x : W.x) + (n > 1 ? (i ? 1 : -1) * 90 : 0); b.y = R ? R.y - 90 : W.y - H.view.h * 0.4; b.act = "drop"; b.actT = b.actM = 0.5 + i * 0.25; b.skill = 1; b.hz = 260;
     }
     H.sfx.roar(); if (H.banner) H.banner(foe.name + (n > 1 ? " 쌍혼!" : " 본체!"), foe.color);

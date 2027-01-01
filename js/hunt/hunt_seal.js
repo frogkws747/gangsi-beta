@@ -17,14 +17,19 @@
     if (!cur) return; var h = cur, q = at(h); h.sg = (h.sg || 0) + 1; H.sfx.shrine("gua", [5, 3, 1, 0][h.sg - 1] || 0); H.fx.burst(q[0] * P.U, q[1] * P.U - 40, RED, 0.9); H.fx.shake(3 + h.sg);
     if (h.sg >= HITS) wake(h, q);
   }
+  function mob(x, y, hp) { // 대장 한 마리
+    var f = H.world.put("big"); f.x = x; f.y = y; f.hz = H.hill.z(x, y); f.hp *= MOB.hp * hp; f.max = f.hp; f.sp *= MOB.sp; f.hurt *= MOB.hurt; f.r = MOB.r; f.h = MOB.h; f.mob = true; W.mobs.push(f); W.safe = Math.max(W.safe, 0.8); return f;
+  }
+  function call(hp) { // 새 수련의 중간 대장 (hunt_trial.js): 비석 없이 화면 가장자리에서 걸어 들어옴. hp = 봉인 대장의 몇 배
+    var a = Math.random() * TAU, f = mob(W.x + Math.cos(a) * H.view.w * 0.46, W.y + Math.sin(a) * H.view.h * 0.4, hp); f.mid = true; H.sfx.roar(); H.fx.frame("heavy", RED); H.fx.shake(12); H.buzz([40, 30, 80]); H.fx.burst(f.x, f.y - 40, RED, 2.2);
+  }
   function wake(h, q) {
-    h.open = true; cur = null; h.at = W.t; var x = q[0] * P.U, y = q[1] * P.U, a = Math.atan2(y - W.y, x - W.x), f = H.world.put("big"), i, n = 4 + Math.round(W.st.max / 40), s;
-    f.x = W.x + Math.cos(a) * 120; f.y = W.y + Math.sin(a) * 90; f.hz = H.hill.z(f.x, f.y); f.hp *= MOB.hp; f.max = f.hp; f.sp *= MOB.sp; f.hurt *= MOB.hurt; f.r = MOB.r; f.h = MOB.h; f.mob = true; W.mobs.push(f); W.safe = Math.max(W.safe, 0.8);
+    h.open = true; cur = null; h.at = W.t; var x = q[0] * P.U, y = q[1] * P.U, a = Math.atan2(y - W.y, x - W.x), f = mob(W.x + Math.cos(a) * 120, W.y + Math.sin(a) * 90, 1), i, n = 4 + Math.round(W.st.max / 40), s;
     for (i = 0; i < n; i++) { s = H.world.put("small"); s.x = f.x + Math.cos(i / n * TAU) * 52; s.y = f.y + Math.sin(i / n * TAU) * 40; }
     H.sfx.roar(); H.fx.frame("heavy", RED); H.fx.stop(0.1); H.fx.shake(14); H.fx.punch(0.07); H.buzz([40, 30, 80]); H.fx.burst(x, y - 40, RED, 2.6); if (H.banner) H.banner("봉인 대장이 깨어났다!", "#ff6a5a");
   }
   function won(f) {
-    W.due += MOB.gift; H.sfx.shrine("full"); H.fx.burst(f.x, f.y - f.h * 0.5, "255,225,140", 3.2); H.fx.punch(0.08); if (H.banner) H.banner("봉인 대장 정화! 스킬 +" + MOB.gift, "#ffd457");
+    W.due += MOB.gift; H.sfx.shrine("full"); H.fx.burst(f.x, f.y - f.h * 0.5, "255,225,140", 3.2); H.fx.punch(0.08); if (H.banner) H.banner((f.mid ? "중간 대장" : "봉인 대장") + " 정화! 스킬 +" + MOB.gift, "#ffd457");
   }
 
   // ---------- 그림 ----------
@@ -58,5 +63,5 @@
     var g = P.q, k = P.paint("mob", 66, 56, function (g) { var m = P.ramp(RED), i, a; g.fillStyle = m[2]; P.ring(g, 33, 28, 29, 31, SY); g.fillStyle = m[4]; for (i = 0; i < 8; i++) { a = i / 8 * TAU; g.fillRect(Math.round(32 + Math.cos(a) * 30), Math.round(27 + Math.sin(a) * 30 * SY), 3, 3); } });
     g.globalAlpha = 0.75 + W.pulse * 0.25; g.drawImage(k, x - 33, y - 28); g.globalAlpha = 1; P.light(RED, x, y - 44, 70, 0.4 + W.pulse * 0.25);
   }
-  H.seal = { reset: function (w) { W = w; W.mobs = []; cur = null; }, step: step, beat: beat, under: under, stand: stand, aura: aura, look: look, shade: shade, DARK: DARK, at: at, now: function () { return cur; } };
+  H.seal = { call: call, reset: function (w) { W = w; W.mobs = []; cur = null; }, step: step, beat: beat, under: under, stand: stand, aura: aura, look: look, shade: shade, DARK: DARK, at: at, now: function () { return cur; } };
 })();

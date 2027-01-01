@@ -22,13 +22,13 @@
   function step(b) {
     var R = X.RUSH, r = W.rush; if (W.phase > 2 && !W.door) { W.rush = null; return; }
     if (!r) {
-      if (W.t < W.rushAt) return; W.rushAt += R.every;
-      W.rush = { k: 0, at: Math.ceil((b + 4) / 4) * 4, beat: Math.floor(b), b: b, kind: Math.floor(Math.random() * 3) }; W.rushes++;
+      if (W.t < W.rushAt) return; W.rushAt = W.st.trial ? H.trial.rush(W.rushes + 1) : W.rushAt + R.every;
+      W.rush = { k: 0, at: Math.ceil((b + 4) / 4) * 4, beat: Math.floor(b), b: b, kind: W.st.trial ? H.trial.kind(W.rushes) : Math.floor(Math.random() * 3), same: !!W.st.trial }; W.rushes++;
       H.sfx.rush(); H.fx.frame("line", W.st.c); H.fx.shake(8); H.buzz([40, 60, 40]); if (H.banner) H.banner("사념체 떼거지가 몰려온다!", "#ff7a5a"); return;
     }
     r.b = b; if (Math.floor(b) !== r.beat) { r.beat = Math.floor(b); H.sfx.drum(r.beat % 2 === 0); if (r.k < 1) H.fx.shake(4); }
     if (b < r.at) return;
-    wave(r.kind + r.k, Math.round(W.st.rush / R.waves)); r.k++; r.at += 2; H.fx.shake(9); H.fx.punch(0.03);
+    wave(r.kind + (r.same ? 0 : r.k), Math.round(W.st.rush / R.waves)); r.k++; r.at += 2; H.fx.shake(9); H.fx.punch(0.03);
     if (r.k >= R.waves) W.rush = null;
   }
   H.rush = { reset: function (w) { W = w; W.rush = null; W.rushAt = X.RUSH.every; W.rushes = 0; }, step: step,

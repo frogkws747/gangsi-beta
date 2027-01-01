@@ -8,7 +8,7 @@
   var pend = "", wait = 0, busy = false, shown = "", face = "", PIC = {};
 
   function tempo(id) {
-    var T = X.TEMPO, s = S.SONGS[id = id || H.music.id], lv = window.GangsiGrowth.lv(s.owner || ""), slow = H.music.every(id) >= T.SLOW, k = T.multi.base + T.multi.lv * lv;
+    var T = X.TEMPO, s = S.SONGS[id = id || H.music.id], lv = H.flat ? 1 : window.GangsiGrowth.lv(s.owner || ""), slow = H.music.every(id) >= T.SLOW, k = T.multi.base + T.multi.lv * lv;
     return { slow: slow, lv: lv, name: slow ? "느린 곡" : "빠른 곡", wide: slow ? 1 + T.wide.base + T.wide.lv * lv : 1, area: slow ? 1 + T.area * lv : 1, multi: slow ? null : { n: 1 + Math.floor(lv / 3), k: k } };
   }
   function say(t) { return t.slow ? "느림 · 범위 +" + Math.round((t.wide - 1) * 100) + "%" : "빠름 · 연타 +" + t.multi.n + "번"; } // 좁은 폰에서도 안 잘리게 짧게

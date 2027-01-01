@@ -209,8 +209,12 @@
   function bar(x, y, ww, hh, p, c, back) { g.fillStyle = back || "rgba(10,6,20,0.7)"; g.fillRect(x, y, ww, hh); g.fillStyle = c; g.fillRect(x + 1.5, y + 1.5, Math.max(0, (ww - 3) * Math.min(1, p)), hh - 3); }
   function hud(W) {
     var foe = W.cfg.foe, st = W.st, top = H.safeTop || 0, bw = Math.min(w - 130 * K, 460 * K), x = (w - bw) / 2, y = top + 14 * K, i;
-    bar(0, 0, w, 5 * K + top, W.xp / X.need(W.lv), "#7fd8ff"); // 맨 위 = 혼 조각
-    if (W.phase < 3) {
+    bar(0, 0, w, 5 * K + top, W.xp / (st.need || X.need)(W.lv), "#7fd8ff"); // 맨 위 = 혼 조각
+    if (st.trial && W.phase < 3) { // 새 수련: 차원문까지 남은 시간 · 눈금 = 떼거지(주황) 와 중간 대장(빨강)
+      var T = H.trial, lf = Math.max(0, Math.ceil(T.DOOR - W.t)); text("차원문까지 " + Math.floor(lf / 60) + ":" + ("0" + lf % 60).slice(-2), w / 2, y + 14 * K, 15 * K, "#f6e2b0");
+      bar(x, y + 22 * K, bw, 9 * K, W.t / T.DOOR, foe.color);
+      [T.RUSH, T.MID].forEach(function (L, k) { L.forEach(function (q) { g.fillStyle = W.t >= q[0] ? "rgba(255,255,255,0.35)" : k ? "#ff5a4a" : "#ffb14a"; g.fillRect(Math.round(x + bw * q[0] / T.DOOR - 1.5 * K), y + 19 * K, 3 * K, 15 * K); }); });
+    } else if (W.phase < 3) {
       var need = st.kill[W.phase - 1];
       text((W.phase === 1 ? "작은" : "큰") + " 사념체 " + (need - W.left) + "/" + need, w / 2, y + 14 * K, 15 * K, "#f6e2b0");
       bar(x, y + 22 * K, bw, 9 * K, 1 - W.left / need, foe.color);
@@ -222,7 +226,7 @@
       bar(x, y + 22 * K, bw, 13 * K, hp / mx, foe.color);
     }
     for (i = 0; i < 3; i++) { g.beginPath(); g.arc(w / 2 + (i - 1) * 18 * K, y + 44 * K, 4.5 * K, 0, TAU); g.fillStyle = i < W.phase ? foe.color : "rgba(255,255,255,0.25)"; g.fill(); }
-    text(W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv, 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
+    text(st.name || W.st.n + "단", 12 * K, y + 14 * K, 16 * K, "rgb(" + W.st.c + ")", "left"); text("Lv." + W.lv, 12 * K, y + 32 * K, 12 * K, "#9fe4ff", "left");
     var own = H.arts.list(), at = [0, 0]; own.forEach(function (q) { // 가진 술법(윗줄) · 수행(아랫줄)
       var row = q[4] ? 0 : 1, col = at[row]++, bx = (12 + col * 21) * K, by = y + (70 + row * 23) * K, z = 19 * K;
       g.fillStyle = q[2] ? "#ffd457" : row ? "rgba(40,52,80,0.85)" : "rgba(90,36,30,0.88)"; g.fillRect(bx, by, z, z); g.strokeStyle = q[2] ? "#fff" : "rgba(246,226,176,0.5)"; g.lineWidth = 1; g.strokeRect(bx, by, z, z);
