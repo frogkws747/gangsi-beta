@@ -42,7 +42,7 @@
   }
   function drawFoe(W, f) {
     var k = f.px = pick(W, f), g = P.q, x = ax(f.x), y = ay(f.y), wisp = !f.boss && !f.mini, c = f.mini ? rgb(f.foe.color) : W.st.tier ? W.st.c : X.THOUGHT[f.foe.id] && wisp ? X.THOUGHT[f.foe.id] : rgb(f.foe.color); f.foe.rgb = rgb(f.foe.color);
-    var lift = Math.round((wisp ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14) / P.U), hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), sq = W.pulse * 0.07, o = { flip: k[2], sx: f.flash > 0 ? 1 + hu : 1 - sq, sy: f.flash > 0 ? 1 - hu * 0.7 : 1 + sq };
+    var lift = Math.round((wisp ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14) / P.U) + Math.round(f.fly || 0), hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), sq = W.pulse * 0.07, o = { flip: k[2], sx: f.flash > 0 ? 1 + hu : 1 - sq, sy: f.flash > 0 ? 1 - hu * 0.7 : 1 + sq };
     if (f.bind || f.stop > 0) x += Math.floor(W.t * 40 + f.ph) % 2 ? 1 : -1; // 굳은 채 부르르
     P.shadow(x, y, Math.round(f.r * 0.85 / P.U)); P.light(c, x, ay(f.y - f.h * 0.45), f.h * (f.boss ? 0.8 : 0.66) / P.U, (f.boss ? 0.42 : 0.36) + W.st.tier * 0.02);
     if (f.mob) H.seal.aura(f, x, y);
@@ -109,9 +109,9 @@
     P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U + H.room.cam(), L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
     if (W.room) { H.room.ground(); H.room.stand(L); } else { P.land.ground(W); P.land.stand(W, L); H.room.door(L); H.shrine.under(); } P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    H.hill.up(me, function () { ring(W); }); A.under(W); H.boss.under(); H.parade.under(); loot(W);
+    H.hill.up(me, function () { ring(W); }); A.under(W); H.boss.under(); H.parade.under(); H.storm.under(); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { B(f.x, f.y, f.hz || 0, Math.round(f.h * 0.5 / P.U) + 6, function () { drawFoe(W, f); }, function () { ghostFoe(f); }); }]); else if (!f.px) f.px = pick(W, f); });
-    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L);
+    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L); H.storm.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
     W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
     H.room.cover(); if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);

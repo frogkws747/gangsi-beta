@@ -38,7 +38,7 @@
   function due(id, S, every) { W.tick[id] = (W.tick[id] || 0) + S.spd; if (W.tick[id] < every) return false; W.tick[id] = Math.min(W.tick[id] - every, every - 1); return true; }
   function hit(list, id, k, el) { var d = dmg(id, k), c = X.ARTS[id].c; list.forEach(function (f) { H.world.hurt(f, d, c, f.x - W.x, f.y - W.y, true); if (el) mark(f, el, d); }); }
   function beat(perfect) {
-    var S, F, R, i, a, t; W.beats++; H.shrine.beat(perfect); if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js)
+    var S, F, R, i, a, t; W.beats++; H.shrine.beat(perfect); if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; if (W.evo.wind) H.storm.strike(perfect); // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js) · 천풍 (hunt_storm.js)
     if ((S = stat("fire")).L && due("fire", S, S.evo ? 2 : 4)) {
       R = (S.evo ? 120 : 92) * S.size; show({ k: "fire", r: R, max: 0.45, evo: S.evo }); H.sfx.art("fire"); hit(near(R + 20), "fire", (S.evo ? 0.7 : 0.9) * S.dmg, "fire");
     }
@@ -56,9 +56,9 @@
         W.foes.forEach(function (o) { if (o !== f && !o.dead && Math.hypot(o.x - f.x, o.y - f.y) < R + o.r) H.world.hurt(o, a * 0.5, X.ARTS.bolt.c, o.x - f.x, o.y - f.y, true); });
       }
     }
-    if ((S = stat("wind")).L && due("wind", S, 4)) { // 회오리: 가까운 적 쪽으로, 여러 개면 부채꼴로
-      F = near(400); t = 1 + S.num + (S.evo ? 2 : 0); a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
-      for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: S.evo ? 3.2 : 2.3, hit: 0, k: (S.evo ? 0.5 : 0.42) * S.dmg * (W.soft || 1) }); }
+    if ((S = stat("wind")).L && !S.evo && due("wind", S, 4)) { // 회오리: 가까운 적 쪽으로, 여러 개면 부채꼴로 (완성되면 hunt_storm.js)
+      F = near(400); t = 1 + S.num; a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
+      for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: 2.3, hit: 0, k: 0.42 * S.dmg * (W.soft || 1) }); }
     }
     if ((S = stat("bell")).L && due("bell", S, S.evo ? 4 : 8)) {
       R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7, evo: S.evo }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
@@ -139,7 +139,7 @@
       g.drawImage(glow(L > 3 ? "255,215,110" : "255,170,90"), x - z * 1.9, y - z * 1.9, z * 3.8, z * 3.8); g.fillStyle = L > 3 ? "#ffd98a" : "#8a4a22"; g.strokeStyle = "#2a1208"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, z * 0.8, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x - z * 0.25, y - z * 0.3, z * 0.2, 0, TAU); g.fill(); }
   }
   H.arts = {
-    reset: function (w) { W = w; A = []; T = []; Z = []; ang = beadHit = 0; W.tick = {}; H.cards.reset(w); H.sword.reset(w); H.parade.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
+    reset: function (w) { W = w; A = []; T = []; Z = []; ang = beadHit = 0; W.tick = {}; H.cards.reset(w); H.sword.reset(w); H.parade.reset(w); H.storm.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
       w.cfg.party.forEach(function (p, i) { if (!p.art) return; W.kin[p.art] = (W.kin[p.art] || 0) + 1; if (!i) W.art[p.art] = 1; }); },
     state: function () { var S = stat("bead"); return { A: A, T: T, Z: Z, ang: ang, S: S, n: beads(S), R: beadR(S) }; }, // 도트 그림(hunt_pxart.js)이 읽어 감
     stat: stat, beat: beat, step: step, mark: mark, cards: H.cards.draw, pick: H.cards.pick, list: H.cards.list, under: under, over: over,

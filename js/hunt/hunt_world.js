@@ -290,7 +290,7 @@
       }
       return s.t < s.max;
     });
-    H.arts.step(dt); H.sword.step(dt); H.parade.step(dt); H.minion.zones(dt); H.hill.step(dt); H.shrine.step(dt); H.room.step(dt);
+    H.arts.step(dt); H.sword.step(dt); H.parade.step(dt); H.storm.step(dt); H.minion.zones(dt); H.hill.step(dt); H.shrine.step(dt); H.room.step(dt);
     if (W.flow && !W.chain && b - W.pressed > 2.6) W.flow = 0; // 안 누르고 쉬면 풀림
     if (W.chain) stepChain(b, dt); H.multi.step(b); if (W.echo.length) stepEcho();
     W.bad = W.bad.filter(function (s) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; if (Math.hypot(s.x - W.x, s.y - W.y + 22) < s.r + 12) { ouch(s.d || 8 * (s.up || 1), !!s.d); if (s.ill) H.minion.ill(s.ill); return false; } return s.t < s.max; });

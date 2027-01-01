@@ -132,6 +132,7 @@
     S = H.arts.state(); S.T.forEach(function (t) { soft(t, z(t.x, t.y), 9, dt); });
     S = H.sword.state().SW; if (S) S.L.forEach(function (s) { soft(s, s.m === "home" || s.m === "none" ? W.z : z(s.x, s.y + 18), 16, dt); });
     S = H.parade.state(); if (S) S.L.forEach(function (s) { soft(s, z(s.x, s.y), 16, dt); });
+    S = H.storm.state(); if (S) S.L.forEach(function (s) { soft(s, z(s.x, s.y), 9, dt); });
     W.gems.forEach(function (q) { if (q.go) soft(q, W.z, 12, dt); }); W.loot.forEach(function (q) { if (q.go) soft(q, W.z, 12, dt); });
   }
   function land() { // 뛰어내려 쿵

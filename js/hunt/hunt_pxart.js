@@ -91,7 +91,7 @@
       } else if (a.k === "ice") { var fy = a.y + a.r * 0.667; n = a.lo ? "ice_evo" : "ice"; L.push([fy + 1, raise(a, function () { P.fx(n, P.at(n, u), ax(a.x), ay(fy) + (a.lo ? 14 : 7), true); })]); }
     });
     s.T.forEach(function (t) { // 회오리
-      var big = t.max > 3, nm = big ? "wind_evo" : "wind", z = Math.max(0.75, Math.round(t.r / 32 * (big ? 0.8 : 1) * 4) / 4), end = Math.min(t.t * 6, (t.max - t.t) * 4); if (end < 1) z *= Math.max(0.3, end);
+      var nm = "wind", z = Math.max(0.75, Math.round(t.r / 32 * 4) / 4), end = Math.min(t.t * 6, (t.max - t.t) * 4); if (end < 1) z *= Math.max(0.3, end);
       L.push([t.y + 2, raise(t, function () { P.fx(nm, P.loop(nm, W.t + t.vx, 15), ax(t.x), ay(t.y) + 5, true, z); })]);
     });
     if (s.S.L) for (var k = 0; k < s.n; k++) (function (t) { var nm = s.S.evo ? "bead_evo" : "bead", by = Math.sin(t) * s.R * 0.8; L.push([W.y + by, raise(W, function () { var x = ax(W.x + Math.cos(t) * s.R), y = ay(W.y - 20 + by); P.light(s.S.evo ? "255,215,110" : "255,150,70", x, y, 13, 0.6); P.fx(nm, P.loop(nm, W.t + t, 8), x, y); })]); })(s.ang + k / s.n * TAU);

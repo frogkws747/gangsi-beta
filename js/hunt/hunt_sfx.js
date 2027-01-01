@@ -89,6 +89,15 @@
       else if (k === "go") hiss(o, t, 0.03, 0.42, 0.1, "bandpass", 900, 4200, 1.3);
       else { hiss(o, t, 0.001, 0.42, 0.045, "bandpass", 4200, 1100, 1); tone(o, "triangle", 620 + i * 70, 240, t, 0.001, 0.26, 0.05); }
     },
+    storm: function (k, n, big) { // 천풍: 먹구름이 모임 · 땅에 닿음(천둥) · 밀고 감 · 때림 (노래를 덮지 않게 낮은 바람 소리로)
+      var o = on(); if (!o) return; var t = o.c.currentTime;
+      if (k === "born") { hiss(o, t, 0.5, 0.55, 0.3, "bandpass", 180, 1100, 1.1); tone(o, "sine", 46, 92, t, 0.5, 0.5, 0.2); }
+      else if (k === "all") { H.music.duck(0.4, 0.35); S.heavy(); gong(o, t, 0.3, 82); hiss(o, t, 0.002, 0.9, 0.9, "lowpass", 1500, 120, 0.6, true); hiss(o, t + 0.12, 0.05, 0.4, 0.8, "bandpass", 1400, 300, 1.2); }
+      else if (full(o, 26) || rare("st" + k, 0.1)) return;
+      else if (k === "go") hiss(o, t, 0.08, 0.34, 0.16, "bandpass", 380, 1900, 1.5);
+      else if (k === "big") { hiss(o, t, 0.1, 0.5, 0.2, "bandpass", 300, 2600, 1.3); tone(o, "sine", 60, 130, t, 0.08, 0.3, 0.1); }
+      else { thump(o, t, big ? 1.25 : n ? 0.7 : 0.35, big ? 70 : 96, big ? 0.28 : 0.14); hiss(o, t, 0.003, big ? 0.6 : 0.28, big ? 0.4 : 0.14, "lowpass", big ? 1400 : 900, 160, 0.7, big); }
+    },
     parade: function (k, i, big) { // 백귀행: 솟아남 · 다 모임 · 방울(뛰어오름) · 콩(밟음)
       var o = on(); if (!o) return; var t = o.c.currentTime, bell = function (at, p) { [2093, 3136, 4699].forEach(function (f, j) { tone(o, "sine", f, 0, t + at, 0.002, p / (j + 1), 0.22 - j * 0.05); }); };
       if (k === "born") { thump(o, t, 1, 92 + i * 9, 0.16); hiss(o, t, 0.01, 0.3, 0.12, "bandpass", 500, 1600, 1.2); tone(o, "triangle", PENTA[i % 5] / 2, 0, t + 0.02, 0.004, 0.2, 0.4); }
