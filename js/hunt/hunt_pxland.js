@@ -41,6 +41,7 @@
   function ground(W) {
     var N = 256, im = floor(at(W)), x, y, x0 = ((P.ox % N) + N) % N - N, y0 = ((P.oy % N) + N) % N - N;
     for (y = y0; y < P.h; y += N) for (x = x0; x < P.w; x += N) P.q.drawImage(im, x, y);
+    H.hill.draw();
   }
 
   // ---------- 서 있는 것 ----------
@@ -57,10 +58,11 @@
       W.zones.some(function (z) { return Math.hypot(z.x - x, z.y - (y - h * 0.4)) < z.r + w * 0.6; });
   }
   function put(W, L, T, n, x, y, key, flip) { // 하나 놓기: x, y = 도트 좌표 (발 가운데)
-    var lan = n === "lantern", s = lan ? [28, 50] : D.land[n], sx = x + P.ox, sy = y + P.oy, w = s[0], h = s[1], g = GLOW[n], r = hash(x, y, 9), ft = FOOT[n] || w >> 1, fl = n === "rock" ? 7 + Math.round(Math.sin(W.t * 1.4 + r * 6) * 3) : 0;
+    var lan = n === "lantern", s = lan ? [28, 50] : D.land[n], sx = x + P.ox, up = H.hill.tall(x, y), sy = y + P.oy - up, w = s[0], h = s[1], g = GLOW[n], r = hash(x, y, 9), ft = FOOT[n] || w >> 1, fl = n === "rock" ? 7 + Math.round(Math.sin(W.t * 1.4 + r * 6) * 3) : 0;
     if (sx < -w || sx > P.w + w || sy < -8 || sy > P.h + h + 12) return;
-    if (g) P.light(g[0] || T.acc, sx, sy - g[3] - fl, g[1], g[2] + 0.05 * Math.sin(W.t * 3 + r * 9), 0.8);
-    L.push([y * P.U, function () {
+    if (g && !H.hill.hid(x * P.U, y * P.U)) P.light(g[0] || T.acc, sx, sy - g[3] - fl, g[1], g[2] + 0.05 * Math.sin(W.t * 3 + r * 9), 0.8);
+    L.push([y * P.U, function () { H.hill.body(x * P.U, y * P.U, 0, (w >> 1) + 2, one); }]);
+    function one() {
       var a = FADE[key], to = hides(W, x * P.U, y * P.U, w * P.U, h * P.U) ? 0.3 : 1, i, q = P.q; a = FADE[key] = a === undefined ? to : a + (to - a) * Math.min(1, NOW * 9);
       P.shadow(sx, sy - 1, SH[n] || Math.round(w * 0.42)); q.globalAlpha = Math.round(a * 8) / 8;
       if (lan) q.drawImage(lamp(P.loop("lantern", W.t + r * 5, 7), T), sx - 14, sy - 50);
@@ -69,19 +71,20 @@
         i = s[2][i]; if (flip) { q.save(); q.translate(sx, 0); q.scale(-1, 1); q.drawImage(P.img("land"), i[0], i[1], w, h, -ft, sy - h - fl, w, h); q.restore(); } else q.drawImage(P.img("land"), i[0], i[1], w, h, sx - ft, sy - h - fl, w, h);
       }
       q.globalAlpha = 1;
-    }]);
+    }
   }
   var lastT = 0;
   function stand(W, L) {
     if (W.t < lastT) FADE = {}; NOW = Math.max(0, Math.min(0.1, W.t - lastT)); lastT = W.t;
     var T = at(W), s = (W.st.tier || 0) * 17, i, j, i0 = Math.floor((-P.ox - 90) / C), i1 = Math.floor((P.w - P.ox + 90) / C), j0 = Math.floor((-P.oy - 10) / C), j1 = Math.floor((P.h - P.oy + 100) / C);
     for (j = j0; j <= j1; j++) for (i = i0; i <= i1; i++) {
-      if (hash(i, j, 1 + s) > 0.52) continue; var x = Math.round((i + 0.24 + hash(i, j, 2 + s) * 0.52) * C), y = Math.round((j + 0.24 + hash(i, j, 3 + s) * 0.52) * C), n = T.set[Math.floor(hash(i, j, 7 + s) * T.set.length)], k = i + "," + j; if (Math.hypot(x, y) < 80) continue;
+      if (hash(i, j, 1 + s) > 0.52) continue; var x = Math.round((i + 0.24 + hash(i, j, 2 + s) * 0.52) * C), y = Math.round((j + 0.24 + hash(i, j, 3 + s) * 0.52) * C), n = T.set[Math.floor(hash(i, j, 7 + s) * T.set.length)], k = i + "," + j; if (Math.hypot(x, y) < 80 || !H.hill.free(x, y)) continue;
       if (n === "wall") { put(W, L, T, "wall", x - 36, y, k + "a"); put(W, L, T, "wall2", x + 36, y, k + "b"); }
       else if (n === "jang") { put(W, L, T, "jang", x - 17, y, k + "a"); put(W, L, T, "jang2", x + 17, y + 2, k + "b"); }
       else if (n === "haetae") { put(W, L, T, n, x - 38, y, k + "a", true); put(W, L, T, n, x + 38, y, k + "b"); }
       else put(W, L, T, n, x, y, k, hash(i, j, 8 + s) > 0.5 && n !== "stele");
     }
+    H.hill.things(W, L, T);
   }
 
   // ---------- 떠다니는 것 ----------
@@ -96,5 +99,5 @@
     }
     g.globalAlpha = 1;
   }
-  P.land = { ground: ground, stand: stand, motes: motes, LAND: LAND, floor: floor, warm: function () { var W = H.W; FADE = {}; lastT = 0; if (W && W.st) floor(at(W)); } };
+  P.land = { ground: ground, stand: stand, motes: motes, LAND: LAND, floor: floor, at: at, put: put, warm: function (st) { FADE = {}; lastT = 0; floor(at({ st: st })); H.hill.warm(st); } };
 })();

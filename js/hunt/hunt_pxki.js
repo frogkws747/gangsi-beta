@@ -53,9 +53,9 @@
     // 누르기: 손바닥에서 지금 맞는 적까지 뻗는 기 줄기
     beam: function (W) {
       var k = W.ki, u = k ? (W.t - k.t) / 0.15 : 1; if (!k || !k.to.length || u >= 1 || W.over) return;
-      var g = P.q, m = P.ramp(k.c), L = palms(W, k, ax(W.x), ay(W.y)), big = k.h > 1 ? 1.5 : 1;
+      var g = P.q, m = P.ramp(k.c), L = palms(W, k, ax(W.x), ay(W.y) - Math.round(W.z)), big = k.h > 1 ? 1.5 : 1;
       k.to.forEach(function (f, j) {
-        var h = L[j % L.length], x = ax(f.x), y = ay(f.y - f.h * 0.45), a = Math.min(1, u * 2.6), b = Math.max(0, u * 1.5 - 0.5), X0 = h[0] + (x - h[0]) * b, Y0 = h[1] + (y - h[1]) * b, X1 = h[0] + (x - h[0]) * a, Y1 = h[1] + (y - h[1]) * a, w = Math.round((j ? 3 : 5) * big);
+        var h = L[j % L.length], x = ax(f.x), y = ay(f.y - f.h * 0.45) - Math.round(f.hz || 0), a = Math.min(1, u * 2.6), b = Math.max(0, u * 1.5 - 0.5), X0 = h[0] + (x - h[0]) * b, Y0 = h[1] + (y - h[1]) * b, X1 = h[0] + (x - h[0]) * a, Y1 = h[1] + (y - h[1]) * a, w = Math.round((j ? 3 : 5) * big);
         [[w + 2, 2], [w, 4], [Math.max(1, w - 2), 6]].forEach(function (l) { g.fillStyle = m[l[1]]; P.line(g, X0, Y0, X1, Y1, l[0]); });
         g.fillStyle = m[5]; P.ring(g, Math.round(X1), Math.round(Y1), 0, w, 1); g.fillStyle = "#fff"; P.ring(g, Math.round(X1), Math.round(Y1), 0, w * 0.6, 1);
       });

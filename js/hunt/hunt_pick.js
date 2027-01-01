@@ -10,16 +10,17 @@
   try { seen = window.localStorage.getItem(KEY) === "1"; } catch (e) {}
 
   function open() {
-    var W = H.W; if (!W || !W.due || W.over || H.state !== "play" && H.state !== "card") return;
+    var W = H.W; if (!W || !W.due && !W.gift.length || W.over || H.state !== "play" && H.state !== "card") return;
     if (!seen) { seen = true; try { window.localStorage.setItem(KEY, "1"); } catch (e) {} }
-    W.hand = W.hand || H.arts.cards(); chip.classList.add("hidden"); shown = "";
+    var gift = W.gift[0]; if (!gift) W.hand = W.hand || H.arts.cards(); chip.classList.add("hidden"); shown = "";
     if (H.state !== "card") H.hold("card", "card-screen");
-    $("card-title").textContent = "스킬 고르기 · " + W.due + "번 남음"; var sl = H.cards.slots(); $("card-slots").textContent = "공격 " + sl[0] + "/" + X.SLOTS + " · 패시브 " + sl[1] + "/" + X.SLOTS;
+    $("card-title").textContent = gift ? "서낭당의 축복" : "스킬 고르기 · " + W.due + "번 남음"; var sl = H.cards.slots(); $("card-slots").textContent = gift ? "하나를 고르면 바로 시작돼요" : "공격 " + sl[0] + "/" + X.SLOTS + " · 패시브 " + sl[1] + "/" + X.SLOTS;
     $("card-list").innerHTML = ""; cardAt = performance.now(); cardOn = -1;
-    W.hand.forEach(function (c, i) {
+    (gift || W.hand).forEach(function (c, i) {
       var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : ""); if (c.g !== undefined && !(c.fresh && c.kind === "art")) { b.style.setProperty("--g", X.CARD[c.g].c); b.classList.add("g"); }
+      if (c.c) { b.style.setProperty("--g", c.c); b.classList.add("g"); }
       b.innerHTML = "<i>" + c.tag + "</i><b><u>" + (i + 1) + "</u>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "") + (c.art ? '<img class="ht-cardart" alt="" src="./assets/pixel/' + c.art + '.webp?v=1" />' : "");
-      b.onclick = function () { if (performance.now() - cardAt < 350 || H.state !== "card") return; H.sfx.pick(); H.arts.pick(c); W.hand = null; W.due--; if (W.due) open(); else H.go(); }; // 박자 누르던 손에 잘못 눌리지 않게
+      b.onclick = function () { if (performance.now() - cardAt < 350 || H.state !== "card") return; H.sfx.pick(); if (gift) { W.gift.shift(); H.shrine.take(c); } else { H.arts.pick(c); W.hand = null; W.due--; } if (W.due || W.gift.length) open(); else H.go(); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
     });
   }
@@ -27,11 +28,11 @@
 
   // 싸우는 동안 매 프레임: 고를 것이 있을 때만 작은 표시 (바뀔 때만 손댐)
   function show() {
-    var W = H.W, n = W.over ? 0 : W.due, k = window.GangsiFit ? window.GangsiFit.k : 1, s = n + "|" + k + seen;
+    var W = H.W, gift = W.gift.length, n = W.over ? 0 : W.due + gift, k = window.GangsiFit ? window.GangsiFit.k : 1, s = n + "|" + k + seen + gift;
     if (s === shown) return;
     if (n && n !== parseInt(shown, 10)) { chip.classList.remove("new"); void chip.offsetWidth; chip.classList.add("new"); }
     shown = s; chip.classList.toggle("hidden", !n); chip.style.setProperty("--k", k);
-    chip.innerHTML = "<kbd>Q</kbd>" + (seen ? "스킬 " : "스킬 고르기 ") + "<b>" + n + "</b>";
+    chip.innerHTML = "<kbd>Q</kbd>" + (gift ? "축복 <b>" + gift + "</b>" + (H.W.due ? "·스킬 <b>" + H.W.due + "</b>" : "") : (seen ? "스킬 " : "스킬 고르기 ") + "<b>" + n + "</b>");
   }
   chip.onclick = open; $("btn-later").onclick = close;
   window.addEventListener("keydown", function (e) {

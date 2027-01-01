@@ -82,13 +82,13 @@
   H.parade = {
     reset: function (w) { W = w; PR = null; DUST = []; }, strike: strike, step: step, state: function () { return PR; },
     under: function () { // 밟은 자리: 납작하게 퍼지는 고리와 먼지
-      var g = P.q, m = P.ramp(C); DUST.forEach(function (d) {
+      var g = P.q, m = P.ramp(C); DUST.forEach(H.hill.lifted(function (d) {
         var u = d.t / 0.32, e = 1 - (1 - u) * (1 - u), r = (9 + 21 * e) * d.z, n = Math.round(r * 1.5), x = ax(d.x), y = ay(d.y), i, a; g.fillStyle = m[u < 0.25 ? 5 : u < 0.55 ? 3 : 2];
         for (i = 0; i < n; i++) { if (u > 0.4 && (i * 7) % 10 < (u - 0.4) * 14) continue; a = i / n * Math.PI * 2; P.dot(g, x + Math.cos(a) * r, y + Math.sin(a) * r * 0.42, u < 0.35 ? (d.big ? 3 : 2) : 1); }
         for (i = 0; i < (d.big ? 9 : 5); i++) { a = i * 2.4 + d.x; g.fillStyle = m[i % 2 ? 4 : 3]; P.dot(g, x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.35 - Math.sin(u * Math.PI) * (6 + i % 3 * 4), u < 0.6 ? 2 : 1); }
-      });
+      }));
     },
-    stand: function (W, L) { if (!PR || W.over === "lose") return; PR.L.forEach(function (s) { L.push([s.y, function () { one(s); }]); }); },
+    stand: function (W, L) { if (!PR || W.over === "lose") return; PR.L.forEach(function (s) { L.push([s.y, function () { H.hill.body(s.x, s.y, s.hz || 0, 28, function () { one(s); }); }]); }); },
     plain: function (g) { // 도트 그림을 못 불러온 기기: 부적 붙은 혼
       if (!PR || W.over === "lose") return; PR.L.forEach(function (s) { if (s.m === "none") return; var y = s.y - Math.max(0, s.z) * 1.5; g.fillStyle = "rgba(" + C + ",0.85)"; g.beginPath(); g.moveTo(s.x - 13, y); g.lineTo(s.x - 13, y - 34); g.quadraticCurveTo(s.x, y - 58, s.x + 13, y - 34); g.lineTo(s.x + 13, y); g.fill(); g.fillStyle = "#ffd054"; g.fillRect(s.x - 4, y - 44, 8, 18); });
     }

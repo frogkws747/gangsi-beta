@@ -1,6 +1,7 @@
 /**
  * 이계 (hunt_px) — 명상수련의 도트 세상: 이단 · 동료 · 사념체 · 본체 · 혼 조각 · 장비
  * - 바닥 · 석등 · 담장 · 석상은 hunt_pxland.js
+ * - 언덕 위에 선 것은 그 높이만큼 들어 그리고, 앞 언덕에 가린 곳은 잘라 냄 (hunt_hill.js)
  * - hunt_draw.js 의 world() 가 불러 씀. 판정 · 피해 · 자리는 하나도 안 건드리고 그림만 그림
  * - 도트 한 칸 = 세상 1.5칸쯤 (화면 점의 정수배가 되게 조금 맞춤)
  */
@@ -62,13 +63,18 @@
   function drawMe(W) {
     var x = ax(W.x), y = ay(W.y), left = W.face === "left", side = left || W.face === "right", n = "front", o = { flip: side && left };
     if (W.over === "lose") return; // 쓰러질 때는 맨 앞에서 P.fall (hunt_pxsoul.js)
-    P.shadow(x, y, 12); if (W.safe > 0 && Math.floor(W.t * 16) % 2) P.q.globalAlpha = 0.45;
+    P.shadow(x, y + Math.round(W.z - W.gz), 12); if (W.safe > 0 && Math.floor(W.t * 16) % 2) P.q.globalAlpha = 0.45;
     if (P.ki.on(W)) { P.ki.me(W, x, y + 1); n = ""; } // 공격: 기공 자세 (hunt_pxki.js)
     else if (W.moving) n = side ? "side" + Math.floor(W.walk * 20) % 17 : (W.face === "up" ? "up" : "down") + Math.floor(W.walk * 9.4) % 8;
     else n = side ? "right" : W.face === "up" ? "back" : "front";
     if (n) P.chr("idan", n, x, y + 1, o); P.q.globalAlpha = 1;
     var p = W.hp / W.max; bar(x, y + 6, 32, p, p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a");
   }
+  function ghostMe(W) { // 언덕 뒤에 있을 때 비치는 모습 (체력도 보이게)
+    var x = ax(W.x), y = ay(W.y), side = W.face === "left" || W.face === "right", p = W.hp / W.max; if (W.over === "lose") return;
+    P.q.globalAlpha = 0.5; P.chr("idan", W.moving ? (side ? "side" + Math.floor(W.walk * 20) % 17 : (W.face === "up" ? "up" : "down") + Math.floor(W.walk * 9.4) % 8) : side ? "right" : W.face === "up" ? "back" : "front", x, y + 1, { flip: W.face === "left", c: "#7fdcff" }); P.q.globalAlpha = 1; bar(x, y + 6, 32, p, p > 0.5 ? "#6fe08a" : p > 0.25 ? "#ffc84a" : "#ff5a4a");
+  }
+  function ghostFoe(f) { if (!f.px || f.born < 0.34) return; P.q.globalAlpha = 0.24; P.chr(f.px[0], f.px[1], ax(f.x), ay(f.y) - 3, { flip: f.px[2], c: "#fff" }); P.q.globalAlpha = 1; }
   function drawPet(W, p) {
     var x = ax(p.x), y = ay(p.y), n = p.face === "left" ? "left" : "right"; P.shadow(x, y, 9);
     P.chr(p.p.px, n, x, y - Math.round((Math.sin(p.hop * Math.PI) * 16 + (p.run ? Math.abs(Math.sin(W.t * 10 + p.x * 0.02)) * 4 : 0)) / P.U));
@@ -83,12 +89,12 @@
     }));
   }
   function loot(W) {
-    var g = P.q; W.loot.forEach(function (q) {
+    var g = P.q; W.loot.forEach(H.hill.lifted(function (q) {
       var gr = H.gear.GRADES[q.it.g], x = ax(q.x), b = Math.round(Math.sin(W.t * 4 + q.x) * 2) - 5, y = ay(q.y), hi = Math.round((60 + q.it.g * 12) / P.U), i, m = P.ramp(gr.c);
       for (i = 0; i < 4; i++) { g.globalAlpha = 0.5 - i * 0.12; g.fillStyle = m[i < 2 ? 4 : 3]; g.fillRect(x - 5 + i, y - Math.round(hi * (i + 1) / 4), 10 - i * 2, Math.ceil(hi / 4)); } g.globalAlpha = 1;
       P.light(gr.c, x, y + b, 18, 0.7); g.drawImage(icon(q.it), x - 12, y - 12 + b);
-    });
-    W.gems.forEach(function (q) { var n = q.v > 2 ? "gem2" : "gem", x = ax(q.x), y = ay(q.y) + Math.round(Math.sin(W.t * 5 + q.x) * 1.4); if (x < -9 || y < -9 || x > P.w + 9 || y > P.h + 9) return; P.fx(n, P.loop(n, W.t + q.x * 0.1, 8), x, y); });
+    }));
+    W.gems.forEach(H.hill.lifted(function (q) { var n = q.v > 2 ? "gem2" : "gem", x = ax(q.x), y = ay(q.y) + Math.round(Math.sin(W.t * 5 + q.x) * 1.4); if (x < -9 || y < -9 || x > P.w + 9 || y > P.h + 9) return; if (q.hid === undefined || q.go) q.hid = !q.go && H.hill.hid(q.x, q.y); if (q.hid) g.globalAlpha = 0.35; P.fx(n, P.loop(n, W.t + q.x * 0.1, 8), x, y); g.globalAlpha = 1; }));
   }
 
   // ---------- 한 장면 ----------
@@ -97,14 +103,14 @@
     var z = Z * zoom, W2 = v.w * v.dpr / 2, H2 = v.h * v.dpr / 2; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(W2) - (P.w >> 1) * z, Math.round(H2) - (P.h >> 1) * z, P.w * z, P.h * z); g.imageSmoothingEnabled = true; g.restore();
   };
   P.world = function (g, W, v) { // v = { w, h, dpr, S, text }
-    P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y, L = [], q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
+    P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U, L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
-    P.land.ground(W); P.land.stand(W, L); P.light("255,196,120", ax(W.x), ay(W.y - 10), 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    ring(W); A.under(W); H.parade.under(); loot(W);
-    W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { drawFoe(W, f); }]); else if (!f.px) f.px = pick(W, f); });
-    W.pets.forEach(function (p) { L.push([p.y, function () { drawPet(W, p); }]); }); L.push([W.y, function () { drawMe(W); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L);
+    P.land.ground(W); P.land.stand(W, L); H.shrine.under(); P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
+    H.hill.up(me, function () { ring(W); }); A.under(W); H.parade.under(); loot(W);
+    W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { B(f.x, f.y, f.hz || 0, Math.round(f.h * 0.5 / P.U) + 6, function () { drawFoe(W, f); }, function () { ghostFoe(f); }); }]); else if (!f.px) f.px = pick(W, f); });
+    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(function (s) { A.shot(W, s); }); W.bad.forEach(function (s) { A.bad(W, s); }); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y));
+    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
     if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();

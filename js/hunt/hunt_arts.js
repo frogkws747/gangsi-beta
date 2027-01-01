@@ -25,7 +25,7 @@
     d *= W.syn.react; var R = X.REACT[key], x = f.x, y = f.y - f.h * 0.45; if (!R) return;
     W.reacts++;
     var say = W.said || (W.said = {}), word = !(W.t - say[key] < 0.8); // 떼에서 한꺼번에 터질 때: 같은 말과 멈칫은 0.8초에 한 번만
-    if (word) { say[key] = W.t; W.fx.push({ k: "text", x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 }); H.fx.stop(0.045); H.fx.shake(6); }
+    if (word) { say[key] = W.t; W.fx.push({ k: "text", hz: f.hz, x: x, y: y - f.h * 0.5, text: R.name + "!", c: R.c, t: 0, max: 0.8, pop: 1, big: 1 }); H.fx.stop(0.045); H.fx.shake(6); }
     H.fx.burst(x, y, R.c, word ? 1.6 : 0.8); H.sfx.react(key);
     if (key !== "fire+ice" && H.px && H.px.on) show({ k: key === "bolt+ice" ? "shatter" : "blast", x: x, y: y, max: 0.5 });
     if (key === "bolt+ice") H.world.hurt(f, d * 3, R.c, 0, 0, true);
@@ -38,7 +38,7 @@
   function due(id, S, every) { W.tick[id] = (W.tick[id] || 0) + S.spd; if (W.tick[id] < every) return false; W.tick[id] = Math.min(W.tick[id] - every, every - 1); return true; }
   function hit(list, id, k, el) { var d = dmg(id, k), c = X.ARTS[id].c; list.forEach(function (f) { H.world.hurt(f, d, c, f.x - W.x, f.y - W.y, true); if (el) mark(f, el, d); }); }
   function beat(perfect) {
-    var S, F, R, i, a, t; W.beats++; if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js)
+    var S, F, R, i, a, t; W.beats++; H.shrine.beat(perfect); if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js)
     if ((S = stat("fire")).L && due("fire", S, S.evo ? 2 : 4)) {
       R = (S.evo ? 120 : 92) * S.size; show({ k: "fire", r: R, max: 0.45, evo: S.evo }); H.sfx.art("fire"); hit(near(R + 20), "fire", (S.evo ? 0.7 : 0.9) * S.dmg, "fire");
     }

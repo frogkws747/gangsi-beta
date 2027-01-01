@@ -21,7 +21,7 @@
     if (P.off || a.some(function (n) { return ["fx", "floor", "land", "sword", "parade"].indexOf(n) < 0 && !D.chars[n]; })) return Promise.resolve();
     return Promise.all(a.map(function (n) { var m = img(n); return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () {
       return Promise.all(a.map(function (n) { return good(n) && IM[n].decode ? IM[n].decode().catch(function () {}) : 0; }));
-    }).then(function () { P.on = a.every(good); if (P.on) { warm(cfg); P.land.warm(); } a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });
+    }).then(function () { P.on = a.every(good); if (P.on) { warm(cfg); P.land.warm(cfg.st); } a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });
   };
   function warm(cfg) { // 적의 밝힌 그림 · 번쩍임 그림을 싸우기 전에 만들어 둠 (싸우다 만들면 멈칫함)
     [sheetOf(cfg.foe)].concat(cfg.foe2 ? [sheetOf(cfg.foe2)] : [], (cfg.team || []).map(function (t) { return "lw_" + t.id + "_mini"; })).forEach(function (n) { lit(n); ["#fff", "#ffe7a0", "#7fdcff", "#ff7a30"].forEach(function (c) { sil(n, c); }); });

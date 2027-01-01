@@ -8,6 +8,8 @@
   function ax(x) { return Math.round(x / P.U) + P.ox; }
   function ay(y) { return Math.round(y / P.U) + P.oy; }
   function px(v) { return v / P.U; }
+  function lifted(fn) { return H.hill.lifted(fn); } // 언덕 위의 것은 그 높이만큼 들어서
+  function raise(o, fn) { return function () { H.hill.up(H.hill.of(o), fn); }; }
   // 빛깔 → 준비된 다섯 색 가운데 가장 가까운 것
   function hue(c) {
     if (HUE[c]) return HUE[c]; var v = c.split(",").map(Number), L = { gold: [255, 205, 70], red: [255, 75, 60], blue: [80, 175, 255], green: [90, 235, 130], purple: [190, 110, 255] }, b = "gold", bd = 1e9;
@@ -47,27 +49,27 @@
   var art = P.art = {};
   // 바닥에 깔리는 것
   art.under = function (W) {
-    var s = H.arts.state(), g = P.q, x = ax(W.x), y = ay(W.y - 8);
-    s.Z.forEach(function (z) { // 결계
+    var s = H.arts.state(), g = P.q, x = ax(W.x), y = ay(W.y - 8) - Math.round(W.z);
+    s.Z.forEach(lifted(function (z) { // 결계
       var k = sealArt(px(z.r), z.own, Math.floor(W.t * 10) % 8), a = z.own ? 0.62 : Math.min(1, z.t * 5, (z.max - z.t) * 3); g.globalAlpha = Math.ceil(a * 4) / 4 * (z.own ? 0.85 : 1); g.drawImage(k, ax(z.x) - (k.width >> 1), ay(z.y) - (k.height >> 1)); g.globalAlpha = 1;
-    });
-    s.A.forEach(function (a) {
+    }));
+    s.A.forEach(lifted(function (a) {
       var u = a.t / a.max;
       if (a.k === "bell") { wave(x, y, px(a.r), Math.min(0.99, u * 1.25), PAL.gold, 0.86, true); if (a.evo && u > 0.15) wave(x, y, px(a.r) * 0.86, Math.min(0.99, u - 0.1), "245,64,62", 0.86); }
       else if (a.k === "snow") wave(x, y, px(a.r), u, PAL.ice, 0.82, true);
       else if (a.k === "steam") wave(ax(a.x), ay(a.y), px(a.r), u, a.c, 0.86);
       else if (a.k === "spark" && a.r > 40) wave(ax(a.x), ay(a.y), px(a.r), u, "255,210,60", 0.6);
       else if (a.k === "fire") P.light("255,110,40", x, y, px(a.r) + 34, 0.5 * (1 - u), 0.82);
-    });
-    W.zones.forEach(function (z) { // 부하의 장판: 뿌리 · 안개
+    }));
+    W.zones.forEach(lifted(function (z) { // 부하의 장판: 뿌리 · 안개
       var on = z.t > z.arm, u = Math.min(1, z.t / z.arm), a = Math.min(1, (z.max - z.t) * 3), m = P.ramp(z.c), r = px(z.r), cx = ax(z.x), cy = ay(z.y), i;
       g.globalAlpha = (on ? 0.4 : 0.18) * a; g.fillStyle = m[2]; P.ring(g, cx, cy, 0, r, 0.8); g.globalAlpha = a; g.fillStyle = m[1]; P.ring(g, cx, cy, r - 2, r + 1, 0.8); g.fillStyle = m[4]; P.ring(g, cx, cy, r - 1, r, 0.8);
       if (!on) { g.fillStyle = m[5]; P.ring(g, cx, cy, r * u - 1, r * u + 0.5, 0.8); }
       else if (z.ill === "root") for (i = 0; i < 9; i++) { var t = i / 9 * TAU, h = 23 * Math.min(1, (z.t - z.arm) * 9) * a, x0 = cx + Math.cos(t) * r * 0.75, y0 = cy + Math.sin(t) * r * 0.6, x1 = cx + Math.cos(t) * r * 0.8, y1 = y0 - h * 0.6, x2 = cx + Math.cos(t) * r * 0.35, y2 = cy + Math.sin(t) * r * 0.32 - h; g.fillStyle = m[0]; P.line(g, x0, y0, x1, y1, 5); P.line(g, x1, y1, x2, y2, 4); g.fillStyle = m[2]; P.line(g, x0, y0, x1, y1, 3); P.line(g, x1, y1, x2, y2, 2); g.fillStyle = m[4]; P.line(g, x0 - 1, y0, x1 - 1, y1); }
       else for (i = 0; i < 7; i++) { var q = i / 7 * TAU + W.t * 0.4, qr = r * (0.35 + (i % 3) * 0.2); P.light(z.c, cx + Math.cos(q) * qr, cy + Math.sin(q) * qr * 0.8 - 3, 12, 0.35 * a, 0.6); }
       g.globalAlpha = 1;
-    });
-    W.foes.forEach(function (f) { // 돌진 길 · 번쩍 · 시계
+    }));
+    W.foes.forEach(lifted(function (f) { // 돌진 길 · 번쩍 · 시계
       if (f.dead) return; var c = f.foe.rgb || "255,90,70", x = ax(f.x), y = ay(f.y - 8), m;
       if ((f.boss && f.act === "ready" && f.skill) || (f.mini && f.role.t === "rush" && f.act === "ready")) {
         var L = px(f.boss ? 290 : 160), r = Math.round(px(f.r)), u = 1 - f.actT / (f.boss ? 0.85 : 0.6); g.save(); g.translate(x, y); g.rotate(f.ang); g.fillStyle = "rgba(255,60,60,0.24)"; g.fillRect(0, -r, L, r * 2); g.fillStyle = "rgba(255,96,70,0.38)"; g.fillRect(0, -r, L * u, r * 2); g.fillStyle = "#ff6a50"; g.fillRect(0, -r, L, 1); g.fillRect(0, r - 1, L, 1); for (var i = 0; i < 6; i++) { var q = (i / 6 + W.t * 1.4) % 1 * L; g.fillRect(q, -3, 2, 2); g.fillRect(q + 2, -1, 2, 2); g.fillRect(q, 1, 2, 2); } g.restore();
@@ -75,28 +77,28 @@
       if (!f.mini) return; m = P.ramp(c);
       if (f.role.t === "flash" && f.act) { g.fillStyle = m[4]; P.ring(g, x, ay(f.y - 20), px(150) - 1, px(150), 1); g.globalAlpha = 0.24 * (1 - f.actT / 0.8); P.ring(g, x, ay(f.y - 20), 0, px(150), 1); g.globalAlpha = 1; }
       if (f.role.t === "clock") { g.globalAlpha = 0.3 + W.pulse * 0.4; g.fillStyle = m[3]; P.ring(g, x, y, px(140) - 1, px(140), 0.8); for (var k = 0; k < 12; k++) { var t = k / 12 * TAU + W.t * 0.5; P.dot(g, x + Math.cos(t) * px(132) - 1, y + Math.sin(t) * px(132) * 0.8 - 1, 3); } g.globalAlpha = 1; }
-    });
+    }));
   };
   // 몸들과 앞뒤가 섞이는 것: L 에 [발 자리 y, 그리는 함수]
   art.stand = function (W, L) {
-    var s = H.arts.state(), x = ax(W.x), y = ay(W.y - 8);
+    var s = H.arts.state(), x = ax(W.x), y = ay(W.y - 8) - Math.round(W.z);
     s.A.forEach(function (a) {
       var u = a.t / a.max, i, n;
       if (a.k === "fire") { // 불길 고리
         var R = px(a.r) * (1 - Math.pow(1 - u, 3)), nm = a.evo ? "fire_evo" : "fire"; n = Math.max(10, Math.min(40, Math.round(px(a.r) / (a.evo ? 4.4 : 3.8))));
         for (i = 0; i < n; i++) { (function (t, k) { var f = P.at(nm, u) - k; if (f < 0) return; L.push([W.y - 8 + Math.sin(t) * R * 0.82 * P.U + 6, function () { P.fx(nm, f, Math.round(x + Math.cos(t) * R), Math.round(y + Math.sin(t) * R * 0.82) + 4, true); }]); })(i / n * TAU + 0.1, i % 2); }
-      } else if (a.k === "ice") { var fy = a.y + a.r * 0.667; n = a.lo ? "ice_evo" : "ice"; L.push([fy + 1, function () { P.fx(n, P.at(n, u), ax(a.x), ay(fy) + (a.lo ? 14 : 7), true); }]); }
+      } else if (a.k === "ice") { var fy = a.y + a.r * 0.667; n = a.lo ? "ice_evo" : "ice"; L.push([fy + 1, raise(a, function () { P.fx(n, P.at(n, u), ax(a.x), ay(fy) + (a.lo ? 14 : 7), true); })]); }
     });
     s.T.forEach(function (t) { // 회오리
       var big = t.max > 3, nm = big ? "wind_evo" : "wind", z = Math.max(0.75, Math.round(t.r / 32 * (big ? 0.8 : 1) * 4) / 4), end = Math.min(t.t * 6, (t.max - t.t) * 4); if (end < 1) z *= Math.max(0.3, end);
-      L.push([t.y + 2, function () { P.fx(nm, P.loop(nm, W.t + t.vx, 15), ax(t.x), ay(t.y) + 5, true, z); }]);
+      L.push([t.y + 2, raise(t, function () { P.fx(nm, P.loop(nm, W.t + t.vx, 15), ax(t.x), ay(t.y) + 5, true, z); })]);
     });
-    if (s.S.L) for (var k = 0; k < s.n; k++) (function (t) { var nm = s.S.evo ? "bead_evo" : "bead", by = Math.sin(t) * s.R * 0.8; L.push([W.y + by, function () { var x = ax(W.x + Math.cos(t) * s.R), y = ay(W.y - 20 + by); P.light(s.S.evo ? "255,215,110" : "255,150,70", x, y, 13, 0.6); P.fx(nm, P.loop(nm, W.t + t, 8), x, y); }]); })(s.ang + k / s.n * TAU);
+    if (s.S.L) for (var k = 0; k < s.n; k++) (function (t) { var nm = s.S.evo ? "bead_evo" : "bead", by = Math.sin(t) * s.R * 0.8; L.push([W.y + by, raise(W, function () { var x = ax(W.x + Math.cos(t) * s.R), y = ay(W.y - 20 + by); P.light(s.S.evo ? "255,215,110" : "255,150,70", x, y, 13, 0.6); P.fx(nm, P.loop(nm, W.t + t, 8), x, y); })]); })(s.ang + k / s.n * TAU);
   };
   // 몸들보다 앞
   art.over = function (W) {
     var s = H.arts.state(), g = P.q;
-    s.A.forEach(function (a) {
+    s.A.forEach(lifted(function (a) {
       var u = a.t / a.max, nm;
       if (a.k === "bolt" && a.gy) { nm = a.wide ? "bolt_evo" : "bolt"; if (u < 0.4) P.light(a.wide ? "120,160,255" : "255,225,110", ax(a.b[0]), ay(a.gy), 40, 0.55, 0.7); P.fx(nm, P.at(nm, u), ax(a.b[0]), ay(a.gy) + 11, true); }
       else if (a.k === "bolt") { if (u < 0.75) zig([ax(a.a[0]), ay(a.a[1])], [ax(a.b[0]), ay(a.b[1])], Math.floor(a.t * 30), a.c, 3); }
@@ -104,7 +106,7 @@
       else if (a.k === "steam") P.fx("r_steam", P.at("r_steam", u), ax(a.x), ay(a.y));
       else if (a.k === "blast") P.fx("r_blast", P.at("r_blast", u), ax(a.x), ay(a.y));
       else if (a.k === "shatter") P.fx("r_shatter", P.at("r_shatter", u), ax(a.x), ay(a.y));
-    });
+    }));
   };
   // 날아가는 부적
   art.shot = function (W, s) {
@@ -118,25 +120,26 @@
     var c = s.c || "255,60,90", r = Math.max(4, Math.round(px(s.r)) + 0), on = Math.floor(W.t * 10) % 2, k = P.paint("bad" + c + r + on, r * 2 + 6, r * 2 + 6, function (g) { var m = P.ramp(c), o = r + 3; [[r + 2, 0], [r + 1, 2], [r, 3], [r - 2 + on, 4], [r - 3 + on, 6]].forEach(function (v) { g.fillStyle = m[v[1]]; P.ring(g, o, o, 0, v[0], 1); }); });
     P.light(c, ax(s.x), ay(s.y), r + 10, 0.55); P.q.drawImage(k, ax(s.x) - r - 3, ay(s.y) - r - 3);
   };
-  function trail(W, pts, c, a) { var i, g = P.q; for (i = 1; i < pts.length; i++) { g.globalAlpha = Math.ceil(a * i / pts.length * 4) / 4; zig([ax(pts[i - 1][0]), ay(pts[i - 1][1])], [ax(pts[i][0]), ay(pts[i][1])], Math.floor(W.t * 18) + i, c, 3); } g.globalAlpha = 1; }
+  function high(p) { return ay(p[1]) - Math.round(H.hill.z(p[0], p[1] + 18)); }
+  function trail(W, pts, c, a) { var i, g = P.q; for (i = 1; i < pts.length; i++) { g.globalAlpha = Math.ceil(a * i / pts.length * 4) / 4; zig([ax(pts[i - 1][0]), high(pts[i - 1])], [ax(pts[i][0]), high(pts[i])], Math.floor(W.t * 18) + i, c, 3); } g.globalAlpha = 1; }
   art.chain = function (W) { // 꾹 누르는 동안 튕겨 다니는 혼
-    var c = W.chain; if (!c) return; trail(W, c.path, c.c, 1); P.light(c.c, ax(c.x), ay(c.y), 30, 0.9); P.fx("hit_" + hue(c.c), 1 + Math.floor(W.t * 14) % 2, ax(c.x), ay(c.y));
+    var c = W.chain; if (!c) return; trail(W, c.path, c.c, 1); var y = high([c.x, c.y]); P.light(c.c, ax(c.x), y, 30, 0.9); P.fx("hit_" + hue(c.c), 1 + Math.floor(W.t * 14) % 2, ax(c.x), y);
   };
   // 맞은 자리: 세게 맞으면 가시별, 약하면 작은 불꽃 + 튀는 점
   art.hits = function (W) {
     var s = H.fx.state(), g = P.q;
-    s.B.forEach(function (b) {
+    s.B.forEach(lifted(function (b) {
       var u = b.t / b.max, n = hue(b.c), x = ax(b.x), y = ay(b.y);
       if (b.p < 0.66) P.fx("spk_" + n, P.at("spk_" + n, u), x, y);
       else if (b.p >= 2.4) { P.fx("r_blast", P.at("r_blast", u), x, y, false, b.p > 3.5 ? 2 : 1); wave(x, y, 34 * b.p, u, b.c, 0.9); }
       else P.fx("hit_" + n, P.at("hit_" + n, u), x, y, false, b.p >= 1.6 ? 1.5 : 1);
-    });
-    s.P.forEach(function (p) { var u = p.t / p.max, m = P.ramp(p.c), z = p.w > 2.6 && u < 0.5 ? 2 : 1; g.fillStyle = m[u < 0.3 ? 6 : u < 0.6 ? 4 : 3]; P.dot(g, ax(p.x), ay(p.y), z); if (u < 0.7) { g.fillStyle = m[3]; P.dot(g, ax(p.x - p.vx * 0.02), ay(p.y - p.vy * 0.02), z); g.fillStyle = m[2]; P.dot(g, ax(p.x - p.vx * 0.04), ay(p.y - p.vy * 0.04)); } });
+    }));
+    s.P.forEach(lifted(function (p) { var u = p.t / p.max, m = P.ramp(p.c), z = p.w > 2.6 && u < 0.5 ? 2 : 1; g.fillStyle = m[u < 0.3 ? 6 : u < 0.6 ? 4 : 3]; P.dot(g, ax(p.x), ay(p.y), z); if (u < 0.7) { g.fillStyle = m[3]; P.dot(g, ax(p.x - p.vx * 0.02), ay(p.y - p.vy * 0.02), z); g.fillStyle = m[2]; P.dot(g, ax(p.x - p.vx * 0.04), ay(p.y - p.vy * 0.04)); } }));
   };
   // 세상의 작은 효과 (글자는 hunt_px.js 가 또렷하게 따로 씀)
   art.bits = function (W) {
     var g = P.q;
-    W.fx.forEach(function (p) {
+    W.fx.forEach(lifted(function (p) {
       var u = p.t / p.max, x = ax(p.x), y = ay(p.y), m = p.c && P.ramp(p.c);
       if (p.k === "dot") { g.fillStyle = m[u < 0.4 ? 4 : 3]; P.dot(g, x, y, p.r > 2.4 && u < 0.6 ? 2 : 1); }
       else if (p.k === "ring") { if (p.boom) P.fx("boom", P.at("boom", u), x, y, false, Math.max(1, Math.round(px(p.r) / 32 * 4) / 4)); wave(x, y, px(p.r), u, p.c, 0.9); }
@@ -145,7 +148,7 @@
         var f = p.f, by = ay(p.y + p.h * 0.4) - Math.round(u * u * 26), i; if (f && f.px) { g.globalAlpha = u < 0.25 ? 1 : u < 0.45 ? 0.75 : u < 0.65 ? 0.5 : u < 0.85 ? 0.25 : 0.1; P.chr(f.px[0], f.px[1], x, by, { flip: f.px[2], sx: 1 - u * 0.55, sy: 1 + u * 0.3, c: u < 0.25 ? "#fff" : "#ffe7a0" }); g.globalAlpha = 1; }
         for (i = 0; i < (p.boss ? 26 : 7); i++) { var t = (i * 0.618 + 0.3) % 1, v = Math.min(1, u * (0.8 + t * 0.6)); g.fillStyle = v < 0.5 ? "#fff8cf" : "#f2b934"; P.dot(g, x + (t - 0.5) * px(p.h) * 0.7 + Math.sin(v * 7 + i) * 2, by - v * px(p.h) * (0.5 + t), i % 3 || v > 0.6 ? 1 : 2); }
       }
-    });
+    }));
   };
   art.hue = hue; art.wave = wave;
 })();

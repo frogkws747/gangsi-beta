@@ -89,7 +89,8 @@
     var g = P.q, x = ax(s.x) - Math.sin(s.a) * 23, y = ay(s.y) + Math.cos(s.a) * 23, dx = -s.vx * 0.006 + Math.sin(SW.t * 3 + s.i * 2) * 0.22, dy = 1 - s.vy * 0.006, m = Math.hypot(dx, dy) || 1, k; dx /= m; dy /= m;
     g.fillStyle = "#1a0a12"; P.line(g, x, y, x + dx * 11, y + dy * 11, 5); g.fillStyle = TAS[s.i][0]; P.line(g, x + dx * 4, y + dy * 4, x + dx * 11, y + dy * 11, 3); g.fillStyle = TAS[s.i][1]; for (k = 3; k < 11; k += 1) P.dot(g, x + dx * k, y + dy * k); g.fillStyle = "#ffd054"; P.dot(g, x + dx * 2 - 1, y + dy * 2 - 1, 3);
   }
-  function one(s) {
+  function one(s) { H.hill.up(s.hz || 0, function () { draw(s); }); } // 언덕 높이만큼 들어서
+  function draw(s) {
     var g = P.q, k; if (s.m === "none") return; var fly = s.m === "dash" || s.m === "thru";
     P.light(C, ax(s.x), ay(s.y), fly ? 30 : 24, fly ? 0.6 : 0.3 + W.pulse * 0.2);
     if (s.old.length) { var im = P.sil("sword", "#6fc4ff"); for (k = s.old.length - 1; k >= 0; k--) { g.globalAlpha = (fly ? 0.5 : 0.28) * (1 - k / s.old.length); spr(im, s.i, s.old[k][0], s.old[k][1], s.old[k][2]); } g.globalAlpha = 1; }
@@ -106,13 +107,13 @@
     },
     over: function (W) { // 날아가는 검과 벤 자국
       if (!SW || W.over === "lose") return; var g = P.q, m = P.ramp(C);
-      SW.L.forEach(function (s) { if (s.m === "dash" || s.m === "thru") { [[5, 2], [3, 3], [1, 6]].forEach(function (l) { g.fillStyle = m[l[1]]; P.line(g, ax(s.sx + (s.x - s.sx) * (s.m === "thru" ? 0.75 : 0.35)), ay(s.sy + (s.y - s.sy) * (s.m === "thru" ? 0.75 : 0.35)), ax(s.x), ay(s.y), l[0]); }); } });
+      SW.L.forEach(function (s) { if (s.m === "dash" || s.m === "thru") H.hill.up(s.hz || 0, function () { [[5, 2], [3, 3], [1, 6]].forEach(function (l) { g.fillStyle = m[l[1]]; P.line(g, ax(s.sx + (s.x - s.sx) * (s.m === "thru" ? 0.75 : 0.35)), ay(s.sy + (s.y - s.sy) * (s.m === "thru" ? 0.75 : 0.35)), ax(s.x), ay(s.y), l[0]); }); }); });
       SW.L.forEach(function (s) { if (s.m !== "home" && !(s.m === "aim" && s.t < 0)) one(s); });
-      CUT.forEach(function (c) { // 가늘고 긴 마름모: 하얗게 번쩍 → 푸르게 가늘어짐
+      CUT.forEach(H.hill.lifted(function (c) { // 가늘고 긴 마름모: 하얗게 번쩍 → 푸르게 가늘어짐
         var u = c.t / 0.2, L = (20 + 12 * Math.min(1, u * 4)) * c.z, w = 7 * c.z * (1 - u) * (1 - u) + 0.6, dx = Math.sin(c.a), dy = -Math.cos(c.a), x = ax(c.x), y = ay(c.y), k, v;
         for (k = -L; k <= L; k++) { v = w * (1 - Math.abs(k) / L); g.fillStyle = m[u < 0.3 ? 5 : 3]; P.dot(g, x + dx * k - v / 2 - 0.5, y + dy * k - v / 2 - 0.5, Math.ceil(v) + 1); }
         for (k = -L * 0.8; k <= L * 0.8; k++) { v = w * 0.6 * (1 - Math.abs(k) / L); g.fillStyle = "#fff"; if (v > 0.3) P.dot(g, x + dx * k - v / 2, y + dy * k - v / 2, Math.ceil(v)); }
-      });
+      }));
     },
     plain: function (g) { // 도트 그림을 못 불러온 기기
       if (!SW || W.over === "lose") return; g.save(); g.lineCap = "round"; SW.L.forEach(function (s) { if (s.m === "none") return; var dx = Math.sin(s.a), dy = -Math.cos(s.a); [["#c8743c", 10, -8, 34], ["#9fe4ff", 3, -6, 30], ["#ffd054", 8, -14, -10], ["#5e1a26", 5, -30, -14]].forEach(function (l) { g.strokeStyle = l[0]; g.lineWidth = l[1]; g.beginPath(); g.moveTo(s.x + dx * l[2], s.y + dy * l[2]); g.lineTo(s.x + dx * l[3], s.y + dy * l[3]); g.stroke(); }); }); g.restore();

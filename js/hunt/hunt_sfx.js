@@ -98,6 +98,14 @@
       else if (k === "big") { bell(0, 0.1); bell(0.06, 0.09); bell(0.12, 0.08); hiss(o, t, 0.05, 0.3, 0.12, "bandpass", 600, 2600, 1.1); }
       else if (!i || i === 3) { thump(o, t, big ? 1.3 : 0.75, big ? 78 : 118, big ? 0.24 : 0.11); tone(o, "triangle", 420 + i * 60, 150, t, 0.001, big ? 0.3 : 0.2, 0.05); if (big) hiss(o, t, 0.002, 0.4, 0.16, "lowpass", 900); }
     },
+    land: function (k) { var o = on(); if (!o || rare("land", 0.12)) return; var t = o.c.currentTime; thump(o, t, 0.75 * k, 96, 0.17); hiss(o, t, 0.002, 0.26 * k, 0.13, "lowpass", 900, 260, 0.6); }, // 언덕에서 뛰어내림
+    shrine: function (k, i) { // 서낭당: 들어섬 · 괘가 켜짐(한 음씩 위로) · 다 켜짐 · 축복을 받음
+      var o = on(); if (!o) return; var t = o.c.currentTime;
+      if (k === "in") { gong(o, t, 0.24, 196); hiss(o, t, 0.05, 0.12, 0.5, "bandpass", 1800, 500, 0.8); }
+      else if (k === "gua") { tone(o, "triangle", PENTA[i], 0, t, 0.003, 0.34, 0.42); tone(o, "sine", PENTA[i] * 2, 0, t, 0.002, 0.16, 0.6); hiss(o, t, 0.001, 0.4, 0.04, "highpass", 4200); thump(o, t, 0.6, 130, 0.12); }
+      else if (k === "full") { H.music.duck(0.4, 0.4); last.heavy = null; S.heavy(); gong(o, t, 0.6, 131); gong(o, t + 0.09, 0.3, 262); [0, 2, 4, 5, 7].forEach(function (n, j) { tone(o, "triangle", PENTA[n], 0, t + 0.08 + j * 0.06, 0.004, 0.26, 0.6); }); hiss(o, t, 0.01, 0.4, 0.9, "highpass", 2600, 7000, 0.6); }
+      else [0, 3, 6].forEach(function (n, j) { tone(o, "sine", PENTA[n], 0, t + j * 0.07, 0.004, 0.26, 0.5); });
+    },
     react: function (key) { // 속성 반응
       var o = on(); if (!o || full(o, 26) || rare("react", 0.12)) return; var t = o.c.currentTime; H.music.duck(0.72, 0.1); thump(o, t, 1.1, 140, 0.26);
       if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }
