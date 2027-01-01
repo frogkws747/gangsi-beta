@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2027-01-01e";
+      var BUILD = "2027-01-01f";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -106,7 +106,7 @@
   <script src="./js/hunt/hunt_rules.js?v=17"></script>
   <script src="./js/hunt/hunt_level.js?v=17"></script>
   <script src="./js/hunt/hunt_gear.js?v=14"></script>
-  <script src="./js/hunt/hunt_trial.js?v=1"></script>
+  <script src="./js/hunt/hunt_trial.js?v=2"></script>
   <script src="./js/hunt/hunt_fx.js?v=4"></script>
   <script src="./js/hunt/hunt_sfx.js?v=10"></script>
   <script src="./js/hunt/hunt_minion.js?v=3"></script>
@@ -124,7 +124,7 @@
   <script src="./js/hunt/hunt_seal.js?v=2"></script>
   <script src="./js/hunt/hunt_boss.js?v=2"></script>
   <script src="./js/hunt/hunt_roomdata.js?v=1"></script>
-  <script src="./js/hunt/hunt_room.js?v=1"></script>
+  <script src="./js/hunt/hunt_room.js?v=2"></script>
   <script src="./js/hunt/hunt_pxsoul.js?v=1"></script>
   <script src="./js/hunt/hunt_pxki.js?v=2"></script>
   <script src="./js/hunt/hunt_px.js?v=11"></script>

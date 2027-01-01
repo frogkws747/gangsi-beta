@@ -26,7 +26,7 @@
     W.foes.forEach(function (f) { if (f.dead || f.mob) return; f.dead = true; W.fx.push({ k: "soul", f: f, hz: f.hz, x: f.x, y: f.y - f.h * 0.4, r: f.r, t: 0, max: 0.9, h: f.h, right: f.right }); });
     W.gems.forEach(function (g) { g.go = Math.max(g.go, 0.35); }); if (H.banner) H.banner("차원문이 열렸다!", "#9ff4ea");
   }
-  function grow() { return W && W.door ? 1 + W.door.t / 60 * X.ROOM.grow : 1; } // 문 밖에 오래 있을수록
+  function grow() { return W && W.door && !W.st.trial ? 1 + W.door.t / 60 * X.ROOM.grow : 1; } // 문 밖에 오래 있을수록 (새 수련은 마음껏 키우라고 연 시간이라 안 세짐)
   var CUE = [[0.05, "slit"], [0.45, "sign", 0], [0.65, "sign", 1], [0.85, "sign", 2], [1.05, "sign", 3], [1.25, "door"]];
   function step(dt) {
     var D = W.door, R = W.room; if (!P.on || W.over) return;
