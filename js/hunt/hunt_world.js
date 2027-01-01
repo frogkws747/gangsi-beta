@@ -246,7 +246,7 @@
       if (m > 3) { var s = Math.min(m, Math.max(90, m * 6) * dt); p.x += dx / m * s; p.y += dy / m * s; if (Math.abs(dx) > 2) p.face = dx < 0 ? "left" : "right"; p.run = 1; } else p.run = 0;
       p.hop = Math.max(0, p.hop - dt * 3.5);
     });
-    H.rush.step(b); spawn(dt); if (W.st.trial) H.trial.step();
+    H.rush.step(b); spawn(dt); if (W.st.trial) H.trial.step(); H.test2.step();
     // 적: 박자에 맞춰 콩콩 다가옴 (박 바로 뒤에 빠르고, 다음 박 앞에서 느려짐)
     var hopSp = 0.45 + 1.3 * Math.pow(1 - ph, 2), F = W.foes, cell = {}, key;
     for (i = 0; i < F.length; i++) {

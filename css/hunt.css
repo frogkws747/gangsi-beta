@@ -88,3 +88,6 @@ body.hunt { margin: 0; overflow: hidden; background: #0f1520; }
 #card-slots { margin: 0 0 10px; font-size: 14px; color: #9fe4ff; }
 .ht-card.g { border-color: rgb(var(--g)); box-shadow: inset 5px 0 0 rgb(var(--g)); } .ht-card.g i { color: rgb(var(--g)); font-weight: 700; }
 #build small { display: block; font-size: 11px; opacity: 0.8; }
+/* 테스트2 (hunt_test2.js) */
+#mode { flex-wrap: wrap; } #mode [data-mode="2"] { flex: 1 0 100%; }
+.ht-build.t2 button { height: 40px; padding: 0 12px; border: 0; border-radius: 0; background: #ffd457; box-shadow: inset 0 0 0 2px #a8641c; color: #3a1a08; font: inherit; font-size: 15px; font-weight: 700; touch-action: manipulation; } .ht-build.t2 button.off { background: #1c1430; box-shadow: inset 0 0 0 2px #5a4a80; color: #857c96; } .t2-tip { flex: 1 0 100%; margin: 0; color: #cfe9f5; font-size: 14px; } .t2-row { flex: 1 0 100%; display: flex; justify-content: center; gap: 8px; } .ht-build.t2 .t2-row button { background: #143048; box-shadow: inset 0 0 0 2px #5fb4c8; color: #cfe9f5; }

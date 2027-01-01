@@ -7,7 +7,7 @@
   <title>이단 퇴마사 — 명상수련 · 이계</title>
   <link rel="stylesheet" href="./css/stage.css?v=10" />
   <link rel="stylesheet" href="./css/battle_result.css?v=3" />
-  <link rel="stylesheet" href="./css/hunt.css?v=14" />
+  <link rel="stylesheet" href="./css/hunt.css?v=15" />
   <link rel="stylesheet" href="./css/neon_menu.css?v=1" />
   <link rel="stylesheet" href="./css/hunt_neon.css?v=3" />
   <link rel="stylesheet" href="./css/hunt_pixel.css?v=8" />
@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2027-01-01i";
+      var BUILD = "2027-01-01j";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -42,7 +42,7 @@
   <section id="start-screen" class="screen ht">
     <div id="locked" class="ht-wrap hidden"><h1>명상수련 · 이계</h1><p class="ht-lock">아직 다스릴 원귀가 없어요.<br />마을에서 원귀를 만나 한 마리라도 <b>정화</b>하면 열려요.</p><a class="big-btn" href="./index.html?village=1">마을로 가기</a></div>
     <div id="lobby" class="ht-wrap">
-      <div class="hl"><div id="mode" class="ht-tabs hidden"><button type="button" data-mode="1">새 수련 · 10분</button><button type="button" data-mode="0">지금까지의 단</button></div><div class="ht-lv">
+      <div class="hl"><div id="mode" class="ht-tabs hidden"><button type="button" data-mode="1">새 수련 · 10분</button><button type="button" data-mode="0">지금까지의 단</button><button type="button" data-mode="2">테스트2 · 모두 진화</button></div><div class="ht-lv">
         <button type="button" data-go="-10">−10</button><button type="button" data-go="-1">◀</button>
         <div data-open="pick" role="button" tabindex="0"><small id="lv-top">단 고르기 ▾</small><b id="lv-num"></b><i id="lv-tier"></i></div>
         <button type="button" data-go="1">▶</button><button type="button" data-go="10">+10</button>
@@ -105,8 +105,8 @@
   <script src="./js/hunt/hunt_input.js?v=2"></script>
   <script src="./js/hunt/hunt_rules.js?v=19"></script>
   <script src="./js/hunt/hunt_level.js?v=17"></script>
-  <script src="./js/hunt/hunt_gear.js?v=14"></script>
-  <script src="./js/hunt/hunt_trial.js?v=2"></script>
+  <script src="./js/hunt/hunt_gear.js?v=15"></script>
+  <script src="./js/hunt/hunt_trial.js?v=3"></script>
   <script src="./js/hunt/hunt_fx.js?v=4"></script>
   <script src="./js/hunt/hunt_sfx.js?v=12"></script>
   <script src="./js/hunt/hunt_minion.js?v=3"></script>
@@ -114,7 +114,7 @@
   <script src="./js/hunt/hunt_arts.js?v=12"></script>
   <script src="./js/hunt/hunt_multi.js?v=3"></script>
   <script src="./js/hunt/hunt_rush.js?v=4"></script>
-  <script src="./js/hunt/hunt_world.js?v=28"></script>
+  <script src="./js/hunt/hunt_world.js?v=29"></script>
   <script src="./js/hunt/hunt_pxdata.js?v=5"></script>
   <script src="./js/hunt/hunt_pxlib.js?v=17"></script>
   <script src="./js/hunt/hunt_pxart.js?v=7"></script>
@@ -132,13 +132,14 @@
   <script src="./js/hunt/hunt_parade.js?v=2"></script>
   <script src="./js/hunt/hunt_storm.js?v=2"></script>
   <script src="./js/hunt/hunt_cage.js?v=1"></script>
+  <script src="./js/hunt/hunt_test2.js?v=1"></script>
   <script src="./js/hunt/hunt_result.js?v=3"></script>
   <script src="./js/hunt/hunt_gate.js?v=2"></script>
   <script src="./js/hunt/hunt_text.js?v=2"></script>
   <script src="./js/hunt/hunt_guide.js?v=2"></script>
-  <script src="./js/hunt/hunt_draw.js?v=26"></script>
+  <script src="./js/hunt/hunt_draw.js?v=27"></script>
   <script src="./js/hunt/hunt_song.js?v=2"></script>
   <script src="./js/hunt/hunt_pick.js?v=3"></script>
-  <script src="./js/hunt/hunt_main.js?v=31"></script>
+  <script src="./js/hunt/hunt_main.js?v=32"></script>
 </body>
 </html>

@@ -27,6 +27,7 @@
   function hero(xp, out) { var h = window.GangsiHero.gain(xp); out.push([h.up ? "gold" : "", "이단 " + (h.up ? "레벨업! " : "") + "Lv." + h.lv + " (+" + xp + ")"]); if (h.paper) out.push(["gold", "새 부적 종이: " + window.GangsiHero.PAPERS[h.paper].name + "!"]); }
 
   function snap() { // 지금까지 키운 것만 (적 · 부적은 안 남김)
+    if (H.test2.on) return;
     var o = { n: W.st.trial, party: W.cfg.party.map(function (p) { return p.id; }), w: {} };
     ["t", "hp", "max", "full", "lv", "xp", "due", "kills", "best", "n", "dmg", "up", "art", "mod", "evo", "evos", "reacts", "shrines", "rushes"].forEach(function (k) { o.w[k] = W[k]; }); o.mid = mid;
     try { window.localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}

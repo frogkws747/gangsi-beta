@@ -95,7 +95,7 @@
 
   H.gear = {
     GRADES: GRADES, KINDS: KINDS, NEED: NEED, zone: zone, roll: roll, worn: worn, all: all, plan: plan, fuse: fuse, name: name, title: title, add: add, rank: rank,
-    chance: function (f, n) { return f.kind === "boss" ? 1 : H.W && H.W.st.drop ? H.W.st.drop[f.kind] || 0 : RATE[f.kind] * often(n); },
+    chance: function (f, n) { return H.test2.on ? 0 : f.kind === "boss" ? 1 : H.W && H.W.st.drop ? H.W.st.drop[f.kind] || 0 : RATE[f.kind] * often(n); },
     best: best, often: often,
     drops: function (n) { var c = best(n); return GRADES[zone(n)].name + " " + (c > 1 ? "1~" : "") + c + "단계 장비"; },
     // 주움 → 그 판이 끝날 때까지 맡아 둠 (저장의 hold. 도중에 나가거나 꺼져도 다음에 열 때 진 것으로 정산). 지금 낀 것보다 좋으면 true

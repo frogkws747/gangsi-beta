@@ -15,7 +15,8 @@
 
   // 새 수련 (hunt_trial.js): 테스트 서버에서만. tri = 보는 중인 판 번호 (0 = 지금까지의 단) · keep = 이어 할 수 있는 판
   var T = H.trial, keep = T.ON ? T.left() : null, tri = T.ON ? (T.data(V.load()).on ? Math.min(T.MAX, T.data(V.load()).n || 1) : 0) : 0;
-  if (T.ON && +q.get("easy")) tri = Math.max(1, Math.min(T.MAX, +q.get("easy"))); else if (q.get("lv") || q.get("spirit")) tri = 0;
+  var all = H.test2.ON && q.get("test") === "2"; // 테스트2 (hunt_test2.js): 모든 기술이 진화된 채로 시작하는 시험판
+  if (all) tri = Math.max(1, Math.min(T.MAX, T.data(V.load()).n || 1)); else if (T.ON && +q.get("easy")) tri = Math.max(1, Math.min(T.MAX, +q.get("easy"))); else if (q.get("lv") || q.get("spirit")) tri = 0;
   if (!keep) H.gear.settle(false); // 지난번에 도중에 나갔으면 진 것으로 정산 (이어 할 판이 있으면 맡아 둔 채로)
   var data = V.load(), lv = clampLv(+q.get("lv") || data.best + 1);
   function clampLv(n) { return Math.max(1, Math.min(V.MAX, TEST ? n : data.best + 1, n)); }
@@ -51,9 +52,9 @@
     var f = foeAt(lv), t = V.TIERS[V.tier(lv)], s = two(), nx = V.TIERS[V.tier(lv) + 1];
     $("lv-num").textContent = lv + "단"; $("lv-tier").textContent = t.name + " · " + t.desc; $("lv-tier").style.color = "rgb(" + t.c + ")";
     document.querySelectorAll("[data-go]").forEach(function (b) { var far = Math.abs(+b.dataset.go) > 1, to = tri + +b.dataset.go; b.classList.toggle("hidden", !!tri && far); b.disabled = tri ? to < 1 || to > T.MAX : clampLv(lv + +b.dataset.go) === lv; });
-    $("mode").classList.toggle("hidden", !T.ON); document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", !!+b.dataset.mode === !!tri); });
+    $("mode").classList.toggle("hidden", !T.ON); document.querySelectorAll("[data-mode]").forEach(function (b) { b.classList.toggle("on", b.dataset.mode === (all ? "2" : tri ? "1" : "0")); });
     $("lv-top").textContent = tri ? "한 판 10분 · 시험판" : "단 고르기 ▾"; $("song-tip").textContent = tri ? "누르면 다른 곡으로 · 그다음 곡은 차례로" : "누르면 다른 곡으로";
-    var back = tri && keep && keep.n === tri; $("btn-start").textContent = back ? "▶ 이어 하기 · " + Math.floor(keep.w.t / 60) + "분부터" : "▶ 수련 시작"; $("btn-fresh").classList.toggle("hidden", !keep); if (keep) $("btn-fresh").innerHTML = back ? "↺ 처음부터 새로 <small>· 그 판에 주운 장비는 5개 중 2개만 남아요</small>" : "▶ 하던 판으로: " + T.name(keep.n) + " · " + Math.floor(keep.w.t / 60) + "분 <small>· 여기서 시작하면 하던 판은 진 것이 돼요</small>";
+    var back = !all && tri && keep && keep.n === tri; $("btn-start").textContent = back ? "▶ 이어 하기 · " + Math.floor(keep.w.t / 60) + "분부터" : "▶ 수련 시작"; $("btn-fresh").classList.toggle("hidden", !keep); if (keep) $("btn-fresh").innerHTML = back ? "↺ 처음부터 새로 <small>· 그 판에 주운 장비는 5개 중 2개만 남아요</small>" : "▶ 하던 판으로: " + T.name(keep.n) + " · " + Math.floor(keep.w.t / 60) + "분 <small>· 여기서 시작하면 하던 판은 진 것이 돼요</small>";
     $("foe-face").src = f.img("portrait").replace("/chars/", "/pixel/chars/"); $("foe-face").style.borderColor = "rgb(" + t.c + ")"; $("foe-name").textContent = f.name;
     $("foe-sub").textContent = (lv > data.best + 1 ? "시험: " + (lv - 1) + "단까지 깬 셈 친 능력치 · 장비로 해 봐요" : lv <= data.best ? "파밍: 명성 +" + V.num(V.base(lv)[0]) + " · 내단 +" + V.num(V.base(lv)[1]) : nx ? "다음 진화 " + nx.at + "단" : "마지막 진화") + " · " + H.gear.drops(lv);
     if (!tri) { var team = H.minion.team(f); $("foe-sub").textContent += " · 부하 " + team.map(function (t) { return t.name.replace(" 원귀", ""); }).join(" · ");
@@ -78,6 +79,7 @@
   function trial() { // 새 수련의 글 (lobby 가 부름)
     var d = T.data(V.load()); points(); $("lv-num").textContent = T.name(tri); $("lv-tier").textContent = (T.done(tri) ? "통과한 판" : "아직 안 깬 판") + " · " + tri + " / " + T.MAX; $("lv-tier").style.color = "#8fe8f6";
     $("foe-sub").textContent = "보스방: " + T.room(tri) + " · " + (T.done(tri) ? "" : "처음 깨면 2배 · ") + "명성 +" + V.num(T.base(tri)[0]) + " · 내단 +" + V.num(T.base(tri)[1]);
+    if (all) { $("lv-tier").textContent = "테스트2 · 모든 기술이 진화된 채로 시작"; $("foe-sub").textContent = "보스방: " + T.room(tri) + " · 기록과 보상은 남지 않아요"; $("foe-need").innerHTML = "쓰러지지 않아요 · 적이 많이 나오는 때부터 시작<br />⏸ 를 누르면 기술을 하나씩 끄고 켜거나<br />본체를 바로 부를 수 있어요"; return; }
     $("foe-need").innerHTML = "8분 키우고 → 차원문 → 보스<br />떼거지 2·4·7분 · 중간 대장 3·6분<br />장비 · 능력치 · 동료 레벨은 안 쓰고 정해진 힘으로 싸워요";
   }
   // 남은 재화 (준비 화면 · 결과 화면의 단추)
@@ -131,7 +133,7 @@
     return me;
   }
   document.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { if (tri) mode(Math.max(1, Math.min(T.MAX, tri + +b.dataset.go))); else lv = clampLv(lv + +b.dataset.go); lobby(); music(); }; });
-  document.querySelectorAll("[data-mode]").forEach(function (b) { b.onclick = function () { mode(+b.dataset.mode ? T.data(V.load()).n || 1 : 0); lobby(); music(); }; });
+  document.querySelectorAll("[data-mode]").forEach(function (b) { b.onclick = function () { all = b.dataset.mode === "2"; mode(+b.dataset.mode ? T.data(V.load()).n || 1 : 0); lobby(); music(); }; });
 
   // 단 고르기: 도전할 단 + 등급마다 파밍할 단
   function picks() {
@@ -181,17 +183,17 @@
   }
   H.state = "lobby";
   function screen(id) { ["start-screen", "card-screen", "pause-screen", "result-screen"].forEach(function (s) { $(s).classList.toggle("hidden", s !== id); }); $("btn-pause").classList.toggle("hidden", !!id); if (id) { H.pick.hide(); H.song.hide(); } }
-  function begin(gate, again) { // again = 저장해 둔 데서 이어 하기 · gate = 준비 화면에서 시작: 이계의 문 연출부터
-    if (busy) return; busy = true; var old = again && keep && keep.n === tri ? keep : null; keep = null; if (!old) { H.gear.settle(false); T.drop(); } // 멈춤 화면에서 처음부터 다시 = 진 것 (이어 하기만 그대로)
+  function begin(gate, again) { H.test2.on = all; // again = 저장해 둔 데서 이어 하기 · gate = 준비 화면에서 시작: 이계의 문 연출부터
+    if (busy) return; busy = true; var old = !all && again && keep && keep.n === tri ? keep : null; if (!all) keep = null; if (!old && !all) { H.gear.settle(false); T.drop(); } // 멈춤 화면에서 처음부터 다시 = 진 것 (이어 하기만 그대로)
     L.audio.unlock(); var c = L.audio.getContext(); if (c.state !== "running") c.resume();
     H.flat = !!tri; var st = tri ? T.stage(tri) : V.stage(lv), cfg = { st: st, foe: foeAt(lv), foe2: st.tr.twin ? (one || POOL.length < 2 ? foeAt(lv) : foeAt(lv + 1)) : null, party: (old ? old.party.filter(ok) : party).map(unit), team: H.minion.team(foeAt(lv)), me: V.body(V.load().up, H.gear.bonus(V.load())) };
-    cfg.first = V.load().best < 1; // 첫 안내 (hunt_guide.js)
+    cfg.first = V.load().best < 1 && !all; if (all) { st = cfg.st = H.test2.stage(st); gate = false; } // 첫 안내 (hunt_guide.js)
     if (tri) { cfg.me = T.me(tri); cfg.first = cfg.first && !T.data(V.load()).best; } else if (TEST && lv > data.best + 1) cfg.me = V.ready(lv); // 시험으로 건너뛴 단은 필요한 장비와 점수를 다 갖춘 셈 치고
     $("btn-start").disabled = $("btn-retry").disabled = true;
     (H.music.ready() ? Promise.resolve() : music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
       var fight = function () {
-      H.input.clear(); H.song.reset(); H.music.start(); H.world.start(cfg); if (old) T.resume(old); last = 0; H.state = "play"; screen("");
+      H.input.clear(); H.song.reset(); H.music.start(); H.world.start(cfg); if (old) T.resume(old); if (all) H.test2.begin(); last = 0; H.state = "play"; screen("");
       var t = V.TIERS[st.tier]; if (tri) H.banner(old ? Math.floor(H.W.t / 60) + "분부터 이어서" : T.name(tri) + " · " + foeAt(lv).name, foeAt(lv).color); else H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
       };
       if (show) { H.state = "gate"; H.music.dim(0.4); H.music.second(); last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
@@ -203,20 +205,20 @@
   H.hold = hold; H.go = go; // 스킬 고르기 화면이 씀 (hunt_pick.js)
   function pause() {
     if (H.state !== "play" || H.W.over) return;
-    hold("pause", "pause-screen"); $("build").innerHTML = H.arts.list().map(function (a) { return '<span class="' + (a[2] ? "e" : a[4] ? "" : "w") + '">' + a[3] + " " + (a[2] ? "진화" : a[1] + "단계") + (a[5] ? "<small>" + a[5] + "</small>" : "") + "</span>"; }).join("");
+    hold("pause", "pause-screen"); $("build").classList.toggle("t2", H.test2.on); if (H.test2.on) { H.test2.menu($("build")); return; } $("build").innerHTML = H.arts.list().map(function (a) { return '<span class="' + (a[2] ? "e" : a[4] ? "" : "w") + '">' + a[3] + " " + (a[2] ? "진화" : a[1] + "단계") + (a[5] ? "<small>" + a[5] + "</small>" : "") + "</span>"; }).join("");
   }
 
   function finish() {
     H.world.sweep(); var W = H.W, win = W.over === "win", n = W.n, all = n.PERFECT + n.GREAT + n.GOOD + n.MISS, f = W.cfg.foe;
     H.state = "result"; H.input.clear();
-    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, fresh = win && (tri ? !T.done(tri) : lv > V.load().best), gifts = tri ? (win ? T.clear(tri, W) : T.lose(tri, T.progress(W), W)) : win ? V.clear(lv) : V.lose(lv, V.progress(W)), box = H.gear.settle(win, tri && W.room ? 1 : 3), got = {}; if (tri) T.drop();
+    var acc = all ? Math.round((n.PERFECT + n.GREAT * 0.85 + n.GOOD * 0.65) / all * 100) : 0, fresh = win && (tri ? !T.done(tri) : lv > V.load().best), gifts = H.test2.on ? [["", "테스트2 · 기록과 보상은 남지 않아요"]] : tri ? (win ? T.clear(tri, W) : T.lose(tri, T.progress(W), W)) : win ? V.clear(lv) : V.lose(lv, V.progress(W)), box = H.test2.on ? { kept: [], all: 0 } : H.gear.settle(win, tri && W.room ? 1 : 3), got = {}; if (tri && !H.test2.on) T.drop();
     box.kept.forEach(function (it) { got[it[1]] = (got[it[1]] || 0) + 1; }); for (var gr in got) gifts.push(["", '<u style="color:rgb(' + H.gear.GRADES[gr].c + ')">' + H.gear.GRADES[gr].name + "</u> 장비 +" + got[gr]]);
     if (box.all > box.kept.length) gifts.push(["", "주운 장비 " + box.all + "개 중 " + (box.all - box.kept.length) + "개 반납"]);
     data = V.load();
     // 큰 단추(main)와 파밍 단추(side)가 갈 단: 처음 깸 → 다음 단 · 또 하기 | 다시 깸 → 또 하기 · 도전할 단 | 짐 → 다시 · 이전 단
     main = fresh ? clampLv(lv + 1) : lv; side = fresh ? (main === lv ? 0 : lv) : win ? (data.best < V.MAX ? data.best + 1 : 0) : lv - 1;
-    if (tri) { main = fresh ? Math.min(T.MAX, tri + 1) : tri; side = 0; }
-    $("result-title").textContent = (tri ? T.name(tri) : lv + "단") + " " + (win ? (tri ? "완료!" : "다스림 완료!") : "실패…");
+    if (tri) { main = fresh && !H.test2.on ? Math.min(T.MAX, tri + 1) : tri; side = 0; }
+    $("result-title").textContent = (H.test2.on ? "테스트2" : tri ? T.name(tri) : lv + "단") + " " + (win ? (tri ? "완료!" : "다스림 완료!") : "실패…");
     $("result-hero").innerHTML = H.result.html(W, win, win ? f.name + "의 마음이 가라앉았어요" : (W.phase > 2 ? "본체" : W.phase > 1 ? "큰 사념체" : "작은 사념체") + " 앞에서 이단이 쓰러짐");
     var m = Math.floor(W.t / 60), tiles = [["다스린 수", W.kills], ["정확도", acc + "%"], ["최고 콤보", W.best], ["걸린 시간", m + ":" + ("0" + Math.floor(W.t % 60)).slice(-2)], ["조합 완성", W.evos + "개"], ["속성 반응", W.reacts + "번"]];
     $("result-body").innerHTML = (gifts.length ? '<div class="rs-gifts">' + gifts.map(function (g) { return '<span class="rs-chip ' + g[0] + '">' + g[1] + "</span>"; }).join("") + "</div>" : "") +
