@@ -68,7 +68,7 @@
   }
   // 이단: 명상수련에서 걸어 다니는 도트를 그대로 (assets/pixel/idan.webp · 자리표는 hunt_pxdata.js 의 idan 과 같음). 점 하나 = 지도 두 칸
   var ID = {"cast":[0,0,60,59,30],"down0":[61,0,41,57,20],"down4":[103,0,41,57,20],"up0":[145,0,41,57,20],"up4":[187,0,41,57,20],"side0":[229,0,30,57,15],"side1":[260,0,30,57,15],"side2":[0,60,30,57,15],"side3":[31,60,30,57,15],"side4":[62,60,30,57,15],"side5":[93,60,30,57,15],"side6":[124,60,30,57,15],"side7":[155,60,30,57,15],"side8":[186,60,30,57,15],"side9":[217,60,30,57,15],"side10":[248,60,30,57,15],"side11":[0,118,30,57,15],"side12":[31,118,30,57,15],"side13":[62,118,30,57,15],"side14":[93,118,30,57,15],"side15":[124,118,30,57,15],"side16":[155,118,30,57,15],"front":[186,118,38,57,19],"back":[225,118,31,57,16],"right":[257,118,28,57,14],"down1":[0,176,41,56,20],"down3":[42,176,41,56,20],"down5":[84,176,41,56,20],"down7":[126,176,41,56,20],"up1":[168,176,41,56,20],"up3":[210,176,41,56,20],"up5":[252,176,41,56,20],"up7":[0,233,41,56,20],"down2":[42,233,41,55,20],"down6":[84,233,41,55,20],"up2":[126,233,41,55,20],"up6":[168,233,41,55,20]};
-  var sheet = new Image(); sheet.src = "./assets/pixel/idan.webp?v=1";
+  var sheet = new Image(); sheet.src = "./assets/pixel/idan.webp?v=2";
   function idan(ctx, x, footY, facing, moving, step) { // step: 걸음 한 바퀴(두 걸음) 안에서 어디쯤인지 0~1
     if (!sheet.naturalWidth) return false;
     var side = facing === "left" || facing === "right", n = !moving ? (side ? "side8" : facing === "up" ? "back" : "front") : side ? "side" + Math.floor(step * 17) % 17 : (facing === "up" ? "up" : "down") + Math.floor(step * 8) % 8, r = ID[n];
