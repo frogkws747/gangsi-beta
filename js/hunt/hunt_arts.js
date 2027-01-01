@@ -47,11 +47,11 @@
       if (F.length) H.sfx.art("ice");
       F.forEach(function (f) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.6 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
     }
-    if ((S = stat("bolt")).L && due("bolt", S, S.evo ? 1 : 2)) {
-      F = near(320); a = dmg("bolt", (S.evo ? 0.62 : 0.85) * S.dmg); if (F.length) H.sfx.art("bolt");
-      for (i = 0, t = 2 + S.num + (S.evo && perfect ? 3 : 0); i < t && F.length; i++) {
+    if ((S = stat("bolt")).L && !S.evo && due("bolt", S, 2)) { // 완성되면 hunt_dragon.js
+      F = near(320); a = dmg("bolt", 0.85 * S.dmg); if (F.length) H.sfx.art("bolt");
+      for (i = 0, t = 2 + S.num; i < t && F.length; i++) {
         var f = F.splice(Math.floor(Math.random() * F.length), 1)[0], y = f.y - f.h * 0.4;
-        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: H.px && H.px.on ? 0.4 : 0.22, wide: S.evo, gy: f.y }); H.world.hurt(f, a, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", a);
+        show({ k: "bolt", a: [f.x + rnd(-40, 40), y - 260], b: [f.x, y], c: X.ARTS.bolt.c, max: H.px && H.px.on ? 0.4 : 0.22, gy: f.y }); H.world.hurt(f, a, X.ARTS.bolt.c, 0, 1, true); mark(f, "bolt", a);
         R = 30 * S.size; show({ k: "spark", x: f.x, y: f.y, r: R, max: 0.25 });
         W.foes.forEach(function (o) { if (o !== f && !o.dead && Math.hypot(o.x - f.x, o.y - f.y) < R + o.r) H.world.hurt(o, a * 0.5, X.ARTS.bolt.c, o.x - f.x, o.y - f.y, true); });
       }

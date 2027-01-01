@@ -76,7 +76,7 @@
     ki(k.c, o.pet ? [nearest(W, 420) || t].filter(Boolean) : t ? [t] : []); if (o.pet) H.fx.burst(from.x + Math.cos(a) * 24, from.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); else if (!H.px.on) H.fx.burst(W.x + Math.cos(a) * 24, W.y - 24 + Math.sin(a) * 24, k.c, 0.55 * W.power, a); // 도트 이단은 손 앞에 파란 기 (hunt_pxki.js)
     H.fx.kick(-Math.cos(a), -Math.sin(a), 3.5 * W.power); H.buzz(g.name === "PERFECT" ? 14 : 8); // 던지는 순간의 반동
     d *= AL.dmg;
-    if (o.id === "blue") { if (AL.evo) for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.24, d * 2, { pierce: 99, c: "255,225,130", r: 30 * AL.size, max: 1.5 }); else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
+    if (o.id === "blue") { if (AL.evo) W.unroll = true; else for (j = 0; j < 1 + AL.num; j++) shoot(from, a + (j - AL.num / 2) * 0.16, d * 1.25, { pierce: 3, c: k.c, r: 13 * AL.size }); }
     else if (o.id === "green") { if (AL.evo) W.thunder = true; else for (j = 0, n = 3 + AL.num; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.27, d * 0.85, { c: k.c, r: 11 * AL.size }); } // 완성되면 부적 대신 검 다섯 자루 (hunt_sword.js)
     else if (AL.evo) W.march = true; // 완성되면 부적 대신 강시 행렬 (hunt_parade.js)
     else { n = 2 + AL.num; for (j = 0; j < n; j++) shoot(from, a + (j - (n - 1) / 2) * 0.8, d, { home: 1, max: 1.5, c: k.c, r: 11 * AL.size }); }

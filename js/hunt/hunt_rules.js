@@ -97,12 +97,12 @@
     },
     // 진화: 공격 10단계 + 짝 패시브 → 카드에 금색으로 나옴. 키운 힘 · 넓이 · 개수 · 빠르기는 그대로 이어짐
     EVO: {
-      blue: { way: "power", name: "천장부", desc: "화면 끝까지 꿰뚫는 커다란 부적" },
+      blue: { way: "power", name: "천장부", art: "scroll_big", desc: "금글씨 두루마리가 화면 끝까지 펼쳐지고, 다음 박자에 글자가 타오르며 그 줄의 적을 쓸어버림" },
       green: { way: "burst", name: "이기어검", ic: "검", art: "sword_big", desc: "벼락 맞은 나무 검 다섯 자루가 등 뒤에 떠서, 박자를 맞힐 때마다 날아가 벰 · 초록 구슬은 벼락까지" },
       purple: { way: "magnet", name: "백귀행", ic: "행", art: "parade_big", desc: "강시 일곱이 줄지어, 박자를 맞힐 때마다 콩 뛰어 적을 밟음 · 보라 구슬은 더 높이 · 동료가 된 강시는 제 색으로" },
       fire: { way: "speed", name: "업화륜", art: "wheel_big", desc: "불타는 태극 레코드판 셋이 둘레를 굴러다니며 태움. 4박마다 밖으로 크게 벌어지며 불기둥이 솟음" },
       ice: { way: "chain", name: "설화만개", art: "lotus_big", desc: "적이 몰린 곳에 큰 얼음 연꽃이 피어 적을 얼리고, 다음 박자에 와장창 깨짐" },
-      bolt: { way: "sense", name: "천뢰", desc: "박자마다 벼락 · PERFECT 면 3번 더" },
+      bolt: { way: "sense", name: "천뢰", art: "dragon_big", desc: "번개로 된 용이 둘레를 돌다가 박자마다 적 사이를 훑으며 벼락을 내리침. 4박마다 포효해 벼락이 쏟아짐" },
       bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "백여덟 알 염주가 둘레를 돌다가 적 무리에게 날아가 박자마다 조이고 터짐. 도는 동안 12번 맞힐 때마다 체력 +1" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
       bell: { way: "luck", name: "구천대종", art: "bell_big", desc: "하늘에서 큰 종이 떨어져 적을 덮고, 박자를 맞힐 때마다 울려 둘레를 치고 탄을 지움" },
@@ -125,6 +125,10 @@
     WHEEL: { r: 116, k: 0.7, floor: 0.25, every: 4, pillar: 1.1 },
     // 백팔염주 (hunt_rosary.js): r = 둘레를 도는 넓이 · k = 닿은 적 · wait = 몇 번 맞히면 던질까 · wide = 퍼지는 넓이 · squeeze = 박자마다 조이는 힘 · snap = 마지막에 터지는 힘
     ROSARY: { r: 92, k: 0.9, wait: 4, wide: 125, squeeze: 0.5, snap: 2 },
+    // 천장부 (hunt_scroll.js): half = 두루마리 폭의 반 · k = 타오를 때의 힘 · every = 파란 구슬이 없어도 몇 번 맞히면 펼치나
+    SCROLL: { half: 37, k: 2.6, every: 4, gap: 2 },
+    // 천뢰 (hunt_dragon.js): aim = 한 박자에 꿰뚫는 적 · k = 꿰뚫는 힘 · r = 벼락이 퍼지는 넓이 · every = 몇 번째마다 포효 · roar = 포효의 힘 · many = 포효에 맞는 적
+    DRAGON: { aim: 3, k: 0.75, r: 34, every: 4, roar: 0.6, many: 10 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

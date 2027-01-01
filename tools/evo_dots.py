@@ -150,7 +150,7 @@ def wheel(f, n=8):
 
 # ---------- 천뢰의 용머리 ----------
 BOLT = hexes('070a24 141a5c 2338b8 3f6cff 6fa6ff a8dcff e8fbff ffffff ffe06a ff4f8a')
-def dragon(src, size=7.6, n=9):
+def dragon(src, size=8.8, n=9):
     """옆모습 용(왼쪽을 봄)에서 머리와 갈기만 → 번개 빛깔 → 크게 돌린 뒤 줄임. 위로 90도 ~ 아래로 90도 아홉 방향. 가운데 = 목이 몸통에 붙는 자리"""
     im = Image.open(src).convert('RGBA').crop((100, 0, 900, 640)); m = Image.new('L', im.size); ImageDraw.Draw(m).polygon([(70, 20), (790, 20), (790, 440), (745, 462), (690, 470), (668, 528), (590, 572), (520, 580), (470, 572), (430, 548), (385, 590), (285, 580), (205, 515), (180, 498), (70, 445)], fill=255)
     a = np.array(im).astype(int); on = (a[..., 3] > 128) & (np.array(m) > 0); r, g, b = a[..., 0], a[..., 1], a[..., 2]; lum = (r * 0.3 + g * 0.6 + b * 0.1); Y, X = np.mgrid[0:640, 0:800]; D = B4[(Y // 8) % 4, (X // 8) % 4]; c = np.zeros((640, 800), int)
