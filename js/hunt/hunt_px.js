@@ -34,6 +34,7 @@
   // ---------- 몸들 ----------
   function pick(W, f) { // 어떤 그림을 쓰나: [장, 이름, 뒤집기]
     var foe = f.foe, th = foe.low ? null : X.THOUGHT[foe.id], half = f.kind === "big" && f.hp < f.max * 0.5, pre = f.kind === "big" ? "g_" : "s_";
+    if (f.mob) return H.seal.look(f);
     if (f.boss) return [P.sheetOf(foe), "b_" + (f.act ? (f.skill ? "action2" : "action") : f.face || "front"), false];
     if (f.mini) return ["lw_" + foe.id + "_mini", f.act ? "action" : f.face || "front", false];
     if (th) return [P.sheetOf(foe), pre + (half ? "rage" : f.near ? "attack" : W.phaseBeat < 0.45 ? "move" : "float"), !!f.right];
@@ -44,8 +45,9 @@
     var lift = Math.round((wisp ? 5 + Math.sin(W.t * 3 + f.ph) * 3 : f.boss ? 4 + Math.sin(W.t * 2) * 3 : Math.abs(Math.sin(Math.min(1, W.phaseBeat * 1.6) * Math.PI)) * f.h * 0.14) / P.U), hu = Math.max(0, f.flash) / 0.12 * (f.boss ? 0.09 : 0.26), sq = W.pulse * 0.07, o = { flip: k[2], sx: f.flash > 0 ? 1 + hu : 1 - sq, sy: f.flash > 0 ? 1 - hu * 0.7 : 1 + sq };
     if (f.bind || f.stop > 0) x += Math.floor(W.t * 40 + f.ph) % 2 ? 1 : -1; // 굳은 채 부르르
     P.shadow(x, y, Math.round(f.r * 0.85 / P.U)); P.light(c, x, ay(f.y - f.h * 0.45), f.h * (f.boss ? 0.8 : 0.66) / P.U, (f.boss ? 0.42 : 0.36) + W.st.tier * 0.02);
+    if (f.mob) H.seal.aura(f, x, y);
     if (f.born < 0.34) { g.globalAlpha = f.born < 0.12 ? 0.35 : f.born < 0.24 ? 0.65 : 0.85; }
-    o.lit = !f.boss; P.chr(k[0], k[1], x, y - lift, o);
+    o.lit = !f.boss && !f.mob; P.chr(k[0], k[1], x, y - lift, o); if (f.mob) H.seal.shade(k, x, y - lift, o);
     var t = f.slow > W.t ? "#7fdcff" : f.burn > W.t ? "#ff7a30" : f.haste > W.t ? "#ffe08a" : f.quick ? "rgb(" + W.st.c + ")" : "";
     if (f.flash > 0) { o.c = "#fff"; g.globalAlpha = f.flash > 0.04 ? 1 : 0.5; P.chr(k[0], k[1], x, y - lift, o); } else if (t) { o.c = t; g.globalAlpha = 0.3; P.chr(k[0], k[1], x, y - lift, o); }
     g.globalAlpha = 1; var ph = Math.floor(f.ph * 3), hw = f.boss ? 20 : f.kind === "big" ? 12 : 8;
@@ -53,7 +55,7 @@
     if (f.slow > W.t + 0.35) P.fx("frozen", P.loop("frozen", W.t + ph, 5), x, y + 4, true, f.boss ? 2 : 1);
     if (f.el && f.el.bolt > W.t + 2.4) P.fx("stun", P.loop("stun", W.t + ph, 12), x, y - Math.round(f.h * 0.8 / P.U));
     if (f.bind) tag(W, f, x, y - lift - Math.round(f.h * 0.5 / P.U));
-    if ((f.kind === "big" || f.mini) && f.hp < f.max) bar(x, y + 4, 28, f.hp / f.max, f.foe.color);
+    if (f.mob) bar(x, y + 6, 46, f.hp / f.max, "#ff5a4a"); else if ((f.kind === "big" || f.mini) && f.hp < f.max) bar(x, y + 4, 28, f.hp / f.max, f.foe.color);
   }
   function tag(W, f, x, y) { // 누르는 동안 닿은 적에게 붙는 부적
     var z = f.boss ? 2 : 1, k = P.paint("tag", 11, 17, function (g) { [["#3a1a08", 0, 0, 11, 17], ["#ffd86a", 1, 1, 9, 15], ["#fff2b8", 1, 1, 9, 2], ["#e0a83a", 1, 14, 9, 2], ["#c2281f", 5, 3, 1, 11], ["#c2281f", 3, 4, 5, 1], ["#c2281f", 3, 7, 5, 1], ["#c2281f", 2, 10, 7, 1], ["#c2281f", 3, 12, 1, 2], ["#c2281f", 7, 12, 1, 2]].forEach(function (r) { g.fillStyle = r[0]; g.fillRect(r[1], r[2], r[3], r[4]); }); });

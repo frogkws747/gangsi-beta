@@ -3,7 +3,7 @@
  * - 여덟 괘 = 맞힌 박 24번 (PERFECT 는 조금 더). 켜지는 동안 원귀가 더 몰려오고, 원을 벗어나 3초가 지나면 하나씩 꺼짐
  * - 원 안에 서 있으면 받는 피해 -25%, 혼 조각이 멀리서도 딸려 옴 (서 있느라 못 줍는 만큼), 다 켜지면 떨어진 혼 조각이 모두 모이고 여덟 괘도 혼 조각이 됨 (깨달음 반 번 치)
  * - 다 켜지면 둘레를 정화하고 오방신의 축복 셋 가운데 하나 (스킬처럼 쌓아 두었다가 내가 열 때 고름)
- * - 길잡이: 아직 안 켠 서낭당과 본체가 화면 밖에 있으면 이단 둘레에 화살표. 하나를 지킨 뒤 20초는 쉼
+ * - 길잡이: 아직 안 켠 서낭당 · 봉인된 비석(노랑)과 본체 · 봉인 대장(빨강)이 화면 밖에 있으면 이단 둘레에 화살표. 하나를 지킨 뒤 20초는 쉼
  */
 (function () {
   var H = window.GangsiHunt, P = H.px, TAU = Math.PI * 2, R = 60, SY = 0.8, EACH = 3, FULL = EACH * 8, REST = 20, W = null, cur = null, told = false;
@@ -20,7 +20,7 @@
   function spot(h, i) { var a = i / 8 * TAU - TAU / 4, r = h.s.ring; return [h.x + r[0] + Math.cos(a) * R, h.y + r[1] + Math.sin(a) * R * SY]; } // i 번째 괘 자리 (도트)
 
   function step(dt) {
-    if (!W || !P.on || W.over) return; var L = H.hill.near(), i, h, was = cur; cur = null;
+    if (!W || !P.on || W.over) return; H.seal.step(); var L = H.hill.near(), i, h, was = cur; cur = null;
     for (i = 0; i < L.length; i++) {
       h = L[i]; if (!h.s.ring || h.done) continue;
       if (inside(h)) { cur = h; h.out = 0; }
@@ -30,7 +30,7 @@
   }
   // 박자를 맞힐 때마다 (hunt_arts.js 의 beat)
   function beat(perfect) {
-    if (!cur || cur.done || W.over) return; var a = Math.floor(cur.g / EACH), b, p, h = cur; h.g = Math.min(FULL, h.g + (perfect ? 1.2 : 1)); b = Math.floor(h.g / EACH + 1e-6);
+    if (W && !W.over) H.seal.beat(); if (!cur || cur.done || W.over) return; var a = Math.floor(cur.g / EACH), b, p, h = cur; h.g = Math.min(FULL, h.g + (perfect ? 1.2 : 1)); b = Math.floor(h.g / EACH + 1e-6);
     for (; a < b; a++) { p = spot(h, a); H.sfx.shrine("gua", a); H.fx.burst(p[0] * P.U, p[1] * P.U - 4, W.st.c, 0.7); if (a % 2 === 0) more(h); }
     if (h.g >= FULL - 1e-6) full(h);
   }
@@ -67,7 +67,7 @@
     });
   }
   function under() {
-    if (!W || !P.on) return; var T = P.land.at(W), g = P.q;
+    if (!W || !P.on) return; H.seal.under(); var T = P.land.at(W), g = P.q;
     H.hill.near().forEach(function (h) {
       var r = h.s.ring; if (!r) return; var x = h.x + r[0] + P.ox, y = h.y + r[1] + P.oy - H.hill.tall(h.x + r[0], h.y + r[1]), n, k, i, p, q; if (x < -130 || y < -130 || x > P.w + 130 || y > P.h + 130) return;
       n = h.done ? 8 : Math.floor(h.g / EACH + 1e-6); k = plate(T, n); g.globalAlpha = h.done ? 0.62 : cur === h ? 1 : 0.8; g.drawImage(k, x - (k.width >> 1), y - (k.height >> 1)); g.globalAlpha = 1;
@@ -85,10 +85,10 @@
   }
   function away(x, y) { return x < 26 || y < 40 || x > P.w - 26 || y > P.h - 26; }
   function ways() {
-    if (!W || !P.on || W.over) return; var b = null, bd = 1e9; if (W.t >= W.rest) H.hill.near().forEach(function (h) { if (!h.s.ring || h.done) return; var x = h.x + h.s.ring[0] + P.ox, y = h.y + h.s.ring[1] - 34 + P.oy, d = Math.hypot(x - P.w / 2, y - P.h / 2); if (d < bd) { bd = d; b = [x, y]; } });
+    if (!W || !P.on || W.over) return; var b = null, bd = 1e9; if (W.t >= W.rest) H.hill.near().forEach(function (h) { var r = h.s.ring || h.s.seal; if (h.done || h.open) return; var x = h.x + r[0] + P.ox, y = h.y + r[1] - 34 + P.oy, d = Math.hypot(x - P.w / 2, y - P.h / 2); if (d < bd) { bd = d; b = [x, y]; } });
     if (b && away(b[0], b[1])) arrow("255,210,95", Math.atan2(b[1] - P.h / 2, b[0] - P.w / 2));
-    W.bosses.forEach(function (o) { if (o.dead) return; var x = Math.round(o.x / P.U) + P.ox, y = Math.round((o.y - o.h * 0.4) / P.U) + P.oy - Math.round(o.hz || 0); if (away(x, y)) arrow("255,80,70", Math.atan2(y - P.h / 2, x - P.w / 2)); });
+    W.bosses.concat(W.mobs).forEach(function (o) { if (o.dead) return; var x = Math.round(o.x / P.U) + P.ox, y = Math.round((o.y - o.h * 0.4) / P.U) + P.oy - Math.round(o.hz || 0); if (away(x, y)) arrow("255,80,70", Math.atan2(y - P.h / 2, x - P.w / 2)); });
   }
   function list() { var o = []; if (W) for (var k in GIFT) if (on(k)) o.push([GIFT[k].ic, GIFT[k].c, W.bless[k] - W.t, GIFT[k].t]); return o; } // 지금 받고 있는 축복 (화면 왼쪽 위)
-  H.shrine = { reset: function (w) { W = w; W.bless = {}; W.gift = []; W.rest = 0; cur = null; }, step: step, beat: beat, take: take, on: on, under: under, ways: ways, list: list, now: function () { return cur; }, GIFT: GIFT };
+  H.shrine = { reset: function (w) { W = w; W.bless = {}; W.gift = []; W.rest = 0; H.seal.reset(w); cur = null; }, step: step, beat: beat, take: take, on: on, under: under, ways: ways, list: list, now: function () { return cur; }, GIFT: GIFT };
 })();

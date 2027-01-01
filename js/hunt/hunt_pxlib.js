@@ -24,7 +24,7 @@
     }).then(function () { P.on = a.every(good); if (P.on) { warm(cfg); P.land.warm(cfg.st); } a.forEach(function (n) { if (!good(n)) delete IM[n]; }); });
   };
   function warm(cfg) { // 적의 밝힌 그림 · 번쩍임 그림을 싸우기 전에 만들어 둠 (싸우다 만들면 멈칫함)
-    [sheetOf(cfg.foe)].concat(cfg.foe2 ? [sheetOf(cfg.foe2)] : [], (cfg.team || []).map(function (t) { return "lw_" + t.id + "_mini"; })).forEach(function (n) { lit(n); ["#fff", "#ffe7a0", "#7fdcff", "#ff7a30"].forEach(function (c) { sil(n, c); }); });
+    [sheetOf(cfg.foe)].concat(cfg.foe2 ? [sheetOf(cfg.foe2)] : [], (cfg.team || []).map(function (t) { return "lw_" + t.id + "_mini"; })).forEach(function (n) { lit(n); ["#fff", "#ffe7a0", "#7fdcff", "#ff7a30"].forEach(function (c) { sil(n, c); }); }); sil(sheetOf(cfg.foe), "#24060f"); sil(sheetOf(cfg.foe), "#ff3a2a"); // 봉인 대장의 그늘
   }
   P.img = img; P.sheetOf = sheetOf; P.sil = sil; P.lit = lit;
   function cnv(w, h) { var k = document.createElement("canvas"); k.width = Math.max(1, w); k.height = Math.max(1, h); return k; }

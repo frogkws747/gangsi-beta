@@ -6,14 +6,14 @@
  */
 (function () {
   var H = window.GangsiHunt, P = H.px, CELL = 768, HILLS = {}, ART = {}, near = [], at = null, W = null, COL = new Int16Array(400), B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
-  // h = 높이 · poly = 윗면 · stair = 돌계단 [왼쪽, 오른쪽, 위 끝, 길이, 아래 높이, 위 높이, 층 수] · slope = 옆 비탈 [방향, 위 끝 x, 길이, 뒤 y, 앞 y, 아래, 위] · ring = 서낭당 자리
+  // h = 높이 · poly = 윗면 · stair = 돌계단 [왼쪽, 오른쪽, 위 끝, 길이, 아래 높이, 위 높이, 층 수] · slope = 옆 비탈 [방향, 위 끝 x, 길이, 뒤 y, 앞 y, 아래, 위] · ring = 서낭당 자리 · seal = 봉인된 비석 자리
   var SHAPES = [
     { tiers: [{ h: 42, poly: [[-86, -64], [-34, -76], [50, -74], [94, -52], [104, -6], [86, 42], [44, 58], [-54, 60], [-94, 36], [-106, -14]] }],
       stair: [[-30, 30, 56, 60, 0, 42, 7]], slope: [[1, 98, 62, -34, 12, 0, 42]], ring: [0, -8], set: [["tree", -62, -44], ["cairn", 34, -52], ["lantern", -74, 26], ["lantern", 72, 26]] },
     { tiers: [{ h: 34, poly: [[-120, -92], [-40, -106], [90, -102], [138, -70], [150, 10], [132, 74], [70, 96], [-90, 98], [-138, 66], [-150, -20]] }, { h: 70, poly: [[-66, -90], [10, -98], [72, -92], [98, -54], [96, 2], [62, 28], [-44, 30], [-82, 4], [-88, -52]] }],
       stair: [[-112, -58, 94, 50, 0, 34, 6], [-20, 34, 26, 50, 34, 70, 6]], slope: [[1, 144, 54, -40, 8, 0, 34]], ring: [6, -34], set: [["tree", -56, -70], ["cairn", 44, -78], ["lantern", -68, 2], ["lantern", 82, 0], ["jang", 78, 74], ["jang2", 108, 66]] },
     { tiers: [{ h: 40, poly: [[-138, -36], [-60, -58], [40, -54], [118, -40], [150, -4], [140, 44], [84, 52], [66, 20], [-20, 12], [-120, 22], [-150, -4]] }],
-      stair: [[-92, -40, 14, 58, 0, 40, 7]], slope: [[1, 144, 58, -14, 34, 0, 40]], set: [["flag", -112, -26], ["stele", 24, -28], ["lantern", 104, 22]] }
+      stair: [[-92, -40, 14, 58, 0, 40, 7]], slope: [[1, 144, 58, -14, 34, 0, 40]], seal: [28, -24], set: [["flag", -112, -26], ["stele", 28, -24], ["lantern", 104, 22]] }
   ];
   function hash(a, b, c) { var v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); }
   function inside(p, x, y) { for (var i = 0, j = p.length - 1, r = false; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; }
@@ -166,7 +166,7 @@
     });
   }
   function things(W, L, T) { // 언덕 위에 놓인 것
-    near.forEach(function (h) { h.s.set.forEach(function (t, i) { P.land.put(W, L, T, t[0], h.x + t[1], h.y + t[2], "h" + h.x + "," + h.y + i); }); });
+    near.forEach(function (h) { H.seal.stand(h, L); h.s.set.forEach(function (t, i) { P.land.put(W, L, T, t[0], h.x + t[1], h.y + t[2], "h" + h.x + "," + h.y + i); }); });
   }
   function free(x, y) { // 볼거리를 놓아도 되는 평평한 자리인가 (도트)
     for (var i = 0; i < near.length; i++) { var h = near[i], f = h.f; if (x > h.x + f.x0 - 34 && x < h.x + f.x0 + f.w + 34 && y > h.y + f.y0 - 6 && y < h.y + f.y0 + f.d + 26) return false; } return true;
