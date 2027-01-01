@@ -100,12 +100,12 @@
       blue: { way: "power", name: "천장부", desc: "화면 끝까지 꿰뚫는 커다란 부적" },
       green: { way: "burst", name: "이기어검", ic: "검", art: "sword_big", desc: "벼락 맞은 나무 검 다섯 자루가 등 뒤에 떠서, 박자를 맞힐 때마다 날아가 벰 · 초록 구슬은 벼락까지" },
       purple: { way: "magnet", name: "백귀행", ic: "행", art: "parade_big", desc: "강시 일곱이 줄지어, 박자를 맞힐 때마다 콩 뛰어 적을 밟음 · 보라 구슬은 더 높이 · 동료가 된 강시는 제 색으로" },
-      fire: { way: "speed", name: "업화륜", desc: "훨씬 넓은 불길이 2박마다" },
-      ice: { way: "chain", name: "설화만개", desc: "둘레의 적을 모두 얼림" },
+      fire: { way: "speed", name: "업화륜", art: "wheel_big", desc: "불타는 태극 레코드판 셋이 둘레를 굴러다니며 태움. 4박마다 밖으로 크게 벌어지며 불기둥이 솟음" },
+      ice: { way: "chain", name: "설화만개", art: "lotus_big", desc: "적이 몰린 곳에 큰 얼음 연꽃이 피어 적을 얼리고, 다음 박자에 와장창 깨짐" },
       bolt: { way: "sense", name: "천뢰", desc: "박자마다 벼락 · PERFECT 면 3번 더" },
-      bead: { way: "guard", name: "백팔염주", desc: "염주 4알 더 · 12번 맞힐 때마다 체력 +1" },
+      bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "백여덟 알 염주가 둘레를 돌다가 적 무리에게 날아가 박자마다 조이고 터짐. 도는 동안 12번 맞힐 때마다 체력 +1" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
-      bell: { way: "luck", name: "구천대종", desc: "4박마다 울리고 날아오는 탄을 지움" },
+      bell: { way: "luck", name: "구천대종", art: "bell_big", desc: "하늘에서 큰 종이 떨어져 적을 덮고, 박자를 맞힐 때마다 울려 둘레를 치고 탄을 지움" },
       seal: { way: "breath", name: "금강결계", art: "cage_big", desc: "부적 벽이 적을 묶고 탄을 막음 · 금빛이 다 붉어지면 터짐 · 천풍에 더 아프게 맞음" }
     },
     // 이기어검 (hunt_sword.js): k = 한 자루의 힘 · same = 같은 적을 또 벨 때 · line = 지나가는 길의 적 · big = 초록 구슬 · reach = 닿는 거리 · gather = 다 모일 때 밀어내는 넓이
@@ -117,6 +117,14 @@
     // 금강결계 (hunt_cage.js): r = 넓이 · hold = 묶어 두는 박 · rest = 터진 뒤 다시 깔릴 때까지 맞힐 박 · dot = 한 박마다의 피해 · blast = 터지는 힘 · more = 묶은 동안 맞힌 박마다 더 세짐 · storm = 묶인 적이 천풍에 맞는 피해(배)
     //   boss = 본체가 벽을 깨뜨릴 때까지 (hold 의 몇 배) · shard = 깨진 조각의 피해 (blast 의 몇 배) · hurt = 깨진 뒤 더 기다릴 박
     CAGE: { r: 165, hold: 8, rest: 6, dot: 0.2, blast: 2, more: 0.06, storm: 1.5, boss: 0.5, shard: 0.5, hurt: 4 },
+    // 구천대종 (hunt_bell.js): r = 덮는 넓이 · wave = 소리가 닿는 거리 · drop = 떨어질 때의 힘 · k = 한 번 울리는 힘 · held = 갇힌 적에게(배) · hold = 머무는 박 · rest = 다시 떨어질 때까지 맞힐 박
+    BELL: { r: 62, wave: 190, drop: 2.2, k: 0.42, held: 1.6, hold: 6, rest: 2 },
+    // 설화만개 (hunt_lotus.js): every = 몇 번 맞힐 때마다 · r = 꽃의 넓이 · cold = 필 때의 힘 · k = 깨질 때의 힘
+    LOTUS: { every: 3, r: 100, cold: 0.3, k: 1.5 },
+    // 업화륜 (hunt_wheel.js): r = 도는 넓이 · k = 판에 닿은 적 · floor = 박자마다 안쪽 적 · every = 몇 번째마다 불기둥 · pillar = 불기둥의 힘
+    WHEEL: { r: 116, k: 0.7, floor: 0.25, every: 4, pillar: 1.1 },
+    // 백팔염주 (hunt_rosary.js): r = 둘레를 도는 넓이 · k = 닿은 적 · wait = 몇 번 맞히면 던질까 · wide = 퍼지는 넓이 · squeeze = 박자마다 조이는 힘 · snap = 마지막에 터지는 힘
+    ROSARY: { r: 92, k: 0.9, wait: 4, wide: 125, squeeze: 0.5, snap: 2 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

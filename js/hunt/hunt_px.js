@@ -109,11 +109,11 @@
     P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U + H.room.cam(), L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
     if (W.room) { H.room.ground(); H.room.stand(L); } else { P.land.ground(W); P.land.stand(W, L); H.room.door(L); H.shrine.under(); } P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    H.hill.up(me, function () { ring(W); }); A.under(W); H.cage.under(); H.boss.under(); H.parade.under(); H.storm.under(); loot(W);
+    H.hill.up(me, function () { ring(W); }); A.under(W); H.kit.under(); H.cage.under(); H.boss.under(); H.parade.under(); H.storm.under(); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { B(f.x, f.y, f.hz || 0, Math.round(f.h * 0.5 / P.U) + 6, function () { drawFoe(W, f); }, function () { ghostFoe(f); }); }]); else if (!f.px) f.px = pick(W, f); });
-    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L); H.storm.stand(W, L); H.cage.stand(W, L);
+    W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L); H.storm.stand(W, L); H.cage.stand(W, L); H.kit.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); H.cage.over(); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
+    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); H.cage.over(); H.kit.over(); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
     H.room.cover(); if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();

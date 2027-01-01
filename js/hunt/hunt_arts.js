@@ -4,7 +4,7 @@
  * - 속성: 불(타면서 조금씩 피해) · 얼음(느려짐) · 번개(잠깐 멈춤). 다른 속성이 겹치면 반응하고 둘 다 사라짐
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null, A = [], T = [], Z = [], ang = 0, beadHit = 0;
+  var H = window.GangsiHunt, X = H.rules, TAU = Math.PI * 2, W = null, A = [], T = [], Z = [], ang = 0;
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function stat(id) { return H.cards.stat(id); }
   function dmg(id, k) { return H.world.power(null) * k * (W.kin[id] >= 2 ? 1.4 : 1); } // 같은 술법 동료 둘 이상 = +40%
@@ -38,14 +38,14 @@
   function due(id, S, every) { W.tick[id] = (W.tick[id] || 0) + S.spd; if (W.tick[id] < every) return false; W.tick[id] = Math.min(W.tick[id] - every, every - 1); return true; }
   function hit(list, id, k, el) { var d = dmg(id, k), c = X.ARTS[id].c; list.forEach(function (f) { H.world.hurt(f, d, c, f.x - W.x, f.y - W.y, true); if (el) mark(f, el, d); }); }
   function beat(perfect) {
-    var S, F, R, i, a, t; W.beats++; H.shrine.beat(perfect); if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; if (W.evo.seal) H.cage.strike(); if (W.evo.wind) H.storm.strike(perfect); // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js) · 금강결계 (hunt_cage.js) · 천풍 (hunt_storm.js)
-    if ((S = stat("fire")).L && due("fire", S, S.evo ? 2 : 4)) {
-      R = (S.evo ? 120 : 92) * S.size; show({ k: "fire", r: R, max: 0.45, evo: S.evo }); H.sfx.art("fire"); hit(near(R + 20), "fire", (S.evo ? 0.7 : 0.9) * S.dmg, "fire");
+    var S, F, R, i, a, t; W.beats++; H.shrine.beat(perfect); if (W.evo.green) H.sword.strike(perfect, W.thunder); W.thunder = false; if (W.evo.purple) H.parade.strike(perfect, W.march); W.march = false; if (W.evo.seal) H.cage.strike(); if (W.evo.wind) H.storm.strike(perfect); H.kit.strike(perfect); // 이기어검 (hunt_sword.js) · 백귀행 (hunt_parade.js) · 금강결계 (hunt_cage.js) · 천풍 (hunt_storm.js) · 나머지 완성 스킬 (hunt_kit.js 가 차례로 부름)
+    if ((S = stat("fire")).L && !S.evo && due("fire", S, 4)) { // 완성되면 hunt_wheel.js
+      R = 92 * S.size; show({ k: "fire", r: R, max: 0.45 }); H.sfx.art("fire"); hit(near(R + 20), "fire", 0.9 * S.dmg, "fire");
     }
-    if ((S = stat("ice")).L && due("ice", S, 3)) {
-      R = (S.evo ? 300 : 240) * S.size; F = near(R).slice(0, S.evo ? 99 : 4 + S.num); i = dmg("ice", (S.evo ? 0.62 : 0.55) * S.dmg);
-      if (F.length) H.sfx.art("ice"); if (S.evo) show({ k: "snow", r: R, max: 0.6 });
-      F.forEach(function (f, n) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.6, lo: S.evo && n < 3 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
+    if ((S = stat("ice")).L && !S.evo && due("ice", S, 3)) { // 완성되면 hunt_lotus.js
+      R = 240 * S.size; F = near(R).slice(0, 4 + S.num); i = dmg("ice", 0.55 * S.dmg);
+      if (F.length) H.sfx.art("ice");
+      F.forEach(function (f) { show({ k: "ice", x: f.x, y: f.y - f.h * 0.4, r: f.h * 0.6, rot: Math.random(), max: 0.6 }); H.world.hurt(f, i, X.ARTS.ice.c, 0, 0, true); mark(f, "ice", i * 1.4); });
     }
     if ((S = stat("bolt")).L && due("bolt", S, S.evo ? 1 : 2)) {
       F = near(320); a = dmg("bolt", (S.evo ? 0.62 : 0.85) * S.dmg); if (F.length) H.sfx.art("bolt");
@@ -60,10 +60,9 @@
       F = near(400); t = 1 + S.num; a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
       for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: 2.3, hit: 0, k: 0.42 * S.dmg * (W.soft || 1) }); }
     }
-    if ((S = stat("bell")).L && due("bell", S, S.evo ? 4 : 8)) {
-      R = (S.evo ? 205 : 185) * S.size; show({ k: "bell", r: R, max: 0.7, evo: S.evo }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", (S.evo ? 1.5 : 1.7) * S.dmg);
+    if ((S = stat("bell")).L && !S.evo && due("bell", S, 8)) { // 완성되면 hunt_bell.js
+      R = 185 * S.size; show({ k: "bell", r: R, max: 0.7 }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", 1.7 * S.dmg);
       F.forEach(function (o) { if (!o.boss) { o.vx *= 3; o.vy *= 3; o.stun = Math.max(o.stun || 0, 0.5); } });
-      if (S.evo) W.bad = W.bad.filter(function (b) { return Math.hypot(b.x - W.x, b.y - W.y) > R; });
     }
     if ((S = stat("seal")).L && !S.evo && due("seal", S, 8)) { F = near(260); f = F[0] || W; Z.push({ x: f.x, y: f.y, r: 84 * S.size, t: 0, max: 4, hit: 0, k: 0.6 * S.dmg * (W.soft || 1) }); if (Z.length > 3) Z.shift(); H.sfx.art("seal"); }
   }
@@ -72,12 +71,12 @@
     A = A.filter(function (a) { return (a.t += dt) < a.max; });
     var S = stat("bead"), i, d, F = W.foes, j, f;
     if (S.L && !W.over) { // 염주: 박자마다 휙 빨라지며 돎
-      var n = beads(S), R = beadR(S); ang += dt * (2.2 + W.pulse * 3); d = dmg("bead", (S.evo ? 1.3 : 0.9) * S.dmg);
+      var n = beads(S), R = beadR(S); ang += dt * (2.2 + W.pulse * 3); d = dmg("bead", 0.9 * S.dmg);
       for (i = 0; i < n; i++) {
         var a = ang + i / n * TAU, x = W.x + Math.cos(a) * R, y = W.y - 20 + Math.sin(a) * R * 0.8;
         for (j = 0; j < F.length; j++) { f = F[j]; if (!f.dead && !(f.bt > W.t) && Math.hypot(f.x - x, f.y - f.h * 0.4 - y) < f.r + 10) {
           f.bt = W.t + 0.45; H.world.hurt(f, d, X.ARTS.bead.c, f.x - W.x, f.y - W.y, true);
-          if (S.evo && ++beadHit % 12 === 0) W.hp = Math.min(W.max, W.hp + 1);
+          
         } }
       }
     }
@@ -94,8 +93,8 @@
     });
     for (i = 0; i < F.length; i++) { var g = F[i]; if (!g.dead && g.burn > W.t && !(g.bn > W.t)) { g.bn = W.t + 0.5; H.world.hurt(g, g.burnD, X.ARTS.fire.c, 0, 0, "dot"); } }
   }
-  function beads(S) { return 3 + S.num + (S.evo ? 4 : 0); }
-  function beadR(S) { return (S.evo ? 104 : 80) * S.size; }
+  function beads(S) { return S.evo ? 0 : 3 + S.num; } // 완성되면 hunt_rosary.js
+  function beadR(S) { return 80 * S.size; }
 
   // ---------- 그림 ----------
   function under(g) { // 몸들보다 뒤
@@ -138,7 +137,7 @@
       g.drawImage(glow(L > 3 ? "255,215,110" : "255,170,90"), x - z * 1.9, y - z * 1.9, z * 3.8, z * 3.8); g.fillStyle = L > 3 ? "#ffd98a" : "#8a4a22"; g.strokeStyle = "#2a1208"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, z * 0.8, 0, TAU); g.fill(); g.stroke(); g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(x - z * 0.25, y - z * 0.3, z * 0.2, 0, TAU); g.fill(); }
   }
   H.arts = {
-    reset: function (w) { W = w; A = []; T = []; Z = []; ang = beadHit = 0; W.tick = {}; H.cards.reset(w); H.sword.reset(w); H.parade.reset(w); H.storm.reset(w); H.cage.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
+    reset: function (w) { W = w; A = []; T = []; Z = []; ang = 0; W.tick = {}; H.cards.reset(w); H.sword.reset(w); H.parade.reset(w); H.storm.reset(w); H.cage.reset(w); H.kit.reset(w); W.art = { blue: 1, green: 1, purple: 1 }; W.kin = {}; W.syn = X.syn(w.cfg.party.map(function (p) { return p.art; })); W.beats = W.reacts = W.evos = 0;
       w.cfg.party.forEach(function (p, i) { if (!p.art) return; W.kin[p.art] = (W.kin[p.art] || 0) + 1; if (!i) W.art[p.art] = 1; }); },
     state: function () { var S = stat("bead"); return { A: A, T: T, Z: Z, ang: ang, S: S, n: beads(S), R: beadR(S) }; }, // 도트 그림(hunt_pxart.js)이 읽어 감
     stat: stat, beat: beat, step: step, mark: mark, cards: H.cards.draw, pick: H.cards.pick, list: H.cards.list, under: under, over: over

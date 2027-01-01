@@ -171,5 +171,6 @@
   };
   function rnd(a, b) { return a + Math.random() * (b - a); }
   S._on = function (c, dest) { made = build(c, dest || c.destination); last = {}; ends = []; }; // 소리 크기 재기용
+  S._kit = { on: on, tone: tone, hiss: hiss, thump: thump, gong: gong, full: full, rare: rare, PENTA: PENTA, boom: function () { last.heavy = null; S.heavy(); } }; // 완성 스킬 소리가 씀 (hunt_sfx2.js)
   H.sfx = S;
 })();
