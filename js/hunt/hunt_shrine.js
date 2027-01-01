@@ -3,7 +3,8 @@
  * - 여덟 괘 = 맞힌 박 24번 (PERFECT 는 조금 더). 켜지는 동안 원귀가 더 몰려오고, 원을 벗어나 3초가 지나면 하나씩 꺼짐
  * - 원 안에 서 있으면 받는 피해 -25%, 혼 조각이 멀리서도 딸려 옴 (서 있느라 못 줍는 만큼), 다 켜지면 떨어진 혼 조각이 모두 모이고 여덟 괘도 혼 조각이 됨 (깨달음 반 번 치)
  * - 다 켜지면 둘레를 정화하고 오방신의 축복 셋 가운데 하나 (스킬처럼 쌓아 두었다가 내가 열 때 고름)
- * - 길잡이: 아직 안 켠 서낭당 · 봉인된 비석(노랑)과 본체 · 봉인 대장(빨강)이 화면 밖에 있으면 이단 둘레에 화살표. 하나를 지킨 뒤 20초는 쉼
+ * - 게이지: 이단 머리 위 여덟 칸(한 칸 = 괘 하나)과 바닥 원의 금빛 테두리가 같이 차오름. 원을 벗어나면 붉게 깜빡이며 꺼지기까지 남은 시간이 줄어듦
+ * - 길잡이: 차원문이 열리면 하늘색으로 문만 가리킴 · 아직 안 켠 서낭당 · 봉인된 비석(노랑)과 본체 · 봉인 대장(빨강)이 화면 밖에 있으면 이단 둘레에 화살표. 하나를 지킨 뒤 20초는 쉼
  */
 (function () {
   var H = window.GangsiHunt, P = H.px, TAU = Math.PI * 2, R = 60, SY = 0.8, EACH = 3, FULL = EACH * 8, REST = 20, W = null, cur = null, told = false;
@@ -31,7 +32,7 @@
   // 박자를 맞힐 때마다 (hunt_arts.js 의 beat)
   function beat(perfect) {
     if (W && !W.over) H.seal.beat(); if (!cur || cur.done || W.over) return; var a = Math.floor(cur.g / EACH), b, p, h = cur; h.g = Math.min(FULL, h.g + (perfect ? 1.2 : 1)); b = Math.floor(h.g / EACH + 1e-6);
-    for (; a < b; a++) { p = spot(h, a); H.sfx.shrine("gua", a); H.fx.burst(p[0] * P.U, p[1] * P.U - 4, W.st.c, 0.7); if (a % 2 === 0) more(h); }
+    W.lit = W.t; for (; a < b; a++) { W.cell = { n: a, t: W.t }; p = spot(h, a); H.sfx.shrine("gua", a); H.fx.burst(p[0] * P.U, p[1] * P.U - 4, W.st.c, 0.7); if (a % 2 === 0) more(h); }
     if (h.g >= FULL - 1e-6) full(h);
   }
   function more() { // 불빛을 보고 몰려옴
@@ -72,9 +73,26 @@
       var r = h.s.ring; if (!r) return; var x = h.x + r[0] + P.ox, y = h.y + r[1] + P.oy - H.hill.tall(h.x + r[0], h.y + r[1]), n, k, i, p, q; if (x < -130 || y < -130 || x > P.w + 130 || y > P.h + 130) return;
       n = h.done ? 8 : Math.floor(h.g / EACH + 1e-6); k = plate(T, n); g.globalAlpha = h.done ? 0.62 : cur === h ? 1 : 0.8; g.drawImage(k, x - (k.width >> 1), y - (k.height >> 1)); g.globalAlpha = 1;
       P.light(h.done ? "255,205,110" : W.st.c, x, y, R + 26, (h.done ? 0.2 : cur === h ? 0.3 + W.pulse * 0.2 : 0.16) + 0.02 * n, SY);
+      if (!h.done && h.g > 0) { q = h.g / FULL * 128; for (i = 0; i < q; i++) { p = i / 128 * TAU - TAU / 4; k = Math.round(x + Math.cos(p) * (R + 1)); g.fillStyle = h !== cur ? "#ff7a5a" : q - i < 3 ? "#fff" : "#ffcf58"; g.fillRect(k - 1, Math.round(y + Math.sin(p) * (R + 1) * SY) - 1, 4, 3); } } // 원의 테두리도 같이 차오름
       for (i = 0; i < n && !h.done; i++) { p = i / 8 * TAU - TAU / 4; P.light("255,225,130", x + Math.round(Math.cos(p) * (R - 8)), y + Math.round(Math.sin(p) * (R - 8) * SY), 13, 0.4 + W.pulse * 0.35, SY); }
       q = h.at === undefined ? 9 : W.t - h.at; if (q < 1.1) for (i = 0; i < 5; i++) { g.globalAlpha = Math.max(0, 0.6 - q * 0.55) * (1 - i * 0.12); g.fillStyle = ["#fff8dc", "#ffe9a0", "#ffd057", "#e8a238", "#9a5a28"][i]; g.fillRect(x - 6 - i * 6, -9, 12 + i * 12, y + 9); g.globalAlpha = 1; } // 하늘로 솟는 빛
     });
+  }
+  function held() { // 지금 게이지를 보여 줄 서낭당: 들어서 있는 것, 또는 켜다 말고 벗어난 것
+    if (!W || !P.on || W.over || W.room || W.trip) return null; if (cur) return cur; var L = H.hill.near(), i; for (i = 0; i < L.length; i++) if (L[i].s.ring && !L[i].done && L[i].g > 0) return L[i]; return null;
+  }
+  function gauge() { // 이단 머리 위: 여덟 칸 (발에서 72도트 위)
+    var h = held(), g = P.q, x, y, i, v, c, out, m; if (!h) return; out = h !== cur; x = Math.round(W.x / P.U) + P.ox - 46; y = Math.round(W.y / P.U) + P.oy - Math.round(W.z) - 80; m = P.ramp(out ? "255,90,70" : "255,205,80"); c = out && Math.floor(W.t * 6) % 2;
+    if (!out) P.light("255,205,80", x + 46, y + 5, 58, 0.16 + 0.24 * Math.max(0, 1 - (W.t - (W.lit || -9)) * 4), 0.4);
+    g.fillStyle = "#0c0814"; g.fillRect(x - 2, y - 2, 96, 14); g.fillStyle = m[c ? 1 : 2]; g.fillRect(x - 1, y - 1, 94, 12); g.fillStyle = "#150e24"; g.fillRect(x, y, 92, 10);
+    for (i = 0; i < 8; i++) {
+      v = Math.max(0, Math.min(1, h.g / EACH - i)); g.fillStyle = "#2e2346"; g.fillRect(x + 1 + i * 11.5 | 0, y + 1, 10, 8); var X = x + 1 + i * 11.5 | 0, w = Math.round(10 * v), hot = W.cell && W.cell.n === i && W.t - W.cell.t < 0.25; if (!w) continue;
+      g.fillStyle = hot ? "#fff" : v < 1 ? m[2] : m[3]; g.fillRect(X, y + 1, w, 8); g.fillStyle = hot ? "#fff" : v < 1 ? m[3] : m[5]; g.fillRect(X, y + 1, w, 2); if (v === 1 && !hot) { g.fillStyle = m[1]; g.fillRect(X + 2, y + 4, 6, 1); g.fillRect(X + 2, y + 6, 6, 1); }
+    }
+    if (out && h.out < 3) { g.fillStyle = "#0c0814"; g.fillRect(x - 2, y + 13, 96, 5); g.fillStyle = m[4]; g.fillRect(x, y + 14, Math.round(92 * (1 - h.out / 3)), 3); }
+  }
+  function tell() { // 게이지 위의 또렷한 글 (hunt_draw.js 가 그림): [글, 빛깔]
+    var h = held(); if (!h) return null; return h === cur ? ["서낭당 " + Math.floor(h.g / EACH + 1e-6) + " / 8", "#ffe28a"] : ["원 안으로 돌아가요!", "#ff8a7a"];
   }
   function arrow(c, a, red) { // 이단 둘레의 화살표
     var k = Math.round(a / TAU * 32) & 31, im = P.paint("way" + c + k, 26, 26, function (g) {
@@ -85,10 +103,10 @@
   }
   function away(x, y) { return x < 26 || y < 40 || x > P.w - 26 || y > P.h - 26; }
   function ways() {
-    if (!W || !P.on || W.over) return; var b = null, bd = 1e9; if (W.t >= W.rest) H.hill.near().forEach(function (h) { var r = h.s.ring || h.s.seal; if (h.done || h.open) return; var x = h.x + r[0] + P.ox, y = h.y + r[1] - 34 + P.oy, d = Math.hypot(x - P.w / 2, y - P.h / 2); if (d < bd) { bd = d; b = [x, y]; } });
+    if (!W || !P.on || W.over || W.trip) return; var b = null, bd = 1e9, D = W.door; if (D) { bd = [D.x + P.ox, D.y + P.oy - 40]; if (away(bd[0], bd[1])) arrow("120,240,255", Math.atan2(bd[1] - P.h / 2, bd[0] - P.w / 2)); } else if (!W.room && W.t >= W.rest) H.hill.near().forEach(function (h) { var r = h.s.ring || h.s.seal; if (h.done || h.open) return; var x = h.x + r[0] + P.ox, y = h.y + r[1] - 34 + P.oy, d = Math.hypot(x - P.w / 2, y - P.h / 2); if (d < bd) { bd = d; b = [x, y]; } });
     if (b && away(b[0], b[1])) arrow("255,210,95", Math.atan2(b[1] - P.h / 2, b[0] - P.w / 2));
     W.bosses.concat(W.mobs).forEach(function (o) { if (o.dead) return; var x = Math.round(o.x / P.U) + P.ox, y = Math.round((o.y - o.h * 0.4) / P.U) + P.oy - Math.round(o.hz || 0); if (away(x, y)) arrow("255,80,70", Math.atan2(y - P.h / 2, x - P.w / 2)); });
   }
   function list() { var o = []; if (W) for (var k in GIFT) if (on(k)) o.push([GIFT[k].ic, GIFT[k].c, W.bless[k] - W.t, GIFT[k].t]); return o; } // 지금 받고 있는 축복 (화면 왼쪽 위)
-  H.shrine = { reset: function (w) { W = w; W.bless = {}; W.gift = []; W.rest = 0; H.seal.reset(w); cur = null; }, step: step, beat: beat, take: take, on: on, under: under, ways: ways, list: list, now: function () { return cur; }, GIFT: GIFT };
+  H.shrine = { reset: function (w) { W = w; W.bless = {}; W.gift = []; W.rest = 0; H.seal.reset(w); cur = null; }, step: step, beat: beat, take: take, on: on, under: under, ways: ways, gauge: gauge, tell: tell, list: list, now: function () { return cur; }, GIFT: GIFT };
 })();

@@ -76,7 +76,7 @@
     f.x += (dx / m * s - dy / m * o) * v; f.y += (dy / m * s + dx / m * o) * v; return true;
   }
   function zones(dt) {
-    W.zones = W.zones.filter(function (z) { z.t += dt; if (z.t > z.arm && !(z.ill === "root" && z.hit) && Math.hypot(z.x - W.x, (z.y - W.y) * 1.25) < z.r) { z.hit = true; ill(z.ill); if (z.ill === "root") H.world.ouch(4, true); } return z.t < z.max; });
+    W.zones = W.zones.filter(function (z) { z.t += dt; if (z.slam) { H.boss.slam(z); return z.t < z.max; } if (z.t > z.arm && !(z.ill === "root" && z.hit) && Math.hypot(z.x - W.x, (z.y - W.y) * 1.25) < z.r) { z.hit = true; ill(z.ill); if (z.ill === "root") H.world.ouch(4, true); } return z.t < z.max; });
   }
   // ---------- 그림 ----------
   function under(g) {

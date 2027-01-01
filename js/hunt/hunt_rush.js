@@ -20,7 +20,7 @@
     }
   }
   function step(b) {
-    var R = X.RUSH, r = W.rush; if (W.phase > 2) { W.rush = null; return; }
+    var R = X.RUSH, r = W.rush; if (W.phase > 2 && !W.door) { W.rush = null; return; }
     if (!r) {
       if (W.t < W.rushAt) return; W.rushAt += R.every;
       W.rush = { k: 0, at: Math.ceil((b + 4) / 4) * 4, beat: Math.floor(b), b: b, kind: Math.floor(Math.random() * 3) }; W.rushes++;

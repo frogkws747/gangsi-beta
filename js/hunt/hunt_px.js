@@ -54,6 +54,7 @@
     if (f.burn > W.t) { P.fx("burn", P.loop("burn", W.t + ph, 12), x - hw, y + 1, true, f.boss ? 1.5 : 1); P.fx("burn", P.loop("burn", W.t + ph + 0.3, 12), x + hw, y + 3, true, f.boss ? 1.5 : 1); }
     if (f.slow > W.t + 0.35) P.fx("frozen", P.loop("frozen", W.t + ph, 5), x, y + 4, true, f.boss ? 2 : 1);
     if (f.el && f.el.bolt > W.t + 2.4) P.fx("stun", P.loop("stun", W.t + ph, 12), x, y - Math.round(f.h * 0.8 / P.U));
+    if (f.boss) H.boss.over(f, x, y - lift);
     if (f.bind) tag(W, f, x, y - lift - Math.round(f.h * 0.5 / P.U));
     if (f.mob) bar(x, y + 6, 46, f.hp / f.max, "#ff5a4a"); else if ((f.kind === "big" || f.mini) && f.hp < f.max) bar(x, y + 4, 28, f.hp / f.max, f.foe.color);
   }
@@ -105,15 +106,15 @@
     var z = Z * zoom, W2 = v.w * v.dpr / 2, H2 = v.h * v.dpr / 2; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(W2) - (P.w >> 1) * z, Math.round(H2) - (P.h >> 1) * z, P.w * z, P.h * z); g.imageSmoothingEnabled = true; g.restore();
   };
   P.world = function (g, W, v) { // v = { w, h, dpr, S, text }
-    P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U, L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
+    P.begin(v); var cam = H.fx.cam(), ox = W.x + cam.x, oy = W.y - 22 + cam.y - W.cz * P.U + H.room.cam(), L = [], B = H.hill.body, me = Math.round(W.z), q = P.q, vw = H.view.w / 2, vh = H.view.h / 2;
     P.ox = (P.w >> 1) - Math.round(ox / P.U); P.oy = (P.h >> 1) - Math.round(oy / P.U);
-    P.land.ground(W); P.land.stand(W, L); H.shrine.under(); P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
-    H.hill.up(me, function () { ring(W); }); A.under(W); H.parade.under(); loot(W);
+    if (W.room) { H.room.ground(); H.room.stand(L); } else { P.land.ground(W); P.land.stand(W, L); H.room.door(L); H.shrine.under(); } P.light("255,196,120", ax(W.x), ay(W.y - 10) - me, 84 + Math.round(W.pulse * 3) * 4, 0.17 + W.pulse * 0.08, 0.72);
+    H.hill.up(me, function () { ring(W); }); A.under(W); H.boss.under(); H.parade.under(); loot(W);
     W.foes.forEach(function (f) { if (Math.abs(f.x - ox) < vw + 90 && Math.abs(f.y - oy) < vh + 170) L.push([f.y, function () { B(f.x, f.y, f.hz || 0, Math.round(f.h * 0.5 / P.U) + 6, function () { drawFoe(W, f); }, function () { ghostFoe(f); }); }]); else if (!f.px) f.px = pick(W, f); });
     W.pets.forEach(function (p) { L.push([p.y, function () { B(p.x, p.y, p.hz || 0, 20, function () { drawPet(W, p); }); }]); }); L.push([W.y, function () { B(W.x, W.y, W.z, 34, function () { drawMe(W); }, function () { ghostMe(W); }); }]); A.stand(W, L); H.sword.stand(W, L); H.parade.stand(W, L);
     L.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (o) { o[1](); });
-    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); edge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
-    if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
+    W.shots.forEach(H.hill.lifted(function (s) { A.shot(W, s); })); W.bad.forEach(H.hill.lifted(function (s) { A.bad(W, s); })); A.chain(W); P.ki.beam(W); A.over(W); H.sword.over(W); A.bits(W); A.hits(W); P.land.motes(W); H.room.front(); edge(); H.shrine.gauge(); H.shrine.ways(); if (W.over === "lose") P.fall(W, ax(W.x), ay(W.y) - me);
+    H.room.cover(); if (H.gate) H.gate.reveal(ax(W.x), ay(W.y)); P.blit(g, v, cam.z);
     // 글자는 또렷하게
     g.save(); g.scale(v.S, v.S); g.translate(H.view.w / 2, H.view.h / 2); g.scale(cam.z, cam.z); g.translate(-ox, -oy); v.words(W); g.restore();
   };

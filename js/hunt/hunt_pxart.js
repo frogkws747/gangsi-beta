@@ -61,7 +61,8 @@
       else if (a.k === "spark" && a.r > 40) wave(ax(a.x), ay(a.y), px(a.r), u, "255,210,60", 0.6);
       else if (a.k === "fire") P.light("255,110,40", x, y, px(a.r) + 34, 0.5 * (1 - u), 0.82);
     }));
-    W.zones.forEach(lifted(function (z) { // 부하의 장판: 뿌리 · 안개
+    W.zones.forEach(lifted(function (z) { // 부하의 장판: 뿌리 · 안개 (slam = 본체의 혼불 기둥)
+      if (z.slam) { H.boss.pillar(z); return; }
       var on = z.t > z.arm, u = Math.min(1, z.t / z.arm), a = Math.min(1, (z.max - z.t) * 3), m = P.ramp(z.c), r = px(z.r), cx = ax(z.x), cy = ay(z.y), i;
       g.globalAlpha = (on ? 0.4 : 0.18) * a; g.fillStyle = m[2]; P.ring(g, cx, cy, 0, r, 0.8); g.globalAlpha = a; g.fillStyle = m[1]; P.ring(g, cx, cy, r - 2, r + 1, 0.8); g.fillStyle = m[4]; P.ring(g, cx, cy, r - 1, r, 0.8);
       if (!on) { g.fillStyle = m[5]; P.ring(g, cx, cy, r * u - 1, r * u + 0.5, 0.8); }
@@ -71,8 +72,8 @@
     }));
     W.foes.forEach(lifted(function (f) { // 돌진 길 · 번쩍 · 시계
       if (f.dead) return; var c = f.foe.rgb || "255,90,70", x = ax(f.x), y = ay(f.y - 8), m;
-      if ((f.boss && f.act === "ready" && f.skill) || (f.mini && f.role.t === "rush" && f.act === "ready")) {
-        var L = px(f.boss ? 290 : 160), r = Math.round(px(f.r)), u = 1 - f.actT / (f.boss ? 0.85 : 0.6); g.save(); g.translate(x, y); g.rotate(f.ang); g.fillStyle = "rgba(255,60,60,0.24)"; g.fillRect(0, -r, L, r * 2); g.fillStyle = "rgba(255,96,70,0.38)"; g.fillRect(0, -r, L * u, r * 2); g.fillStyle = "#ff6a50"; g.fillRect(0, -r, L, 1); g.fillRect(0, r - 1, L, 1); for (var i = 0; i < 6; i++) { var q = (i / 6 + W.t * 1.4) % 1 * L; g.fillRect(q, -3, 2, 2); g.fillRect(q + 2, -1, 2, 2); g.fillRect(q, 1, 2, 2); } g.restore();
+      if ((f.mini && f.role.t === "rush" && f.act === "ready")) {
+        var L = px(160), r = Math.round(px(f.r)), u = 1 - f.actT / 0.6; g.save(); g.translate(x, y); g.rotate(f.ang); g.fillStyle = "rgba(255,60,60,0.24)"; g.fillRect(0, -r, L, r * 2); g.fillStyle = "rgba(255,96,70,0.38)"; g.fillRect(0, -r, L * u, r * 2); g.fillStyle = "#ff6a50"; g.fillRect(0, -r, L, 1); g.fillRect(0, r - 1, L, 1); for (var i = 0; i < 6; i++) { var q = (i / 6 + W.t * 1.4) % 1 * L; g.fillRect(q, -3, 2, 2); g.fillRect(q + 2, -1, 2, 2); g.fillRect(q, 1, 2, 2); } g.restore();
       }
       if (!f.mini) return; m = P.ramp(c);
       if (f.role.t === "flash" && f.act) { g.fillStyle = m[4]; P.ring(g, x, ay(f.y - 20), px(150) - 1, px(150), 1); g.globalAlpha = 0.24 * (1 - f.actT / 0.8); P.ring(g, x, ay(f.y - 20), 0, px(150), 1); g.globalAlpha = 1; }

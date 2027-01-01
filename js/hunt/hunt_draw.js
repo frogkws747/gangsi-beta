@@ -214,6 +214,8 @@
       var need = st.kill[W.phase - 1];
       text((W.phase === 1 ? "작은" : "큰") + " 사념체 " + (need - W.left) + "/" + need, w / 2, y + 14 * K, 15 * K, "#f6e2b0");
       bar(x, y + 22 * K, bw, 9 * K, 1 - W.left / need, foe.color);
+    } else if (!W.bosses.length) { // 차원문이 열림 · 보스방에 막 들어섬
+      if (W.door) { text("차원문이 열렸어요", w / 2, y + 14 * K, 15 * K, "#9ff4ea"); text("준비되면 들어가요", w / 2, y + 29 * K, 12 * K, "#d8fff4"); }
     } else {
       var hp = 0, mx = 0; W.bosses.forEach(function (b) { hp += Math.max(0, b.hp); mx += b.max; });
       text(foe.name + (W.bosses.length > 1 ? " 쌍혼" : " 본체"), w / 2, y + 14 * K, 16 * K, foe.color);
@@ -232,6 +234,7 @@
       g.font = "900 " + 11 * K + "px HuntIcon, HuntDot, sans-serif"; g.textAlign = "center"; g.fillStyle = "#1a1020"; g.fillText(q[0], bx + z / 2, by + z * 0.62); g.fillStyle = "rgba(0,0,0,0.5)"; g.fillRect(bx + 2 * K, by + z - 5 * K, z - 4 * K, 3 * K); g.fillStyle = "#fff"; g.fillRect(bx + 2 * K, by + z - 5 * K, (z - 4 * K) * q[2] / q[3], 3 * K);
       text(Math.ceil(q[2]) + "", bx + z + 4 * K, by + 14 * K, 12 * K, "#fff", "left");
     });
+    var gt = H.shrine.tell(); if (gt) text(gt[0], w / 2, h / 2 + 22 * S - 97 * H.px.U * S, 14 * K, gt[1]); // 서낭당 게이지 위의 글
     if (W.combo > 1) text(W.combo + " 콤보", w - 12 * K, y + 74 * K, 17 * K, W.combo >= 20 ? "#ffd457" : "#fff", "right");
     var fl = H.world.flow(); if (fl >= 0.2) text("무아지경 " + Math.round(fl * 100) + "%", w - 12 * K, y + 94 * K, 14 * K, fl >= 1 ? "#ffd457" : "#9fe4ff", "right");
     if (note && note.t < note.max) { var a = Math.min(1, (note.max - note.t) * 3, note.t * 8); g.globalAlpha = a; text(note.text, w / 2, h * 0.27, (note.small ? 20 : 27) * K * Math.min(1, w / (400 * K)), note.c); g.globalAlpha = 1; }

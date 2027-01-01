@@ -57,10 +57,10 @@
     pal.forEach(function (c, k) { C[k] = (255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]; });
     return (tun = { w: w, h: P.h, A: A, D: D, M: M, tex: tex, C: C, I: P.q.createImageData(P.w, P.h) });
   }
-  function swirl(x0, y0, x1, y1, cy, t) { // 네모 안에만, 가운데(cx, cy)로 빨려 드는 소용돌이
-    var u = tunnel(); x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(P.w, Math.round(x1)); y1 = Math.min(P.h, Math.round(y1)); if (x1 <= x0 || y1 <= y0) return;
+  function swirl(x0, y0, x1, y1, cy, t, cx) { // 네모 안에만, 가운데(cx, cy)로 빨려 드는 소용돌이 (cx 가 없으면 화면 가운데)
+    var u = tunnel(), sx = cx === undefined ? 0 : (P.w >> 1) - Math.round(cx); x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(P.w, Math.round(x1)); y1 = Math.min(P.h, Math.round(y1)); if (x1 <= x0 || y1 <= y0) return;
     var w = x1 - x0, h = y1 - y0, I = u.I, d = new Uint32Array(I.data.buffer), i, x, y, up = u.h - Math.round(cy), dt = Math.floor(t * 95) & 255, at = Math.floor(t * 26) & 255;
-    for (y = y0; y < y1; y++) { var row = Math.max(0, Math.min(u.h * 2 - 1, y + up)) * u.w + x0; i = y * P.w + x0; for (x = 0; x < w; x++, i++, row++) { var dd = u.D[row], v = (u.tex[((dd + dt) & 255) * 256 + ((u.A[row] + dd + at) & 255)] + u.M[row]) >> 5; d[i] = u.C[v > 7 ? 7 : v]; } }
+    for (y = y0; y < y1; y++) { var row = Math.max(0, Math.min(u.h * 2 - 1, y + up)) * u.w + x0 + sx; i = y * P.w + x0; for (x = 0; x < w; x++, i++, row++) { var dd = u.D[row], v = (u.tex[((dd + dt) & 255) * 256 + ((u.A[row] + dd + at) & 255)] + u.M[row]) >> 5; d[i] = u.C[v > 7 ? 7 : v]; } }
     P.q.putImageData(I, 0, 0, x0, y0, w, h);
   }
 
@@ -153,7 +153,7 @@
 
   function end() { var f = done; done = null; H.gate.on = false; bits = []; seen = true; out = performance.now(); if (f) f(); }
   H.gate = {
-    on: false,
+    on: false, kit: { swirl: swirl, leaf: leaf, soft: soft, veil: veil }, out: function () { out = performance.now(); }, // 차원문(hunt_room.js)이 씀
     ready: function () { var m = P.img("gate"); return P.on && !P.off && m.decode ? m.decode().then(function () { return true; }, function () { return false; }) : Promise.resolve(false); },
     play: function (f) { done = f; T = seen ? OPEN - 0.75 : 0; said = CUES.filter(function (c) { return c[0] < T; }).length; bits = []; born = performance.now(); H.gate.on = true; H.draw.scene(function () { tunnel(); if (T < DARK) { var c = P.w >> 1, f = Math.round(P.h * 0.5) + 74; room(c, f); [96, 128, 160, 196].forEach(function (r, i) { gloom(c, f - 44, r, "" + i); }); } box("#04020a", 0, 0, P.w, P.h); }); },
     skip: function () { if (H.gate.on && performance.now() - born > 350 && T < HIT - 0.25) { T = HIT - 0.24; said = CUES.length - 1; bits = []; } },

@@ -24,7 +24,7 @@
   var SH = { tree: 13, burnt: 13, flag: 5, bamboo: 15, lily: 12, lantern: 12, lotus: 1 }, FOOT = { flag: 9 }; // 그림자 넓이 · 발이 가운데가 아닌 것
   var FPS = { eye: 0, fire_r: 9, fire_g: 9, mirror: 5 };
   function hash(a, b, c) { var v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); }
-  function at(W) { return LAND[Math.min(LAND.length - 1, W.st.tier || 0)]; }
+  function at(W) { return W.room && W.room.T || LAND[Math.min(LAND.length - 1, W.st.tier || 0)]; }
 
   // ---------- 바닥 ----------
   function floor(T) { // 틈의 빛 · 새긴 괘 · 돌을 그 단의 빛깔로 (한 번만 칠해 두고 씀)
@@ -94,10 +94,11 @@
       ph = (W.t * T[3] * (0.8 + hash(k, 5, 2) * 0.4) + hash(k, 1, 4)) % 1; x = ((hash(k, 2, 5) * P.w + P.ox) % P.w + P.w) % P.w + Math.sin(ph * 7 + k) * T[5]; y = ((hash(k, 3, 6) * P.h + P.oy) % P.h + P.h) % P.h - ph * T[4]; if (y > P.h) y -= P.h; 
       g.globalAlpha = ph < 0.15 || ph > 0.85 ? 0.4 : 0.85; g.fillStyle = ph < 0.5 ? A[3] : B[3]; tw = Math.floor(W.t * 5 + k) & 1;
       if (T[0] === "dot") P.dot(g, x, y, k % 4 ? 1 : 2);
+      else if (T[0] === "rain") g.fillRect(Math.floor(x), Math.floor(y), 1, k % 3 ? 5 : 8);
       else if (T[0] === "ash") P.dot(g, x, y, k % 3 ? 1 : 2);
       else g.fillRect(Math.floor(x), Math.floor(y), tw ? 3 : 2, tw ? 1 : T[0] === "leaf" ? 1 : 2);
     }
     g.globalAlpha = 1;
   }
-  P.land = { ground: ground, stand: stand, motes: motes, LAND: LAND, floor: floor, at: at, put: put, warm: function (st) { FADE = {}; lastT = 0; floor(at({ st: st })); H.hill.warm(st); } };
+  P.land = { ground: ground, stand: stand, motes: motes, LAND: LAND, floor: floor, at: at, put: put, warm: function (st) { FADE = {}; lastT = 0; floor(at({ st: st })); H.hill.warm(st); H.room.warm(st); } };
 })();

@@ -44,7 +44,7 @@
   function bake(s, i, T) {
     var key = i + T.acc; if (ART[key]) return ART[key];
     var f = field(s), w = f.w, d = f.d, H1 = d + f.top, cv = document.createElement("canvas"), g = cv.getContext("2d"), B, D, x, y, n, dim, wall = rocks(), acc = T.acc.split(",").map(Number), t = T.tint;
-    cv.width = w; cv.height = H1; B = g.createImageData(w, H1); D = B.data; dim = P.land.floor(T).getContext("2d").getImageData(0, 0, 256, 256).data;
+    cv.width = w; cv.height = H1; B = g.createImageData(w, H1); D = B.data; dim = (T.tile || P.land.floor(T)).getContext("2d").getImageData(0, 0, 256, 256).data;
     function q(x, y) { return x < 0 || y < 0 || x >= w || y >= d ? 0 : f.q[y * w + x]; }
     function flat(x, r, R, G, Bl, k, A) { if (r < 0 || r >= H1) return; var o = (r * w + x) * 4; D[o] = Math.min(255, R * k * t[0]); D[o + 1] = Math.min(255, G * k * t[1]); D[o + 2] = Math.min(255, Bl * k * t[2]); D[o + 3] = A || 255; }
     function top(x, r, X, Y, k, a) { if (r < 0 || r >= H1) return; var o = (r * w + x) * 4, c = ((Y & 255) * 256 + (X & 255)) * 4; D[o] = Math.min(255, dim[c] * k + a); D[o + 1] = Math.min(255, dim[c + 1] * k + a * 0.85); D[o + 2] = Math.min(255, dim[c + 2] * k + a * 1.4); D[o + 3] = 255; }
@@ -97,7 +97,7 @@
     return (HILLS[k] = { x: home ? 0 : cx * CELL - (hash(cx, cy, 12) > 0.5 ? 256 : 0), y: home ? -256 : cy * CELL - (hash(cx, cy, 13) > 0.5 ? 256 : 0), n: n, s: s, f: field(s), g: 0, done: false });
   }
   function look(force) { // 이단 가까이의 언덕만 추려 둠
-    var x = W.x / P.U, y = W.y / P.U, i, j, h; if (!force && at && Math.abs(at[0] - x) < 60 && Math.abs(at[1] - y) < 60) return; at = [x, y]; near = [];
+    if (W.room) return; var x = W.x / P.U, y = W.y / P.U, i, j, h; if (!force && at && Math.abs(at[0] - x) < 60 && Math.abs(at[1] - y) < 60) return; at = [x, y]; near = [];
     for (j = Math.floor((y - 700) / CELL); j <= Math.ceil((y + 900) / CELL); j++) for (i = Math.floor((x - 800) / CELL); i <= Math.ceil((x + 1000) / CELL); i++) { h = make(i, j); if (h) near.push(h); }
     near.sort(function (a, b) { return a.y - b.y; });
   }
@@ -173,10 +173,10 @@
     near.forEach(function (h) { H.seal.stand(h, L); h.s.set.forEach(function (t, i) { P.land.put(W, L, T, t[0], h.x + t[1], h.y + t[2], "h" + h.x + "," + h.y + i); }); });
   }
   function free(x, y) { // 볼거리를 놓아도 되는 평평한 자리인가 (도트)
-    for (var i = 0; i < near.length; i++) { var h = near[i], f = h.f; if (x > h.x + f.x0 - 34 && x < h.x + f.x0 + f.w + 34 && y > h.y + f.y0 - 6 && y < h.y + f.y0 + f.d + 26) return false; } return true;
+    if (H.room.near(x, y)) return false; for (var i = 0; i < near.length; i++) { var h = near[i], f = h.f; if (x > h.x + f.x0 - 34 && x < h.x + f.x0 + f.w + 34 && y > h.y + f.y0 - 6 && y < h.y + f.y0 + f.d + 26) return false; } return true;
   }
   H.hill = {
     reset: function (w) { W = w; W.z = W.vz = W.gz = W.cz = 0; HILLS = {}; near = []; at = null; if (P.on) look(true); }, warm: function (st) { var T = P.land.at({ st: st }); SHAPES.forEach(function (s, i) { bake(s, i, T); }); },
-    step: step, walk: walk, z: z, tall: tall, of: of, up: up, lifted: lifted, body: body, hid: hid, draw: draw, things: things, free: free, bake: bake, near: function () { return near; }, SHAPES: SHAPES
+    off: function () { near = []; W.z = W.vz = W.gz = W.cz = 0; }, step: step, walk: walk, z: z, tall: tall, of: of, up: up, lifted: lifted, body: body, hid: hid, draw: draw, things: things, free: free, bake: bake, near: function () { return near; }, SHAPES: SHAPES
   };
 })();

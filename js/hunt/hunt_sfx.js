@@ -106,6 +106,13 @@
       else if (k === "full") { H.music.duck(0.4, 0.4); last.heavy = null; S.heavy(); gong(o, t, 0.6, 131); gong(o, t + 0.09, 0.3, 262); [0, 2, 4, 5, 7].forEach(function (n, j) { tone(o, "triangle", PENTA[n], 0, t + 0.08 + j * 0.06, 0.004, 0.26, 0.6); }); hiss(o, t, 0.01, 0.4, 0.9, "highpass", 2600, 7000, 0.6); }
       else [0, 3, 6].forEach(function (n, j) { tone(o, "sine", PENTA[n], 0, t + j * 0.07, 0.004, 0.26, 0.5); });
     },
+    boss: function (k) { // 본체: 내려와 쿵 · 벽에 부딪힘 · 기둥 예고 · 기둥이 솟음
+      var o = on(); if (!o) return; var t = o.c.currentTime;
+      if (k === "land") { H.music.duck(0.35, 0.4); last.heavy = null; S.heavy(); tone(o, "sine", 84, 24, t, 0.002, 1.1, 0.8); gong(o, t, 0.5, 65); hiss(o, t, 0.004, 0.7, 0.5, "lowpass", 2600, 140, 0.6); }
+      else if (k === "crash") { H.music.duck(0.4, 0.3); last.heavy = null; S.heavy(); hiss(o, t, 0.001, 0.9, 0.16, "bandpass", 3400, 600, 0.6, true); [2489, 3322, 4435].forEach(function (f, i) { tone(o, "triangle", f, f * 0.8, t + 0.02 + i * 0.03, 0.001, 0.16, 0.3); }); thump(o, t, 1.3, 96, 0.3); }
+      else if (k === "mark") { tone(o, "sine", 880, 660, t, 0.004, 0.14, 0.16); tone(o, "triangle", 440, 330, t, 0.004, 0.1, 0.2); }
+      else { thump(o, t, 1.1, 120, 0.22); hiss(o, t, 0.006, 0.6, 0.32, "bandpass", 420, 2400, 0.8, true); tone(o, "sawtooth", 180, 620, t, 0.01, 0.16, 0.2, true); }
+    },
     react: function (key) { // 속성 반응
       var o = on(); if (!o || full(o, 26) || rare("react", 0.12)) return; var t = o.c.currentTime; H.music.duck(0.72, 0.1); thump(o, t, 1.1, 140, 0.26);
       if (key === "fire+ice") hiss(o, t, 0.004, 0.8, 0.45, "bandpass", 5200, 700, 0.5); else if (key === "bolt+ice") { hiss(o, t, 0.001, 0.8, 0.06, "highpass", 5200); [2600, 3300, 4100].forEach(function (f, i) { tone(o, "triangle", f, f * 0.7, t + i * 0.018, 0.001, 0.2, 0.2); }); }
