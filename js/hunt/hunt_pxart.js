@@ -22,7 +22,7 @@
   }
   function wave(x, y, R, u, c, sy, gua) { // 작은 고리는 열 장면으로 그려 두고 돌려씀 (떼를 때리면 한꺼번에 수십 개가 뜸)
     var g = P.q, k, w, h; u = Math.max(0, Math.min(0.99, u)); g.globalAlpha = u > 0.8 ? 0.4 : u > 0.6 ? 0.7 : 1;
-    if (R > 105) band(g, x, y, R, u, c, sy, gua);
+    if (R > 150) band(g, x, y, R, u, c, sy, gua);
     else { R = Math.max(3, Math.round(R / 3) * 3); u = (Math.floor(u * 10) + 0.5) / 10; w = R + 2; h = Math.ceil(R * sy) + 2; k = P.paint("wave" + R + c + sy + (gua ? "g" : "") + u, w * 2, h * 2, function (q) { band(q, w, h, R, u, c, sy, gua); }); g.drawImage(k, x - w, y - h); }
     g.globalAlpha = 1;
   }

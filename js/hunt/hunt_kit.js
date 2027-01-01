@@ -26,6 +26,13 @@
   K.cell = function (name, i) { return PIC[name].c[i]; };
   // 칸의 아래쪽만 (위에서 cut 도트부터): 꽃잎 앞쪽처럼 적보다 앞에 오는 부분
   K.low = function (name, i, x, y, cut, flip, z) { var d = PIC[name], r = d.c[i], t = Math.max(0, d.o[1] + cut - r[5]), g = P.q; if (t >= r[3]) return; g.save(); g.translate(x, y); g.scale(flip ? -1 : 1, 1); g.drawImage(P.img("evo"), r[0], r[1] + t, r[2], r[3] - t, Math.round((r[4] - d.o[0]) * z), Math.round((r[5] - d.o[1] + t) * z), Math.round(r[2] * z), Math.round((r[3] - t) * z)); g.restore(); };
+  // 한 칸을 한 색으로 칠한 작은 그림 (테두리 색을 주면 한 도트 둘러서). 가운데 자리가 (x, y)
+  K.ink = function (name, i, x, y, c, edge) {
+    var d = PIC[name], r = d.c[i], m = P.paint("ink" + name + i + c + (edge || ""), r[2] + 2, r[3] + 2, function (g, k) {
+      function put(col, dx, dy) { var q = document.createElement("canvas"), t; q.width = r[2]; q.height = r[3]; t = q.getContext("2d"); t.drawImage(P.img("evo"), r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); t.globalCompositeOperation = "source-in"; t.fillStyle = col; t.fillRect(0, 0, r[2], r[3]); g.drawImage(q, 1 + dx, 1 + dy); void k; }
+      if (edge) [[-1, 0], [1, 0], [0, 1], [0, -1]].forEach(function (v) { put(edge, v[0], v[1]); }); put(c, 0, 0);
+    }); P.q.drawImage(m, x + r[4] - d.o[0] - 1, y + r[5] - d.o[1] - 1);
+  };
   // 딱 떨어지는 다각형 (흐린 가장자리 없이)
   K.poly = function (g, pts) {
     var y0 = Infinity, y1 = -Infinity, n = pts.length, y, i, a, b, xs; pts.forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });

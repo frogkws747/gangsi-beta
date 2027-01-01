@@ -118,17 +118,17 @@
     //   boss = 본체가 벽을 깨뜨릴 때까지 (hold 의 몇 배) · shard = 깨진 조각의 피해 (blast 의 몇 배) · hurt = 깨진 뒤 더 기다릴 박
     CAGE: { r: 165, hold: 8, rest: 6, dot: 0.2, blast: 2, more: 0.06, storm: 1.5, boss: 0.5, shard: 0.5, hurt: 4 },
     // 구천대종 (hunt_bell.js): r = 덮는 넓이 · wave = 소리가 닿는 거리 · drop = 떨어질 때의 힘 · k = 한 번 울리는 힘 · held = 갇힌 적에게(배) · hold = 머무는 박 · rest = 다시 떨어질 때까지 맞힐 박
-    BELL: { r: 62, wave: 190, drop: 2.2, k: 0.42, held: 1.6, hold: 6, rest: 2 },
+    BELL: { r: 62, wave: 200, drop: 3.6, k: 0.8, held: 1.6, hold: 6, rest: 1 },
     // 설화만개 (hunt_lotus.js): every = 몇 번 맞힐 때마다 · r = 꽃의 넓이 · cold = 필 때의 힘 · k = 깨질 때의 힘
-    LOTUS: { every: 3, r: 100, cold: 0.3, k: 1.5 },
+    LOTUS: { every: 3, r: 100, cold: 0.3, k: 1.7 },
     // 업화륜 (hunt_wheel.js): r = 도는 넓이 · k = 판에 닿은 적 · floor = 박자마다 안쪽 적 · every = 몇 번째마다 불기둥 · pillar = 불기둥의 힘
-    WHEEL: { r: 116, k: 0.7, floor: 0.25, every: 4, pillar: 1.1 },
+    WHEEL: { r: 116, k: 0.9, floor: 0.35, every: 4, pillar: 1.4 },
     // 백팔염주 (hunt_rosary.js): r = 둘레를 도는 넓이 · k = 닿은 적 · wait = 몇 번 맞히면 던질까 · wide = 퍼지는 넓이 · squeeze = 박자마다 조이는 힘 · snap = 마지막에 터지는 힘
-    ROSARY: { r: 92, k: 0.9, wait: 4, wide: 125, squeeze: 0.5, snap: 2 },
+    ROSARY: { r: 92, k: 1.25, wait: 4, wide: 125, squeeze: 0.8, snap: 3 },
     // 천장부 (hunt_scroll.js): half = 두루마리 폭의 반 · k = 타오를 때의 힘 · every = 파란 구슬이 없어도 몇 번 맞히면 펼치나
     SCROLL: { half: 37, k: 2.6, every: 4, gap: 2 },
     // 천뢰 (hunt_dragon.js): aim = 한 박자에 꿰뚫는 적 · k = 꿰뚫는 힘 · r = 벼락이 퍼지는 넓이 · every = 몇 번째마다 포효 · roar = 포효의 힘 · many = 포효에 맞는 적
-    DRAGON: { aim: 3, k: 0.75, r: 34, every: 4, roar: 0.6, many: 10 },
+    DRAGON: { aim: 3, k: 0.85, r: 34, every: 4, roar: 0.6, many: 10 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

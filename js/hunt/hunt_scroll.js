@@ -62,14 +62,14 @@
       var a0 = Math.round(k * CELL), a1 = Math.round(vis * CELL), len = a1 - a0; if (len < 1) continue; g.globalAlpha = 0.93;
       if (o.v) g.drawImage(m, 0, a0, w * 2, len, x - w, y - CELL / 2 + a0, w * 2, len); else { var sx = o.rev ? CELL - a1 : a0; g.drawImage(m, sx, 0, len, w * 2, x - CELL / 2 + sx, y - w, len, w * 2); } g.globalAlpha = 1;
       if (k) { g.fillStyle = "#fff2c0"; if (o.v) g.fillRect(x - w, y - CELL / 2 + a0, w * 2, 2); else g.fillRect(x - CELL / 2 + (o.rev ? CELL - a0 - 2 : a0), y - w, 2, w * 2); g.fillStyle = "#ff8a30"; if (o.v) g.fillRect(x - w, y - CELL / 2 + a0 + 2, w * 2, 3); else g.fillRect(x - CELL / 2 + (o.rev ? CELL - a0 - 5 : a0 + 2), y - w, 3, w * 2); }
-      var ink = Math.min(1, (u - 0.16 - i / o.n * 0.5) * 7); if (ink > 0 && !k) { var hot = ink < 1 || u > 0.86 && !o.done; if (ink < 1) P.light(C, x, y, 30, 0.5); K.pic("word", i % 6, x, y, { im: P.sil("evo", "#5a3408") }); K.pic("word", i % 6, x, y - 1, { im: P.sil("evo", hot ? "#fff6d0" : "#f4c552") }); }
+      var ink = Math.min(1, (u - 0.16 - i / o.n * 0.5) * 7); if (ink > 0 && !k) { var hot = ink < 1 || u > 0.86 && !o.done; if (ink < 1) P.light(C, x, y, 30, 0.5); K.ink("word", i % 6, x, y, hot ? "#fff6d0" : "#f4c552", "#3a2208"); }
     }
     if (!o.done) { [[0, 9], [e, 9 + Math.round(9 * (1 - e / o.n))]].forEach(function (r) { var c = Math.min(o.n - 1, Math.floor(r[0])), f = r[0] - c - 0.5, z = cell(o, c), im = rod(o.v, w, r[1]), p = Math.round(f * CELL) * (o.rev ? -1 : 1); x = K.ax(z.x) + (o.v ? 0 : p); y = K.ay(z.y) - Math.round(z.hz) + (o.v ? p : 0); g.globalAlpha = 0.35; g.fillStyle = "#04030a"; if (o.v) g.fillRect(x - w, y, w * 2, r[1]); else g.fillRect(x - 2, y - w + 3, r[1], w * 2); g.globalAlpha = 1; g.drawImage(im, x - (im.width >> 1), y - (im.height >> 1)); }); }
   }
   function rise(o, i) { // 타오르는 글자: 종이에서 솟아올라 흩어짐
     var u = (o.s - i / o.n * SWEEP) / 0.45, q = cell(o, i), x = K.ax(q.x), y = K.ay(q.y) - Math.round(q.hz), z = Math.round(44 * (1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 2.4))), g = P.q; if (u < 0 || u >= 1) return;
-    P.light(C, x, y - z * 0.5, 44, 0.75 * (1 - u), 0.9); P.fx("fire_evo", P.at("fire_evo", u), x + (i & 1 ? 13 : -13), y + 12, true, 0.9, i & 1);
-    if (u < 0.75) { g.globalAlpha = u > 0.5 ? 0.5 : 1; [[-1, 0], [1, 0], [0, 1], [0, -1]].forEach(function (d) { K.pic("word", i % 6, x + d[0], y - z - 8 + d[1], { im: P.sil("evo", "#6a1408") }); }); K.pic("word", i % 6, x, y - z - 8, { im: P.sil("evo", u < 0.2 ? "#ffffff" : u < 0.45 ? "#ffe9a0" : "#ff9a3c") }); g.globalAlpha = 1; }
+    P.light(C, x, y - Math.round(z * 0.5), 36, 0.8 * (1 - u), 0.9); P.fx("fire_evo", P.at("fire_evo", u), x + (i & 1 ? 13 : -13), y + 12, true, 0.9, i & 1);
+    if (u < 0.75) { g.globalAlpha = u > 0.5 ? 0.5 : 1; K.ink("word", i % 6, x, y - z - 8, u < 0.2 ? "#ffffff" : u < 0.45 ? "#ffe9a0" : "#ff9a3c", "#6a1408"); g.globalAlpha = 1; }
   }
   H.scroll = K.add("blue", {
     reset: function (w) { W = w; L = []; n = 0; born = false; W.unroll = false; }, strike: strike, step: step,

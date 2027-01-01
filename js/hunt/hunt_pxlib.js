@@ -69,8 +69,11 @@
   // ---------- 도트로 그리는 것 ----------
   P.dot = function (g, x, y, s) { g.fillRect(Math.floor(x), Math.floor(y), s || 1, s || 1); };
   P.line = function (g, x0, y0, x1, y1, w) {
-    var dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), o = ((w || 1) - 1) / 2, i; w = w || 1;
-    for (i = 0; i <= n; i++) g.fillRect(Math.round(x0 + dx * i / n - o), Math.round(y0 + dy * i / n - o), w, w);
+    var dx = x1 - x0, dy = y1 - y0, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), o = ((w || 1) - 1) / 2, i, flat = Math.abs(dx) >= Math.abs(dy), x, y, a, b, c; w = w || 1;
+    for (i = 0; i <= n + 1; i++) { // 같은 줄에 이어지는 점은 막대 하나로 (그리기 명령을 줄임)
+      if (i <= n) { x = Math.round(x0 + dx * i / n - o); y = Math.round(y0 + dy * i / n - o); if (i && (flat ? y : x) === c) { b = flat ? x : y; continue; } }
+      if (i) { if (flat) g.fillRect(Math.min(a, b), c, Math.abs(b - a) + w, w); else g.fillRect(c, Math.min(a, b), w, Math.abs(b - a) + w); } a = b = flat ? x : y; c = flat ? y : x;
+    }
   };
   // 납작한 고리: 반지름 r0 ~ r1 (r0 = 0 이면 꽉 찬 원)
   P.ring = function (g, cx, cy, r0, r1, sy) {

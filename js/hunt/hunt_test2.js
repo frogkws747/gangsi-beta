@@ -6,7 +6,7 @@
  * - 멈춤 화면: 기술을 하나씩 끄고 켜기 · 본체 부르기
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, START = 200, HP = 6, BOSS = 14, WAY = 3, off = {};
+  var H = window.GangsiHunt, X = H.rules, START = 200, HP = 4, BOSS = 1.2, WAY = 3, off = {};
   function $(id) { return document.getElementById(id); }
   function mod(id) { return { blue: H.scroll, green: H.sword, purple: H.parade, fire: H.wheel, ice: H.lotus, bolt: H.dragon, bead: H.rosary, wind: H.storm, bell: H.bell, seal: H.cage }[id]; }
   function put(id) { // 한 기술을 켜거나 끔
