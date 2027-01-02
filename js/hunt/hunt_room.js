@@ -157,7 +157,7 @@
   }
   H.room = {
     reset: function (w) { W = w; W.door = W.room = W.trip = null; }, warm: function (st) { var d = look(st.foe), T = d ? d.T : P.land.at({ st: st }); isle(T, d && d.wall); curtain(T, 0); curtain(T, 1); sky(T); stars(T); },
-    open: open, grow: grow, cam: cam, step: step, trip: trip, hold: hold, ray: ray, crash: crash, ground: ground, stand: stand, front: front, door: door, cover: cover,
+    AX: AX, AY: AY, open: open, grow: grow, cam: cam, step: step, trip: trip, hold: hold, ray: ray, crash: crash, ground: ground, stand: stand, front: front, door: door, cover: cover,
     near: function (x, y) { var D = W && W.door; return !!D && Math.abs(x - D.x) < 150 && y > D.y - 60 && y < D.y + 110; } // 문 둘레에는 볼거리를 안 놓음 (도트)
   };
 })();

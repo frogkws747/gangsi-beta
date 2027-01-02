@@ -107,7 +107,7 @@
       fire: { way: "speed", name: "업화륜", art: "wheel_big", desc: "불타는 태극 레코드판 셋이 둘레를 굴러다니며 태움. 4박마다 밖으로 크게 벌어지며 불기둥이 솟음" },
       ice: { way: "chain", name: "설화만개", art: "lotus_big", desc: "적이 몰린 곳에 큰 얼음 연꽃이 피어 적을 얼리고, 다음 박자에 와장창 깨짐" },
       bolt: { way: "sense", name: "천뢰", art: "dragon_big", desc: "먹으로 그린 차원문에서 용이 나와 둘레를 돌다가, 박자마다 적 떼를 훑으며 벼락을 내리침. 4박마다 포효해 벼락이 쏟아짐" },
-      bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "염주 108알이 둘레를 돌다가(12번 맞히면 체력 +1) 적 떼를 감아 조이고 터뜨림. 빨강 · 금색을 꾹 누르면 구슬이 한 알씩 사방으로 흩어져 4분의 1박마다 적 사이를 튕김" },
+      bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "염주 108알이 둘레를 돌다가(12번 맞히면 체력 +1) 적 떼를 감아 조이고 터뜨림. 빨강 · 금색을 꾹 누르면 108알이 사방으로 흩어져 적과 벽에 부딪혀 튕기며 때림" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
       bell: { way: "luck", name: "여래신장", art: "palm_big", desc: "박자마다 금빛 부처 손바닥이 곧게 뻗어 적을 뚫고 밀어냄. 빨강 · 금색을 꾹 누르면 하늘에서 큰 손바닥이 떨어져 내려찍고 탄을 지움" },
       seal: { way: "breath", name: "금강결계", art: "cage_big", desc: "부적 벽이 적을 묶고 탄을 막다가 터짐. 빨강 · 금색을 꾹 누르면 벽조목 단검 셋이 안에서 별을 그리며 벰" }
@@ -129,8 +129,8 @@
     LOTUS: { every: 3, r: 100, cold: 0.3, k: 1.7 },
     // 업화륜 (hunt_wheel.js): r = 도는 넓이 · k = 판에 닿은 적 · floor = 박자마다 안쪽 적 · every = 몇 번째마다 불기둥 · pillar = 불기둥의 힘
     WHEEL: { r: 116, k: 0.9, floor: 0.35, every: 4, pillar: 1.4 },
-    // 백팔염주 (hunt_rosary.js): r = 둘레를 도는 넓이 · k = 닿은 적 · wait = 몇 번 맞히면 던질까 · wide = 퍼지는 넓이 · squeeze = 박자마다 조이는 힘 · snap = 마지막에 터지는 힘 · zip = 꾹 누르는 동안 한 알이 한 번 튕길 때 · beat = 정박에 튕길 때(배) · first = 처음에 흩어지는 알 · more = 4분의 1박마다 더 떨어져 나가는 알 · most = 가장 많이 흩어졌을 때 · pile = 한 적에게 한 번에 셈하는 알
-    ROSARY: { r: 92, k: 1.25, wait: 4, wide: 125, squeeze: 0.8, snap: 3, zip: 0.16, beat: 1.6, first: 18, more: 5, most: 78, pile: 7 },
+    // 백팔염주 (hunt_rosary.js): r = 둘레를 도는 넓이 · k = 닿은 적 · wait = 몇 번 맞히면 던질까 · wide = 퍼지는 넓이 · squeeze = 박자마다 조이는 힘 · snap = 마지막에 터지는 힘 · zip = 꾹 누르는 동안 한 알이 한 번 튕길 때 · beat = 정박에 튕길 때(배) · first = 처음에 흩어지는 알 · more = 4분의 1박 동안 이어서 풀려나오는 알 (두 박이면 백여덟 알 모두) · fly = 4분의 1박에 나는 거리(세상 칸)
+    ROSARY: { r: 92, k: 1.25, wait: 4, wide: 125, squeeze: 0.8, snap: 3, zip: 0.36, beat: 1.6, first: 20, more: 12, fly: 95 },
     // 천장부 (hunt_scroll.js): half = 두루마리 폭의 반 · k = 타오를 때의 힘 · every = 파란 구슬이 없어도 몇 번 맞히면 펼치나
     SCROLL: { half: 37, k: 2.6, every: 4, gap: 2 },
     // 천뢰 (hunt_dragon.js): aim = 한 박자에 꿰뚫는 적 · k = 꿰뚫는 힘 · r = 벼락이 퍼지는 넓이 · every = 몇 번째마다 포효 · roar = 포효의 힘 · many = 포효에 맞는 적
