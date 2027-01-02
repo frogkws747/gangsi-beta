@@ -2,7 +2,7 @@
  * 본체 (hunt_boss) — 보스방에서 본체 혼자 싸우는 법
  * - 기술은 늘 같은 차례: 돌진 → 혼불 기둥 → 원혼탄. 예고가 끝나는 때는 박자에 맞음
  * - 돌진은 벽(방 가장자리)에 부딪힐 때까지 2번(분노하면 3번) 이어짐. 부딪히면 기절 = 빈틈: 그동안 맞는 피해가 커짐 (X.ROOM). 벽 가까이에서 돌진을 받아 넘기는 것이 공략
- * - 혼불 기둥은 이단이 선 자리와 가려는 자리에 함께 솟음 · 원혼탄은 사이를 메우며 두 겹(분노하면 세 겹)
+ * - 혼불 기둥은 이단이 선 자리에 솟음 → 걷고 있으면 안 맞음. 하드(기술을 이어서 쓰는 본체 · 분노)부터는 앞길도 막지만, 걸어서 닿는 곳보다 멀리 솟아 곧장 걸어도 안 맞음 · 원혼탄은 사이를 메우며 두 겹(분노하면 세 겹)
  * - 방은 hunt_room.js. 도트 그림을 못 불러왔을 때는 방 없이 그 자리에서 싸움 (이때 돌진은 부딪힐 곳이 없음)
  */
 (function () {
@@ -49,7 +49,7 @@
       var d = Math.min(DASH * dt, f.far - f.ran); f.x += Math.cos(f.ang) * d; f.y += Math.sin(f.ang) * d; f.ran += d; H.fx.shake(4);
       if (f.ran >= f.far - 0.5) { if (f.wall && W.room) { rest(f); gap(f); } else if (--f.more > 0) { f.act = "ready"; f.actT = f.actM = onBeat(0.5); aim(f); H.sfx.boss("mark"); } else rest(f); } // 벽에 안 부딪히면 곧바로 한 번 더
     } else if (f.actT <= 0) { // 기둥: 박자마다 이단이 선 자리에 하나씩
-      var bl = H.music.bl, arm = onBeat(Math.max(0.72, bl * 1.1)), m = Math.hypot(vx, vy), z; [0, 1].forEach(function (k) { if (k && m < 30) return; z = { x: W.x + (k ? vx * arm * 0.95 : 0), y: W.y + (k ? vy * arm * 0.95 : 0), r: 52, t: 0, arm: arm, max: arm + 0.42, slam: true, d: f.hurt, c: rgb(f.foe.color) }; if (W.room) H.room.hold(z, 10); W.zones.push(z); });
+      var bl = H.music.bl, arm = onBeat(X.ROOM.warn), ahead = (W.st.tr.twice || f.mad) && Math.hypot(vx, vy) > 90, z, zx; [0, 1].forEach(function (k) { if (k && !ahead) return; z = { x: W.x + (k ? vx * arm * 1.9 : 0), y: W.y + (k ? vy * arm * 1.9 : 0), r: 52, t: 0, arm: arm, max: arm + 0.42, slam: true, d: f.hurt, c: rgb(f.foe.color) }; zx = z.x; if (W.room) H.room.hold(z, 10); if (!k || Math.abs(zx - z.x) < 1) W.zones.push(z); });
       H.sfx.boss("mark"); f.actT = bl * (bl < 0.36 ? 2 : 1); if (--f.left <= 0) rest(f);
     }
     return true;
@@ -60,7 +60,7 @@
     H.sfx.blast(); H.fx.shake(8); H.fx.burst(f.x, f.y - 50, "255,60,90", 1.8);
   }
   function slam(z) { // 혼불 기둥이 솟는 순간 (hunt_minion.js 의 zones 가 부름). 예고 동안은 안 다침
-    if (z.t < z.arm || z.done) return; z.done = true; H.sfx.boss("pillar"); H.fx.shake(7); H.fx.burst(z.x, z.y - 20, z.c, 1.3); if (Math.hypot(z.x - W.x, (z.y - W.y) * 1.25) < z.r) H.world.ouch(z.d);
+    if (z.t < z.arm || z.done) return; z.done = true; H.sfx.boss("pillar"); H.fx.shake(7); H.fx.burst(z.x, z.y - 20, z.c, 1.3); if (Math.hypot(z.x - W.x, (z.y - W.y) * 1.25) < z.r - 5) H.world.ouch(z.d); // 고리 끝에 걸친 것은 봐줌
   }
 
   // ---------- 그림 (도트) ----------
@@ -68,9 +68,12 @@
   function ay(y) { return Math.round(y / P.U) + P.oy; }
   function pillar(z) { // 바닥의 금이 차오르다가 박자에 기둥이 솟음
     var g = P.q, x = ax(z.x), y = ay(z.y), r = Math.round(z.r / P.U), m = P.ramp(z.c), u = Math.min(1, z.t / z.arm), k, v, i, w, h;
-    if (z.t < z.arm) {
-      k = P.paint("pil" + z.c + r, r * 2 + 4, Math.ceil(r * 1.6) + 4, function (q, c) { q.fillStyle = m[2]; P.ring(q, r + 2, c.height >> 1, 0, r, 0.8); }); g.globalAlpha = 0.2 + 0.16 * u; g.drawImage(k, x - r - 2, y - (k.height >> 1)); g.globalAlpha = 1;
-      g.fillStyle = m[1]; P.ring(g, x, y, r - 1, r + 2, 0.8); g.fillStyle = m[4]; P.ring(g, x, y, r, r + 1, 0.8); g.fillStyle = u > 0.8 ? "#fff" : m[5]; P.ring(g, x, y, r * (1 - u), r * (1 - u) + 2, 0.8); return; // 안쪽 고리가 다 조여들면 솟음
+    if (z.t < z.arm) { // 어느 바닥에서도 보이게 늘 빨강 (돌진할 길과 같은 색). 안에서부터 차올라 금에 닿으면 솟음
+      k = P.paint("pilred" + r, r * 2 + 14, Math.ceil(r * 1.6) + 14, function (q, c) {
+        var X0 = c.width >> 1, Y0 = c.height >> 1, n, a, d, e; q.fillStyle = "rgba(255,40,40,0.3)"; P.ring(q, X0, Y0, 0, r, 0.8); q.fillStyle = "#5a0a14"; P.ring(q, X0, Y0, r - 1, r + 3, 0.8); q.fillStyle = "#ff5a46"; P.ring(q, X0, Y0, r, r + 2, 0.8);
+        for (n = 0; n < 12; n++) { a = n / 12 * TAU + 0.2; e = n % 3 ? 5 : 11; for (d = -3; d < e; d++) { q.fillStyle = d < 0 ? "#ffd08a" : "#ff7a5a"; q.fillRect(Math.round(X0 + Math.cos(a + Math.sin(d * 1.9 + n) * 0.05) * (r - d)), Math.round(Y0 + Math.sin(a + Math.sin(d * 1.9 + n) * 0.05) * (r - d) * 0.8), 2, 2); } } // 안으로 갈라진 금
+      });
+      g.drawImage(k, x - (k.width >> 1), y - (k.height >> 1)); g.fillStyle = u > 0.82 ? "rgba(255,236,200,0.62)" : "rgba(255,70,50,0.42)"; P.ring(g, x, y, 0, r * u, 0.8); g.fillStyle = u > 0.82 ? "#fff" : "#ffd08a"; P.ring(g, x, y, r * u - 2, r * u, 0.8); return;
     }
     v = (z.t - z.arm) / 0.42; h = (v < 0.2 ? v * 5 : 1 - (v - 0.2) * 0.3) * 132; w = r * 0.86 * (v < 0.2 ? 1 : 1 - (v - 0.2) * 0.95); var T = Math.floor(z.t * 24); // 불길: 세로 줄마다 높이가 다르고 위로 갈수록 좁아짐
     P.light(z.c, x, y, r + 26, 0.8 * (1 - v), 0.8); g.globalAlpha = 1 - v * v * 0.6; g.fillStyle = m[2]; P.ring(g, x, y, 0, w, 0.5);

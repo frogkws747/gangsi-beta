@@ -42,7 +42,8 @@
     //   LONGER = 본체 전까지 잡을 수를 몇 배로 (떼거지가 두 번은 올 만큼)
     HORDE: 2.5, THRU: 3, LONGER: 1.65,
     // 보스방: hp · hurt · speed = 본체만 싸우는 만큼 맞춘 체력 · 공격 · 걸음 배수 · twin = 본체가 둘일 때 공격에 더 곱함 · stun = 결계에 부딪혀 기절하는 초 · gap = 그동안 맞는 피해 배수 · grow = 차원문이 열린 뒤 1분마다 새 사념체가 세지는 몫
-    ROOM: { hp: 1.35, hurt: 1.4, speed: 1.5, twin: 0.4, stun: 2.4, gap: 1.5, grow: 0.25 },
+    // warn = 혼불 기둥이 솟기까지 예고 초 (보고 걸어 나올 시간)
+    ROOM: { hp: 1.35, hurt: 1.4, speed: 1.5, twin: 0.4, stun: 2.4, gap: 1.5, grow: 0.25, warn: 1.3 },
     // gold = 금색은 두 배 오래 누르는 만큼 마무리도 더 길고 셈
     // 누르기 마무리: 손을 떼면 닿았던 적 모두에게 hit × (min~max 번) + last (튕긴 피해의 몇 배씩. 오래 튕길수록 여러 번)
     MULTI: { min: 3, max: 8, hit: 0.18, last: 0.9, gold: { max: 16, hit: 0.26, last: 1.8 } },
