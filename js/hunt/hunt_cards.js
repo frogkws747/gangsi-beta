@@ -14,7 +14,7 @@
   function ways() { return Object.keys(X.WAYS).filter(way).length; }
   function mod(id) { return W.mod[id] || (W.mod[id] = { dmg: 0, size: 0, num: 0, spd: 0 }); }
   // 지금 세기: L 단계 · evo 진화했나 · dmg · size · spd 는 곱하는 값 · num 은 더하는 수
-  function stat(id) { var m = mod(id); var T = W.tempo, A = H.rules.ARTS[id], orb = !A || A.orb; return { L: lv(id), evo: !!W.evo[id], dmg: (1 + m.dmg) * (orb ? 1 : T.area), size: (1 + m.size) * T.wide * (1 + 0.03 * way("wide")), num: m.num, spd: 1 + m.spd }; }
+  function stat(id) { var m = mod(id); var T = W.tempo, A = H.rules.ARTS[id], orb = !A || A.orb; return { L: lv(id), evo: !!W.evo[id], dmg: (1 + m.dmg) * (orb ? 1 : T.area) * (W.evo[id] ? X.EVOLVE : 1), size: (1 + m.size) * T.wide * (1 + 0.03 * way("wide")), num: m.num, spd: 1 + m.spd }; }
 
   function weigh(list) { var s = 0, r, i; list.forEach(function (c) { s += c[0]; }); r = Math.random() * s; for (i = 0; i < list.length - 1; i++) { r -= list[i][0]; if (r < 0) break; } return i; }
   function grade() { var k = way("luck"); return weigh(X.CARD.map(function (c) { return [c.w + c.luck * k]; })); }
@@ -22,7 +22,7 @@
 
   // ---------- 카드 만들기 ----------
   function pairOf(id) { for (var k in X.EVO) if (X.EVO[k].way === id) return k; }
-  function evoCard(id) { var a = X.ARTS[id], e = X.EVO[id]; return { kind: "evo", id: id, name: e.name, ic: e.ic || a.ic, art: e.art, desc: e.desc, tag: "진화!", hint: a.name + " 10단계 + " + X.WAYS[e.way].name }; }
+  function evoCard(id) { var a = X.ARTS[id], e = X.EVO[id]; return { kind: "evo", id: id, name: e.name, ic: e.ic || a.ic, art: e.art, desc: e.desc, tag: "진화!", hint: "체력 +" + Math.round(X.HEAL * 100) + "% · 박자마다 가까운 탄을 걷어 내고 대장을 밀어냄" }; }
   function artCard(id, not) {
     var a = X.ARTS[id], e = X.EVO[id], hint = "진화: 10단계 + " + X.WAYS[e.way].name + (way(e.way) ? " ✓" : "") + " → " + e.name;
     if (!lv(id)) return { kind: "art", id: id, name: a.name, ic: a.ic, g: 0, fresh: true, up: 1, add: {}, desc: a.desc, tag: "새 공격 스킬", hint: hint };
@@ -68,7 +68,7 @@
   function pick(c) {
     W.safe = Math.max(W.safe, 1); var m, k;
     if (c.kind === "heal") W.hp = Math.min(W.max, W.hp + W.max * 0.3);
-    else if (c.kind === "evo") { W.evo[c.id] = 1; W.evos++; H.fx.frame("heavy", "255,215,110"); H.fx.shake(12); H.fx.punch(0.1); H.fx.burst(W.x, W.y - 30, "255,215,110", 3); if (H.banner) H.banner(c.name + " 진화!", "#ffd457"); H.sfx.phase(); }
+    else if (c.kind === "evo") { W.evo[c.id] = 1; W.evos++; W.hp = Math.min(W.max, W.hp + W.max * X.HEAL); H.fx.frame("heavy", "255,215,110"); H.fx.shake(12); H.fx.punch(0.1); H.fx.burst(W.x, W.y - 30, "255,215,110", 3); if (H.banner) H.banner(c.name + " 진화!", "#ffd457"); H.sfx.phase(); }
     else if (c.kind === "art") { W.art[c.id] = Math.min(X.TOP, lv(c.id) + c.up); m = mod(c.id); for (k in c.add) m[k] += c.add[k]; }
     else { W.up[c.id] = Math.min(X.TOP, way(c.id) + c.up); if (c.id === "breath") { k = W.max; W.max = W.full * (1 + 0.03 * way("breath")); W.hp += W.max - k; } }
   }

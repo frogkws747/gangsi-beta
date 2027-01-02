@@ -64,3 +64,4 @@ body.hunt .nm-title, body.hunt .pz h2, body.hunt .ht-cards h1 { background-image
 body.hunt .ht-cardart { display: block; width: 260px; height: 104px; margin: 10px auto 2px; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; }
 @media (max-height: 800px) { body.hunt .ht-card.evo:has(.ht-cardart) { padding-bottom: 0; } body.hunt .ht-cardart { height: 56px; margin: 4px auto 0; } }
 @media (max-height: 620px) { body.hunt .ht-cardart { height: 38px; margin-top: 0; } }
+@media (max-height: 800px) and (min-width: 600px) { body.hunt .ht-card.evo:has(.ht-cardart) { position: relative; padding: 12px 212px 14px 16px; min-height: 106px; } body.hunt .ht-card.evo:has(.ht-cardart) i { position: absolute; right: 16px; top: 10px; } body.hunt .ht-card.evo .ht-cardart { position: absolute; right: 12px; bottom: 8px; width: 190px; height: 76px; margin: 0; } } /* 낮고 넓은 화면: 그림을 오른쪽에 통째로 */

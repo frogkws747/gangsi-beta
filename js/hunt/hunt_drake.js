@@ -38,9 +38,15 @@
       if (o.deep && C[n - 1].A < LEN - 8) w = Math.min(w, (n - 1 - i) * 0.62); var m = Math.max(1, Math.ceil((Math.hypot(q.x - p.x, q.y - p.y) + ext * Math.hypot(q.nx - p.nx, q.ny - p.ny)) / 0.72));
       for (j = 0; j < m; j++) {
         var u = j / m, bx = p.x + (q.x - p.x) * u, by = p.y + (q.y - p.y) * u, nx = (p.nx + (q.nx - p.nx) * u) * sg * k, ny = (p.ny + (q.ny - p.ny) * u) * sg * k, cc = Math.max(0, Math.min(r.w - 1, Math.round((p.A + (q.A - p.A) * u + dx) * r.z)));
-        for (y = r.lo[cc]; y <= r.hi[cc] + 0.4; y += st) {
-          v = Math.round(y) * r.w + cc; if (!r.d[v]) continue; var X = Math.round(bx + nx * (y - r.c)), Y = Math.round(by + ny * (y - r.c)); if (X < 0 || Y < 0 || X >= W2 || Y >= H2 || w < 16 && B4[(Y & 3) * 4 + (X & 3)] >= w) continue;
-          B[Y * W2 + X] = hot > 0 && hot > (Math.round(y) * 37 + cc * 17) % 31 ? r.e[v] : r.d[v]; if (X < x0[f]) x0[f] = X; if (X > x1[f]) x1[f] = X; if (Y < y0[f]) y0[f] = Y; if (Y > y1[f]) y1[f] = Y;
+        var S = r.d, rw = r.w, rc = r.c, ya = r.lo[cc], yb = r.hi[cc] + 0.4, xa = bx + nx * (ya - rc), xb = bx + nx * (yb - rc), za = by + ny * (ya - rc), zb = by + ny * (yb - rc), X, Y; if (yb < ya) continue;
+        v = Math.max(0, Math.floor(Math.min(xa, xb))); X = Math.min(W2 - 1, Math.ceil(Math.max(xa, xb))); y = Math.max(0, Math.floor(Math.min(za, zb))); Y = Math.min(H2 - 1, Math.ceil(Math.max(za, zb))); if (v > X || y > Y) continue; // 이 줄이 화면 밖이면 건너뜀
+        if (v < x0[f]) x0[f] = v; if (X > x1[f]) x1[f] = X; if (y < y0[f]) y0[f] = y; if (Y > y1[f]) y1[f] = Y;
+        if (st === 1 && w >= 16 && hot <= 0 && xa >= 0 && xb >= 0 && za >= 0 && zb >= 0 && Math.max(xa, xb) < W2 - 1 && Math.max(za, zb) < H2 - 1) { // 거의 모든 줄이 여기: 화면 안 · 섞지 않음 · 번개 없음 → 재지 않고 바로 찍음
+          for (y = ya, v = ya * rw + cc, X = bx - nx * rc, Y = by - ny * rc; y <= yb; y++, v += rw) { var c = S[v]; if (c) B[((Y + ny * y + 0.5) | 0) * W2 + ((X + nx * y + 0.5) | 0)] = c; } continue;
+        }
+        for (y = ya; y <= yb; y += st) {
+          var yr = Math.round(y), px; v = yr * rw + cc; px = S[v]; if (!px) continue; X = Math.round(bx + nx * (y - rc)); Y = Math.round(by + ny * (y - rc)); if (X < 0 || Y < 0 || X >= W2 || Y >= H2 || w < 16 && B4[(Y & 3) * 4 + (X & 3)] >= w) continue;
+          B[Y * W2 + X] = hot > 0 && hot > (yr * 37 + cc * 17) % 31 ? r.e[v] : px;
         }
       }
     }

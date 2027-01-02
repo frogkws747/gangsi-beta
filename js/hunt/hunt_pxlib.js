@@ -4,7 +4,7 @@
  * - 그림: assets/pixel/*.webp · 자리표: hunt_pxdata.js
  */
 (function () {
-  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=6", IM = {}, BAG = new Map(), SIL = {}, RAMP = {};
+  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=6", IM = {}, BAG = new Map(), held = 0, ROOM = 9e6, SIL = {}, RAMP = {};
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
   var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false };
 
@@ -17,7 +17,7 @@
   P.ready = function (cfg) {
     var a = ["fx", "floor", "land", "sword", "parade", "storm", "evo", "dragon", "ink", "palm", "idan", "idan_ki", "gate", sheetOf(cfg.foe)]; if (cfg.foe2) a.push(sheetOf(cfg.foe2));
     (cfg.team || []).forEach(function (t) { a.push("lw_" + t.id + "_mini"); }); cfg.party.forEach(function (p) { p.px = petOf(p); a.push(p.px); });
-    SIL = {}; BAG.clear(); P.on = false;
+    SIL = {}; BAG.clear(); held = 0; P.on = false;
     if (P.off || a.some(function (n) { return ["fx", "floor", "land", "sword", "parade", "storm", "evo", "dragon", "ink", "palm"].indexOf(n) < 0 && !D.chars[n]; })) return Promise.resolve();
     return Promise.all(a.concat(window.GangsiRoomData && GangsiRoomData[cfg.foe.id] ? ["room_" + cfg.foe.id] : []).map(function (n) { var m = img(n); return m.complete ? 0 : new Promise(function (ok) { m.addEventListener("load", ok); m.addEventListener("error", ok); }); })).then(function () {
       return Promise.all(a.map(function (n) { return good(n) && IM[n].decode ? IM[n].decode().catch(function () {}) : 0; }));
@@ -30,9 +30,9 @@
   function cnv(w, h) { var k = document.createElement("canvas"); k.width = Math.max(1, w); k.height = Math.max(1, h); return k; }
   // 한 번 그려 두고 다시 쓰는 그림
   P.paint = function (key, w, h, fn) {
-    var k = BAG.get(key); if (k) { if (BAG.size > 300) { BAG.delete(key); BAG.set(key, k); } return k; }
-    if (BAG.size >= 520) BAG.delete(BAG.keys().next().value); // 오래 안 쓴 것 하나만 버림 (한꺼번에 비우면 다시 그리느라 멈칫함)
-    k = cnv(w, h); fn(k.getContext("2d"), k); BAG.set(key, k); return k;
+    var k = BAG.get(key), o; if (k) { if (BAG.size > 300) { BAG.delete(key); BAG.set(key, k); } return k; }
+    while (BAG.size > 300 && (BAG.size >= 1600 || held > ROOM)) { o = BAG.keys().next().value; held -= BAG.get(o).width * BAG.get(o).height; BAG.delete(o); } // 오래 안 쓴 것부터 조금씩만 버림. 작은 그림은 많이 가지고 있어도 됨
+    k = cnv(w, h); held += k.width * k.height; fn(k.getContext("2d"), k); BAG.set(key, k); return k;
   };
   function sil(n, c) { // 한 색으로 칠한 그림자 (번쩍임 · 얼음 · 불)
     var key = n + c; if (SIL[key]) return SIL[key];
@@ -88,8 +88,10 @@
   P.glow = function (c, r, sy) {
     r = Math.max(3, Math.round(r / 3) * 3); sy = sy || 1;
     return P.paint("glow" + c + "/" + r + "/" + sy, r * 2, Math.ceil(r * sy) * 2, function (g, k) {
-      var w = k.width, h = k.height, I = g.createImageData(w, h), d = I.data, v = c.split(","), x, y, i = 0;
-      for (y = 0; y < h; y++) for (x = 0; x < w; x++, i += 4) { var m = 1 - Math.hypot(x + 0.5 - r, (y + 0.5 - h / 2) / sy) / r; if (m <= 0) continue; d[i] = +v[0]; d[i + 1] = +v[1]; d[i + 2] = +v[2]; d[i + 3] = Math.min(4, Math.floor(m * 4.4 + B4[(y & 3) * 4 + (x & 3)])) * 63; }
+      var w = k.width, h = k.height, I = g.createImageData(w, h), d = new Uint32Array(I.data.buffer), v = new Uint8ClampedArray(c.split(",").map(Number)), rgb = v[0] | v[1] << 8 | v[2] << 16, T = [0, 1, 2, 3, 4].map(function (n) { return (rgb | n * 63 << 24) >>> 0; }), x, y, a, m, e, i, n, o;
+      for (y = 0; y < h; y++) { // 좌우가 같으므로 반만 셈
+        a = (y + 0.5 - h / 2) / sy; e = (y & 3) * 4; i = y * w; for (x = r - 1; x >= 0; x--) { n = r - x - 0.5; m = 1 - Math.sqrt(n * n + a * a) / r; if (m <= 0) break; m *= 4.4; o = m * 16; if (Math.abs(o - Math.round(o)) < 1e-7) m = (1 - Math.hypot(n, a) / r) * 4.4; n = Math.floor(m + B4[e + (x & 3)]); d[i + x] = T[n > 4 ? 4 : n]; n = w - 1 - x; d[i + n] = T[Math.min(4, Math.floor(m + B4[e + (n & 3)]))]; }
+      }
       g.putImageData(I, 0, 0);
     });
   };

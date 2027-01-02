@@ -9,7 +9,7 @@
  */
 (function () {
   var H = window.GangsiHunt, X = H.rules, P = H.px, K = H.kit, TAU = Math.PI * 2, W = null, M = null, RING = [], MARK = [], SHOT = [], C = X.ARTS.bell.c;
-  var PW = 176, PH = 268, CX = 88, CY = 176, SW = 104, SH = 148, SX = 52, SY = 97, PAD = 46, AW = SW + PAD * 2, AH = SH + PAD * 2, TAIL = 50, FULL = 4, END = 1.55, MAP = null, NZ = null, BIG = null, SMALL = [], WIND = {}, turn = 0;
+  var PW = 176, PH = 268, CX = 88, CY = 176, SW = 104, SH = 148, SX = 52, SY = 97, PAD = 46, AW = SW + PAD * 2, AH = SH + PAD * 2, TAIL = 50, FULL = 4, END = 1.55, MAP = null, NZ = null, BIG = null, SMALL = [], WIND = {}, turn = 0, LINE = null;
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   // 금빛 여덟 단계 [빨강, 초록, 파랑, 비치는 정도]
   var GOLD = [[140, 82, 8, 118], [184, 116, 14, 138], [220, 154, 26, 158], [244, 188, 48, 180], [255, 212, 84, 204], [255, 232, 138, 226], [255, 244, 190, 242], [255, 255, 246, 255]].map(rgba);
@@ -23,12 +23,12 @@
     if (best) return Math.atan2(best.y - W.y, best.x - W.x); a = { left: Math.PI, right: 0, up: -Math.PI / 2 }[W.face]; return a === undefined ? Math.PI / 2 : a;
   }
   function push(perfect) {
-    var a = aim(), S = H.cards.stat("bell"); if (SHOT.length > 5) SHOT.shift(); SHOT.push({ x: W.x + Math.cos(a) * 26, y: W.y + Math.sin(a) * 20, a: a, c: Math.cos(a), s: Math.sin(a), d: K.dmg("bell", X.PALM.push, perfect), w: X.PALM.wide * S.size, v: X.PALM.speed * Math.min(1.5, S.spd), t: 0, go: 0, hit: [], e: 0, k: turn++ % 3, n: Math.round(a / TAU * 16 + 16) % 16 }); H.sfx.palm("push"); H.fx.kick(-Math.cos(a), -Math.sin(a), 5); H.fx.shake(3);
+    var a = aim(), S = H.cards.stat("bell"); if (SHOT.length > 5) SHOT.shift(); SHOT.push({ x: W.x + Math.cos(a) * 26, y: W.y + Math.sin(a) * 20, a: a, c: Math.cos(a), s: Math.sin(a), d: K.dmg("bell", X.PALM.push, perfect), w: X.PALM.wide * S.size, v: X.PALM.speed * Math.min(1.5, S.spd), t: 0, go: 0, hit: [], e: 0, k: turn++ % 3, n: Math.round(a / TAU * 16 + 16) % 16 }); H.palmfx.launch(SHOT[SHOT.length - 1]); H.sfx.palm("push"); H.fx.kick(-Math.cos(a), -Math.sin(a), 5); H.fx.shake(3);
   }
   function fly(dt) {
     SHOT = SHOT.filter(function (p) {
-      var v = p.v * (1.25 - 0.5 * p.go / X.PALM.far) * dt, i; p.t += dt; p.x += p.c * v; p.y += p.s * v; p.go += v; K.lift(p, dt); p.e -= dt; if (p.e <= 0) { p.e = 0.03; i = Math.random() - 0.5; K.chip({ k: "ember", x: p.x - p.s * i * 80 - p.c * 20, y: p.y + p.c * i * 50 - p.s * 10, z: 10 + Math.random() * 70, vx: -p.c * 60, vy: -p.s * 40, vz: 20, max: 0.5, hz: p.hz, c: "255,205,100" }); }
-      W.foes.slice().forEach(function (f) { if (f.dead || W.over || f.born < 0.1 || p.hit.indexOf(f) >= 0 || Math.hypot(f.x - p.x, (f.y - p.y) * 1.15) > p.w + f.r) return; p.hit.push(f); H.world.hurt(f, p.d, C, p.c, p.s, true); if (!f.dead && !f.boss) { f.vx *= 2; f.vy *= 2; f.stun = Math.max(f.stun || 0, 0.22); } });
+      var v = p.v * (1.25 - 0.5 * p.go / X.PALM.far) * dt, i; p.t += dt; p.x += p.c * v; p.y += p.s * v; p.go += v; K.lift(p, dt); H.palmfx.trail(p, dt); p.e -= dt; if (p.e <= 0) { p.e = 0.03; i = Math.random() - 0.5; K.chip({ k: "ember", x: p.x - p.s * i * 80 - p.c * 20, y: p.y + p.c * i * 50 - p.s * 10, z: 10 + Math.random() * 70, vx: -p.c * 60, vy: -p.s * 40, vz: 20, max: 0.5, hz: p.hz, c: "255,205,100" }); }
+      W.foes.slice().forEach(function (f) { if (f.dead || W.over || f.born < 0.1 || p.hit.indexOf(f) >= 0 || Math.hypot(f.x - p.x, (f.y - p.y) * 1.15) > p.w + f.r) return; p.hit.push(f); H.palmfx.pierce(f, p); H.world.hurt(f, p.d, C, p.c, p.s, true); if (!f.dead && !f.boss) { f.vx *= 2; f.vy *= 2; f.stun = Math.max(f.stun || 0, 0.22); } });
       if (p.go < X.PALM.far && !W.over) return true; for (i = 0; i < 9; i++) K.chip({ k: "ember", x: p.x + (Math.random() - 0.5) * 70, y: p.y, z: 10 + Math.random() * 90, vx: p.c * 90 + (Math.random() - 0.5) * 80, vy: p.s * 60, vz: 40, max: 0.6, hz: p.hz, c: "255,215,120" }); return false;
     });
   }
@@ -44,7 +44,7 @@
   }
   function drop(at) { M.land = at; M.f0 = K.b; H.sfx.palm("fall"); }
   function slam() {
-    var r = X.PALM.r, d = K.dmg("bell", X.PALM.drop * (1 + X.PALM.charge * Math.min(FULL, M.n))), i, a, n = 0, R = reach(); M.m = "on"; M.lit = 1; M.sq = 1;
+    var r = X.PALM.r, d = K.dmg("bell", X.PALM.drop * (1 + X.PALM.charge * Math.min(FULL, M.n))), i, a, n = 0, R = reach(); M.m = "on"; M.lit = 1; M.sq = 1; H.palmfx.slam(M);
     MARK.push({ x: M.x, y: M.y, hz: M.hz, t: 0, c: [] }); if (MARK.length > 3) MARK.shift(); for (i = 0; i < 13; i++) { a = (i + Math.random() * 0.7) / 13 * TAU; MARK[MARK.length - 1].c.push([a, 1.25 + Math.random() * 0.75, (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.7]); }
     for (i = 0; i < 26; i++) { a = i / 26 * TAU; K.chip({ k: "dust", x: M.x + Math.cos(a) * 92, y: M.y + Math.sin(a) * 74, vx: Math.cos(a) * (90 + i * 31 % 70), vy: Math.sin(a) * 66, vz: 14, max: 0.6, hz: M.hz, c: i % 3 ? "#8a7468" : "#d8a850" }); }
     for (i = 0; i < 16; i++) { a = Math.random() * TAU; K.chip({ k: "ember", x: M.x + Math.cos(a) * 80, y: M.y + Math.sin(a) * 60, z: 10, vx: Math.cos(a) * 150, vy: Math.sin(a) * 90, vz: 90 + Math.random() * 130, max: 0.8, hz: M.hz, c: "255,200,90" }); }
@@ -57,14 +57,14 @@
     if (n > 5) K.say(M.x, M.y - 150, "쾅!", C);
   }
   function press() { // 한 박 뒤 한 번 더 꾹
-    var d = K.dmg("bell", X.PALM.k); M.again = true; M.lit = 0.7; M.sq = 0.8; H.fx.shake(9); H.fx.punch(0.03); H.sfx.palm("press"); K.near(M.x, M.y, X.PALM.r, function (f) { H.world.hurt(f, d, C, f.x - M.x, f.y - M.y || 1, true); });
+    var d = K.dmg("bell", X.PALM.k); M.again = true; M.lit = 0.7; M.sq = 0.8; H.palmfx.slam(M, true); H.fx.shake(9); H.fx.punch(0.03); H.sfx.palm("press"); K.near(M.x, M.y, X.PALM.r, function (f) { H.world.hurt(f, d, C, f.x - M.x, f.y - M.y || 1, true); });
   }
   function strike(perfect) {
     if (W.over) return; if (!W.chain) return push(perfect); if (!M || M.m !== "sky" || M.land) return; // 누르는 동안은 기운이 하늘의 손바닥으로 빨려 올라감
     M.n++; M.lit = Math.max(M.lit, 0.6); for (var i = 0; i < 6; i++) { var a = Math.random() * TAU; K.chip({ k: "ember", x: M.x + Math.cos(a) * 90, y: M.y + Math.sin(a) * 60, z: 4, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 40, vz: 260, max: 0.6, hz: M.hz, c: "255,210,110" }); }
   }
   function step(dt) {
-    RING = RING.filter(function (r) { return (r.t += dt) < 0.5; }); MARK = MARK.filter(function (r) { return (r.t += dt) < 2.6; }); fly(dt); if (W.over) { if (M && M.m === "sky") M = null; return; }
+    H.palmfx.step(dt); RING = RING.filter(function (r) { return (r.t += dt) < 0.5; }); MARK = MARK.filter(function (r) { return (r.t += dt) < 2.6; }); fly(dt); if (W.over) { if (M && M.m === "sky") M = null; return; }
     if (M && M.room !== W.room) { M = null; MARK = []; RING = []; SHOT = []; } var c = W.chain, left;
     if (c && (!M || M.m === "rest") && (!c.palm || c.end - H.music.beat() > 1.6)) { c.palm = true; gather(); } // 얼마 안 남았으면 다시 모으지 않음
     if (!M) return; M.lit *= Math.exp(-dt * 5); M.sq *= Math.exp(-dt * 10); K.lift(M, dt);
@@ -111,17 +111,14 @@
     var x = K.ax(M.x), y = K.ay(M.y), z0 = Math.max(74, Math.min(236, y - 124)), on = Math.max(0, Math.min(1, (K.b - M.b0 + 0.1) / 0.75)), u, k, up; if (!M.land) return [x + 46 * M.from, y - z0 + Math.round(Math.sin(W.t * 2.6) * 3), 0, on];
     u = Math.min(1, (K.b - M.f0) / Math.max(0.1, M.land - M.f0)); up = u < 0.35 ? Math.sin(u / 0.35 * Math.PI / 2) : 1; k = Math.pow(Math.max(0, (u - 0.3) / 0.7), 2.3); return [x + Math.round((46 + 7 * up) * M.from * (1 - k)), y - Math.round((z0 + 15 * up) * (1 - k)), k < 0.4 ? 0 : k < 0.84 ? 1 : 2, Math.max(on, u)]; // 떨어지기 직전 살짝 물러남
   }
-  function rays(a) { // 하늘에서 비스듬히 내려오는 금빛: 위는 밝고 바닥으로 갈수록 옅음
-    var g = P.q, x = K.ax(M.x), y = K.ay(M.y) + 24, i, n, w, d, u, v, N = 7; g.globalCompositeOperation = "lighter"; g.fillStyle = "#c98a2c"; for (i = 0; i < 7; i++) { w = 4 + (i * 5 + M.sd) % 8; d = -50 + i * 16 + Math.sin(W.t * 1.2 + i * 2) * 4; for (n = 0; n < N; n++) { u = n / N; v = (n + 1) / N; g.globalAlpha = a * (1 - u) * (0.17 + 0.07 * Math.sin(W.t * 4 + i * 1.7)); function q(t) { return x + 84 * M.from * (1 - t) + d * (0.72 + 0.28 * t); } K.poly(g, [[q(u), y * u], [q(u) + w * (0.7 + 0.3 * u), y * u], [q(v) + w * (0.7 + 0.3 * v), y * v], [q(v), y * v]]); } } g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
-  }
   function air() {
-    var s = sky(), g = P.q, a = Math.max(0, Math.min(1, (K.b - M.b0 + 0.1) / 0.5)) * (M.land ? Math.max(0, Math.min(1, (M.land - K.b) / 0.3)) : 1), i, k, t, n = Math.min(FULL, M.n); rays(a); if (s[3] <= 0) return; t = paint(s[2], Math.min(1, M.lit * 0.7 + n * 0.05), s[3], !!M.land || n > 2);
+    var s = sky(), g = P.q, a = Math.max(0, Math.min(1, (K.b - M.b0 + 0.1) / 0.5)) * (M.land ? Math.max(0, Math.min(1, (M.land - K.b) / 0.3)) : 1), i, k, t, n = Math.min(FULL, M.n); k = K.ay(M.y); H.palmfx.sky(M, K.ax(M.x) + 46 * M.from, Math.max(38, k - Math.max(74, Math.min(236, k - 124)) - 96), M.land ? K.b - M.f0 : 0, M.land ? Math.min(1, 0.3 + (M.land - K.b) / 0.4) : a, W.t); if (s[3] <= 0) return; t = paint(s[2], Math.min(1, M.lit * 0.7 + n * 0.05), s[3], !!M.land || n > 2);
     k = Math.abs(s[0] - K.ax(W.x)) < 76 && s[1] + 70 > K.ay(W.y) - 58 && s[1] - 120 < K.ay(W.y) ? 0.6 : 1; if (M.land) for (i = 2; i > 0; i--) { g.globalAlpha = k * 0.22 * (3 - i); g.drawImage(t, s[0] - CX + i * 7 * M.from, s[1] - CY - i * 20); } // 떨어지는 잔상. 이단을 가리면 비침
     g.globalAlpha = k; g.drawImage(t, s[0] - CX, s[1] - CY); g.globalAlpha = 1; P.light("255,200,90", s[0], s[1] - 20, 96, (0.16 + n * 0.05) * s[3] + M.lit * 0.25);
   }
   function hand(p) { // 내지른 손바닥: 불기운과 금빛 실이 온 길로 흘러감
     var g = P.q, x = K.ax(p.x), y = K.ay(p.y) - 14, t = paint(view(p.n), 0.12, 1, true, p), a = Math.min(1, (X.PALM.far - p.go) / 60, 0.4 + p.go / 190), z = Math.min(1, 0.4 + p.go / 170), i, m = P.ramp("255,205,100"), q, u, l, x0, y0, w = Math.round(AW * z), h = Math.round(AH * z);
-    for (i = 0; i < 10; i++) { u = (p.t * 3.4 + i * 0.37) % 1; q = (i * 7 % 10 - 4.5) * 8; l = 10 + i * 5 % 14; u = 14 + u * 74; if (u > p.go / P.U + 10) continue; x0 = x - p.s * q - p.c * u; y0 = y - 22 + p.c * q - p.s * u; g.globalAlpha = a * (1 - u / 96); g.fillStyle = m[3 + i % 3]; P.line(g, x0, y0, x0 - p.c * l, y0 - p.s * l, i % 3 ? 1 : 2); }
+    H.palmfx.front(p, x, y, a * 0.9); for (i = 0; i < 10; i++) { u = (p.t * 3.4 + i * 0.37) % 1; q = (i * 7 % 10 - 4.5) * 8; l = 10 + i * 5 % 14; u = 14 + u * 74; if (u > p.go / P.U + 10) continue; x0 = x - p.s * q - p.c * u; y0 = y - 22 + p.c * q - p.s * u; g.globalAlpha = a * (1 - u / 96); g.fillStyle = m[3 + i % 3]; P.line(g, x0, y0, x0 - p.c * l, y0 - p.s * l, i % 3 ? 1 : 2); }
     for (i = 2; i >= 0; i--) { g.globalAlpha = a * (i ? 0.13 * (3 - i) : 1); g.drawImage(t, 0, 0, AW, AH, x - Math.round((SX + PAD) * z + p.c * i * 12), y - Math.round((SY + PAD) * z + p.s * i * 12), w, h); } g.globalAlpha = 1; P.light("255,200,90", x, y - 20, 46, 0.3 * a);
   }
   function floor() { // 바닥에 눌린 손바닥
@@ -135,13 +132,15 @@
     }));
   }
   H.palm = K.add("bell", {
-    reset: function (w) { W = w; M = null; RING = []; MARK = []; SHOT = []; }, strike: strike, step: step, state: function () { return { m: M && M.m !== "rest" ? M.m : SHOT.length ? "push" : "rest", x: M ? M.x : 0, y: M ? M.y : 0, M: M, S: SHOT }; }, holds: function (f) { return !!M && M.m === "on" && M.all.indexOf(f) >= 0; },
+    lines: function () { if (!LINE) { LINE = { w: PW, h: PH, cx: CX, cy: CY, L: [] }; var I = map()[3].I, i; for (i = 0; i < I.length; i += 5) if (I[i + 4] > 150 && I[i + 1] > 172) LINE.L.push(I[i] % PW, (I[i] / PW) | 0); } return LINE; }, reset: function (w) { H.palmfx.reset(); W = w; M = null; RING = []; MARK = []; SHOT = []; }, strike: strike, step: step, state: function () { return { m: M && M.m !== "rest" ? M.m : SHOT.length ? "push" : "rest", x: M ? M.x : 0, y: M ? M.y : 0, M: M, S: SHOT }; }, holds: function (f) { return !!M && M.m === "on" && M.all.indexOf(f) >= 0; },
     under: function () {
-      marks(); if (M && M.m === "sky") H.hill.up(M.hz || 0, function () { var u = M.land ? 1 : Math.min(0.75, (K.b - M.b0 + 0.1) / 3), x = K.ax(M.x), y = K.ay(M.y), g = P.q; g.globalAlpha = 0.14 + 0.4 * u; g.drawImage(shape(0), x - CX, y - CY); if (Math.floor(W.t * 12) & 1) { g.globalAlpha = 0.25 + 0.45 * u; g.drawImage(shape(2), x - CX, y - CY); } g.globalAlpha = 1; }); // 떨어질 자리: 손 그늘
+      marks(); H.palmfx.under(); if (M && M.m === "sky") H.hill.up(M.hz || 0, function () { var u = M.land ? 1 : Math.min(0.75, (K.b - M.b0 + 0.1) / 3), x = K.ax(M.x), y = K.ay(M.y), g = P.q; g.globalAlpha = 0.14 + 0.4 * u; g.drawImage(shape(0), x - CX, y - CY); if (Math.floor(W.t * 12) & 1) { g.globalAlpha = 0.25 + 0.45 * u; g.drawImage(shape(2), x - CX, y - CY); } g.globalAlpha = 1; }); // 떨어질 자리: 손 그늘
       RING.forEach(H.hill.lifted(function (r) { var x = K.ax(r.x), y = K.ay(r.y), i, u; for (i = 0; i < 2; i++) { u = (r.t - i * 0.07) / 0.36; if (u > 0 && u < 1) P.art.wave(x, y, r.r / P.U * (1 - i * 0.16), u, i ? "255,170,70" : C, 0.83, !i); } }));
     },
     stand: function (L) { SHOT.forEach(function (p) { L.push([p.y + 12, function () { H.hill.up(p.hz || 0, function () { hand(p); }); }]); }); if (M && M.m === "on") L.push([M.y + 62, function () { H.hill.up(M.hz || 0, floor); }]); },
-    over: function () { if (M && M.m === "sky") H.hill.up(M.hz || 0, air); },
+    over: function () {
+      if (M && M.m === "sky") H.hill.up(M.hz || 0, air); MARK.forEach(H.hill.lifted(function (r) { if (r.t > 0.45 && r.t < 2.1) H.palmfx.rise(K.ax(r.x), K.ay(r.y), W.t, Math.min(1, (r.t - 0.45) * 2.2, (2.1 - r.t) * 1.4) * 0.9); })); H.palmfx.over();
+    },
     plain: function (g) { // 도트 그림이 없는 기기: 간단한 손바닥
       function draw(x, y, k, hot) { g.fillStyle = "rgba(255,214,110," + (hot ? 0.8 : 0.5) + ")"; g.strokeStyle = "#fff0b8"; g.lineWidth = 3; g.lineJoin = "round"; g.beginPath(); [[-70, 30], [-78, -40], [-58, -62], [-52, -150], [-26, -152], [-22, -74], [-16, -172], [12, -172], [14, -74], [24, -154], [48, -150], [44, -66], [54, -116], [74, -110], [72, 10], [48, 62], [-36, 62]].forEach(function (p, i) { g[i ? "lineTo" : "moveTo"](x + p[0] * k, y + p[1] * k); }); g.closePath(); g.fill(); g.stroke(); }
       SHOT.forEach(function (p) { draw(p.x, p.y, 0.5, false); }); if (!M || M.m === "rest") return; var u = M.land ? Math.min(1, (K.b - M.f0) / Math.max(0.1, M.land - M.f0)) : 0; draw(M.x, M.y - (M.m === "sky" ? 320 * (1 - u * u * u) : 0), 1, M.lit > 0.3);

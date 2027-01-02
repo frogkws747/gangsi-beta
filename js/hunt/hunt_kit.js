@@ -66,6 +66,7 @@
   // 종류마다 [그림 몇 가지, 폭, 그리는 법(g, 몇째, 반 바퀴 가운데 어디)] : 얼음 조각 · 종잇조각 · 쇳조각 · 불티
   var KIND = {
     ice: [10, function (g, i, a) { var L = [[-7, -2, 6, -5, 3, 4], [-6, 3, 1, -7, 6, 2], [-4, -5, 7, 0, -3, 5], [-8, 1, 0, -3, 8, 0, 0, 3], [-3, -4, 4, -2, 2, 5, -4, 3]][i % 5], p = [], q, c = Math.cos(a), s = Math.sin(a), T = ["#173a6c", "#9fe0ff", "#ffffff"]; for (q = 0; q < L.length; q += 2) p.push([10 + L[q] * c - L[q + 1] * s, 10 + L[q] * s + L[q + 1] * c]); g.fillStyle = T[0]; K.poly(g, p.map(function (v) { return [10 + (v[0] - 10) * 1.3, 10 + (v[1] - 10) * 1.3]; })); g.fillStyle = T[1]; K.poly(g, p); g.fillStyle = T[2]; P.line(g, p[0][0], p[0][1], p[1][0], p[1][1]); }],
+    rock: [9, function (g, i, a) { var c = Math.cos(a), s = Math.sin(a), z = 0.75 + i % 5 * 0.12, p = [[-6, -2], [-1, -5], [5, -3], [6, 2], [0, 5], [-5, 3]].map(function (v, k) { var q = z * (1 - (i * 7 + k * 5) % 4 * 0.1); return [9 + (v[0] * c - v[1] * s) * q, 9 + (v[0] * s + v[1] * c) * q]; }); g.fillStyle = "#17101c"; K.poly(g, p); g.fillStyle = "#6b5560"; K.poly(g, p.map(function (v) { return [9 + (v[0] - 9) * 0.74, 8.4 + (v[1] - 9) * 0.66]; })); g.fillStyle = "#ffc45a"; P.line(g, p[4][0], p[4][1], p[5][0], p[5][1]); }], // 땅이 깨져 튀는 돌. 아래쪽이 금빛으로 달아오름
     ash: [7, function (g, i, a) { var c = Math.cos(a), s = Math.sin(a), h = 3 * Math.abs(s) + 0.6, p = [[-4, -h], [4, -h * 0.6], [3, h], [-3, h * 0.8]].map(function (v) { return [7 + v[0] * c - v[1] * 0.3, 7 + v[0] * s * 0.5 + v[1]]; }); g.fillStyle = "#0c1030"; K.poly(g, p); g.fillStyle = i % 2 ? "#3a4a9c" : "#e8b84a"; P.line(g, p[0][0], p[0][1], p[1][0], p[1][1]); }]
   };
   // 그림 한 칸을 유리처럼 쪼갠 조각들: n = 가로로 몇 칸. 조각마다 [x, y, 그림] (칸의 가운데 자리에서 잰 자리)
@@ -88,7 +89,7 @@
       else if (p.k === "dust") { g.globalAlpha = 0.7 * (1 - u); g.fillStyle = p.c || "#8a7468"; n = 2 + Math.floor(u * 4); P.dot(g, x - n, y, n); P.dot(g, x, y - 1, n); }
       else if (p.k === "bead") { m = K.beadArt(1); g.drawImage(m, x - 3, y - 3); }
       else if (p.im) { m = Math.cos(p.a); n = Math.max(1, Math.round(p.im.width * Math.abs(m))); d = p.im.height; g.drawImage(p.im, x - (n >> 1), y - (d >> 1), n, d); if (Math.abs(m) > 0.93) { g.globalCompositeOperation = "lighter"; g.drawImage(p.im, x - (n >> 1), y - (d >> 1), n, d); g.globalCompositeOperation = "source-over"; } } // 뒤집히며 날아가는 조각. 정면일 때 번쩍
-      else { d = KIND[p.k]; n = ((Math.round(p.a / TAU * 12) % 12) + 12) % 12; m = P.paint("bit" + p.k + p.i % 5 + "/" + n, d[0] * 2, d[0] * 2, function (q) { d[1](q, p.i, n / 12 * TAU); }); g.drawImage(m, x - d[0], y - d[0]); }
+      else { d = KIND[p.k]; n = ((Math.round(p.a / TAU * 12) % 12) + 12) % 12; m = P.paint("bit" + p.k + (p.k === "ash" ? p.i : p.i % 5) + "/" + n, d[0] * 2, d[0] * 2, function (q) { d[1](q, p.i, n / 12 * TAU); }); g.drawImage(m, x - d[0], y - d[0]); }
       g.globalAlpha = 1;
     });
   }
@@ -97,7 +98,12 @@
   K.add = function (id, m) { ALL.push(m); m.id = id; BY[id] = m; return m; };
   K.of = function (id) { return BY[id]; };
   K.reset = function (w) { W = w; BIT = []; K.b = 0; pb = H.music.beat(); ALL.forEach(function (m) { m.reset(w); }); };
-  K.strike = function (perfect) { ALL.forEach(function (m) { if (W.evo[m.id]) m.strike(perfect); }); };
+  function sweep() { // 진화한 술법이 하나라도 있으면 박자마다 몸 가까이 온 대장의 탄이 부적 재가 되어 흩어짐 (본체의 탄은 그대로)
+    var R = X.SWEEP, c = null, id; for (id in W.evo) if (W.evo[id]) c = X.ARTS[id].c || X.ORBS[id].c; if (!c || !R) return;
+    W.bad = W.bad.filter(function (s) { if (!s.d || Math.hypot(s.x - W.x, s.y - W.y + 22) > R) return true; for (var i = 0; i < 4; i++) K.chip({ k: "ember", x: s.x, y: s.y + 20, z: 14, vx: (s.x - W.x) * 1.6 + (Math.random() - 0.5) * 90, vy: (s.y - W.y) * 1.2 + (Math.random() - 0.5) * 70, vz: 40 + Math.random() * 60, c: c, max: 0.34 }); return false; });
+    W.foes.forEach(function (f) { var x = f.x - W.x, y = f.y - W.y, m = Math.hypot(x, y) || 1; if (f.boss || m > R + f.r || !(f.mini || f.kind === "big")) return; if (f.act) { f.act = ""; f.wait = 1.6; } f.vx += x / m * 190; f.vy += y / m * 190; }); // 대장 · 큰 사념체는 밀려나고 돌진이 끊김
+  }
+  K.strike = function (perfect) { sweep(); ALL.forEach(function (m) { if (W.evo[m.id]) m.strike(perfect); }); };
   K.step = function (dt) {
     var b = H.music.beat(), d = b - pb; if (d > -0.01 && d < 2) K.b += Math.max(0, d); else { d = ((b % 1) + 1) % 1; K.b = Math.floor(K.b) + d + (d < K.b % 1 ? 1 : 0); } pb = b; // 노래가 바뀌면 박의 자리만 맞춤
     BIT = BIT.filter(function (p) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.w * dt; if (p.k === "ember") { p.vx *= 1 - 2 * dt; p.vx += Math.sin(p.t * 9 + p.i) * 60 * dt; } else if (p.k !== "dust") { p.vz -= p.g * dt; if (p.z < 0) { p.z = 0; p.vz = Math.abs(p.vz) * 0.3; p.vx *= 0.5; p.vy *= 0.5; p.w *= 0.5; } } return p.t < p.max; });

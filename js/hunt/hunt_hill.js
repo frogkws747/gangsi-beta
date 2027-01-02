@@ -33,7 +33,8 @@
       i = y * w + x; h[i] = Math.round(v); q[i] = Math.round(qv); k[i] = kv;
     }
     for (x = 0; x < w; x++) for (y = d - 1, i = 999; y >= 0; y--) { if (h[y * w + x]) i = Math.min(i, y - h[y * w + x]); m[y * w + x] = i; }
-    return (s.f = { x0: x0, y0: y0, w: w, d: d, h: h, q: q, k: k, m: m, top: top });
+    var bw = (w >> 4) + 1, lo = new Int16Array(bw * d).fill(999); for (y = 0; y < d; y++) for (x = 0; x < w; x++) { i = y * bw + (x >> 4); if (m[y * w + x] < lo[i]) lo[i] = m[y * w + x]; } // 열여섯 칸씩 묶은 가장 작은 값 (mask 가 먼저 훑어봄)
+    return (s.f = { x0: x0, y0: y0, w: w, d: d, h: h, q: q, k: k, m: m, lo: lo, bw: bw, top: top });
   }
 
   // ---------- 돌 언덕 그리기: 세로 한 줄씩 뒤에서 앞으로 쌓아 올림 ----------
@@ -150,10 +151,14 @@
   function lifted(fn) { return function (o) { up(of(o), function () { fn(o); }); }; }
   // 앞에 선 언덕에 가리는 줄 찾기: x, y = 발 자리(세상) · hw = 그림 반 폭(도트)
   function mask(X, Y, h, hw) {
-    var x = Math.round(X / P.U) - hw, y = Math.round(Y / P.U), n = hw * 2, i, j, any = false, r = y - Math.max(h, tall(x + hw, y)), k, f, a, b, v;
+    var x = Math.round(X / P.U) - hw, y = Math.round(Y / P.U), n = hw * 2, i, j, any = false, r = y - Math.max(h, tall(x + hw, y)), k, f, a, b, v, u, e, z, M, c;
     for (i = 0; i < near.length; i++) {
       k = near[i]; f = k.f; a = x - k.x - f.x0; b = Math.max(0, y + 1 - k.y - f.y0); if (a >= f.w || a + n <= 0 || b >= f.d) continue;
-      for (j = Math.max(0, -a); j < n && a + j < f.w; j++) { v = f.m[b * f.w + a + j]; if (v > 900) continue; v += k.y + f.y0; if (v < r - 8) { if (!any) { any = true; COL.fill(9999, 0, n); } if (v < COL[j]) COL[j] = v; } }
+      z = k.y + f.y0; u = Math.min(901, r - 8 - z); M = f.m; e = Math.min(f.w, a + n); c = b * f.w;
+      for (j = Math.max(0, a); j < e; j = (j | 15) + 1) { // j = 언덕 안의 세로줄. 묶음에 가릴 것이 없으면 통째로 건너뜀
+        if (f.lo[b * f.bw + (j >> 4)] >= u) continue;
+        for (var q = j, q1 = Math.min(e, (j | 15) + 1); q < q1; q++) { v = M[c + q]; if (v >= u) continue; if (!any) { any = true; COL.fill(9999, 0, n); } v += z; if (v < COL[q - a]) COL[q - a] = v; }
+      }
     }
     return any;
   }

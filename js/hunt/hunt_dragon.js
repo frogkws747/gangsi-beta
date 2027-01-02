@@ -10,8 +10,8 @@
   var H = window.GangsiHunt, X = H.rules, P = H.px, K = H.kit, TAU = Math.PI * 2, W = null, D = null, C = X.ARTS.bolt.c, BLUE = "90,170,255", SY = 0.66, KEEP = 300;
   function ring() { return { a: Math.min(H.view.w * 0.38, 205), b: Math.min(H.view.h * 0.3, 190) * 0.8 }; }
   function orbit(q) { var r = ring(); return { x: W.x + Math.cos(q) * r.a, y: W.y + 10 + Math.sin(q) * r.b }; }
-  function bolt(f, d, r) {
-    H.arts.state().A.push({ k: "bolt", a: [f.x + (Math.random() - 0.5) * 60, f.y - 280], b: [f.x, f.y - f.h * 0.4], c: C, t: 0, max: 0.4, wide: true, gy: f.y }); H.world.hurt(f, d, C, 0, 1, true); H.arts.mark(f, "bolt", d);
+  function bolt(f, d, r, small) { // 그림은 hunt_thunder.js
+    if (P.on) H.thunder.hit(f.x, f.y, !small); else H.arts.state().A.push({ k: "bolt", a: [f.x + (Math.random() - 0.5) * 60, f.y - 280], b: [f.x, f.y - f.h * 0.4], c: C, t: 0, max: 0.4, wide: true, gy: f.y }); H.world.hurt(f, d, C, 0, 1, true); H.arts.mark(f, "bolt", d);
     K.near(f.x, f.y, r, function (o) { if (o !== f) H.world.hurt(o, d * 0.5, C, o.x - f.x, o.y - f.y || 1, true); });
   }
   // 길: 머리 → 적 떼를 한 번에 길게 훑음 → 건너편 둘레 길로 빠져나감 (지나는 점을 모두 통과하는 부드러운 선). 가까이 모인 적은 한 점으로 쳐서 좁은 데서 맴돌지 않음
@@ -36,7 +36,7 @@
     if (W.over || !D) return; if (D.G) { if (D.G.T < 0 || D.G.T > 8) return; rain(perfect); return; } var S = H.cards.stat("bolt"), m = Math.min(X.DRAGON.aim + S.num + (perfect ? 1 : 0), 8), F = W.foes.filter(K.seen), L = [], c = { x: D.x, y: D.y }, i, b, big = ++D.n >= Math.max(2, Math.round(X.DRAGON.every / S.spd)); rest(); D.p = perfect; D.zap = 1;
     for (i = 0; i < m && F.length; i++) { b = F.reduce(function (a, f) { return !a || Math.hypot(f.x - c.x, f.y - c.y) < Math.hypot(a.x - c.x, a.y - c.y) ? f : a; }, null); F.splice(F.indexOf(b), 1); L.push(b); c = b; } // 가까운 적부터 차례로
     if (L.length) path(L); H.sfx.dragon("go", big); H.fx.shake(big ? 9 : 3);
-    if (big) { D.n = 0; D.roar = 1; H.fx.punch(0.05); H.fx.frame("line", C); H.buzz(30); var d = K.dmg("bolt", X.DRAGON.roar, perfect); W.foes.filter(K.seen).sort(function () { return Math.random() - 0.5; }).slice(0, X.DRAGON.many).forEach(function (f) { bolt(f, d, X.DRAGON.r * S.size); }); }
+    if (big) { D.n = 0; D.roar = 1; H.fx.punch(0.05); H.fx.frame("line", C); H.buzz(30); var d = K.dmg("bolt", X.DRAGON.roar, perfect); W.foes.filter(K.seen).sort(function () { return Math.random() - 0.5; }).slice(0, X.DRAGON.many).forEach(function (f) { bolt(f, d, X.DRAGON.r * S.size, true); }); }
   }
   function born() {
     D = { x: W.x, y: W.y, h: Math.PI / 2, z: 0, q: 0, turn: 1, n: 0, t: 0, zap: 0, roar: 0, T: [], P: null, room: W.room, d: 0, side: 1, F: [], view: "D", k: H.drake.K, G: null, last: -1, wx: W.x, wy: W.y };
@@ -61,11 +61,11 @@
   }
   function roar() { D.roar = 1.6; D.zap = 1; H.sfx.dragon("born"); H.fx.stop(0.14); H.fx.slow(0.55, 0.4); H.fx.frame("heavy", C); H.fx.punch(0.12); H.fx.shake(18); H.buzz([40, 20, 70]); H.inkgate.flash(1); }
   function land() { // 휘감기가 끝나는 박: 둘레로 벼락이 쏟아짐
-    var S = H.cards.stat("bolt"), i, a, x, y, R = H.arts.state().A; D.roar = 1; D.zap = 1; for (i = 0; i < 9; i++) { a = i / 9 * TAU + 0.2; x = W.x + Math.cos(a) * 150; y = W.y + Math.sin(a) * 104; R.push({ k: "bolt", a: [x + (Math.random() - 0.5) * 70, y - 300], b: [x, y], c: C, t: -i * 0.02, max: 0.42, wide: true, gy: y }); }
-    W.foes.filter(K.seen).slice(0, X.DRAGON.many).forEach(function (f) { bolt(f, K.dmg("bolt", X.DRAGON.roar * 1.6, true), X.DRAGON.r * S.size); }); H.sfx.dragon("go", true); H.fx.stop(0.09); H.fx.frame("line", C); H.fx.punch(0.09); H.fx.shake(14); H.buzz(50);
+    var S = H.cards.stat("bolt"), i, a, x, y, R = H.arts.state().A; D.roar = 1; D.zap = 1; for (i = 0; i < 9; i++) { if (P.on && i % 2) continue; a = i / 9 * TAU + 0.2; x = W.x + Math.cos(a) * 150; y = W.y + Math.sin(a) * 104; if (P.on) H.thunder.hit(x, y, true, i * 0.035); else R.push({ k: "bolt", a: [x + (Math.random() - 0.5) * 70, y - 300], b: [x, y], c: C, t: -i * 0.02, max: 0.42, wide: true, gy: y }); }
+    W.foes.filter(K.seen).slice(0, X.DRAGON.many).forEach(function (f) { bolt(f, K.dmg("bolt", X.DRAGON.roar * 1.6, true), X.DRAGON.r * S.size, true); }); H.sfx.dragon("go", true); H.fx.stop(0.09); H.fx.frame("line", C); H.fx.punch(0.09); H.fx.shake(14); H.buzz(50);
   }
   function step(dt) {
-    if (!D) { if (W.over) return; born(); } if (W.over) { D.G = null; return; } D.t += dt; D.zap *= Math.exp(-dt * 4); D.roar = Math.max(0, D.roar - dt * 2); var x, y, d, i, o2, S, k;
+    H.thunder.step(dt); if (!D) { if (W.over) return; born(); } if (W.over) { D.G = null; return; } D.t += dt; D.zap *= Math.exp(-dt * 4); D.roar = Math.max(0, D.roar - dt * 2); var x, y, d, i, o2, S, k;
     if (D.room !== W.room) { D.room = W.room; D.P = null; if (!D.G || D.G.T > 8) { o2 = orbit(D.q); D.x = o2.x; D.y = o2.y; fill(); D.wx = W.x; D.wy = W.y; } }
     if (D.G) { enter(dt); if (W.over || !D.G || D.G.T < 8) return; } x = D.x; y = D.y;
     if (D.P) {
@@ -94,10 +94,10 @@
     } if (D.G) H.inkgate.front();
   }
   H.dragon = K.add("bolt", {
-    reset: function (w) { W = w; D = null; }, strike: strike, step: step, state: function () { return D && D.T.length ? { D: D, T: D.G ? D.G.T : 99, x: D.x, y: D.y, c: { x: D.T.reduce(function (s, p) { return s + p.x; }, 0) / D.T.length, y: D.T.reduce(function (s, p) { return s + p.y; }, 0) / D.T.length } } : null; },
-    under: function () { if (!D || !P.on) return; ready(); if (!D.C) return; var g = P.q, i, tr = D.T, p; g.fillStyle = "#04030c"; g.globalAlpha = 0.32; for (i = 2; i < tr.length && i < 190; i += 7) { p = tr[i]; if (p.g) continue; P.ring(g, K.ax(p.x), K.ay(p.y) - Math.round(H.hill.z(p.x, p.y)), 0, Math.max(3, 12 - i * 0.045), 0.42); } g.globalAlpha = 1; },
+    reset: function (w) { W = w; D = null; H.thunder.reset(); }, strike: strike, step: step, state: function () { return D && D.T.length ? { D: D, T: D.G ? D.G.T : 99, x: D.x, y: D.y, c: { x: D.T.reduce(function (s, p) { return s + p.x; }, 0) / D.T.length, y: D.T.reduce(function (s, p) { return s + p.y; }, 0) / D.T.length } } : null; },
+    under: function () { if (!D || !P.on) return; H.thunder.under(); ready(); if (!D.C) return; var g = P.q, i, tr = D.T, p; g.fillStyle = "#04030c"; g.globalAlpha = 0.32; for (i = 2; i < tr.length && i < 190; i += 7) { p = tr[i]; if (p.g) continue; P.ring(g, K.ax(p.x), K.ay(p.y) - Math.round(H.hill.z(p.x, p.y)), 0, Math.max(3, 12 - i * 0.045), 0.42); } g.globalAlpha = 1; },
     stand: function (L) { if (D && P.on && D.G) L.push([W.y - 2, function () { if (D && D.G) H.inkgate.back(); }]); if (D && D.C && D.C.some(function (p) { return p.b; })) L.push([W.y - 1, function () { H.drake.show(0); }]); },
-    over: function () { if (D && P.on) draw(); },
+    over: function () { if (!D || !P.on) return; if (D.P) D.P.forEach(function (o) { o.f.forEach(function (f) { if (!f.dead) H.thunder.aim(f, D.t); }); }); draw(); H.thunder.over(); },
     plain: function (g) { if (!D || D.T.length < 2) return; [["#141a5c", 24], ["#3f6cff", 16], ["#e8fbff", 5]].forEach(function (c) { g.strokeStyle = c[0]; g.lineWidth = c[1]; g.lineCap = g.lineJoin = "round"; g.beginPath(); D.T.slice(0, 90).forEach(function (p, i) { if (i) g.lineTo(p.x, p.y - p.z); else g.moveTo(p.x, p.y - p.z); }); g.stroke(); }); g.fillStyle = "#3f6cff"; g.beginPath(); g.arc(D.x, D.y - D.z, 22, 0, TAU); g.fill(); g.fillStyle = "#ffe06a"; g.beginPath(); g.arc(D.x + Math.cos(D.h) * 10, D.y - D.z - 6, 5, 0, TAU); g.fill(); }
   });
 })();

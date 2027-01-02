@@ -23,8 +23,9 @@
     if (k === "go") { hiss(o, t, 0.05, 0.34, 0.14, "bandpass", 620, 2100, 1, true); tone(o, "sawtooth", 210 + n * 24, 96, t, 0.004, 0.1, 0.12, true); }
     else { H.music.duck(0.62, 0.16); [[0, 500, 2600], [0.07, 2600, 620], [0.13, 700, 3200]].forEach(function (v) { hiss(o, t + v[0], 0.03, 0.5, 0.04, "bandpass", v[1], v[2], 3.2, true); }); thump(o, t + 0.16, 1.1, 86, 0.24); hiss(o, t + 0.16, 0.02, 0.6, 0.45, "bandpass", 420, 1700, 0.8, true); }
   };
-  S.rosary = function (k, n) { // 던짐(좌르르) · 조임(드르륵, 한 음씩 위로) · 마지막 딱
-    var o = start("rosary" + k, 0.08, k === "snap"); if (!o) return; var t = o.c.currentTime, i;
+  S.rosary = function (k, n) { // 튕김(나무 구슬 톡, 정박만 묵직하게) · 던짐(좌르르) · 조임(드르륵, 한 음씩 위로) · 마지막 딱
+    var o = start("rosary" + k, k === "zip" ? 0.05 : 0.08, k === "snap"); if (!o) return; var t = o.c.currentTime, i;
+    if (k === "zip") { i = n % 4 === 0; tone(o, "triangle", [1500, 1180, 1320, 1180][n % 4], 760, t, 0.001, i ? 0.13 : 0.065, 0.035); tone(o, "sine", 420, 260, t, 0.001, i ? 0.12 : 0.05, 0.04); if (i) thump(o, t, 0.4, 130, 0.08); return; }
     if (k === "go") { for (i = 0; i < 9; i++) tone(o, "triangle", 1150 + i * 70, 760, t + i * 0.022, 0.001, 0.09, 0.03); hiss(o, t, 0.06, 0.24, 0.14, "bandpass", 900, 3200, 1.3); }
     else if (k === "tight") { for (i = 0; i < 5; i++) tone(o, "triangle", 900 + n * 190 + i * 40, 600 + n * 120, t + i * 0.018, 0.001, 0.13, 0.03); tone(o, "triangle", N[Math.min(9, n * 2)], 0, t, 0.003, 0.14, 0.26); thump(o, t, 0.5, 120, 0.1); }
     else { H.music.duck(0.5, 0.2); Q.boom(); hiss(o, t, 0.001, 0.7, 0.05, "highpass", 2600); for (i = 0; i < 12; i++) tone(o, "triangle", 1900 - i * 70, 900, t + 0.03 + i * 0.026, 0.001, 0.12, 0.035); gong(o, t, 0.3, 220); }
