@@ -21,11 +21,13 @@
     if (gua && r > 24 && u < 0.9) { g.fillStyle = m[4]; P.gua(g, x, y, r * 0.7, 3, 5, u * 0.5, sy); }
   }
   function wave(x, y, R, u, c, sy, gua) { // 작은 고리는 열 장면으로 그려 두고 돌려씀 (떼를 때리면 한꺼번에 수십 개가 뜸)
-    var g = P.q, k, w, h; u = Math.max(0, Math.min(0.99, u)); g.globalAlpha = u > 0.8 ? 0.4 : u > 0.6 ? 0.7 : 1;
+    var g = P.q, k; u = Math.max(0, Math.min(0.99, u)); g.globalAlpha = u > 0.8 ? 0.4 : u > 0.6 ? 0.7 : 1;
     if (R > 150) band(g, x, y, R, u, c, sy, gua);
-    else { R = Math.max(3, Math.round(R / 3) * 3); u = (Math.floor(u * 10) + 0.5) / 10; w = R + 2; h = Math.ceil(R * sy) + 2; k = P.paint("wave" + R + c + sy + (gua ? "g" : "") + u, w * 2, h * 2, function (q) { band(q, w, h, R, u, c, sy, gua); }); g.drawImage(k, x - w, y - h); }
+    else { k = waved(R, u, c, sy, gua); g.drawImage(k, x - (k.width >> 1), y - (k.height >> 1)); }
     g.globalAlpha = 1;
   }
+  function waved(R, u, c, sy, gua) { R = Math.max(3, Math.round(R / 3) * 3); u = (Math.floor(u * 10) + 0.5) / 10; var w = R + 2, h = Math.ceil(R * sy) + 2; return P.paint("wave" + R + c + sy + (gua ? "g" : "") + u, w * 2, h * 2, function (q) { band(q, w, h, R, u, c, sy, gua); }); }
+  function waves(R, c, sy, gua) { if (R <= 150) for (var i = 0; i < 10; i++) waved(R, (i + 0.5) / 10, c, sy, gua); } // 한 물결의 열 장면을 미리
   function sealArt(R, i) { // 결계 한 장면 (여덟 장면이 이어짐)
     R = Math.max(18, Math.round(R)); var sy = 0.82, w = R * 2 + 26, h = Math.ceil(R * sy) * 2 + 26;
     return P.paint("seal" + R + "s" + i, w, h, function (g) {
@@ -46,7 +48,7 @@
     [[w + 2, 2], [w, 3], [Math.max(1, w - 2), 6]].forEach(function (l) { g.fillStyle = R[l[1]]; for (i = 1; i < pts.length; i++) P.line(g, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], l[0]); });
   }
 
-  var art = P.art = {};
+  var art = P.art = { waves: waves };
   // 바닥에 깔리는 것
   art.under = function (W) {
     var s = H.arts.state(), g = P.q, x = ax(W.x), y = ay(W.y - 8) - Math.round(W.z);

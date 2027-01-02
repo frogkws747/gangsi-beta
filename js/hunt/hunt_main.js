@@ -193,7 +193,8 @@
     (H.music.ready() ? Promise.resolve() : music()).then(function () { return H.draw.ready(cfg); }).then(function () { return gate === true && H.gate ? H.gate.ready() : false; }).then(function (show) {
       busy = false; $("btn-start").disabled = $("btn-retry").disabled = false;
       var fight = function () {
-      H.input.clear(); H.song.reset(); H.music.start(); H.world.start(cfg); if (old) T.resume(old); if (all) H.test2.begin(); last = 0; H.state = "play"; screen("");
+      H.input.clear(); H.song.reset(); H.music.start(); H.world.start(cfg); H.warm.reset(); if (old) T.resume(old); last = 0; screen("");
+      if (all) { H.test2.begin(); H.onSong(); H.draw.scene(function () {}); H.world.step(0.001); H.draw.frame(H.W, 0); H.state = "warm"; H.warm.all(Object.keys(H.rules.EVO), 1.5).then(function () { if (H.state === "warm") go(); }); } else H.state = "play"; // 테스트2 는 열 기술의 그림을 먼저 만들고 시작
       var t = V.TIERS[st.tier]; if (tri) H.banner(old ? Math.floor(H.W.t / 60) + "분부터 이어서" : T.name(tri) + " · " + foeAt(lv).name, foeAt(lv).color); else H.banner(lv + "단 · " + (t.at === lv && lv > 1 ? ro(t.name) + " 진화!" : foeAt(lv).name), "rgb(" + t.c + ")");
       };
       if (show) { H.state = "gate"; H.music.dim(0.4); H.music.second(); last = 0; screen(""); $("btn-pause").classList.add("hidden"); H.gate.play(fight); } else fight();
@@ -231,7 +232,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (H.state === "gate") { var gd = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; H.gate.frame(gd); return; }
-    if (H.state !== "play") { last = 0; return; }
+    if (H.state !== "play") { last = 0; if (H.state === "card" || H.state === "pause") H.warm.idle(); return; }
     if (half && last && now - last < 13) return;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; if (last) pace(now - last); last = now;
     // 전화 · 알림으로 소리 엔진이 잠들면 박자도 멈춤 → 깨워 보고, 안 되면 멈춤 화면으로

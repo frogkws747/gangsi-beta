@@ -22,6 +22,7 @@
     K.near(s.x, s.y, r, function (f) { hit++; if (!f.boss) f.stun = 0; H.world.hurt(f, d, C, f.x - s.x, f.y - s.y || 1, true); });
     H.sfx.lotus("smash"); H.fx.shake(hit ? 8 : 4); H.fx.frame("line", C); if (hit > 2) { H.fx.stop(0.05); H.fx.punch(0.03); H.buzz(24); } if (hit > 7) K.say(s.x, s.y - 90, hit + "마리 와장창!", "190,240,255");
   }
+  H.warm.add("ice", function () { return [function () { K.cut("lotus", 7, 7); }, function () { P.glow("120,210,255", Math.round(Math.round(R() / P.U) * 1.1), 0.7); P.glow("200,245,255", 60); }, function () { P.art.waves(R() * 1.25 / P.U, "150,225,255", 0.75, false); }].concat(K.bits("ice", 5)); });
   H.lotus = K.add("ice", {
     reset: function (w) { W = w; L = []; RING = []; n = 0; born = false; }, state: function () { return L; },
     strike: function (perfect) { if (W.over) return; n++; if (n >= X.LOTUS.every) { n = 0; bloom(perfect); } },

@@ -104,7 +104,7 @@
   }
 
   // ---------- 한 장면 ----------
-  P.begin = function (v) { resize(v.w, v.h, v.dpr, v.S); };
+  P.begin = function (v) { P.tick++; resize(v.w, v.h, v.dpr, v.S); };
   P.blit = function (g, v, zoom) { // 정수배로 키워서 화면에 (당겨질 때만 잠깐 더 크게)
     var z = Z * zoom, W2 = v.w * v.dpr / 2, H2 = v.h * v.dpr / 2; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(W2) - (P.w >> 1) * z, Math.round(H2) - (P.h >> 1) * z, P.w * z, P.h * z); g.imageSmoothingEnabled = true; g.restore();
   };

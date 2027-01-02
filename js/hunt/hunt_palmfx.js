@@ -5,7 +5,7 @@
  * - 모두 미리 그려 둔 점 그림 (hunt_vfx.js 도구)
  */
 (function () {
-  var H = window.GangsiHunt, P = H.px, K = H.kit, V = H.vfx, TAU = Math.PI * 2, FIRE = [], POP = [], ready = 0;
+  var H = window.GangsiHunt, P = H.px, K = H.kit, V = H.vfx, TAU = Math.PI * 2, FIRE = [], POP = [];
   var GOLD = [0, [48, 30, 6], [112, 72, 14], [204, 136, 30], [255, 196, 66], [255, 236, 156], [255, 255, 250]], RAY = [0, [40, 31, 13], [72, 56, 24], [110, 86, 38], [160, 128, 60], [220, 184, 100], [255, 240, 190]], RED = [0, [56, 10, 2], [128, 30, 6], [214, 72, 14], [255, 138, 40], [255, 206, 110], [255, 250, 226]];
   var SW = 330, SH = 250, SCX = 165, SCY = 146, RW = 264, RH = 92, CW = 210, CH = 230, LW = 250, LH = 320;
   // ---------- 미리 그리는 그림 ----------
@@ -46,7 +46,8 @@
   function flame(f) { var x = K.ax(f.x), y = K.ay(f.y) - Math.round(f.z / P.U) - Math.round(f.hz || 0), n = Math.min(3, Math.floor(f.t / f.max * 4)); if (x < -26 || y < -26 || x > P.w + 26 || y > P.h + 26) return; V.put(lick(f.d, n, f.v), x, y, 26, 26, false, n === 3 ? 0.6 : 0.88, false); }
   function embers(x, y, z, n, v, hz) { for (var i = 0; i < n; i++) { var a = Math.random() * TAU; K.chip({ k: "ember", x: x, y: y, z: z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.6, vz: 40 + Math.random() * v, max: 0.35 + Math.random() * 0.3, hz: hz, c: "255,205,100" }); } }
   H.palmfx = {
-    reset: function () { FIRE = []; POP = []; ready = 0; },
+    reset: function () { FIRE = []; POP = []; },
+    warm: function () { var A = ALL.slice(), d; for (d = 0; d < 16; d++) (function (d) { A.push(function () { edge(d, 0); }, function () { edge(d, 1); }); for (var n = 0; n < 4; n++) A.push(lick.bind(null, d, n, 0), lick.bind(null, d, n, 1)); })(d); return A; },
     launch: function (p) { pop("star", p.x + p.c * 34, p.y + p.s * 26, 0, 0.15, { z: 36 }); for (var i = 0; i < 5; i++) fire({ low: true, x: p.x + p.c * 24, y: p.y + p.s * 18, z: 30, d: dir(p.a + (i - 2) * 0.5), vx: Math.cos(p.a + (i - 2) * 0.5) * 150, vy: Math.sin(p.a + (i - 2) * 0.5) * 110, max: 0.24 }); },
     trail: function (p, dt) { // 지나간 길에 불길이 남음. 불끝은 온 쪽을 봄
       p.f = (p.f || 0) + dt; while (p.f > 0.018) { p.f -= 0.018; var i = Math.random() * 2 - 1, b = 52 + Math.random() * 52; if (b > p.go + 8) continue; fire({ low: Math.random() < 0.8, x: p.x - p.c * b - p.s * i * 40, y: p.y - p.s * b + p.c * i * 26, z: 14 + Math.random() * 62 * (1 - Math.abs(p.s) * 0.4), d: dir(p.a + Math.PI + i * 0.35), vx: p.c * 60, vy: p.s * 46, vz: 16, max: 0.26 + Math.random() * 0.3, hz: p.hz }); }
@@ -60,7 +61,7 @@
       if (!soft) for (i = 0; i < 16; i++) { a = Math.random() * TAU; K.chip({ k: "rock", x: M.x + Math.cos(a) * 112, y: M.y + Math.sin(a) * 84, z: 6, vx: Math.cos(a) * (150 + Math.random() * 150), vy: Math.sin(a) * (80 + Math.random() * 90), vz: 170 + Math.random() * 170, g: 620, max: 1, hz: M.hz }); }
     },
     step: function (dt) {
-      if (P.on && ready < ALL.length) ALL[ready++](); POP = POP.filter(function (b) { return (b.t += dt) < b.max; });
+      POP = POP.filter(function (b) { return (b.t += dt) < b.max; });
       FIRE = FIRE.filter(function (f) { var k = 1 - Math.min(1, dt * 4.5); f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vx *= k; f.vy *= k; return (f.t += dt) < f.max; });
     },
     count: function () { return [FIRE.length, POP.length]; },

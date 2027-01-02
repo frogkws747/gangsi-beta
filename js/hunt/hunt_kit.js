@@ -25,12 +25,14 @@
   // 칸의 아래쪽만 (위에서 cut 도트부터): 꽃잎 앞쪽처럼 적보다 앞에 오는 부분
   K.low = function (name, i, x, y, cut, flip, z) { var d = PIC[name], r = d.c[i], t = Math.max(0, d.o[1] + cut - r[5]), g = P.q; if (t >= r[3]) return; g.save(); g.translate(x, y); g.scale(flip ? -1 : 1, 1); g.drawImage(P.img("evo"), r[0], r[1] + t, r[2], r[3] - t, Math.round((r[4] - d.o[0]) * z), Math.round((r[5] - d.o[1] + t) * z), Math.round(r[2] * z), Math.round((r[3] - t) * z)); g.restore(); };
   // 한 칸을 한 색으로 칠한 작은 그림 (테두리 색을 주면 한 도트 둘러서). 가운데 자리가 (x, y)
-  K.ink = function (name, i, x, y, c, edge) {
-    var d = PIC[name], r = d.c[i], m = P.paint("ink" + name + i + c + (edge || ""), r[2] + 2, r[3] + 2, function (g, k) {
+  function inked(name, i, c, edge) {
+    var r = PIC[name].c[i]; return P.paint("ink" + name + i + c + (edge || ""), r[2] + 2, r[3] + 2, function (g, k) {
       function put(col, dx, dy) { var q = document.createElement("canvas"), t; q.width = r[2]; q.height = r[3]; t = q.getContext("2d"); t.drawImage(P.img("evo"), r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); t.globalCompositeOperation = "source-in"; t.fillStyle = col; t.fillRect(0, 0, r[2], r[3]); g.drawImage(q, 1 + dx, 1 + dy); void k; }
       if (edge) [[-1, 0], [1, 0], [0, 1], [0, -1]].forEach(function (v) { put(edge, v[0], v[1]); }); put(c, 0, 0);
-    }); P.q.drawImage(m, x + r[4] - d.o[0] - 1, y + r[5] - d.o[1] - 1);
-  };
+    });
+  }
+  K.inked = inked;
+  K.ink = function (name, i, x, y, c, edge) { var d = PIC[name], r = d.c[i]; P.q.drawImage(inked(name, i, c, edge), x + r[4] - d.o[0] - 1, y + r[5] - d.o[1] - 1); };
   // 딱 떨어지는 다각형 (흐린 가장자리 없이)
   K.poly = function (g, pts) {
     var y0 = Infinity, y1 = -Infinity, n = pts.length, y, i, a, b, xs; pts.forEach(function (p) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
@@ -82,6 +84,8 @@
     return (CUT[k] = out);
   };
   K.chip = function (o) { if (BIT.length > 220) BIT.shift(); BIT.push(Object.assign({ z: 6, vx: 0, vy: 0, vz: 0, t: 0, max: 0.8, a: Math.random() * 12, w: (Math.random() - 0.5) * 22, i: Math.floor(Math.random() * 10), g: 430 }, o)); };
+  function piece(k, i, n) { var d = KIND[k]; return P.paint("bit" + k + i + "/" + n, d[0] * 2, d[0] * 2, function (q) { d[1](q, i, n / 12 * TAU); }); }
+  K.bits = function (k, many) { var A = [], i; for (i = 0; i < many; i++) A.push(function (i) { for (var n = 0; n < 12; n++) piece(k, i, n); }.bind(null, i)); return A; }; // 미리 그려 둘 목록
   function bits() {
     var g = P.q; BIT.forEach(function (p) {
       var x = K.ax(p.x), y = K.ay(p.y) - Math.round(p.z + (p.hz || 0)), u = p.t / p.max, m, d, n; if (x < -12 || y < -12 || x > P.w + 12 || y > P.h + 12) return; if (u > 0.75) g.globalAlpha = 0.5;
@@ -89,7 +93,7 @@
       else if (p.k === "dust") { g.globalAlpha = 0.7 * (1 - u); g.fillStyle = p.c || "#8a7468"; n = 2 + Math.floor(u * 4); P.dot(g, x - n, y, n); P.dot(g, x, y - 1, n); }
       else if (p.k === "bead") { m = K.beadArt(1); g.drawImage(m, x - 3, y - 3); }
       else if (p.im) { m = Math.cos(p.a); n = Math.max(1, Math.round(p.im.width * Math.abs(m))); d = p.im.height; g.drawImage(p.im, x - (n >> 1), y - (d >> 1), n, d); if (Math.abs(m) > 0.93) { g.globalCompositeOperation = "lighter"; g.drawImage(p.im, x - (n >> 1), y - (d >> 1), n, d); g.globalCompositeOperation = "source-over"; } } // 뒤집히며 날아가는 조각. 정면일 때 번쩍
-      else { d = KIND[p.k]; n = ((Math.round(p.a / TAU * 12) % 12) + 12) % 12; m = P.paint("bit" + p.k + (p.k === "ash" ? p.i : p.i % 5) + "/" + n, d[0] * 2, d[0] * 2, function (q) { d[1](q, p.i, n / 12 * TAU); }); g.drawImage(m, x - d[0], y - d[0]); }
+      else { d = KIND[p.k]; n = ((Math.round(p.a / TAU * 12) % 12) + 12) % 12; m = piece(p.k, p.k === "ash" ? p.i : p.i % 5, n); g.drawImage(m, x - d[0], y - d[0]); }
       g.globalAlpha = 1;
     });
   }

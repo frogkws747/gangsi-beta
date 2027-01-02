@@ -4,9 +4,9 @@
  * - 그림: assets/pixel/*.webp · 자리표: hunt_pxdata.js
  */
 (function () {
-  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=6", IM = {}, BAG = new Map(), held = 0, ROOM = 9e6, SIL = {}, RAMP = {};
+  var H = (window.GangsiHunt = window.GangsiHunt || {}), D = window.GangsiPxData, TAU = Math.PI * 2, V = "?v=6", IM = {}, BAG = new Map(), held = 0, ROOM = 15e6, SIL = {}, RAMP = {};
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(function (v) { return v / 16; });
-  var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false };
+  var P = H.px = { q: null, w: 0, h: 0, ox: 0, oy: 0, U: 1.5, off: false, tick: 0 };
 
   // ---------- 그림 ----------
   function sheetOf(foe) { return (foe.low ? "lw_" : "ev_") + foe.id + "_foe"; }
@@ -30,10 +30,13 @@
   function cnv(w, h) { var k = document.createElement("canvas"); k.width = Math.max(1, w); k.height = Math.max(1, h); return k; }
   // 한 번 그려 두고 다시 쓰는 그림
   P.paint = function (key, w, h, fn) {
-    var k = BAG.get(key), o; if (k) { if (BAG.size > 300) { BAG.delete(key); BAG.set(key, k); } return k; }
-    while (BAG.size > 300 && (BAG.size >= 1600 || held > ROOM)) { o = BAG.keys().next().value; held -= BAG.get(o).width * BAG.get(o).height; BAG.delete(o); } // 오래 안 쓴 것부터 조금씩만 버림. 작은 그림은 많이 가지고 있어도 됨
-    k = cnv(w, h); held += k.width * k.height; fn(k.getContext("2d"), k); BAG.set(key, k); return k;
+    var k = BAG.get(key); if (k) { k.at = P.tick; return k; }
+    if (BAG.size >= 1800 || BAG.size > 300 && held > ROOM) tidy();
+    k = cnv(w, h); k.at = P.tick; held += k.width * k.height; fn(k.getContext("2d"), k); BAG.set(key, k); return k;
   };
+  function tidy() { // 오래 안 쓴 것부터 다섯에 하나를 버림. 작은 그림은 많이 가지고 있어도 됨
+    Array.from(BAG).sort(function (a, b) { return a[1].at - b[1].at; }).slice(0, Math.ceil(BAG.size / 5)).forEach(function (o) { held -= o[1].width * o[1].height; BAG.delete(o[0]); });
+  }
   function sil(n, c) { // 한 색으로 칠한 그림자 (번쩍임 · 얼음 · 불)
     var key = n + c; if (SIL[key]) return SIL[key];
     var im = img(n), k = cnv(im.naturalWidth, im.naturalHeight), t = k.getContext("2d"); t.drawImage(im, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = c; t.fillRect(0, 0, k.width, k.height); return (SIL[key] = k);

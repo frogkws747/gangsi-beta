@@ -71,6 +71,10 @@
     P.light(C, x, y - Math.round(z * 0.5), 36, 0.8 * (1 - u), 0.9); P.fx("fire_evo", P.at("fire_evo", u), x + (i & 1 ? 13 : -13), y + 12, true, 0.9, i & 1);
     if (u < 0.75) { g.globalAlpha = u > 0.5 ? 0.5 : 1; K.ink("word", i % 6, x, y - z - 8, u < 0.2 ? "#ffffff" : u < 0.45 ? "#ffe9a0" : "#ff9a3c", "#6a1408"); g.globalAlpha = 1; }
   }
+  H.warm.add("blue", function () {
+    var w = Math.round(half() / P.U), A = [], i, f, v; for (v = 0; v < 2; v++) for (i = 0; i < 3; i++) A.push(paper.bind(null, !!v, w, i)); for (v = 0; v < 2; v++) for (f = 9; f < 19; f++) A.push(rod.bind(null, !!v, w, f));
+    for (i = 0; i < 6; i++) [["#fff6d0", "#3a2208"], ["#f4c552", "#3a2208"], ["#ffffff", "#6a1408"], ["#ffe9a0", "#6a1408"], ["#ff9a3c", "#6a1408"]].forEach(function (c) { A.push(K.inked.bind(null, "word", i, c[0], c[1])); }); return A.concat(K.bits("ash", 10));
+  });
   H.scroll = K.add("blue", {
     reset: function (w) { W = w; L = []; n = 0; born = false; W.unroll = false; }, strike: strike, step: step,
     state: function () { var o = L[0]; return o ? { L: L, o: o, u: K.b - o.b0, x: o.v ? o.at : W.x, y: o.v ? W.y : o.at, c: { x: o.v ? o.at : o.a + o.n * o.c / 2, y: o.v ? o.a + o.n * o.c / 2 : o.at } } : null; },

@@ -6,7 +6,7 @@
  * - 떼면 단검이 떠올라 사라지고, 결계는 곧 박자에 맞춰 터짐. 숫자는 hunt_rules.js 의 BLADE
  */
 (function () {
-  var H = window.GangsiHunt, X = H.rules, P = H.px, K = H.kit, V = H.vfx, TAU = Math.PI * 2, SY = 0.82, LW = 180, LH = 17, W = null, B = null, POP = [], ready = 0;
+  var H = window.GangsiHunt, X = H.rules, P = H.px, K = H.kit, V = H.vfx, TAU = Math.PI * 2, SY = 0.82, LW = 180, LH = 17, W = null, B = null, POP = [];
   function beat() { return H.music.beat(); }
   function pt(i) { var a = -TAU / 4 + (i * 2 % 5) / 5 * TAU + B.rot; return [B.x + Math.cos(a) * B.R, B.y + Math.sin(a) * B.R * SY]; } // 한붓그리기 차례로 i 번째 꼭짓점
   function edge(e) { return [pt(e), pt(e + 1)]; }
@@ -73,8 +73,8 @@
     B.L.forEach(function (s) { body(s, c); });
   }
   H.blades = {
-    reset: function (w) { W = w; B = null; POP = []; ready = 0; }, step: step, state: function () { return B; },
-    warm: function (tone) { if (!P.on || ready > 29) return; var c = tone(Math.floor(ready / 10) / 2), i = ready++ % 10; if (i < 4) trail(c, i); else pop((i - 4) % 3, i > 6, c); }, // 세 빛깔 그림 서른 장을 한 장면에 한 장씩 미리 그려 둠
+    reset: function (w) { W = w; B = null; POP = []; }, step: step, state: function () { return B; },
+    warm: function (tone) { for (var A = [function () { ["#ffb648", "#ffd76a", "#fff"].forEach(function (c) { P.sil("dagger", c); }); }], n = 0; n < 30; n++) A.push(function (n) { var c = tone(Math.floor(n / 10) / 2), i = n % 10; if (i < 4) trail(c, i); else pop((i - 4) % 3, i > 6, c); }.bind(null, n)); return A; }, // 세 빛깔 그림 서른 장
     under: function () { if (B && B.c && W.over !== "lose") H.hill.up(B.C.hz || 0, ground); },
     over: function () { if (!B || !B.c || W.over === "lose") return; H.hill.up(B.C.hz || 0, sky); pops(B.c); },
     plain: function (g) { // 도트 그림을 못 불러온 기기

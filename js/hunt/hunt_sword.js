@@ -100,6 +100,7 @@
       var q = Math.floor(SW.t * 30), bx = ax(s.x) + Math.sin(s.a) * 8, by = ay(s.y) - Math.cos(s.a) * 8; g.fillStyle = "#dff6ff"; P.line(g, bx - 6 + q % 3, by - 5, bx + 1, by + q % 2, 1); P.line(g, bx + 1, by + q % 2, bx + 6, by + 5 - q % 3, 1);
     }
   }
+  H.warm.add("green", function () { return [P.sil.bind(null, "sword", "#6fc4ff"), P.sil.bind(null, "sword", "#fff")]; });
   H.sword = {
     reset: function (w) { W = w; SW = null; CUT = []; }, strike: strike, step: step, state: function () { return { SW: SW, CUT: CUT }; },
     stand: function (W, L) { // 등 뒤에 있는 검: 앞을 보면 몸 뒤, 뒤를 보면 몸 앞

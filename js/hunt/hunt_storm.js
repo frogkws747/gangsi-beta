@@ -140,11 +140,12 @@
     return 1 - 0.72 * Math.max(0, Math.min(1, (hw + 14 - dx) / 16)) * Math.max(0, 1 - d / 16);
   }
   function strip(g, im, p, q, to, y) { g.globalAlpha = q[3]; g.drawImage(im, 0, q[0], p[0], to - q[0], q[1] - (q[2] >> 1), y - p[1] + FOOT + q[0], q[2], to - q[0]); }
+  function cell(z, fr) { var p = PIC[z]; return P.paint("storm" + z + "/" + fr, p[0], p[1], function (c) { c.drawImage(P.img("storm"), fr * p[0], p[2], p[0], p[1], 0, 0, p[0], p[1]); }); }
   function one(s) {
-    if (s.m === "none") return; var S = H.cards.stat("wind"), g = P.q, z = s.i ? 0 : look(S), p = PIC[z], im = P.img("storm"), k = z ? p[3] / 130 : 0.46, x = ax(s.x), y = ay(s.y), fr = Math.floor(W.t * 17 + s.i * 5) % 12, top = p[1] - FOOT - p[3] + Math.round(18 * k), yy, h, w, o, al, run, grow = 1, end = p[1], n = z ? 3 : 2;
+    if (s.m === "none") return; var S = H.cards.stat("wind"), g = P.q, z = s.i ? 0 : look(S), p = PIC[z], im, k = z ? p[3] / 130 : 0.46, x = ax(s.x), y = ay(s.y), fr = Math.floor(W.t * 17 + s.i * 5) % 12, top = p[1] - FOOT - p[3] + Math.round(18 * k), yy, h, w, o, al, run, grow = 1, end = p[1], n = z ? 3 : 2;
     if (s.m === "cloud") { grow = Math.min(1, s.t / CLOUD); grow = 1 - (1 - grow) * (1 - grow); end = top; } else if (s.m === "drop") { h = Math.min(1, s.t / DROP); end = top + Math.round((p[1] - top) * h * h); }
     if (s.m === "run" || s.m === "on") wards(g, s, k, p[3], x, y, false); if (s.m !== "cloud" && !s.i) flying(g, s, k, p[3], x, y, false);
-    im = P.paint("storm" + z + "/" + fr, p[0], p[1], function (c) { c.drawImage(im, fr * p[0], p[2], p[0], p[1], 0, 0, p[0], p[1]); });
+    im = cell(z, fr);
     for (yy = 0; yy < end; yy += n) { // 세 줄씩 휘어진 만큼 옮겨 그림. 옮길 만큼과 폭, 비치는 정도가 같은 줄은 묶어서 한 번에
       h = Math.max(0, (p[1] - FOOT - yy) / p[3]); o = x + Math.round(bend(s, Math.min(1.1, h), k)); w = Math.round(p[0] * (0.25 + 0.75 * grow) * (1 + s.sq * (h > 0.85 ? 0.05 : 0.16)) / 2) * 2; al = Math.round((yy < top ? 0.78 : 0.94) * Math.min(1, grow * 1.4) * veil(s, o, y - p[1] + FOOT + yy, yy < top ? p[0] * 0.44 : wide(h, k)) * 16) / 16;
       if (!run || run[1] !== o || run[2] !== w || run[3] !== al) { if (run) strip(g, im, p, run, yy, y); run = [yy, o, w, al]; }
@@ -157,6 +158,10 @@
     if (s.m === "cloud") return; flying(g, s, k, p[3], x, y, true); if (s.m !== "drop") wards(g, s, k, p[3], x, y, true);
     g.globalAlpha = 0.55; g.fillStyle = "#a9cfe6"; for (yy = 0; yy < 14; yy++) { h = (W.t * 2.6 + yy * 0.377) % 1; w = ((yy * 0.618) % 1 - 0.5) * 112 * k; if (Math.abs(w) < wide(1 - h, k) + 4) continue; g.fillRect(Math.round(x + o + w - h * 10), Math.round(cy + 12 * k + h * (p[3] - 12 * k)), 1, 5); } g.globalAlpha = 1; // 먹구름 아래로만 내리는 비
   }
+  H.warm.add("wind", function () { // 회오리 열두 장면 · 도는 부적 · 물결
+    var S = H.cards.stat("wind"), A = [], i; for (i = 0; i < 12; i++) A.push(cell.bind(null, look(S), i)); if (S.num > 0) for (i = 0; i < 12; i++) A.push(cell.bind(null, 0, i));
+    for (i = 0; i < 4; i++) A.push(function (k) { [2, 5, 8, 11].forEach(function (w) { ward(w, k, false); ward(w, k, true); }); }.bind(null, i)); [0, 1].forEach(function (i) { A.push(P.art.waves.bind(null, radius({ i: i }, S) / P.U, C, 0.74, false)); }); A.push(P.art.waves.bind(null, radius({ i: 0 }, S) / P.U, C, 0.74, true)); return A;
+  });
   H.storm = {
     reset: function (w) { W = w; ST = null; RING = []; }, strike: strike, step: step, state: function () { return ST; },
     under: function () { // 땅의 그늘 · 안으로 감겨 드는 바람 자국(닿는 넓이) · 때린 자리의 고리

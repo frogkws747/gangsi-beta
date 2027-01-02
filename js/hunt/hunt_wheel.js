@@ -41,6 +41,7 @@
       P.shadow(x, y, Math.max(8, W0 >> 1)); P.light(C, x, y - 26, 46, 0.45 + heat * 0.35); g.globalAlpha = p.y > W.y && Math.abs(p.x - W.x) < 46 && p.y - W.y < 60 ? 0.7 : 1; g.save(); g.translate(x, y - 27 - hop); g.scale(flip, 1); g.drawImage(im, c[0], c[1], c[2], c[3], Math.round((c[4] - 29) * w), c[5] - 29, Math.max(1, Math.round(c[2] * w)), c[3]); g.restore(); g.globalAlpha = 1;
     }); }];
   }
+  H.warm.add("fire", function () { var A = [], k, r = Math.round(R() / P.U); for (k = 0; k < 12; k++) A.push(disc.bind(null, r, k)); return A; });
   H.wheel = K.add("fire", {
     reset: function (w) { W = w; a = to = -Math.PI / 2; out = n = t = heat = rise = 0; TR = []; last = []; }, strike: strike, step: step, state: function () { return t ? { x: W.x, y: W.y, n: n, out: out, R: R() } : null; },
     under: function () { var r = Math.round(R() / P.U * rise), g = P.q; if (r < 12) return; H.hill.up(W.z || 0, function () { var m = disc(r, Math.floor(W.t * 9 + a * 2) % 12); P.light(C, K.ax(W.x), K.ay(W.y + 4), r + 10, 0.16 + heat * 0.3, SY); g.globalAlpha = 0.8; g.drawImage(m, K.ax(W.x) - (m.width >> 1), K.ay(W.y + 4) - (m.height >> 1)); g.globalAlpha = 1; }); },

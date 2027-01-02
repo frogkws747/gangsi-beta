@@ -5,7 +5,7 @@
  * - 모두 미리 그려 두고 찍기만 함 (용이 등장하는 동안 한 장면에 한 장씩 준비). 빛은 "더하기"로 얹음
  */
 (function () {
-  var H = window.GangsiHunt, P = H.px, K = H.kit, TAU = Math.PI * 2, HIT = [], ready = 0;
+  var H = window.GangsiHunt, P = H.px, K = H.kit, TAU = Math.PI * 2, HIT = [];
   var CW = 132, CH = 200, CX = 66, CY = 186, BW = 224, BH = 92, BX = 112, BY = 58, RW = 136, RH = 52, SY = 0.34;
   var V = H.vfx, B4 = V.B4, dice = V.dice, field = V.field, stamp = V.stamp, jag = V.jag, trace = V.trace, put = V.put;
   var BLUE = [0, [8, 18, 84], [18, 50, 176], [36, 112, 246], [92, 200, 255], [196, 242, 255], [255, 255, 255]], PINK = [0, [34, 16, 96], [84, 52, 196], [176, 108, 244], [246, 168, 240], [255, 224, 248], [255, 255, 255]];
@@ -47,13 +47,14 @@
   }
   function halo(n) { return P.paint("boltaim" + n, 54, 24, function (g) { for (var i = 0; i < 6; i++) for (var k = 0; k < 5; k++) { var a = (i + k / 9 + n / 3) / 6 * TAU, b = a + TAU / 54, r = 23 - (i & 1) * 4; g.fillStyle = k === 4 ? "#e8fbff" : "#3f9cff"; P.line(g, 27 + Math.cos(a) * r, 12 + Math.sin(a) * r * 0.42, 27 + Math.cos(b) * r, 12 + Math.sin(b) * r * 0.42); } }); }
   var ALL = [function () { pillar(); halo(0); halo(1); halo(2); }]; [0, 1, 2].forEach(function (n) { ALL.push(function () { column(n); }, function () { column(n, true); }); }); [0, 1, 2, 3].forEach(function (n) { ALL.push(function () { burst(n); }, function () { crack(n); }); });
+  H.warm.add("bolt", function () { return ALL.slice(); });
   H.thunder = {
-    reset: function () { HIT = []; ready = 0; },
+    reset: function () { HIT = []; },
     hit: function (x, y, big, late) {
       var n = 0, near = false; HIT.forEach(function (b) { if (b.t > 0.14) return; if (!b.thin) n++; if (Math.hypot(b.x - x, (b.y - y) * 1.6) < 62) near = true; }); // 겹치거나 너무 많으면 가는 줄기만 (화면이 하얗게 덮이지 않게)
       HIT.push({ thin: near || n >= 6, x: x, y: y, big: big, t: -(late || 0), v: Math.floor(Math.random() * 3), f: Math.random() < 0.5 }); if (HIT.length > 46) HIT.shift();
     },
-    step: function (dt) { if (P.on && ready < ALL.length) ALL[ready++](); HIT = HIT.filter(function (b) { return (b.t += dt) < 1.25; }); },
+    step: function (dt) { HIT = HIT.filter(function (b) { return (b.t += dt) < 1.25; }); },
     list: function () { return HIT; },
     under: function () { HIT.forEach(H.hill.lifted(function (b) { if (b.thin) return; var t = b.t - 0.05, n = t < 0.16 ? 0 : t < 0.42 ? 1 : t < 0.8 ? 2 : 3; if (t > 0) put(crack(n), K.ax(b.x), K.ay(b.y) + 2, RW >> 1, RH >> 1, b.f, t > 0.95 ? (1.2 - t) * 3.6 : 0.92); })); },
     aim: function (f, t) { var x = K.ax(f.x), y = K.ay(f.y) - Math.round(f.hz || 0); put(halo(Math.floor(t * 20) % 3), x, y + 1, 27, 12, false, 0.9, true); put(pillar(), x, y, 15, CY, false, Math.floor(t * 30) & 1 ? 0.95 : 0.7, true); },

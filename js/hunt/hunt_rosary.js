@@ -74,8 +74,8 @@
   }
   function strike(perfect) { if (W.over || !Q) return; Q.p = perfect; if (W.chain || Q.m === "zip") return; Q.jolt = 1; if (Q.m === "orbit" && ++Q.wait >= Math.max(2, X.ROSARY.wait - H.cards.stat("bead").num)) go(perfect); }
   function step(dt) {
-    if (!Q) { if (W.over) return; Q = { m: "back", x: W.x, y: W.y, r: 0, rot: 0, laps: 2, coil: 0, z: 0, t: 0, wait: 0, jolt: 0, all: [], B: [], off: {}, pop: [], L: [], met: 0, due: 0, warm: 0, room: W.room, p: false }; H.fx.slow(0.7, 0.5); H.fx.frame("heavy", C); H.fx.shake(12); H.sfx.rosary("snap"); } if (W.over) { if (flying()) gather(); return; }
-    if (Q.warm >= 0 && P.on) warm(); Q.jolt *= Math.exp(-dt * 6); Q.rot += dt * (1.5 + Q.jolt * 5); Q.t += dt; Q.pop = Q.pop.filter(function (o) { return (o.t += dt) < 0.13; }); if (Q.room !== W.room) { Q.room = W.room; gather(); Q.m = "back"; Q.t = 0; Q.wait = 0; Q.all = []; }
+    if (!Q) { if (W.over) return; Q = { m: "back", x: W.x, y: W.y, r: 0, rot: 0, laps: 2, coil: 0, z: 0, t: 0, wait: 0, jolt: 0, all: [], B: [], off: {}, pop: [], L: [], met: 0, due: 0, room: W.room, p: false }; H.fx.slow(0.7, 0.5); H.fx.frame("heavy", C); H.fx.shake(12); H.sfx.rosary("snap"); } if (W.over) { if (flying()) gather(); return; }
+    Q.jolt *= Math.exp(-dt * 6); Q.rot += dt * (1.5 + Q.jolt * 5); Q.t += dt; Q.pop = Q.pop.filter(function (o) { return (o.t += dt) < 0.13; }); if (Q.room !== W.room) { Q.room = W.room; gather(); Q.m = "back"; Q.t = 0; Q.wait = 0; Q.all = []; }
     if (W.chain && Q.m !== "zip") scatter(); if (Q.m === "zip") { Q.r += (home() - Q.r) * Math.min(1, dt * 10); Q.hz = W.z || 0; if (W.chain) return zip(dt); Q.m = "home"; Q.t = 0; Q.wait = 0; Q.B.forEach(function (b, i) { b.from = { x: b.x, y: b.y, h: b.h, hz: b.hz }; b.at = i / Q.B.length * 0.22; }); H.sfx.rosary("go"); }
     if (Q.m === "home") { // 한 알씩 제자리로 돌아와 다시 꿰임
       Q.x = W.x; Q.y = W.y; Q.hz = W.z || 0; Q.r += (home() - Q.r) * Math.min(1, dt * 10);
@@ -114,9 +114,8 @@
     return P.paint("beadwall" + d, 50, 50, function (g) { var V = H.vfx, F = V.field(50, 50), a = d / 8 * Math.PI; V.spike(F, 25, 25, a, 0, 24, 3.6, 6.6); V.spike(F, 25, 25, a + Math.PI, 0, 24, 3.6, 6.6); V.spike(F, 25, 25, a + 1.57, 0, 9, 3, 5); V.spike(F, 25, 25, a - 1.57, 0, 9, 3, 5); V.bake(F, g, AMBER); });
   }
   function dir(a) { return ((Math.round(a / TAU * 16) % 16) + 16) % 16; }
-  function warm() { // 처음 나올 때 한꺼번에 굽느라 멈칫하지 않게, 미리 한 장면에 한 장씩
-    var n = Q.warm++; if (n < 64) tail(n % 16, Math.floor(n / 16)); else if (n < 82) spark(n % 3, n % 2, Math.floor((n - 64) / 6)); else if (n < 90) graze(n - 82); else Q.warm = -1;
-  }
+  function warm(n) { if (n < 64) tail(n % 16, Math.floor(n / 16)); else if (n < 82) spark(n % 3, n % 2, Math.floor((n - 64) / 6)); else graze(n - 82); } // 미리 그려 둘 아흔 장
+  H.warm.add("bead", function () { for (var A = [], n = 0; n < 90; n++) A.push(warm.bind(null, n)); return A; });
   function spark(n, big, v) { // 부딪힌 자리의 나무 불꽃: 뾰족한 살이 사방으로 튐
     return P.paint("beadpop" + n + (big ? "B" : "") + v, 64, 64, function (g) { var V = H.vfx, F = V.field(64, 64), R = V.dice(n * 7 + v * 31 + 5), k = big ? 13 : 8, r = (big ? [20, 30, 31] : [12, 17, 19])[n], i, a; for (i = 0; i < k; i++) { a = (i + R() * 0.8) / k * TAU + v; V.spike(F, 32, 32, a, n === 2 ? r * 0.5 : 0, r * (0.5 + R() * 0.5), [3, 2.4, 1.1][n], [6.8, 5.6, 3.8][n]); } V.bake(F, g, AMBER); });
   }

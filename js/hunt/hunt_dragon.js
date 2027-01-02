@@ -80,8 +80,9 @@
   function spark(g, a, b, r) { // 몸에서 몸으로 튀는 번개
     var q = Math.random() < 0.5 ? -1 : 1, k, x = a.x + a.nx * r * q, y = a.y + a.ny * r * q, x0 = x, y0 = y, ex = b.x + b.nx * r * q, ey = b.y + b.ny * r * q, nx, ny; for (k = 1; k <= 5; k++) { nx = x0 + (ex - x0) * k / 5 + (k < 5 ? (Math.random() - 0.5) * 20 : 0); ny = y0 + (ey - y0) * k / 5 + (k < 5 ? (Math.random() - 0.5) * 20 : 0); g.fillStyle = "#4f9cff"; P.line(g, x, y, nx, ny, 2); g.fillStyle = "#ffffff"; P.line(g, x, y, nx, ny); x = nx; y = ny; }
   }
+  var SPOT = []; function spot(i, x, y, d, k, b) { var o = SPOT[i] || (SPOT[i] = { x: 0.5, y: 0.5, d: 0.5, k: 0.5, b: false }); o.x = x; o.y = y; o.d = d; o.k = k; o.b = b; return o; }
   function ready() { // 이번 장면의 몸을 미리 그려 둠 (뒤쪽은 이단 뒤에, 앞쪽은 맨 위에 놓음)
-    D.C = null; if (D.T.length < 4 || (D.G && D.G.T < 5)) return; var L = D.T.map(function (p) { return { x: p.x / P.U + P.ox, y: p.y / P.U + P.oy - p.z, d: p.d, k: p.k, b: p.g ? p.b : p.y < W.y - 8 }; }), a, b, c; if (!D.G || D.G.T > 5.3) L.unshift({ x: D.x / P.U + P.ox, y: D.y / P.U + P.oy - D.z, d: D.d + 0.1, k: D.k, b: L[0].b });
+    D.C = null; if (D.T.length < 4 || (D.G && D.G.T < 5)) return; var L = [], a = 0, b, c, i, p; if (!D.G || D.G.T > 5.3) { p = D.T[0]; L.push(spot(a++, D.x / P.U + P.ox, D.y / P.U + P.oy - D.z, D.d + 0.1, D.k, p.g ? p.b : p.y < W.y - 8)); } for (i = 0; i < D.T.length; i++) { p = D.T[i]; L.push(spot(a++, p.x / P.U + P.ox, p.y / P.U + P.oy - p.z, p.d, p.k, p.g ? p.b : p.y < W.y - 8)); }
     c = D.C = H.drake.curve(L, { k: D.k, t: D.t, wave: D.G && D.G.T < 8 ? 4 : D.P ? 6 : 9 }); if (c.length < 20) { D.C = null; return; } a = c[0]; b = c[Math.min(c.length - 1, 40)]; b = Math.atan2(a.y - b.y, a.x - b.x); D.a0 = b; a = Math.abs(Math.cos(b)); if (D.view === "S" ? a < 0.5 : a < 0.7) D.view = Math.sin(b) < 0 ? "U" : "D"; else D.view = "S"; if (D.G && D.G.T < 6.2) D.view = "D"; else turn(Math.cos(b)); // 화면에 그려지는 머리 방향으로 배를 아래로
     H.drake.paint(c, { side: D.side, F: D.F, view: D.view, hot: D.zap > 0.05 ? (1 - D.zap) * H.drake.LEN * 1.5 : -99, all: D.roar > 1.3 && Math.floor(D.t * 30) & 1, deep: !!D.G });
   }
@@ -93,6 +94,7 @@
       m = c[Math.min(n - 1, D.view === "S" ? 26 : 16)]; x = Math.round(m.x + Math.cos(D.a0) * 8); y = Math.round(m.y + Math.sin(D.a0) * 8); if (D.roar > 0.7) P.light("170,225,255", x, y, 36, (D.roar - 0.7) * 0.5); if (D.roar > 0.1) { g.fillStyle = "#e8fbff"; r = 24 + (1.6 - D.roar) * 90; g.globalAlpha = Math.min(1, D.roar); P.ring(g, x, y, r - 2, r, 0.92); P.ring(g, x, y, r * 0.66 - 1, r * 0.66, 0.92); g.globalAlpha = 1; }
     } if (D.G) H.inkgate.front();
   }
+  H.warm.add("bolt", function () { return [H.drake.warm, H.inkgate.warm]; });
   H.dragon = K.add("bolt", {
     reset: function (w) { W = w; D = null; H.thunder.reset(); }, strike: strike, step: step, state: function () { return D && D.T.length ? { D: D, T: D.G ? D.G.T : 99, x: D.x, y: D.y, c: { x: D.T.reduce(function (s, p) { return s + p.x; }, 0) / D.T.length, y: D.T.reduce(function (s, p) { return s + p.y; }, 0) / D.T.length } } : null; },
     under: function () { if (!D || !P.on) return; H.thunder.under(); ready(); if (!D.C) return; var g = P.q, i, tr = D.T, p; g.fillStyle = "#04030c"; g.globalAlpha = 0.32; for (i = 2; i < tr.length && i < 190; i += 7) { p = tr[i]; if (p.g) continue; P.ring(g, K.ax(p.x), K.ay(p.y) - Math.round(H.hill.z(p.x, p.y)), 0, Math.max(3, 12 - i * 0.045), 0.42); } g.globalAlpha = 1; },

@@ -24,8 +24,9 @@
     else W.foes.forEach(function (f) { if (f.dead || Math.abs(f.x - W.x) > H.view.w / 2 || Math.abs(f.y - W.y) > H.view.h / 2) return; var c = f.boss ? 8 : 1; W.foes.forEach(function (o) { if (o !== f && Math.hypot(o.x - f.x, o.y - f.y) < r * 0.8) c++; }); c /= Math.hypot(f.x - W.x, f.y - W.y) + 160; if (c > bs) { bs = c; x = f.x; y = f.y; } });
     s = { x: Math.max(W.x - vx, Math.min(W.x + vx, x)), y: Math.max(W.y - up, Math.min(W.y + dn, y)) }; if (W.room) H.room.hold(s, r / P.U * 0.85); return [s.x, s.y]; // 보스방에서는 돌섬 밖으로 안 나가게
   }
+  function reach() { return Math.min(X.CAGE.r * H.cards.stat("seal").size, H.view.w * 0.46, H.view.h * 0.4, 280); }
   function lay() {
-    var S = H.cards.stat("seal"), r = Math.min(X.CAGE.r * S.size, H.view.w * 0.46, H.view.h * 0.4, 280), q = place(r), R = Math.round(r / P.U), n = Math.max(20, Math.min(46, Math.round(TAU * R * 0.91 / 16)));
+    var r = reach(), q = place(r), R = Math.round(r / P.U), n = Math.max(20, Math.min(46, Math.round(TAU * R * 0.91 / 16)));
     CG = { m: "lay", id: CG ? CG.id + 1 : 1, x: q[0], y: q[1], r: r, R: P.on ? R : Math.round(r / 1.5), N: n, t: 0, b0: Math.round(beat()), pb: beat(), u: 0, n: 0, wait: 0, spin: 0, lit: 0, tap: 0, all: [], tick: 0, hit: [], from: [W.x, W.y - 20], room: W.room, hz: undefined, first: !CG, jail: [], crk: [], broke: false, tie: { cage: 1, c: GOLD.join(",") } }; H.sfx.cage("lay");
   }
   function shut() { // 벽이 닫힘
@@ -92,8 +93,8 @@
     var b = beat(), i, f, d, F = W.foes, k; if (Math.abs(b - CG.pb) > 2) { k = Math.round(b - CG.pb); CG.b0 += k; CG.jail.forEach(function (j) { j.b0 += k; }); } CG.pb = b; CG.t += dt; CG.lit = Math.max(0, CG.lit - dt); CG.tap = Math.max(0, CG.tap - dt); CG.hit = CG.hit.filter(function (h) { return (h.t += dt) < 0.3; });
     if (!W.chain) CG.held = false; else if (!CG.held) { if (CG.m === "hold" && !CG.jail.length && (Math.abs(CG.x - W.x) > H.view.w / 2 - CG.r * 0.3 || Math.abs(CG.y - W.y) > H.view.h / 2 - CG.r * 0.3)) blast(); if (CG.m === "rest" && !(CG.broke && CG.wait < 0)) lay(); CG.held = true; } // 누르면 바로 깔림. 화면 밖에 있던 것은 그 자리에서 터뜨리고 가까이에 새로 (본체가 막 깨뜨린 뒤에는 잠깐 못 깖)
     if (CG.m === "hold") { if (W.chain) CG.b0 = Math.max(CG.b0, b - X.CAGE.hold + 0.5); else if (CG.b0 % 1) CG.b0 = Math.ceil(b + 0.35) - 1 - X.CAGE.hold; } // 누르는 동안은 터지지 않고 기다렸다가, 떼면 바로 다음 박에 터짐
-    H.blades.warm(tone); H.blades.step(dt, CG, dmg, tone(Math.round(heat(CG.u) * 2) / 2)); // 단검과 별은 금빛 · 주황 · 붉은빛 셋으로만
-    if (CG.m === "lay") { if (b >= CG.b0 + 1) shut(); else { warm(); return; } }
+    H.blades.step(dt, CG, dmg, tone(Math.round(heat(CG.u) * 2) / 2)); // 단검과 별은 금빛 · 주황 · 붉은빛 셋으로만
+    if (CG.m === "lay") { if (b >= CG.b0 + 1) shut(); else return; }
     if (CG.m !== "hold") return;
     CG.u = (b - CG.b0 - 1) / X.CAGE.hold; CG.spin += dt * (0.55 + 1.5 * CG.u * CG.u); if (CG.u >= 1) return blast();
     CG.jail = CG.jail.filter(function (j) { return !j.f.dead; }); for (i = 0; i < CG.jail.length; i++) { ram(CG.jail[i], b); if (CG.m !== "hold") return; }
@@ -136,7 +137,6 @@
       }
     });
   }
-  function warm() { var i = Math.floor(CG.t * 60) % 16; if (P.on) seal(CG.R, i > 7, i & 7); } // 깔리는 동안 한 장씩 미리 그려 둠 (한꺼번에 그리면 멈칫함)
   function slip(w, k, hot) { // 벽이 되는 부적 (봉인된 비석의 부적과 같은 글자). w = 돌면서 좁아 보이는 폭, k = 붉어진 정도 0~5
     return P.paint("slip" + w + "/" + k + (hot ? "h" : ""), w + 2, 27, function (g) {
       function r(c, x, y, a, h) { var l = Math.round(x * w / 15), e = Math.max(l + 1, Math.round((x + a) * w / 15)); g.fillStyle = c; g.fillRect(l, y, e - l, h); }
@@ -187,6 +187,11 @@
   function pillar(x, y, v, i) { // 터질 때 팔각 모서리에서 솟는 빛기둥: 위로 갈수록 가늘고 거칠게 찢어짐
     var g = P.q, m = P.ramp("255,96,36"), h = Math.round(112 * Math.min(1, v * 7)), w = 15 * (1 - v), q, r, o; for (q = 0; q < h; q += 4) { r = w * (1 - q / 150) * (0.7 + 0.45 * Math.abs(Math.sin(q * 1.7 + i * 2 + W.t * 50))); o = Math.round(Math.sin(q * 0.5 + i) * 2); [[1, 2], [0.72, 4], [0.34, 6]].forEach(function (b) { var z = Math.round(r * b[0]); if (z > 0) { g.fillStyle = m[b[1]]; g.fillRect(x - z + o, y - q - 4, z * 2, 4); } }); }
   }
+  H.warm.add("seal", function () { // 마법진 열여섯 장 · 단검과 별 · 벽의 부적 · 물결 · 유리 조각
+    var A = [], r = reach(), R = Math.round(r / P.U), i; for (i = 0; i < 16; i++) A.push(seal.bind(null, R, i > 7, i & 7)); A = A.concat(H.blades.warm(tone));
+    for (i = 0; i < 6; i++) A.push(function (k) { [3, 7, 11, 15].forEach(function (w) { slip(w, k, false); slip(w, k, true); }); }.bind(null, i));
+    A.push(P.art.waves.bind(null, R, GOLD.join(","), SY, false)); A.push(P.art.waves.bind(null, r * 1.4 / P.U, tone(1), SY, true)); for (i = 0; i < 12; i++) A.push(function (i) { for (var q = 0; q < 8; q++) glass(i % 6, q, i > 5); }.bind(null, i)); return A;
+  });
   H.cage = {
     reset: function (w) { W = w; CG = null; FLY = []; RING = []; SHARD = []; H.blades.reset(w); }, strike: strike, step: step, state: function () { return CG; },
     on: function () { return !!CG && CG.m === "hold" && !W.over; }, // 지금 묶고 있나

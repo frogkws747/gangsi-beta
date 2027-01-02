@@ -1,6 +1,7 @@
 /**
  * 명상수련 타격감 (hunt_fx) — 맞는 순간을 크게 느끼게 하는 것만 모음
  * - stop(초)      멈칫: 세상이 아주 잠깐 멈춤 (음악 · 박자 판정은 안 멈춤). 큰 한 방에만, 0.7초에 한 번까지. 자주 멈추면 버벅이는 것처럼 보임
+ *                 여러 기술이 겹쳐도 멈춘 시간은 모두 합쳐 6% 안쪽 (FILL). 넘치면 작은 멈칫부터 건너뜀
  *                 보통 부적은 세상 대신 "맞은 적만" 그 자리에 굳었다 튕겨 나감 (hunt_world.js 의 f.stop)
  * - slow(초, 배)  느린 장면 (본체를 쓰러뜨릴 때)
  * - kick(x, y, n) 화면이 때린 쪽으로 밀렸다 돌아옴 · punch(n) 화면이 훅 당겨짐 · shake(n)
@@ -9,15 +10,15 @@
  * - burst(x, y, 색, 세기, 각도) 맞은 자리: 하얀 가시별 → 색 가시별 → 고리 + 때린 쪽으로 튀는 불꽃 줄기
  */
 (function () {
-  var H = window.GangsiHunt, TAU = Math.PI * 2, T = 0, stopT = 0, lastStop = -9, slowT = 0, slowK = 1, kx = 0, ky = 0, zoom = 0, shk = 0, fr = null, lastHeavy = -9, B = [], P = [];
+  var H = window.GangsiHunt, TAU = Math.PI * 2, T = 0, stopT = 0, lastStop = -9, slowT = 0, slowK = 1, kx = 0, ky = 0, zoom = 0, shk = 0, fr = null, lastHeavy = -9, B = [], P = [], POT = 0.36, FILL = 0.06, pot = POT;
   var calm = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   H.fx = {
-    reset: function () { T = stopT = slowT = kx = ky = zoom = shk = 0; lastStop = lastHeavy = -9; fr = null; B = []; P = []; },
+    reset: function () { T = stopT = slowT = kx = ky = zoom = shk = 0; pot = POT; lastStop = lastHeavy = -9; fr = null; B = []; P = []; },
     // 진짜 시간을 받아 세상이 흐를 시간을 돌려줌
     time: function (dt) {
-      T += dt; var w = dt;
+      T += dt; pot = Math.min(POT, pot + dt * FILL); var w = dt;
       if (stopT > 0) { stopT -= dt; w = stopT > 0 ? 0 : -stopT; }
       else if (slowT > 0) { slowT -= dt; w = dt * slowK; }
       var d = Math.exp(-dt * 13); kx *= d; ky *= d; zoom *= Math.exp(-dt * 11); shk *= Math.exp(-dt * 9);
@@ -27,7 +28,7 @@
       P = P.filter(function (p) { p.x += p.vx * q; p.y += p.vy * q; var f = Math.exp(-q * 7); p.vx *= f; p.vy *= f; return (p.t += q) < p.max; });
       return w;
     },
-    stop: function (s) { if (T - lastStop < 0.7 && s < 0.1) return; lastStop = T; stopT = Math.max(stopT, s); },
+    stop: function (s) { var small = s < 0.1; if (small && T - lastStop < 0.7 || pot < (small ? s + 0.12 : s < 0.14 ? s : 0)) return; pot = Math.max(-0.1, pot - s); lastStop = T; stopT = Math.max(stopT, s); },
     slow: function (s, k) { slowT = s; slowK = k; },
     kick: function (x, y, n) { if (calm) return; var m = Math.hypot(x, y) || 1; kx = Math.max(-26, Math.min(26, kx + x / m * n)); ky = Math.max(-26, Math.min(26, ky + y / m * n)); },
     punch: function (n) { if (!calm) zoom = Math.max(zoom, n); },

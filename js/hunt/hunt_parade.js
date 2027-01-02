@@ -79,6 +79,7 @@
     if (!s.own) g.globalAlpha = 0.86; spr(im, s, x, y - z, 50, sx, sy); g.globalAlpha = 1;
     if (s.lit > 0) { g.globalAlpha = Math.min(1, s.lit * 6); spr(P.sil("parade", "#f0d8ff"), s, x, y - z, 50, sx, sy); g.globalAlpha = 1; }
   }
+  H.warm.add("purple", function () { return [P.sil.bind(null, "parade", "#b06cf0"), P.sil.bind(null, "parade", "#f0d8ff")]; });
   H.parade = {
     reset: function (w) { W = w; PR = null; DUST = []; }, strike: strike, step: step, state: function () { return PR; },
     under: function () { // 밟은 자리: 납작하게 퍼지는 고리와 먼지

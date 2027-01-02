@@ -9,7 +9,7 @@
  */
 (function () {
   var H = window.GangsiHunt, X = H.rules, P = H.px, K = H.kit, TAU = Math.PI * 2, W = null, M = null, RING = [], MARK = [], SHOT = [], C = X.ARTS.bell.c;
-  var PW = 176, PH = 268, CX = 88, CY = 176, SW = 104, SH = 148, SX = 52, SY = 97, PAD = 46, AW = SW + PAD * 2, AH = SH + PAD * 2, TAIL = 50, FULL = 4, END = 1.55, MAP = null, NZ = null, BIG = null, SMALL = [], WIND = {}, turn = 0, LINE = null;
+  var PW = 176, PH = 268, CX = 88, CY = 176, SW = 104, SH = 148, SX = 52, SY = 97, PAD = 46, AW = SW + PAD * 2, AH = SH + PAD * 2, TAIL = 50, FULL = 4, END = 1.55, MAP = null, NZ = null, BIG = null, SMALL = [], WIND = {}, BLOW = {}, job = null, turn = 0, LINE = null;
   var B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   // 금빛 여덟 단계 [빨강, 초록, 파랑, 비치는 정도]
   var GOLD = [[140, 82, 8, 118], [184, 116, 14, 138], [220, 154, 26, 158], [244, 188, 48, 180], [255, 212, 84, 204], [255, 232, 138, 226], [255, 244, 190, 242], [255, 255, 246, 255]].map(rgba);
@@ -77,23 +77,25 @@
 
   // ---------- 칠하기 ----------
   function sheet(w, h) { var t = document.createElement("canvas"); t.width = w; t.height = h; t.g = t.getContext("2d"); t.I = t.g.createImageData(w, h); t.o = new Uint32Array(t.I.data.buffer); t.last = ""; return t; }
-  function map() { // 지도를 읽어 각도마다 [안쪽 칸들, 불꼬리 칸들] 로
-    if (MAP) return MAP; var c = document.createElement("canvas"), g, d, k, x, y, i, j, a, b, rnd = 7, t, n = 128, im = P.img("palm"); c.width = im.width; c.height = im.height; g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); d = g.getImageData(0, 0, c.width, c.height).data; MAP = [];
+  function map() { if (!MAP) { job = job || mapping(); while (!job.next().done); } return MAP; }
+  function* mapping() { // 지도를 읽어 각도마다 [안쪽 칸들, 불꼬리 칸들] 로. 오래 걸려서 나눠서 할 수 있게 함
+    var L = [], Z, c = document.createElement("canvas"), g, d, k, x, y, i, j, a, b, rnd = 7, t, n = 128, im = P.img("palm"); c.width = im.width; c.height = im.height; g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); d = g.getImageData(0, 0, c.width, c.height).data; yield;
     for (k = 0; k < 12; k++) { // 0~2 하늘에서 떨어지는 손등 · 3 바닥 자국(손바닥) · 4~11 내지르는 손 (오른쪽부터 시계 방향)
-      var I = [], F = [], w = k < 4 ? PW : SW, h = k < 4 ? PH : SH, ox = k < 4 ? k * PW : (k - 4) * SW, oy = k < 4 ? 0 : PH * 2, q = k < 4 ? w : AW, p = k < 4 ? 0 : PAD; for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = ((y + oy) * c.width + ox + x) * 4; j = ((y + oy + h) * c.width + ox + x) * 4; a = d[j]; b = d[j + 1]; if (a > 20) I.push((y + p) * q + x + p, d[i], d[i + 1], d[i + 2], a); else if (k < 3 && (b > 12 || d[j + 2] > 12)) F.push(y * w + x, b, d[j + 2]); } MAP.push({ I: new Uint16Array(I), F: new Uint16Array(F) });
+      var I = [], F = [], w = k < 4 ? PW : SW, h = k < 4 ? PH : SH, ox = k < 4 ? k * PW : (k - 4) * SW, oy = k < 4 ? 0 : PH * 2, q = k < 4 ? w : AW, p = k < 4 ? 0 : PAD; for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = ((y + oy) * c.width + ox + x) * 4; j = ((y + oy + h) * c.width + ox + x) * 4; a = d[j]; b = d[j + 1]; if (a > 20) I.push((y + p) * q + x + p, d[i], d[i + 1], d[i + 2], a); else if (k < 3 && (b > 12 || d[j + 2] > 12)) F.push(y * w + x, b, d[j + 2]); } L.push({ I: new Uint16Array(I), F: new Uint16Array(F) }); yield;
     }
-    NZ = new Float32Array(n * n); function r() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
-    [[4, 1], [8, 0.6], [16, 0.4], [32, 0.22]].forEach(function (o) { var q = o[0], G = new Float32Array(q * q), s; for (s = 0; s < q * q; s++) G[s] = r(); for (y = 0; y < n; y++) for (x = 0; x < n; x++) { var fx = x * q / n, fy = y * q / n, ix = fx | 0, iy = fy | 0, jx = (ix + 1) % q, jy = (iy + 1) % q; fx -= ix; fy -= iy; fx *= fx * (3 - 2 * fx); fy *= fy * (3 - 2 * fy); NZ[y * n + x] += o[1] * ((G[iy * q + ix] * (1 - fx) + G[iy * q + jx] * fx) * (1 - fy) + (G[jy * q + ix] * (1 - fx) + G[jy * q + jx] * fx) * fy); } });
-    a = 9; b = -9; for (i = 0; i < n * n; i++) { a = Math.min(a, NZ[i]); b = Math.max(b, NZ[i]); } for (i = 0; i < n * n; i++) NZ[i] = (NZ[i] - a) / (b - a);
-    t = { a: new Float32Array(256), b: new Float32Array(256) }; for (i = 0; i < 256; i++) { t.a[i] = 0.2 + 0.24 * i / 255 + 0.36 * Math.exp(-Math.pow((i / 255 - 0.5) / 0.045, 2)); t.b[i] = 0.2 * Math.exp(-Math.pow((i / 255 - 0.48) / 0.05, 2)); } MAP.T = t; // 밝은 실 같은 기운
-    BIG = sheet(PW, PH); SMALL = [0, 1, 2].map(function () { return sheet(AW, AH); }); return MAP;
+    Z = new Float32Array(n * n); function r() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
+    for (var o of [[4, 1], [8, 0.6], [16, 0.4], [32, 0.22]]) { var q = o[0], G = new Float32Array(q * q), s; for (s = 0; s < q * q; s++) G[s] = r(); for (y = 0; y < n; y++) for (x = 0; x < n; x++) { var fx = x * q / n, fy = y * q / n, ix = fx | 0, iy = fy | 0, jx = (ix + 1) % q, jy = (iy + 1) % q; fx -= ix; fy -= iy; fx *= fx * (3 - 2 * fx); fy *= fy * (3 - 2 * fy); Z[y * n + x] += o[1] * ((G[iy * q + ix] * (1 - fx) + G[iy * q + jx] * fx) * (1 - fy) + (G[jy * q + ix] * (1 - fx) + G[jy * q + jx] * fx) * fy); } yield; }
+    a = 9; b = -9; for (i = 0; i < n * n; i++) { a = Math.min(a, Z[i]); b = Math.max(b, Z[i]); } for (i = 0; i < n * n; i++) Z[i] = (Z[i] - a) / (b - a);
+    t = { a: new Float32Array(256), b: new Float32Array(256) }; for (i = 0; i < 256; i++) { t.a[i] = 0.2 + 0.24 * i / 255 + 0.36 * Math.exp(-Math.pow((i / 255 - 0.5) / 0.045, 2)); t.b[i] = 0.2 * Math.exp(-Math.pow((i / 255 - 0.48) / 0.05, 2)); } L.T = t; // 밝은 실 같은 기운
+    BIG = sheet(PW, PH); SMALL = [0, 1, 2].map(function () { return sheet(AW, AH); }); NZ = Z; MAP = L;
   }
   function view(n) { return 4 + (Math.round(n / 2) & 7); } // 아래로 나가면 손바닥, 위로 나가면 손등이 보임
-  function wind(n, k0) { // 내지른 손바닥의 불기운: 나가는 쪽(16방향)에서 갈라져 온 길로 길게 흩날림. [칸, 세기, 길 따라, 길 가로] 묶음
-    var key = n + k0 * 16; if (WIND[key]) return WIND[key]; var I = map()[k0].I, on = new Uint8Array(AW * AH), fat = new Uint8Array(AW * AH), c = Math.cos(n * TAU / 16), s = Math.sin(n * TAU / 16), L = [], i, k, x, y, u, v, X0, Y0, al, ac; for (i = 0; i < I.length; i += 5) if (I[i + 4] > 127) on[I[i]] = 1;
+  function wind(n, k0) { var k = n + k0 * 16; if (!WIND[k]) { BLOW[k] = BLOW[k] || blow(n, k0); while (!BLOW[k].next().done); BLOW[k] = null; } return WIND[k]; }
+  function* blow(n, k0) { // 내지른 손바닥의 불기운: 나가는 쪽(16방향)에서 갈라져 온 길로 길게 흩날림. [칸, 세기, 길 따라, 길 가로] 묶음
+    var key = n + k0 * 16, I = map()[k0].I, on = new Uint8Array(AW * AH), fat = new Uint8Array(AW * AH), c = Math.cos(n * TAU / 16), s = Math.sin(n * TAU / 16), L = [], i, k, x, y, u, v, X0, Y0, al, ac; for (i = 0; i < I.length; i += 5) if (I[i + 4] > 127) on[I[i]] = 1;
     for (y = 5; y < AH - 5; y++) for (x = 5; x < AW - 5; x++) if (on[y * AW + x] && !(on[y * AW + x - 1] && on[y * AW + x + 1] && on[(y - 1) * AW + x] && on[(y + 1) * AW + x])) for (v = -4; v <= 4; v++) for (u = -4; u <= 4; u++) if (u * u + v * v < 19) fat[(y + v) * AW + x + u] = 1;
-    for (y = 0; y < AH; y++) for (x = 0; x < AW; x++) { i = y * AW + x; if (on[i]) continue; al = x * c + y * s; ac = (y - PAD - 70) * c - (x - PAD - SX) * s; for (k = 0; k < TAIL; k += 2) { v = ac * k / TAIL * 0.5; X0 = Math.round(x + c * k - s * v); Y0 = Math.round(y + s * k + c * v); if (X0 < 0 || Y0 < 0 || X0 >= AW || Y0 >= AH) { k = TAIL; break; } if (fat[Y0 * AW + X0] || on[Y0 * AW + X0]) break; } if (k >= TAIL) continue; L.push(i, Math.round(255 * (k ? 1 - k / TAIL : 0.72)), Math.round(al * 0.7 + 512) & 127, Math.round(ac * 2.4 + 1024) & 127); }
-    return WIND[key] = new Uint16Array(L);
+    for (y = 0; y < AH; y++) { if (y % 24 === 0) yield; for (x = 0; x < AW; x++) { i = y * AW + x; if (on[i]) continue; al = x * c + y * s; ac = (y - PAD - 70) * c - (x - PAD - SX) * s; for (k = 0; k < TAIL; k += 2) { v = ac * k / TAIL * 0.5; X0 = Math.round(x + c * k - s * v); Y0 = Math.round(y + s * k + c * v); if (X0 < 0 || Y0 < 0 || X0 >= AW || Y0 >= AH) { k = TAIL; break; } if (fat[Y0 * AW + X0] || on[Y0 * AW + X0]) break; } if (k >= TAIL) continue; L.push(i, Math.round(255 * (k ? 1 - k / TAIL : 0.72)), Math.round(al * 0.7 + 512) & 127, Math.round(ac * 2.4 + 1024) & 127); } }
+    WIND[key] = new Uint16Array(L);
   }
   // 손바닥 한 장: k 각도 · lit 번쩍 · on 나타난 정도(0~1) · fire 불꼬리. 1초에 스무 장만 새로 칠함
   function paint(k, lit, on, fire, to) { // to = 내지른 것 {k: 몇 번째 종이, n: 방향}
@@ -131,6 +133,11 @@
       g.globalAlpha = a * 0.62; g.drawImage(shape(0), x - CX, y - CY); if (h > 0) { g.globalAlpha = a * Math.ceil(h * 6) / 6; g.drawImage(shape(1), x - CX, y - CY); } g.globalAlpha = 1;
     }));
   }
+  function* part(n) { var k0 = view(n), k = n + k0 * 16; if (WIND[k]) return; BLOW[k] = BLOW[k] || blow(n, k0); while (!WIND[k] && !BLOW[k].next().done) yield; BLOW[k] = null; } // 나눠서 만드는 중에 먼저 쓰이면 wind() 가 남은 것을 마저 함
+  H.warm.add("bell", function () {
+    var A = [function* () { if (!MAP) { job = job || mapping(); while (!MAP && !job.next().done) yield; } }], n; for (n = 0; n < 16; n++) A.push(part.bind(null, n)); [0, 1].forEach(function (k) { A.push(shape.bind(null, k)); });
+    return A.concat(H.palmfx.warm(), K.bits("rock", 5), [0, 1].map(function (i) { return P.art.waves.bind(null, reach() / P.U * (1 - i * 0.16), i ? "255,170,70" : C, 0.83, !i); }));
+  });
   H.palm = K.add("bell", {
     lines: function () { if (!LINE) { LINE = { w: PW, h: PH, cx: CX, cy: CY, L: [] }; var I = map()[3].I, i; for (i = 0; i < I.length; i += 5) if (I[i + 4] > 150 && I[i + 1] > 172) LINE.L.push(I[i] % PW, (I[i] / PW) | 0); } return LINE; }, reset: function (w) { H.palmfx.reset(); W = w; M = null; RING = []; MARK = []; SHOT = []; }, strike: strike, step: step, state: function () { return { m: M && M.m !== "rest" ? M.m : SHOT.length ? "push" : "rest", x: M ? M.x : 0, y: M ? M.y : 0, M: M, S: SHOT }; }, holds: function (f) { return !!M && M.m === "on" && M.all.indexOf(f) >= 0; },
     under: function () {
