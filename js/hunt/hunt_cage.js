@@ -4,6 +4,7 @@
  * - 유지(HOLD 박): 묶인 적은 못 움직이고 조금씩 아픔. 안에서 쏜 탄도 밖에서 쏜 탄도 벽에 막힘. 봉인 대장은 안 묶이고 느려짐
  * - 본체는 절반만 묶임: 박자마다 벽을 들이받아 금이 번지고, 절반이 되면 벽이 유리처럼 깨져 흩날림 (터지지 않고, 조각이 덜 아프게 맞음)
  * - 마법진은 강한 금빛에서 점점 붉어지고 안쪽 공간이 울렁임 → 다 붉어지면 박자에 맞춰 터짐 (그동안 박자를 맞힌 만큼 더 세게)
+ * - 꾹 누르는 동안: 쉬던 결계도 바로 깔리고 사라지지 않음. 안에서 벽조목 단검 셋이 별을 그리며 벰 (hunt_blades.js). 떼면 곧 박자에 맞춰 터짐
  * - 천풍이 있으면 그 자리에 깔리고, 묶인 적은 벽 안에서 회오리를 따라 돌며 더 아프게 맞음 (hunt_storm.js)
  * - 키운 것은 그대로: 힘 = 피해 · 크기 = 넓이 · 빠르기 = 다시 깔릴 때까지. 숫자는 hunt_rules.js 의 CAGE
  */
@@ -89,6 +90,9 @@
     if (W.over) { if (CG.m !== "rest") { free(); CG.m = "rest"; CG.end = W.t; } return; }
     if (CG.room !== W.room) { free(); CG.m = "rest"; CG.end = -9; CG.wait = X.CAGE.rest - 2; CG.room = W.room; } // 보스방으로 넘어가면 새로 깖
     var b = beat(), i, f, d, F = W.foes, k; if (Math.abs(b - CG.pb) > 2) { k = Math.round(b - CG.pb); CG.b0 += k; CG.jail.forEach(function (j) { j.b0 += k; }); } CG.pb = b; CG.t += dt; CG.lit = Math.max(0, CG.lit - dt); CG.tap = Math.max(0, CG.tap - dt); CG.hit = CG.hit.filter(function (h) { return (h.t += dt) < 0.3; });
+    if (!W.chain) CG.held = false; else if (!CG.held) { if (CG.m === "hold" && !CG.jail.length && (Math.abs(CG.x - W.x) > H.view.w / 2 - CG.r * 0.3 || Math.abs(CG.y - W.y) > H.view.h / 2 - CG.r * 0.3)) blast(); if (CG.m === "rest" && !(CG.broke && CG.wait < 0)) lay(); CG.held = true; } // 누르면 바로 깔림. 화면 밖에 있던 것은 그 자리에서 터뜨리고 가까이에 새로 (본체가 막 깨뜨린 뒤에는 잠깐 못 깖)
+    if (CG.m === "hold") { if (W.chain) CG.b0 = Math.max(CG.b0, b - X.CAGE.hold + 0.5); else if (CG.b0 % 1) CG.b0 = Math.ceil(b + 0.35) - 1 - X.CAGE.hold; } // 누르는 동안은 터지지 않고 기다렸다가, 떼면 바로 다음 박에 터짐
+    H.blades.warm(tone); H.blades.step(dt, CG, dmg, tone(Math.round(heat(CG.u) * 2) / 2)); // 단검과 별은 금빛 · 주황 · 붉은빛 셋으로만
     if (CG.m === "lay") { if (b >= CG.b0 + 1) shut(); else { warm(); return; } }
     if (CG.m !== "hold") return;
     CG.u = (b - CG.b0 - 1) / X.CAGE.hold; CG.spin += dt * (0.55 + 1.5 * CG.u * CG.u); if (CG.u >= 1) return blast();
@@ -184,19 +188,19 @@
     var g = P.q, m = P.ramp("255,96,36"), h = Math.round(112 * Math.min(1, v * 7)), w = 15 * (1 - v), q, r, o; for (q = 0; q < h; q += 4) { r = w * (1 - q / 150) * (0.7 + 0.45 * Math.abs(Math.sin(q * 1.7 + i * 2 + W.t * 50))); o = Math.round(Math.sin(q * 0.5 + i) * 2); [[1, 2], [0.72, 4], [0.34, 6]].forEach(function (b) { var z = Math.round(r * b[0]); if (z > 0) { g.fillStyle = m[b[1]]; g.fillRect(x - z + o, y - q - 4, z * 2, 4); } }); }
   }
   H.cage = {
-    reset: function (w) { W = w; CG = null; FLY = []; RING = []; SHARD = []; }, strike: strike, step: step, state: function () { return CG; },
+    reset: function (w) { W = w; CG = null; FLY = []; RING = []; SHARD = []; H.blades.reset(w); }, strike: strike, step: step, state: function () { return CG; },
     on: function () { return !!CG && CG.m === "hold" && !W.over; }, // 지금 묶고 있나
     holds: function (f) { return !!CG && CG.m === "hold" && f.bind === CG.tie; },
     jailed: jailed, // 본체를 가두고 있나
     ram: function (f) { return !!CG && CG.jail.some(function (j) { return j.f === f && (j.hit || j.up); }); }, // 들이받는 자세
     wave: function (f) { return Math.round(Math.sin(W.t * 7.5 + f.y * 0.06) * (1.2 + 1.6 * CG.u)); }, // 묶인 적도 물결에 맞춰 흔들림
     under: function () {
-      if (W.over === "lose") return; if (CG && (CG.m !== "rest" || W.t - CG.end < FADE)) H.hill.up(CG.hz || 0, ground);
+      if (W.over === "lose") return; if (CG && (CG.m !== "rest" || W.t - CG.end < FADE)) H.hill.up(CG.hz || 0, ground); H.blades.under();
       RING.forEach(H.hill.lifted(function (r) { var u = r.t / 0.42; P.art.wave(ax(r.x), ay(r.y), r.r / P.U, r.in ? 0.55 + u * 0.44 : u, r.c, SY, !r.in); }));
     },
     stand: function (W, L) { if (!CG || CG.m !== "hold" || W.over) return; for (var j = 0; j < 10; j++) (function (j) { L.push([CG.y + ((j + 0.5) / 5 - 1) * CG.r * SY, function () { H.hill.up(CG.hz || 0, function () { wall(j); }); }]); })(j); },
     over: function () {
-      if (!CG || W.over === "lose") return; var g = P.q, i, a, u, e, x, y, v = W.t - CG.end, k;
+      if (!CG || W.over === "lose") return; H.blades.over(); var g = P.q, i, a, u, e, x, y, v = W.t - CG.end, k;
       if (CG.m === "lay") for (i = 0; i < CG.N; i++) { // 이단의 손에서 부적이 차례로 날아가 섬
         u = Math.min(1, (CG.t - i * 0.006) / 0.26); if (u <= 0) continue; e = 1 - (1 - u) * (1 - u); a = at(i); x = ax(CG.from[0] + (CG.x + Math.cos(a) * CG.r - CG.from[0]) * e); y = ay(CG.from[1] + (CG.y + Math.sin(a) * CG.r * SY - CG.from[1]) * e) - Math.round(Math.sin(u * Math.PI) * 26); k = u < 1 ? [3, 11, 15, 7][(Math.floor(W.t * 24) + i) & 3] : [3, 7, 11, 15][Math.min(3, Math.floor(Math.abs(Math.sin(a)) * 4))]; g.drawImage(slip(k, 0, u < 1), x - (k >> 1) - 1, y - 30);
       }
@@ -205,7 +209,7 @@
       SHARD.forEach(function (p) { u = p.t / p.max; g.globalAlpha = u > 0.7 ? (1 - u) / 0.3 : 1; k = glass(p.i, ((Math.floor(p.r) % 8) + 8) % 8, p.big); g.drawImage(k, ax(p.x) - 8, ay(p.y) - Math.round(p.z / P.U) - 8 - Math.round(p.hz || 0)); }); g.globalAlpha = 1;
     },
     plain: function (g) { // 도트 그림을 못 불러온 기기
-      if (!CG || CG.m === "rest" || W.over === "lose") return; var c = tone(heat(CG.u)), i, a; g.save(); g.fillStyle = "rgba(" + c + ",0.18)"; g.strokeStyle = "rgb(" + c + ")"; g.lineWidth = 3; g.beginPath(); for (i = 0; i < 8; i++) g.lineTo(CG.x + Math.cos(i / 8 * TAU + CG.spin) * CG.r, CG.y + Math.sin(i / 8 * TAU + CG.spin) * CG.r * SY); g.closePath(); g.fill(); g.stroke(); for (i = 0; i < CG.N; i++) { a = at(i); g.fillStyle = "rgba(" + c + ",0.8)"; g.fillRect(CG.x + Math.cos(a) * CG.r - 7, CG.y + Math.sin(a) * CG.r * SY - 36, 14, 34); } g.restore();
+      H.blades.plain(g); if (!CG || CG.m === "rest" || W.over === "lose") return; var c = tone(heat(CG.u)), i, a; g.save(); g.fillStyle = "rgba(" + c + ",0.18)"; g.strokeStyle = "rgb(" + c + ")"; g.lineWidth = 3; g.beginPath(); for (i = 0; i < 8; i++) g.lineTo(CG.x + Math.cos(i / 8 * TAU + CG.spin) * CG.r, CG.y + Math.sin(i / 8 * TAU + CG.spin) * CG.r * SY); g.closePath(); g.fill(); g.stroke(); for (i = 0; i < CG.N; i++) { a = at(i); g.fillStyle = "rgba(" + c + ",0.8)"; g.fillRect(CG.x + Math.cos(a) * CG.r - 7, CG.y + Math.sin(a) * CG.r * SY - 36, 14, 34); } g.restore();
     }
   };
 })();

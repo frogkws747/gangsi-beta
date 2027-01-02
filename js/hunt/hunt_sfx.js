@@ -98,6 +98,9 @@
       else if (k === "crack") { H.music.duck(0.6, 0.12); thump(o, t, 1.1, 96, 0.16); hiss(o, t, 0.001, 0.75, 0.07, "highpass", 3000); [2794, 3520, 4699].forEach(function (f, i) { tone(o, "triangle", f * (1 + n * 0.06), f * 0.8, t + 0.015 + i * 0.022, 0.001, 0.13, 0.09); }); }
       else if (k === "smash") { H.music.duck(0.34, 0.35); last.heavy = null; S.heavy(); hiss(o, t, 0.001, 1, 0.3, "highpass", 2600); hiss(o, t + 0.05, 0.01, 0.5, 0.7, "bandpass", 5200, 2600, 0.8); for (var i = 0; i < 12; i++) tone(o, "triangle", 2200 + (i * 977 % 3100), 1700 + (i * 631 % 1500), t + 0.02 + i * 0.043, 0.001, 0.15 * (1 - i / 16), 0.16); }
       else if (full(o, 26) || rare("cg" + k, 0.07)) return;
+      else if (k === "call") { [0, 0.07, 0.14].forEach(function (d, i) { hiss(o, t + d, 0.02, 0.3, 0.1, "bandpass", 1400 + i * 500, 4200, 1.6); tone(o, "triangle", 520 + i * 130, 900 + i * 130, t + d, 0.002, 0.12, 0.09); }); } // 벽조목 단검: 나옴 · 그음 · 별이 이어짐
+      else if (k === "blade") { hiss(o, t, 0.001, 0.4, 0.06, "bandpass", 5200, 1500, 1.1); tone(o, "triangle", 940, 520, t, 0.001, 0.16, 0.05); }
+      else if (k === "star") { hiss(o, t, 0.001, 0.5, 0.08, "bandpass", 5600, 1200, 1); tone(o, "triangle", 1180, 560, t, 0.001, 0.18, 0.06); tone(o, "triangle", PENTA[5 + (n >> 1) % 5], 0, t, 0.003, 0.15, 0.3); thump(o, t, 0.45, 130, 0.09); }
       else if (k === "tick") { tone(o, "triangle", PENTA[Math.min(9, n)], 0, t, 0.003, 0.15, 0.24); tone(o, "sine", PENTA[Math.min(9, n)] * 2, 0, t, 0.002, 0.06, 0.3); }
       else { tone(o, "triangle", 2350, 1700, t, 0.001, 0.13, 0.07); hiss(o, t, 0.001, 0.22, 0.04, "highpass", 4200); }
     },
