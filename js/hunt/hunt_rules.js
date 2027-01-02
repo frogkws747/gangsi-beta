@@ -102,7 +102,7 @@
       purple: { way: "magnet", name: "백귀행", ic: "행", art: "parade_big", desc: "강시 일곱이 줄지어, 박자를 맞힐 때마다 콩 뛰어 적을 밟음 · 보라 구슬은 더 높이 · 동료가 된 강시는 제 색으로" },
       fire: { way: "speed", name: "업화륜", art: "wheel_big", desc: "불타는 태극 레코드판 셋이 둘레를 굴러다니며 태움. 4박마다 밖으로 크게 벌어지며 불기둥이 솟음" },
       ice: { way: "chain", name: "설화만개", art: "lotus_big", desc: "적이 몰린 곳에 큰 얼음 연꽃이 피어 적을 얼리고, 다음 박자에 와장창 깨짐" },
-      bolt: { way: "sense", name: "천뢰", art: "dragon_big", desc: "번개로 된 용이 둘레를 돌다가 박자마다 적 사이를 훑으며 벼락을 내리침. 4박마다 포효해 벼락이 쏟아짐" },
+      bolt: { way: "sense", name: "천뢰", art: "dragon_big", desc: "먹으로 그린 차원문에서 용이 나와 둘레를 돌다가, 박자마다 적 떼를 훑으며 벼락을 내리침. 4박마다 포효해 벼락이 쏟아짐" },
       bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "백여덟 알 염주가 둘레를 돌다가 적 무리에게 날아가 박자마다 조이고 터짐. 도는 동안 12번 맞힐 때마다 체력 +1" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
       bell: { way: "luck", name: "구천대종", art: "bell_big", desc: "하늘에서 큰 종이 떨어져 적을 덮고, 박자를 맞힐 때마다 울려 둘레를 치고 탄을 지움" },
@@ -128,7 +128,7 @@
     // 천장부 (hunt_scroll.js): half = 두루마리 폭의 반 · k = 타오를 때의 힘 · every = 파란 구슬이 없어도 몇 번 맞히면 펼치나
     SCROLL: { half: 37, k: 2.6, every: 4, gap: 2 },
     // 천뢰 (hunt_dragon.js): aim = 한 박자에 꿰뚫는 적 · k = 꿰뚫는 힘 · r = 벼락이 퍼지는 넓이 · every = 몇 번째마다 포효 · roar = 포효의 힘 · many = 포효에 맞는 적
-    DRAGON: { aim: 3, k: 0.85, r: 34, every: 4, roar: 0.6, many: 10 },
+    DRAGON: { aim: 3, k: 1.08, r: 34, every: 4, roar: 0.72, many: 10 },
     // 속성 반응: 불 · 얼음 · 번개 가운데 다른 둘이 한 적에게 겹치면
     REACT: {
       "fire+ice": { name: "증기 폭발", desc: "둘레까지 크게 터짐", c: "235,240,255" },

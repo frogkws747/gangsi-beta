@@ -19,7 +19,7 @@
     (gift || W.hand).forEach(function (c, i) {
       var b = document.createElement("button"); b.className = "ht-card" + (c.kind === "evo" ? " evo" : ""); if (c.g !== undefined && !(c.fresh && c.kind === "art")) { b.style.setProperty("--g", X.CARD[c.g].c); b.classList.add("g"); }
       if (c.c) { b.style.setProperty("--g", c.c); b.classList.add("g"); }
-      b.innerHTML = "<i>" + c.tag + "</i><b><u>" + (i + 1) + "</u>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "") + (c.art ? '<img class="ht-cardart" alt="" src="./assets/pixel/' + c.art + '.webp?v=1" />' : "");
+      b.innerHTML = "<i>" + c.tag + "</i><b><u>" + (i + 1) + "</u>" + c.name + "</b><span>" + c.desc + "</span>" + (c.hint ? "<em>" + c.hint + "</em>" : "") + (c.art ? '<img class="ht-cardart" alt="" src="./assets/pixel/' + c.art + '.webp?v=2" />' : "");
       b.onclick = function () { if (performance.now() - cardAt < 350 || H.state !== "card") return; H.sfx.pick(); if (gift) { W.gift.shift(); H.shrine.take(c); } else { H.arts.pick(c); W.hand = null; W.due--; } if (W.due || W.gift.length) open(); else H.go(); }; // 박자 누르던 손에 잘못 눌리지 않게
       $("card-list").appendChild(b);
     });

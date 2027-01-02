@@ -19,7 +19,7 @@
   <script>
     // 새 버전 확인: version.txt(캐시 안 씀)와 다르면 ?v=새버전 으로 한 번 새로고침
     (function () {
-      var BUILD = "2027-01-01m";
+      var BUILD = "2027-01-02a";
       try {
         fetch("./version.txt?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
           v = (v || "").trim();
@@ -103,13 +103,13 @@
   <script src="./js/data/hero.js?v=1"></script>
   <script src="./js/hunt/hunt_music.js?v=8"></script>
   <script src="./js/hunt/hunt_input.js?v=2"></script>
-  <script src="./js/hunt/hunt_rules.js?v=22"></script>
+  <script src="./js/hunt/hunt_rules.js?v=23"></script>
   <script src="./js/hunt/hunt_level.js?v=17"></script>
   <script src="./js/hunt/hunt_gear.js?v=15"></script>
   <script src="./js/hunt/hunt_trial.js?v=3"></script>
   <script src="./js/hunt/hunt_fx.js?v=4"></script>
   <script src="./js/hunt/hunt_sfx.js?v=13"></script>
-  <script src="./js/hunt/hunt_sfx2.js?v=1"></script>
+  <script src="./js/hunt/hunt_sfx2.js?v=2"></script>
   <script src="./js/hunt/hunt_minion.js?v=3"></script>
   <script src="./js/hunt/hunt_cards.js?v=4"></script>
   <script src="./js/hunt/hunt_arts.js?v=14"></script>
@@ -117,7 +117,7 @@
   <script src="./js/hunt/hunt_rush.js?v=4"></script>
   <script src="./js/hunt/hunt_world.js?v=31"></script>
   <script src="./js/hunt/hunt_pxdata.js?v=5"></script>
-  <script src="./js/hunt/hunt_pxlib.js?v=19"></script>
+  <script src="./js/hunt/hunt_pxlib.js?v=20"></script>
   <script src="./js/hunt/hunt_pxart.js?v=8"></script>
   <script src="./js/hunt/hunt_pxland.js?v=3"></script>
   <script src="./js/hunt/hunt_hill.js?v=6"></script>
@@ -133,13 +133,15 @@
   <script src="./js/hunt/hunt_parade.js?v=2"></script>
   <script src="./js/hunt/hunt_storm.js?v=2"></script>
   <script src="./js/hunt/hunt_cage.js?v=1"></script>
-  <script src="./js/hunt/hunt_kit.js?v=3"></script>
+  <script src="./js/hunt/hunt_kit.js?v=4"></script>
   <script src="./js/hunt/hunt_bell.js?v=1"></script>
   <script src="./js/hunt/hunt_lotus.js?v=1"></script>
   <script src="./js/hunt/hunt_wheel.js?v=1"></script>
   <script src="./js/hunt/hunt_rosary.js?v=1"></script>
   <script src="./js/hunt/hunt_scroll.js?v=2"></script>
-  <script src="./js/hunt/hunt_dragon.js?v=2"></script>
+  <script src="./js/hunt/hunt_drake.js?v=1"></script>
+  <script src="./js/hunt/hunt_inkgate.js?v=1"></script>
+  <script src="./js/hunt/hunt_dragon.js?v=3"></script>
   <script src="./js/hunt/hunt_test2.js?v=2"></script>
   <script src="./js/hunt/hunt_result.js?v=3"></script>
   <script src="./js/hunt/hunt_gate.js?v=2"></script>
@@ -147,7 +149,7 @@
   <script src="./js/hunt/hunt_guide.js?v=2"></script>
   <script src="./js/hunt/hunt_draw.js?v=28"></script>
   <script src="./js/hunt/hunt_song.js?v=2"></script>
-  <script src="./js/hunt/hunt_pick.js?v=3"></script>
+  <script src="./js/hunt/hunt_pick.js?v=4"></script>
   <script src="./js/hunt/hunt_main.js?v=32"></script>
 </body>
 </html>

@@ -1,4 +1,7 @@
 evo.webp 에 쓴 바깥 그림 · 글꼴 (모두 자유 이용 허락)
-- 천뢰의 용 머리: Noto Emoji 「dragon」 (Google, Apache License 2.0 · https://github.com/googlefonts/noto-emoji) — 머리만 떼어 번개 빛깔로 바꾸고 도트로 줄임
+- 천뢰의 용 머리: Noto Emoji 「dragon」 (Google, Apache License 2.0 · https://github.com/googlefonts/noto-emoji) — 머리만 떼어 번개 빛깔로 바꾸고 도트로 줄임 (evo.webp 에 남아 있지만 이제 안 씀: 천뢰는 dragon.webp)
 - 천장부의 붓글씨: Yuji Boku 글꼴 (The Yuji Project Authors, SIL Open Font License 1.1 · https://github.com/Kinutafontfactory/Yuji)
 나머지(종 · 연꽃 · 불바퀴)는 tools/evo_dots.py 가 직접 그림
+
+dragon.webp, dragon_big.webp: 게임 주인이 준 용 그림을 도트로 줄임 (tools/dragon_dots.py)
+ink.webp: 코드로 그린 먹 차원문 (tools/ink_gate.py)

@@ -39,4 +39,11 @@
     if (k === "go") { hiss(o, t, 0.001, 0.5, 0.06, "highpass", 2800); tone(o, "sawtooth", 1700, 120, t, 0.002, 0.2, 0.16, true); hiss(o, t + 0.03, 0.05, 0.28, 0.2, "bandpass", 1500, 420, 1.1); if (big) { tone(o, "sawtooth", 130, 62, t, 0.05, 0.42, 0.5, true); tone(o, "sawtooth", 137, 58, t, 0.07, 0.36, 0.5, true); H.music.duck(0.6, 0.2); } }
     else { H.music.duck(0.34, 0.5); Q.boom(); tone(o, "sawtooth", 110, 46, t, 0.08, 0.6, 0.9, true); tone(o, "sawtooth", 116, 43, t, 0.1, 0.55, 0.95, true); hiss(o, t, 0.002, 0.9, 0.7, "lowpass", 3000, 140, 0.6, true); hiss(o, t + 0.1, 0.1, 0.4, 0.7, "bandpass", 620, 200, 1.5, true); }
   };
+  S.ink = function (k, i) { // 먹 차원문: 붓질 · 먹이 쏟아짐 · 눈 · 멀리서 으르렁
+    var o = start("ink" + k, 0.05, false); if (!o) return; var t = o.c.currentTime;
+    if (k === "brush") { hiss(o, t, 0.03, 0.4, 0.2 + (i & 1) * 0.06, "bandpass", 900 + i * 160, 3200, 0.8); hiss(o, t + 0.02, 0.05, 0.22, 0.24, "highpass", 4200); tone(o, "sine", 150 - i * 8, 62, t, 0.004, 0.4, 0.14); }
+    else if (k === "open") { H.music.duck(0.5, 0.4); tone(o, "sine", 92, 30, t, 0.01, 0.9, 0.8); hiss(o, t, 0.05, 0.6, 0.9, "lowpass", 700, 120, 0.8, true); hiss(o, t + 0.1, 0.3, 0.3, 0.9, "bandpass", 300, 1100, 0.7, true); }
+    else if (k === "eye") { tone(o, "sine", 1245, 0, t, 0.002, 0.2, 0.7); tone(o, "sine", 1865, 0, t + 0.05, 0.002, 0.14, 0.9); tone(o, "sine", 74, 40, t, 0.01, 0.6, 0.4); }
+    else { tone(o, "sawtooth", 66, 52, t, 0.15, 0.34, 0.7, true); tone(o, "sawtooth", 70, 49, t, 0.2, 0.3, 0.75, true); hiss(o, t, 0.12, 0.45, 0.6, "lowpass", 420, 110, 0.9, true); }
+  };
 })();
