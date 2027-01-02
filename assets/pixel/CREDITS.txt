@@ -5,3 +5,4 @@ evo.webp 에 쓴 바깥 그림 · 글꼴 (모두 자유 이용 허락)
 
 dragon.webp, dragon_big.webp: 게임 주인이 준 용 그림을 도트로 줄임 (tools/dragon_dots.py)
 ink.webp: 코드로 그린 먹 차원문 (tools/ink_gate.py)
+palm.webp, palm_big.webp: 손 모양은 WebXR Input Profiles 의 generic-hand 모형 (MIT License, Copyright (c) 2019 Amazon · https://github.com/immersive-web/webxr-input-profiles) 에 자세를 잡아 구움. 모형 파일은 넣지 않음 (tools/palm_dots.py)

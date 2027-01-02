@@ -1,5 +1,5 @@
 """
-완성 스킬 그림 만들기: 구천대종의 종 · 설화만개의 얼음 연꽃 · 업화륜의 불바퀴 · 천뢰의 용머리 · 천장부의 글자 → assets/pixel/evo.webp + 자리표
+완성 스킬 그림 만들기: (옛) 구천대종의 종 · 설화만개의 얼음 연꽃 · 업화륜의 불바퀴 · 천뢰의 용머리 · 천장부의 글자 → assets/pixel/evo.webp + 자리표
 - 작은 입체를 크게(4배) 그려 빛을 계산하고, 색을 먼저 줄인 뒤 칸마다 가장 많은 색을 골라 줄임 (평균으로 줄이면 뭉개짐)
 - 용머리 모양은 Noto Emoji 의 용 (Apache License 2.0), 글자는 Yuji Boku 붓글씨 (SIL Open Font License) 를 도트로 바꾼 것. 나머지는 계산으로 만듦
 쓰는 법: python3 tools/evo_dots.py <용 그림 png> <글꼴 ttf> <나올 폴더>
@@ -41,7 +41,7 @@ def outline(o, c):
 def hexes(t): return [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in t.split()]
 def dith(X, Y): return B4[(Y.astype(int) // K) % 4, (X.astype(int) // K) % 4]
 
-# ---------- 구천대종: 우리 범종 (용뉴 · 음통 · 상대 · 연곽과 아홉 유두 · 비천 · 당좌 · 여덟 모 난 아랫단) ----------
+# ---------- (옛) 구천대종 (이제 여래신장, tools/palm_dots.py): 우리 범종 (용뉴 · 음통 · 상대 · 연곽과 아홉 유두 · 비천 · 당좌 · 여덟 모 난 아랫단) ----------
 BRONZE = hexes('1a0f0a 3a2312 5c3a18 84561f ac7a2c d2a13e efcb64 fff0ae') + hexes('0d2a26 1f5a4a 3f8f70')  # 뒤 셋 = 푸른 녹
 def bell(tilt, lit):
     W, H = 104, 128; p = Pic(W, H, 52, 116, 0.42); R0 = 35.0; HT = 82.0; N = 150; M = 96

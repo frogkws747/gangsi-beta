@@ -8,7 +8,7 @@
 (function () {
   var H = window.GangsiHunt, X = H.rules, START = 200, HP = 4, BOSS = 1.2, WAY = 3, off = {};
   function $(id) { return document.getElementById(id); }
-  function mod(id) { return { blue: H.scroll, green: H.sword, purple: H.parade, fire: H.wheel, ice: H.lotus, bolt: H.dragon, bead: H.rosary, wind: H.storm, bell: H.bell, seal: H.cage }[id]; }
+  function mod(id) { return { blue: H.scroll, green: H.sword, purple: H.parade, fire: H.wheel, ice: H.lotus, bolt: H.dragon, bead: H.rosary, wind: H.storm, bell: H.palm, seal: H.cage }[id]; }
   function put(id) { // 한 기술을 켜거나 끔
     var W = H.W, orb = X.ARTS[id].orb, m = mod(id); W.evo[id] = off[id] ? 0 : 1; W.art[id] = off[id] ? (orb ? 1 : 0) : X.TOP;
     if (off[id] && m) { m.reset(W); if (id === "seal") W.foes.forEach(function (f) { if (f.bind && f.bind.cage) f.bind = null; }); }

@@ -1,16 +1,17 @@
 /**
- * 명상수련 완성 스킬 효과음 (hunt_sfx2) — 구천대종 · 설화만개 · 업화륜 · 백팔염주 · 천장부 · 천뢰. 소리 도구는 hunt_sfx.js 것을 그대로 씀 (파일 없이 코드 합성)
+ * 명상수련 완성 스킬 효과음 (hunt_sfx2) — 여래신장 · 설화만개 · 업화륜 · 백팔염주 · 천장부 · 천뢰. 소리 도구는 hunt_sfx.js 것을 그대로 씀 (파일 없이 코드 합성)
  * - 박자마다 나는 소리는 작고 짧게, 떨어지거나 터지는 한 방만 음악을 잠깐 줄이고 크게
  */
 (function () {
   var H = window.GangsiHunt, S = H.sfx, Q = S._kit, tone = Q.tone, hiss = Q.hiss, thump = Q.thump, gong = Q.gong, full = Q.full, rare = Q.rare, N = Q.PENTA;
   function start(k, gap, loud) { var o = Q.on(); if (!o || !loud && (full(o, 26) || rare(k, gap || 0.07))) return null; return o; }
-  S.bell = function (k, n, big) { // 떨어지는 바람 · 쿵 · 댕(박자마다) · 올라감
-    var o = start("bell" + k, 0.1, k === "land"); if (!o) return; var t = o.c.currentTime;
-    if (k === "fall") { tone(o, "sine", 1250, 210, t, 0.1, 0.13, 0.42); hiss(o, t, 0.34, 0.3, 0.1, "bandpass", 2600, 420, 1.3); }
-    else if (k === "land") { H.music.duck(0.34, 0.35); Q.boom(); tone(o, "sine", 92, 24, t, 0.002, 1.1, 0.7); gong(o, t, 0.55, 98); hiss(o, t, 0.003, 0.7, 0.45, "lowpass", 2200, 130, 0.6); }
-    else if (k === "toll") { thump(o, t, big ? 0.9 : 0.55, 84, 0.18); gong(o, t, big ? 0.36 : 0.22, [131, 147, 165, 131][(n - 1) % 4]); tone(o, "sine", 393, 389, t, 0.003, big ? 0.16 : 0.1, 1.2); hiss(o, t, 0.001, 0.2, 0.03, "bandpass", 1800, 700, 1); }
-    else { hiss(o, t, 0.12, 0.24, 0.3, "bandpass", 420, 2400, 1.2); tone(o, "sine", 196, 392, t, 0.05, 0.1, 0.4); }
+  S.palm = function (k) { // 내지름 · 하늘이 열림(낮은 울림 위로 맑은 음) · 떨어지는 바람 · 쾅 · 꾹
+    var o = start("palm" + k, 0.1, k === "slam"); if (!o) return; var t = o.c.currentTime;
+    if (k === "gather") { [98, 147, 196, 294].forEach(function (f, i) { tone(o, "sine", f, 0, t + i * 0.05, 0.25, 0.09 - i * 0.012, 0.8); }); hiss(o, t, 0.4, 0.1, 0.4, "bandpass", 500, 2600, 1.4); }
+    else if (k === "push") { thump(o, t, 0.5, 108, 0.12); hiss(o, t, 0.02, 0.26, 0.12, "bandpass", 700, 2200, 1); tone(o, "sine", 294, 220, t, 0.003, 0.08, 0.16); }
+    else if (k === "fall") { tone(o, "sine", 900, 120, t, 0.05, 0.14, 0.3); hiss(o, t, 0.24, 0.42, 0.05, "bandpass", 2800, 300, 1.1); }
+    else if (k === "slam") { H.music.duck(0.34, 0.32); Q.boom(); tone(o, "sine", 84, 22, t, 0.002, 1.15, 0.7); gong(o, t, 0.42, 98); hiss(o, t, 0.002, 0.85, 0.34, "lowpass", 2600, 120, 0.6); hiss(o, t + 0.03, 0.002, 0.3, 0.12, "highpass", 2600); }
+    else { thump(o, t, 1, 74, 0.24); tone(o, "sine", 196, 192, t, 0.003, 0.14, 0.6); hiss(o, t, 0.001, 0.3, 0.1, "lowpass", 900, 160, 0.8); }
   };
   S.lotus = function (k) { // 꽃이 핌(맑은 음이 위로) · 와장창
     var o = start("lotus" + k, 0.08, k === "smash"); if (!o) return; var t = o.c.currentTime, i;

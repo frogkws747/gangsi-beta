@@ -60,7 +60,7 @@
       F = near(400); t = 1 + S.num; a = F.length ? Math.atan2(F[0].y - W.y, F[0].x - W.x) : Math.random() * TAU; H.sfx.art("wind");
       for (i = 0; i < t; i++) { var g = a + (t > 5 ? i / t * TAU : (i - (t - 1) / 2) * 0.7); if (T.length < 14) T.push({ x: W.x, y: W.y, vx: Math.cos(g) * 105, vy: Math.sin(g) * 105, r: 32 * S.size, t: 0, max: 2.3, hit: 0, k: 0.42 * S.dmg * (W.soft || 1) }); }
     }
-    if ((S = stat("bell")).L && !S.evo && due("bell", S, 8)) { // 완성되면 hunt_bell.js
+    if ((S = stat("bell")).L && !S.evo && due("bell", S, 8)) { // 완성되면 hunt_palm.js
       R = 185 * S.size; show({ k: "bell", r: R, max: 0.7 }); H.sfx.art("bell"); H.fx.shake(5); F = near(R + 15); hit(F, "bell", 1.7 * S.dmg);
       F.forEach(function (o) { if (!o.boss) { o.vx *= 3; o.vy *= 3; o.stun = Math.max(o.stun || 0, 0.5); } });
     }

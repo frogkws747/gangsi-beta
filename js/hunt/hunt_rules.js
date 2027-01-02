@@ -105,7 +105,7 @@
       bolt: { way: "sense", name: "천뢰", art: "dragon_big", desc: "먹으로 그린 차원문에서 용이 나와 둘레를 돌다가, 박자마다 적 떼를 훑으며 벼락을 내리침. 4박마다 포효해 벼락이 쏟아짐" },
       bead: { way: "guard", name: "백팔염주", art: "rosary_big", desc: "백여덟 알 염주가 둘레를 돌다가 적 무리에게 날아가 박자마다 조이고 터짐. 도는 동안 12번 맞힐 때마다 체력 +1" },
       wind: { way: "wide", name: "천풍", art: "storm_big", desc: "사라지지 않는 토네이도가 적을 한곳으로 모으고, 박자를 맞힐 때마다 때림 · 네 번째는 벼락" },
-      bell: { way: "luck", name: "구천대종", art: "bell_big", desc: "하늘에서 큰 종이 떨어져 적을 덮고, 박자를 맞힐 때마다 울려 둘레를 치고 탄을 지움" },
+      bell: { way: "luck", name: "여래신장", art: "palm_big", desc: "박자마다 금빛 부처 손바닥이 곧게 뻗어 적을 뚫고 밀어냄. 빨강 · 금색을 꾹 누르면 하늘에서 큰 손바닥이 떨어져 내려찍고 탄을 지움" },
       seal: { way: "breath", name: "금강결계", art: "cage_big", desc: "부적 벽이 적을 묶고 탄을 막음 · 금빛이 다 붉어지면 터짐 · 천풍에 더 아프게 맞음" }
     },
     // 이기어검 (hunt_sword.js): k = 한 자루의 힘 · same = 같은 적을 또 벨 때 · line = 지나가는 길의 적 · big = 초록 구슬 · reach = 닿는 거리 · gather = 다 모일 때 밀어내는 넓이
@@ -117,8 +117,8 @@
     // 금강결계 (hunt_cage.js): r = 넓이 · hold = 묶어 두는 박 · rest = 터진 뒤 다시 깔릴 때까지 맞힐 박 · dot = 한 박마다의 피해 · blast = 터지는 힘 · more = 묶은 동안 맞힌 박마다 더 세짐 · storm = 묶인 적이 천풍에 맞는 피해(배)
     //   boss = 본체가 벽을 깨뜨릴 때까지 (hold 의 몇 배) · shard = 깨진 조각의 피해 (blast 의 몇 배) · hurt = 깨진 뒤 더 기다릴 박
     CAGE: { r: 165, hold: 8, rest: 6, dot: 0.2, blast: 2, more: 0.06, storm: 1.5, boss: 0.5, shard: 0.5, hurt: 4 },
-    // 구천대종 (hunt_bell.js): r = 덮는 넓이 · wave = 소리가 닿는 거리 · drop = 떨어질 때의 힘 · k = 한 번 울리는 힘 · held = 갇힌 적에게(배) · hold = 머무는 박 · rest = 다시 떨어질 때까지 맞힐 박
-    BELL: { r: 62, wave: 200, drop: 3.6, k: 0.8, held: 1.6, hold: 6, rest: 1 },
+    // 여래신장 (hunt_palm.js): 내지름 push = 힘 · wide = 반 폭 · far = 뻗는 거리 · speed = 빠르기 / 내려찍음 r = 손바닥 넓이 · wave = 충격이 닿는 거리 · drop = 찍는 힘 · side = 둘레가 받는 몫 · k = 한 번 더 누르는 힘 · charge = 누르는 동안 맞힌 박자마다 더해지는 몫 (네 번까지)
+    PALM: { push: 0.9, wide: 44, far: 380, speed: 620, r: 92, wave: 200, drop: 4, side: 0.35, k: 1.6, charge: 0.12 },
     // 설화만개 (hunt_lotus.js): every = 몇 번 맞힐 때마다 · r = 꽃의 넓이 · cold = 필 때의 힘 · k = 깨질 때의 힘
     LOTUS: { every: 3, r: 100, cold: 0.3, k: 1.7 },
     // 업화륜 (hunt_wheel.js): r = 도는 넓이 · k = 판에 닿은 적 · floor = 박자마다 안쪽 적 · every = 몇 번째마다 불기둥 · pillar = 불기둥의 힘
